@@ -84,6 +84,7 @@ def _compute_initial_anchor_xy(
     target_crs: str,
     ignition_lonlat: tuple[float, float] | None = None,
     anchor_strategy: str = "initial_ignition",
+    window: tuple[int, int, float] | None = None,
     known_local_cs_substring: str | None = None,
     known_local_cs_crs_override: str | None = None,
 ) -> tuple[float, float, str]:
@@ -112,14 +113,22 @@ def _compute_initial_anchor_xy(
                 valid &= b1 != nodata
             rows, cols = np.where((b1 > 0) & valid)
             if rows.size > 0:
-                mean_row = float(rows.mean())
-                mean_col = float(cols.mean())
-                x_src, y_src = src.xy(mean_row, mean_col)
+                xs, ys = src.xy(rows, cols)
                 if str(eff_crs) != target_crs:
                     tr = Transformer.from_crs(eff_crs, target_crs, always_xy=True)
-                    x_t, y_t = tr.transform(x_src, y_src)
-                    return float(x_t), float(y_t), "earliest_feds_band1_centroid"
-                return float(x_src), float(y_src), "earliest_feds_band1_centroid"
+                    xs, ys = tr.transform(xs, ys)
+                xs, ys = np.asarray(xs), np.asarray(ys)
+                x, y = float(xs.mean()), float(ys.mean())
+                if window:
+                    h, w, res = window
+                    left = math.floor(x / res - w / 2) * res
+                    top = math.ceil(y / res + h / 2) * res
+                    inside = (xs >= left) & (xs < left+w*res) & (ys <= top) & (ys > top-h*res)
+                    if not inside.any():
+                        # Separated clusters can straddle an entirely empty tile.
+                        i = np.argmin((xs-x)**2 + (ys-y)**2)
+                        return float(xs[i]), float(ys[i]), "earliest_feds_band1_pixel"
+                return x, y, "earliest_feds_band1_centroid"
 
             if ignition_lonlat is not None:
                 tr = Transformer.from_crs("EPSG:4326", target_crs, always_xy=True)
@@ -525,6 +534,7 @@ class PyroStackAdapter(BaseDatasetAdapter):
             target_crs=crs,
             ignition_lonlat=ignition_lonlat,
             anchor_strategy=anchor_strategy,
+            window=(h, w, res),
             known_local_cs_substring=self.config.known_local_cs_substring,
             known_local_cs_crs_override=self.config.known_local_cs_crs_override,
         )
@@ -643,6 +653,7 @@ class PyroStackAdapter(BaseDatasetAdapter):
             domain_integrity = None
 
         init_mode_map = {
+            "earliest_feds_band1_pixel": InitializationMode.OBSERVED_PIXEL,
             "earliest_feds_band1_centroid": InitializationMode.EARLIEST_OBSERVATION_CENTROID,
             "external_initial_point": InitializationMode.EXTERNAL_INITIAL_POINT,
             "raster_center_fallback_empty_band1": InitializationMode.RASTER_CENTER_FALLBACK,

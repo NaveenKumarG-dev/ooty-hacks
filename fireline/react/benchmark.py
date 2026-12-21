@@ -57,9 +57,14 @@ def _load_incident_for_sim(
     npz_path: Path, meta_path: Path
 ) -> dict[str, Any]:
     """Load cropped compact_v1 sample, resample weather on-demand, and extract causal series."""
+    import re
+    if not re.fullmatch(r"pyrostack_[A-Z]{2}\d+(?:2019|2023)\d{4}_g64x64_100m", npz_path.stem) or meta_path != npz_path.with_suffix(".json"):
+        raise RuntimeError("Expected a development split compact pair")
     # Truncate weather arrays strictly to max_feds_horizon * 12h + margin before resampling!
     max_wx_hours = 72
     meta_raw = json.loads(meta_path.read_text(encoding="utf-8"))
+    if int(meta_raw["year"]) not in (2019, 2023) or meta_raw["incident_id"] != npz_path.stem.split("_")[1]:
+        raise RuntimeError("Unexpected incident identity")
     f_ts_tmp = pd.to_datetime(meta_raw["fire_timestamps_utc"], utc=True)
     w_ts_tmp = pd.to_datetime(meta_raw["weather_timestamps_utc"], utc=True)
     if len(f_ts_tmp) > 1:
@@ -137,7 +142,16 @@ def _load_incident_for_sim(
         "lw": _w_ch("live_woody_fm_pct", 100.0),
     }
 
-    # Build mean wind speed across rollout for stratification
+    # True north projected onto a north-up tile. LANDFIRE aspect is assumed grid-relative.
+    from pyproj import Transformer
+    left, bottom, right, top = sp["bounds"]
+    x, y = (left + right) / 2, (bottom + top) / 2
+    tr = Transformer.from_crs(sp["crs"], "EPSG:4326", always_xy=True)
+    lon, lat = tr.transform(x, y)
+    nx, ny = tr.transform(lon, lat + 0.001, direction="INVERSE")
+    rotation = math.degrees(math.atan2(nx - x, ny - y))
+    wx_stack["wd"] = (wx_stack["wd"] + rotation) % 360
+
     scenario = SimulationScenario(
         elevation_m=_s_ch("elevation_m", 0.0),
         slope_deg=_s_ch("slope_deg", 0.0),
@@ -152,6 +166,7 @@ def _load_incident_for_sim(
         "year": int(meta["year"]),
         "region": str(meta.get("region", "CONUS")),
         "scenario": scenario,
+        "north_rotation_deg": rotation,
         "farea": farea,
         "eval_valid": eval_valid,
         "fire_ts": fire_ts,
@@ -159,6 +174,14 @@ def _load_incident_for_sim(
         "wx_stack": wx_stack,
         "domain_integrity": meta.get("domain_integrity"),
     }
+
+
+def weather_index(times: pd.DatetimeIndex, current: pd.Timestamp) -> int:
+    """Compare timezone-aware timestamps, regardless of storage resolution."""
+    idx = int(times.searchsorted(current, side="right")) - 1
+    if idx < 0:
+        raise ValueError("No weather available at issue time")
+    return idx
 
 
 def _simulate_incident_rollout(
@@ -186,8 +209,7 @@ def _simulate_incident_rollout(
         while env.time_min + 1e-6 < target_min:
             # Causal weather lookup: latest observation timestamp <= current simulation time
             cur_ts = t_init + pd.Timedelta(minutes=env.time_min)
-            idx = int(np.searchsorted(wx_ts.asi8, cur_ts.value, side="right") - 1)
-            idx = max(0, min(idx, len(wx_ts) - 1))
+            idx = weather_index(wx_ts, cur_ts)
             if idx != last_idx or cur_wx is None:
                 last_idx = idx
                 cur_wx = WeatherState(
@@ -213,7 +235,7 @@ def _simulate_incident_rollout(
 
     rollout_ms = (time.perf_counter() - t0) * 1000.0
     final_m = step_results[-1]
-    mean_ws = float(np.mean(wx_stack["ws"][: min(len(wx_ts), max(1, n_target * 12))]))
+    mean_ws = float(np.mean(wx_stack["ws"][weather_index(wx_ts, t_init):idx + 1]))
     return {
         "event_id": inc["event_id"],
         "year": inc["year"],

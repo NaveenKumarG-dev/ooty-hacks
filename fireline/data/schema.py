@@ -49,6 +49,7 @@ class InitializationMode(str, Enum):
     """Explicitly distinguishes earliest observed fire perimeter from true ignition."""
 
     EARLIEST_OBSERVATION_CENTROID = "earliest_observation_centroid"
+    OBSERVED_PIXEL = "earliest_observed_pixel"
     TRUE_IGNITION_POINT = "true_ignition_point"
     EXTERNAL_INITIAL_POINT = "external_initial_point"
     RASTER_CENTER_FALLBACK = "raster_center_fallback"

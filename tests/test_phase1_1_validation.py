@@ -250,12 +250,27 @@ def test_real_pyrostack_integration_forecast_guard_and_compact_roundtrip(tmp_pat
     assert loaded["arrays"]["weather_valid_mask_resampled"].any()
 
 
-def test_real_pyrostack_missing_required_wind_fails_loudly() -> None:
-    """Real incident NY4117507430420241108 (missing wd/ws) must raise SchemaValidationError."""
+def test_real_pyrostack_missing_required_wind_fails_loudly(monkeypatch) -> None:
+    """Exercise missing winds on development data without probing the locked year."""
+    from fireline.data.adapters import pyrostack
     root = resolve_repo_root()
-    ny_inc = root / "datasets/PyroStack/fires_2024/cubes/NY4117507430420241108"
-    if not ny_inc.is_dir():
-        pytest.skip("Local PyroStack NY incident not available")
+    cube = root / "datasets/PyroStack/fires_2019/cubes/CA3433711905320191031"
+    if not cube.is_dir():
+        pytest.skip("Local development incident not available")
+    layers = pyrostack.resolve_pyrostack_layers(cube)
+    del layers["ws"], layers["wd"]
+    monkeypatch.setattr(pyrostack, "resolve_pyrostack_layers", lambda _: layers)
     adapter = PyroStackAdapter(AdapterConfig.load(root / "configs/adapters/pyrostack.yaml"))
     with pytest.raises(SchemaValidationError, match="Missing required scientific fields"):
-        adapter.load_sample(source=ny_inc, event_id="NY4117507430420241108", year=2024, region="CONUS")
+        adapter.load_sample(source=cube, year=2019, region="CONUS")
+
+
+def test_separated_clusters_anchor_on_observation(tmp_path):
+    from fireline.data.adapters.pyrostack import _compute_initial_anchor_xy
+    f = tmp_path / "farea.tif"
+    mask = np.zeros((2, 100, 100), np.float32)
+    mask[0, [10, 90], 50] = 1
+    mask[1, 50, 50] = 1
+    _write_tif(f, mask)
+    x, y, source = _compute_initial_anchor_xy(tmp_path, f, "EPSG:5070", window=(64, 64, 100))
+    assert (x, y, source) == (5050, 8950, "earliest_feds_band1_pixel")

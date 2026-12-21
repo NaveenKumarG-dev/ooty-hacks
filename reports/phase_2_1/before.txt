@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0
+rootdir: D:\ooty-hacks
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.12.1, langsmith-0.7.4, zarr-3.1.5
+collected 26 items / 1 deselected / 25 selected
+
+tests\test_discovery.py ..                                               [  8%]
+tests\test_phase1_1_validation.py .......                                [ 36%]
+tests\test_react_physics.py .........                                    [ 72%]
+tests\test_schema_and_adapters.py .....                                  [ 92%]
+tests\test_splits.py ..                                                  [100%]
+
+====================== 25 passed, 1 deselected in 4.00s =======================
