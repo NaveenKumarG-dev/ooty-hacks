@@ -1,0 +1,10 @@
+{
+  "model_id": "within_grid_rank_v1",
+  "scenario": "synthetic assets",
+  "relative_vulnerability_mean": 50.0,
+  "ignition_probability": null,
+  "recorded_start": "Separate study of ODF estimated recorded starts within a fixed 40 km circle",
+  "forecast_uncertainty": "Bernoulli entropy in bits. Conditional on inputs and fitted model.",
+  "simulation_uncertainty": "Single deterministic counterfactual. Assumed strengths and staging. No operational validation.",
+  "scenario_effect_km2": 0.07999999999999999
+}

@@ -1,0 +1,20 @@
+{
+  "model_version": "phase51_v3",
+  "data_origin": "model_generated",
+  "target": "odf_recorded_estimated_start",
+  "center_lat_lon": [
+    43.22,
+    -123.35
+  ],
+  "radius_km": 40,
+  "site": "roseburg",
+  "day": "2023-07-15",
+  "last_weather": "2023-07-13",
+  "recorded_start_probability": 0.4327676771332282,
+  "ignition_probability": null,
+  "geographic_transfer": false,
+  "outside_training_range": [],
+  "applicability": "study_circle_only",
+  "uncertainty": "Unknown reporting coverage and location error. Calibration varies by site.",
+  "model_id": "odf_local"
+}

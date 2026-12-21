@@ -78,11 +78,30 @@ def test_motion_zero_and_direction():
         motion(cur, ~np.ones_like(p))
 
 
-def test_past_only():
+@pytest.fixture(scope="module")
+def extracted(tmp_path_factory):
+    import json, zipfile, hashlib
+    from pathlib import Path
+    from fireline.selection.offline import verify
+
+    root = tmp_path_factory.mktemp("models")
+    archive = Path("releases/phase51_v3.zip")
+    spec = json.loads(Path("reports/phase_5_1/release.json").read_text())
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == spec["sha256"]
+    with zipfile.ZipFile(archive) as z:
+        assert hashlib.sha256(z.read("model_selection.json")).hexdigest() == spec["manifest_sha256"]
+        z.extractall(root)
+    manifest = json.loads((root / "model_selection.json").read_text())
+    assert verify(root, manifest)
+    assert not manifest["locked_test_authorized"]
+    return root
+
+
+def test_past_only(extracted):
     c = build("wind", None)
     for t in ["2023-01-02T01Z", "2023-01-01T12", "2023-01-01T11Z"]:
         with pytest.raises(ValueError):
-            Candidate("history").predict(
+            Candidate("history", extracted / "phase51_v3", extracted / "phase3_v1").predict(
                 c.scenario,
                 c.weather[0],
                 hours=12,
@@ -100,9 +119,9 @@ def test_different_cuts_preserve_past():
 
 
 @pytest.mark.parametrize("mode", ["adaptive", "joint", "direct_cal", "fusion", "single", "history"])
-def test_prefix_probability_and_mask(mode):
+def test_prefix_probability_and_mask(mode, extracted):
     c = build("wind", None)
-    model = Candidate(mode)
+    model = Candidate(mode, extracted / "phase51_v3", extracted / "phase3_v1")
     kw = (
         dict(previous=c.scenario.initial_fire_mask, previous_at="2023-07-01T00Z", as_of="2023-07-01T12Z")
         if mode == "history"
@@ -158,3 +177,73 @@ def test_local_offset_cutoff():
     d.loc[0, "date"] = pd.Timestamp("2020-01-01")
     with pytest.raises(ValueError):
         offset(d)
+
+
+def test_offline_defaults_and_corruption(extracted, tmp_path):
+    from fireline.selection.offline import load_model, verify
+
+    assert load_model(root=extracted).spatial == "guided_net"
+    assert load_model("phase5_v2", extracted).name == "expanded_fusion"
+    assert load_model("phase51_v3", extracted, "adaptive").mode == "adaptive"
+    with pytest.raises(ValueError):
+        load_model("phase51_v3", extracted)
+    (tmp_path / "head").write_text("changed")
+    with pytest.raises(ValueError):
+        verify(tmp_path, {"files": {"head": "0" * 64}})
+
+
+def test_checkpoint_outputs():
+    from scripts.p51_release import EX, read, OUT
+    import jsonschema
+
+    for key in ("react", "adaptive", "contain"):
+        doc = read(EX / (key + ".json"))
+        typ = "contain" if key == "contain" else "react"
+        jsonschema.validate(doc, read(f"tests/contracts/{typ}_v1.json"))
+    assert read(EX / "recorded_start.json")["ignition_probability"] is None
+    assert read(EX / "capabilities.json")["ignition_probability"] is None
+    assert set(pd.read_csv(OUT / "initial.csv").event_id.str[-8:-4]) == {"2023"}
+    d = pd.read_csv(OUT / "dispatch.csv").query(
+        "source=='held' and h==24 and arm in ['none','rolling','guarded']"
+    )
+    assert len(d) == 93 and d.contained.sum() == 0 and d.pending.min() > 0
+    assert (d.observed_min == 1440).all()
+    g = pd.read_csv(OUT / "gfs.csv")
+    assert (pd.to_datetime(g.available, utc=True) <= pd.to_datetime(g.issue, utc=True)).all()
+
+
+def test_wire_treatment_of_hourly_forecast(extracted):
+    from fireline.selection.offline import react_v1, load_model
+    from scripts.p51_release import EX, read
+    from fireline.predictive.forecast import Prediction
+    import jsonschema
+
+    d = read(EX / "react.json")
+
+    def values(k):
+        return np.array([h[k] for h in d["horizons"]])
+
+    p = Prediction(
+        (12, 24, 36, 48),
+        values("growth_probability"),
+        values("new_burn_probability"),
+        values("new_burn_mask"),
+        values("cumulative_mask"),
+        values("uncertainty_entropy_bits"),
+        d["model_id"],
+        "supplied_hourly_forecast",
+    )
+    out = react_v1(d, p, load_model(root=extracted), 30.0)
+    assert out["weather_mode"] == "hourly_series"
+    jsonschema.validate(out, read("tests/contracts/react_v1.json"))
+
+
+def test_deployment_strategy_parity():
+    from fireline.selection.offline import dispatch
+
+    c = build("wind", None)
+    for label in ["both", "rolling", "sequence", "linked", "top64"]:
+        a, b = dispatch(c, label), start(c, label)
+        a.step(c.weather[0])
+        b.step(c.weather[0])
+        assert a.jobs == b.jobs and a.cfg == b.cfg
