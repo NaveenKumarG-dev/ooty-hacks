@@ -7,7 +7,7 @@ import numpy as np
 from fireline.data.adapters.base import CanonicalSample
 from fireline.data.schema import CanonicalSampleMetadata
 from fireline.data.preprocess import load_canonical_sample_npz
-from fireline.predictive.forecast import Predictor
+from fireline.refinement.spatial import predictor as select_model
 
 
 def load_input(path: Path) -> CanonicalSample:
@@ -48,13 +48,14 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--issue", required=True)
     parser.add_argument("--hours", type=int, default=48)
-    parser.add_argument("--models", type=Path, default=Path("artifacts/models/phase3_v1"))
+    parser.add_argument("--models", type=Path)
+    parser.add_argument("--version", choices=["phase3_v1", "phase5_v2"], default="phase3_v1")
     args = parser.parse_args()
     sample = load_input(args.sample)
     import torch
 
     torch.set_num_threads(2)
-    predictor = Predictor(args.models)
+    predictor = select_model(args.version, args.models)
     pred = predictor.predict_canonical(sample, args.issue, args.hours)
     with args.output.open("xb") as f:
         np.savez_compressed(
