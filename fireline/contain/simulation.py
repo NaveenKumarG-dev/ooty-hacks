@@ -16,6 +16,7 @@ from .units import Agent, Task, Cell, State, LINE, WATER, RET, SUPPORT, inside
 
 @dataclass(frozen=True)
 class Settings:
+    withdrawal_ticks: int = 24
     horizon: int = 72
     interval: int = 6
     preview: int = 18
@@ -28,7 +29,7 @@ class Settings:
     def __post_init__(self):
         if (
             min(self.horizon, self.interval, self.preview, self.top, self.confirm) <= 0
-            or min(self.margin, self.budget, self.timeout) < 0
+            or min(self.margin, self.budget, self.timeout, self.withdrawal_ticks) < 0
         ):
             raise ValueError("Invalid planner settings")
 
@@ -89,6 +90,7 @@ class Simulation:
             k: self.depot[k] + sum(a.stock for a in self.units.values() if a.spec.action == k)
             for k in self.depot
         }
+        self.escape_left = {k: cfg.withdrawal_ticks for k in self.units}
         self.left = cfg.budget
         self.initial_cells = int(env.burned_or_burning_mask.sum())
         self.jobs: list[Task] = []
@@ -140,7 +142,7 @@ class Simulation:
             limit = min(
                 self.cfg.horizon - int(action not in SUPPORT),
                 self.now + self.cfg.preview + 6,
-                self.eta[p] - self.cfg.margin - 1,
+                self.eta[p] - self.cfg.margin - 1 - cooldown,
             )
             if finish > limit:
                 continue
@@ -175,7 +177,7 @@ class Simulation:
         t = o.task
         a = self.units[t.agent_id]
         if (
-            self.left < o.cost
+            (self.escape_left[t.agent_id] if t.purpose == "withdrawal" else self.left) < o.cost
             or a.task
             or any(b.task and b.task.target == t.target for b in self.units.values())
         ):
@@ -189,7 +191,10 @@ class Simulation:
         t.id = f"job-{self.serial:05d}"
         a.assign(t, o.path)
         self.jobs.append(t)
-        self.left -= o.cost
+        if t.purpose == "withdrawal":
+            self.escape_left[a.id] -= o.cost
+        else:
+            self.left -= o.cost
         return True
 
     def request(self, agent_id: str, action: str, target: Cell, weather: WeatherState) -> Task:
@@ -216,12 +221,42 @@ class Simulation:
         if self.fixed is None:
             self.fixed = self.score.copy()
 
+    def withdraw(self):
+        """Forecast-triggered relocation with a separate finite emergency allowance."""
+        for a in self.units.values():
+            if (
+                a.state not in (State.EMPTY, State.IDLE)
+                or self.eta[a.pos] > self.now + 8
+                or self.escape_left[a.id] < 2
+            ):
+                continue
+            old = a.state
+            a.state = State.IDLE
+            r, c = a.pos
+            points = {
+                (y, x): 1.0
+                for y in range(max(0, r - 8), min(64, r + 9))
+                for x in range(max(0, c - 8), min(64, c + 9))
+                if np.isinf(self.eta[y, x]) and self.env.state[y, x] != 1
+            }
+            opts = self.assignable(a, points, "reposition")
+            if opts:
+                best = min(opts, key=lambda o: (o.cost, self.score[o.task.target], o.task.target))
+                best.task.purpose = "withdrawal"
+                if self.dispatch(best):
+                    continue
+            a.state = old
+
     def plan(self, wx: WeatherState):
         wind = float(np.mean(wx.wind_dir_from_deg)), float(np.mean(wx.wind_speed_ms))
         if self.now % self.cfg.interval and wind == self.last_wind:
+            self.withdraw()
             return
         self.last_wind = wind
         self.refresh(wx)
+        self.withdraw()
+        if not self.left:
+            return
         ranking = self.fixed if self.policy == "static" else self.score
         order = np.argsort(-np.where(self.score > 0, ranking, 0).ravel(), kind="stable")[: self.cfg.top]
         points = {divmod(int(i), 64): ranking.flat[i] for i in order if ranking.flat[i] > 0}
@@ -287,7 +322,7 @@ class Simulation:
                     return False
                 path, ticks = alternate
                 extra = max(0, self.now - t.assigned + ticks - t.travel)
-                if extra > self.left:
+                if extra > self.left or (extra and t.purpose == "withdrawal"):
                     self.abort(a)
                     return False
                 self.left -= extra
@@ -338,7 +373,7 @@ class Simulation:
         if self.now >= self.cfg.horizon:
             raise StopIteration
         start = perf_counter()
-        if self.units and self.left and self.contained is None:
+        if self.units and self.contained is None:
             self.plan(weather)
         done = [a for a in self.units.values() if self.advance(a)]
         self.planner_s += perf_counter() - start
@@ -420,6 +455,7 @@ class Simulation:
             unreachable=self.failures,
             fallbacks=self.fallbacks,
             reroutes=self.reroutes,
+            withdrawal_used=sum(self.cfg.withdrawal_ticks - x for x in self.escape_left.values()),
             budget_used=self.cfg.budget - self.left,
             planner_s=self.planner_s,
             total_s=self.start_s,

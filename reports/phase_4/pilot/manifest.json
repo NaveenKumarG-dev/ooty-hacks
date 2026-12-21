@@ -1,0 +1,3238 @@
+{
+  "seed": 2026,
+  "workers": 3,
+  "settings": {
+    "horizon": 72,
+    "interval": 6,
+    "preview": 18,
+    "margin": 1,
+    "top": 18,
+    "budget": 220,
+    "timeout": 0.3,
+    "confirm": 3
+  },
+  "specs": {
+    "hand_crew": {
+      "action": "control_line",
+      "speed": 2,
+      "capacity": 6,
+      "dose": 1,
+      "work": 3,
+      "cooldown": 1,
+      "slope_limit": 42,
+      "strength": 1,
+      "aerial": false,
+      "refill": 2,
+      "roads_only": false
+    },
+    "dozer": {
+      "action": "control_line",
+      "speed": 3,
+      "capacity": 10,
+      "dose": 1,
+      "work": 2,
+      "cooldown": 1,
+      "slope_limit": 25,
+      "strength": 1,
+      "aerial": false,
+      "refill": 2,
+      "roads_only": false
+    },
+    "engine": {
+      "action": "water",
+      "speed": 4,
+      "capacity": 3000,
+      "dose": 1000,
+      "work": 1,
+      "cooldown": 1,
+      "slope_limit": 20,
+      "strength": 65,
+      "aerial": false,
+      "refill": 2,
+      "roads_only": false
+    },
+    "helicopter": {
+      "action": "water",
+      "speed": 12,
+      "capacity": 1600,
+      "dose": 800,
+      "work": 1,
+      "cooldown": 2,
+      "slope_limit": 90,
+      "strength": 52,
+      "aerial": true,
+      "refill": 2,
+      "roads_only": false
+    },
+    "air_tanker": {
+      "action": "retardant",
+      "speed": 20,
+      "capacity": 4000,
+      "dose": 2000,
+      "work": 1,
+      "cooldown": 3,
+      "slope_limit": 90,
+      "strength": 0.91,
+      "aerial": true,
+      "refill": 2,
+      "roads_only": false
+    }
+  },
+  "scenarios": [
+    {
+      "case": "slow",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          1.0,
+          270.0
+        ],
+        [
+          1.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.6015039005880192
+    },
+    {
+      "case": "wind",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          21.0,
+          270.0
+        ],
+        [
+          21.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.27574926566219904
+    },
+    {
+      "case": "veer",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          18.0,
+          270.0
+        ],
+        [
+          18.0,
+          0.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.3207655452648692
+    },
+    {
+      "case": "clusters",
+      "source": "synthetic",
+      "initial": 2,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.46215138325573235
+    },
+    {
+      "case": "limited",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {},
+      "prevent": true,
+      "growth": 0.4545246782228635
+    },
+    {
+      "case": "exhaustion",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {},
+      "prevent": true,
+      "growth": 0.4545246782228635
+    },
+    {
+      "case": "inaccessible",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.4613391072690179
+    },
+    {
+      "case": "breach",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          22.0,
+          270.0
+        ],
+        [
+          22.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.26188422745873474
+    },
+    {
+      "case": "assets",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.4545246782228635
+    },
+    {
+      "case": "boundary",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          20.0,
+          270.0
+        ],
+        [
+          20.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.3001517872384762
+    },
+    {
+      "case": "outage",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "out_of_service",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.4545246782228635
+    },
+    {
+      "case": "infeasible",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          10.0,
+          270.0
+        ],
+        [
+          10.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.4545246782228635
+    },
+    {
+      "case": "pocket",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          4.0,
+          270.0
+        ],
+        [
+          4.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": false,
+      "growth": 0.4426443817534799
+    },
+    {
+      "case": "corridor",
+      "source": "synthetic",
+      "initial": 1,
+      "weather": [
+        [
+          12.0,
+          270.0
+        ],
+        [
+          12.0,
+          270.0
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            32
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            32
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": true,
+      "growth": 0.32743837285968974
+    },
+    {
+      "case": "AZ3326110999720190625",
+      "source": "train_2019",
+      "initial": 90,
+      "weather": [
+        [
+          1.2052106857299805,
+          159.47451782226562
+        ],
+        [
+          1.2052106857299805,
+          159.47451782226562
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            27
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            27
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            27
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            27
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            38,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            38,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            38,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            38,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            34
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            34
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": false,
+      "growth": 0.6427381315644616
+    },
+    {
+      "case": "AZ3525811164320190721",
+      "source": "train_2019",
+      "initial": 90,
+      "weather": [
+        [
+          3.335736036300659,
+          245.0428466796875
+        ],
+        [
+          3.335736036300659,
+          245.0428466796875
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            36,
+            30
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            30
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            31
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            31
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": false,
+      "growth": 0.8017531304856153
+    },
+    {
+      "case": "CA4186612267020190905",
+      "source": "train_2019",
+      "initial": 90,
+      "weather": [
+        [
+          0.9717435836791992,
+          170.58001708984375
+        ],
+        [
+          0.9717435836791992,
+          170.58001708984375
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            27
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            27
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            36,
+            26
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            26
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            40,
+            32
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            40,
+            32
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            34
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            34
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            34
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            34
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": false,
+      "growth": 0.8191975381875237
+    },
+    {
+      "case": "NM3361010740620190713",
+      "source": "train_2019",
+      "initial": 90,
+      "weather": [
+        [
+          3.886155605316162,
+          97.18409729003906
+        ],
+        [
+          3.886155605316162,
+          97.18409729003906
+        ]
+      ],
+      "fleet": [
+        {
+          "id": "hand_crew-1",
+          "kind": "hand_crew",
+          "base": [
+            36,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 2,
+            "capacity": 6,
+            "dose": 1,
+            "work": 3,
+            "cooldown": 1,
+            "slope_limit": 42,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            28
+          ],
+          "stock": 6,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "dozer-1",
+          "kind": "dozer",
+          "base": [
+            35,
+            28
+          ],
+          "spec": {
+            "action": "control_line",
+            "speed": 3,
+            "capacity": 10,
+            "dose": 1,
+            "work": 2,
+            "cooldown": 1,
+            "slope_limit": 25,
+            "strength": 1,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            35,
+            28
+          ],
+          "stock": 10,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "engine-1",
+          "kind": "engine",
+          "base": [
+            41,
+            28
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 4,
+            "capacity": 3000,
+            "dose": 1000,
+            "work": 1,
+            "cooldown": 1,
+            "slope_limit": 20,
+            "strength": 65,
+            "aerial": false,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            41,
+            28
+          ],
+          "stock": 3000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "helicopter-1",
+          "kind": "helicopter",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "water",
+            "speed": 12,
+            "capacity": 1600,
+            "dose": 800,
+            "work": 1,
+            "cooldown": 2,
+            "slope_limit": 90,
+            "strength": 52,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 1600,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        },
+        {
+          "id": "air_tanker-1",
+          "kind": "air_tanker",
+          "base": [
+            36,
+            29
+          ],
+          "spec": {
+            "action": "retardant",
+            "speed": 20,
+            "capacity": 4000,
+            "dose": 2000,
+            "work": 1,
+            "cooldown": 3,
+            "slope_limit": 90,
+            "strength": 0.91,
+            "aerial": true,
+            "refill": 2,
+            "roads_only": false
+          },
+          "state": "idle",
+          "pos": [
+            36,
+            29
+          ],
+          "stock": 4000,
+          "route": [],
+          "task": null,
+          "wait": 0,
+          "distance_m": 0,
+          "consumed": 0,
+          "supplied": 0,
+          "busy": 0,
+          "credit": 0.0
+        }
+      ],
+      "depot": {
+        "control_line": 12,
+        "water": 8000,
+        "retardant": 4000
+      },
+      "prevent": false,
+      "growth": 0.7475017067488328
+    }
+  ],
+  "elapsed_s": 72.19912919998751
+}

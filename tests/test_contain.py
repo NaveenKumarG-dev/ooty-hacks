@@ -161,3 +161,30 @@ def test_replan_and_budget():
     assert not sim.events
     with pytest.raises(ValueError):
         episode(cfg=Settings(budget=1)).request("A", LINE, (32, 33), wx)
+
+
+def test_exhausted_withdrawal():
+    sim = episode("engine", (32, 33), cfg=Settings(budget=0))
+    a = sim.units["A"]
+    a.stock = 0
+    a.consumed = a.spec.capacity
+    a.state = State.EMPTY
+    sim.eta[32, 33] = 7
+    sim.withdraw()
+    assert a.task.purpose == "withdrawal" and sim.escape_left["A"] < 24 and sim.left == 0
+    assert a.route
+    sim.step(wx)
+    assert a.distance_m > 0
+
+
+def test_strategies_and_boundary():
+    from fireline.contain.scenarios import build, compare, POLICIES, historical
+
+    with pytest.raises(ValueError):
+        historical("unknown")
+    case = build("boundary", None, Settings(horizon=10))
+    rows = compare(case, "aniso")
+    assert len(rows) == len(POLICIES)
+    assert rows[0]["tasks"] == 0
+    assert all(row["steps"] == 10 and not row["contained"] for row in rows)
+    assert all(row["budget_used"] <= 220 for row in rows)
