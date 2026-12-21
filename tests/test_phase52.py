@@ -74,3 +74,85 @@ def test_time_and_input_lock():
         context(t - pd.Timedelta(hours=1), 5, v, v, d)
     with pytest.raises(ValueError):
         deficit(-999, 10)
+
+
+from pathlib import Path
+from scripts.p52_data import OUT
+from fireline.research.portfolio import allocate, choose, COSTS
+from fireline.contain.scenarios import build
+
+
+def test_geographic_panel():
+    from scripts.p52_control import panel
+    from scripts.p52_data import separation
+
+    d = panel()
+    assert d.tile.tolist() == pd.read_csv(OUT / "panel.csv").tile.tolist()[:55]
+    b = d[d.panel == "reserve"]
+    assert b.event_id.nunique() == 24
+    assert b.merge(separation(), on="tile").nearest_m.min() >= 10000
+    assert len(pd.read_csv(OUT / "geography.csv").query("nearest_m>=10000").event_id.unique()) == 146
+
+
+def test_context_missing_data_fallback():
+    d = pd.read_csv(OUT / "progression.csv")
+    assert len(d) == 9 * 634 and d.event_id.str[-8:-4].eq("2023").all()
+    p = d.query("tile in ['CA4194112400320230815_0','NJ3963507444620230531_0']")
+    for rule in ["rank", "fixed", "open"]:
+        left = p[p.model == "native_" + rule].drop(columns="model").reset_index(drop=True)
+        right = p[p.model == "context_" + rule].drop(columns="model").reset_index(drop=True)
+        assert len(left) > 0
+        pd.testing.assert_frame_equal(left, right)
+
+
+def test_forecast_pairing():
+    from scripts.p52_score import paired
+
+    d = pd.DataFrame(
+        dict(
+            model=["test", "v1", "test", "v1"],
+            event_id=["a"] * 4,
+            tile=["a_0"] * 4,
+            h=[12, 12, 24, 24],
+            direction=[22.0, 20.0, 11.0, np.nan],
+        )
+    )
+    row = paired(d, ["direction"], ["v1"]).iloc[0]
+    assert row.delta == 2 and row.n == 1
+
+
+def test_portfolio_rejects_unsafe_gains():
+    base = dict.fromkeys(COSTS, 10.0)
+    base.update(contained=0, contain_min=None)
+    win = dict(base, burned_km2=8.0)
+    for field in COSTS:
+        loss = dict(win, **{field: 11.0})
+        assert choose({"both": {12: base, 24: base}, "wide": {12: win, 24: loss}}) == "both"
+    assert choose({"both": {12: base, 24: base}, "wide": {12: win, 24: win}}) == "wide"
+
+
+def test_portfolio_no_advance():
+    case = build("corridor", None)
+    sim = allocate(case)
+    before = sim.env.state.copy()
+    sim.preview(case.weather[0])
+    assert sim.now == 0 and not sim.events and not sim.jobs
+    np.testing.assert_array_equal(before, sim.env.state)
+    assert len(sim.choices) == 1
+    sim.step(case.weather[0])
+    assert sim.now == 1 and len(sim.choices) == 1
+
+
+def test_portfolio_original_endpoints_and_reserves():
+    a = pd.read_csv(OUT / "control.csv").query("panel!='fixture'")
+    for k in COSTS:
+        b = a.pivot(index=["tile", "h"], columns="model", values=k)
+        assert len(b) == 110
+        assert (b.portfolio <= b.both + 1e-7).all()
+    assert a.contained.sum() == 0 and a.contain_min.isna().all()
+    assert (a.observed_min == a.h * 60).all()
+
+
+def test_shift_replanning():
+    d = pd.read_csv(OUT / "stress.csv").query("model=='portfolio' and h==12")
+    assert len(d) == 24 and d.choice.str.contains("36-").all()

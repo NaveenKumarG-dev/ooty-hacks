@@ -98,7 +98,12 @@ def additional(row):
         ix = [m["lr_weather_channels"].index(k) for k in ["temperature_c", "dewpoint_c"]]
         a = src["lr_weather_data"][j - 6 : j + 1, ix].astype(float)
         v = src["lr_weather_valid_mask"][j - 6 : j + 1, ix]
-        hourly = np.nanmean(np.where(v, a, np.nan), axis=(2, 3))
+        count = v.sum((2, 3))
+        if not count[[0, -1]].all():
+            if row.year != 2023:
+                raise ValueError("Incomplete training context")
+            return np.full((6, 64, 64), np.nan, np.float32)
+        hourly = np.where(v, a, 0).sum((2, 3)) / np.maximum(count, 1)
     return context(
         t,
         lon,
