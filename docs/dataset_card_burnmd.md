@@ -55,6 +55,6 @@ BurnMD stores NIFC-style wildland-fire operational GIS layers (vector polygons, 
 
 ## Cross-Dataset Overlap with PyroStack
 
-Automated matching across the 2019 temporal overlap detected **37 PyroStack-2019 ↔ BurnMD-2019 overlap matches** (35 exact state+year+name matches + 2 spatial bounding-box matches, including California's *Saddle Ridge* ↔ `CA3432611848120191010`).
+Automated matching across the 2019 temporal overlap detected **37 PyroStack-2019 ↔ BurnMD-2019 overlap matches** (**34** exact state+year+name matches + **3** spatial bounding-box matches: AZ *Castle* ↔ *MOQUITCH RX 2019*, CA *Red_Bank* ↔ *RANCH*, and CA *Saddle_Ridge* ↔ *SADDLERIDGE* `CA3432611848120191010`).
 
 In FIRELINE's primary chronological split (`train=2019`, `val=2023`, `test=2024`), **all 37 overlapping incidents reside strictly inside `train`** (zero overlap with `val` or `test`).

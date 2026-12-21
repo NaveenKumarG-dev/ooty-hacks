@@ -41,7 +41,7 @@ All **1,184 PyroStack incidents** (`30,672` GeoTIFFs, `11.44 GB`) and **616 Burn
    - **Does NOT contain** continuous agent trajectories, fleet counts, capacities, or cooldown histories.
    - **Defects:** `125` missing `.prj` files, `270` invalid geometries, `16` Polygons inside `points` shapefiles.
 4. **Cross-Dataset Overlap:**
-   - **37** PyroStack-2019 ↔ BurnMD-2019 overlap matches detected (35 exact state+year+name + 2 spatial bbox, including *Saddle Ridge*).
+   - **37** PyroStack-2019 ↔ BurnMD-2019 overlap matches detected (**34** exact state+year+name + **3** spatial bbox: AZ *Castle* ↔ *MOQUITCH RX 2019*, CA *Red_Bank* ↔ *RANCH*, CA *Saddle_Ridge* ↔ *SADDLERIDGE* `CA3432611848120191010`).
 5. **Representative Preprocessing Validation (`artifacts/processed/historical/`):**
    - **24 / 24** incidents (`8` each from `2019`, `2023`, `2024`; `21` CONUS, `3` AK) preprocessed in **38 s** after vectorizing multi-band GDAL reprojection.
    - Total compressed size: **`499.87 MB`** (~`20.8 MB/incident`).
