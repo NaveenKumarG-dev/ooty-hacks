@@ -64,3 +64,100 @@ def test_invalid_predictions():
     for x in (None, object()):
         p, u, g, s = signals(x, np.full((64, 64), np.nan), 0)
         assert not (p.any() or u.any() or g or s.any())
+
+
+from test_react_physics import _make_uniform_scenario, _make_uniform_weather
+from fireline.react.environment import WildfireSimEnv
+from fireline.react.models import AnisotropicCAModel
+from fireline.contain.simulation import Simulation, Settings, settled
+from fireline.contain.units import WATER, RET
+from dataclasses import replace
+from fireline.contain.units import SPECS
+
+wx = _make_uniform_weather()
+
+
+def episode(kind="dozer", pos=(32, 33), rate=0.025, **kw):
+    sc = _make_uniform_scenario()
+    env = WildfireSimEnv(sc, AnisotropicCAModel(rate), seed=2026)
+    agents = [Agent("A", kind, pos)] if kind else []
+    return Simulation(env, terrain(), agents, {LINE: 2, WATER: 1000, RET: 2000}, **kw)
+
+
+@pytest.mark.parametrize("kind,action", [("dozer", LINE), ("engine", WATER), ("air_tanker", RET)])
+def test_causal_checkpoint(kind, action):
+    sim = episode(kind)
+    base = episode(None)
+    t = sim.request("A", action, (32, 33), wx)
+    for i in range(t.duration):
+        assert not sim.events
+        sim.step(wx)
+        base.step(wx)
+        np.testing.assert_array_equal(sim.env.arrival_time_min, base.env.arrival_time_min)
+    assert sim.events[0]["step_index"] == t.duration
+    assert sim.units["A"].state == State.COOL
+    with pytest.raises(ValueError):
+        sim.request("A", action, (32, 34), wx)
+    saved = sim.checkpoint()
+    sim.unavailable("A")
+    for _ in range(12):
+        sim.step(wx)
+        base.step(wx)
+    assert sim.env.arrival_time_min[32, 33] > base.env.arrival_time_min[32, 33]
+    end = sim.env.arrival_time_min.copy()
+    sim.restore(saved)
+    sim.unavailable("A")
+    for _ in range(12):
+        sim.step(wx)
+    np.testing.assert_array_equal(end, sim.env.arrival_time_min)
+    assert sim.playback(0)["step"] == 0
+    assert sim.units["A"].consumed == SPECS[kind].dose
+    if action == WATER:
+        assert 0 < sim.env.interventions.water_moisture_bonus_pct[32, 33] < 65
+    if action == RET:
+        assert 0.09 < sim.env.interventions.retardant_damping[32, 33] < 1
+
+
+def test_resupply_conservation_and_conflict():
+    sim = episode("engine", (20, 20))
+    a = sim.units["A"]
+    a.stock = 0
+    a.consumed = a.spec.capacity
+    sim.request("A", "refill", a.base, wx)
+    assert sim.depot[WATER] == 0
+    sim.step(wx)
+    assert a.stock == 0 and a.state == State.REFILL
+    sim.step(wx)
+    assert a.stock == 1000 and a.state == State.IDLE
+    with pytest.raises(ValueError):
+        sim.request("A", LINE, (20, 21), wx)
+    sim.request("A", WATER, (20, 21), wx)
+    sim.step(wx)
+    assert len(sim.events) == 0 and a.pos == (20, 21)
+    sim.step(wx)
+    assert a.stock == 0
+    for _ in range(3):
+        sim.step(wx)
+    assert a.state == State.EMPTY
+
+
+def test_boundary_and_inflight():
+    sim = episode(None)
+    sim.env.state[32, 32] = 2
+    sim.env.cell_progress[1, 32, 32] = 0.1
+    assert not settled(sim.env)
+    sim.env.cell_progress.fill(0)
+    assert settled(sim.env)
+    sim.env.boundary_contact_steps = 1
+    assert not settled(sim.env)
+
+
+def test_replan_and_budget():
+    sim = episode("hand_crew", (22, 22), cfg=Settings(budget=20))
+    sim.request("A", LINE, (22, 26), wx)
+    sim.map.blocked[22, 23] = True
+    sim.step(wx)
+    assert sim.reroutes == 1 and sim.units["A"].pos != (22, 23)
+    assert not sim.events
+    with pytest.raises(ValueError):
+        episode(cfg=Settings(budget=1)).request("A", LINE, (32, 33), wx)
