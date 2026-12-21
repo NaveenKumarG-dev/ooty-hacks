@@ -34,6 +34,8 @@ def context(issue, longitude, detections, line, history):
     t = t.tz_convert("UTC")
     if any(a.shape != (64, 64) or a.dtype != bool for a in (detections, line)):
         raise ValueError("Expected two issue-time boolean layers")
+    if list(history.columns) != ["temperature_c", "dewpoint_c"]:
+        raise ValueError("Expected temperature then dewpoint in Celsius")
     if not history.index.equals(pd.date_range(end=t, periods=7, freq="h")):
         raise ValueError("Expected seven hourly UTC rows ending at issue")
     v = deficit(*history.iloc[-1])

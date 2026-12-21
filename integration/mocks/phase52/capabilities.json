@@ -1,0 +1,16 @@
+{
+  "prevent": "within_grid_rank_v1",
+  "ignition_probability": null,
+  "react": "phase3_v1",
+  "optional_react": "native_rank",
+  "uncertainty": "Conditional pixel entropy in bits",
+  "simulation": "Synthetic assets, 12 h, persistent weather, constrained research mode",
+  "selections": [
+    [
+      0,
+      "timed"
+    ]
+  ],
+  "area_difference_km2": 0.18,
+  "limitations": "Simulated intervention only. ODF record incidence is a separate local study."
+}

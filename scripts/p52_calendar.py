@@ -83,7 +83,8 @@ if __name__ == "__main__":
                 season=ablate,
                 zero_shot=no_site,
                 held=held,
-                calendar_sha256=hashlib.sha256(SRC.read_bytes()).hexdigest(),
+                source_sha256=hashlib.sha256(SRC.read_bytes()).hexdigest(),
+                calendar_sha256=hashlib.sha256((ROOT / "calendar.json").read_bytes()).hexdigest(),
             ),
             indent=2,
         )

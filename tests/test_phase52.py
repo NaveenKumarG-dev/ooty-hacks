@@ -67,7 +67,10 @@ def test_time_and_input_lock():
         path_for("../20230101_0", 2023)
     t = pd.Timestamp("2019-01-01T14:00Z")
     d = pd.DataFrame([[20.0, 10.0]] * 7, index=pd.date_range(end=t, periods=7, freq="h"))
+    d.columns = ["temperature_c", "dewpoint_c"]
     v = np.zeros((64, 64), bool)
+    with pytest.raises(ValueError):
+        context(t, 5, v, v, d.iloc[:, ::-1])
     assert deficit(20.0, 10.0) == pytest.approx(1.110, abs=0.002)
     assert context(t, 5, v, v, d).shape == (6, 64, 64)
     with pytest.raises(ValueError):
@@ -235,3 +238,90 @@ def test_budget_confirmation_geography_and_endpoints():
     s = a.query("model=='constrained' and h==12")
     assert s.contained.sum() == 1 and s.contain_min.dropna().item() == 330
     assert (s.observed_min == 720).sum() == 78
+
+
+from scripts.p52_release import SPEC, BASE, ARCHIVE, EX, read, digest, verify
+
+
+@pytest.fixture()
+def bundle(tmp_path):
+    import zipfile
+
+    meta = read(OUT / "release.json")
+    assert digest(ARCHIVE.read_bytes()) == meta["sha256"]
+    with zipfile.ZipFile(ARCHIVE) as archive:
+        assert digest(archive.read(SPEC)) == meta["manifest_sha256"]
+        names = set(read(OUT / SPEC)["files"]) | {SPEC}
+        assert len(archive.namelist()) == len(names) and set(archive.namelist()) == names
+        archive.extractall(tmp_path)
+    assert verify(tmp_path, read(tmp_path / SPEC))
+    return tmp_path
+
+
+def test_verified_bundle_and_defaults(bundle):
+    spec = read(bundle / SPEC)
+    old = read(BASE / SPEC)
+    assert spec == read(OUT / SPEC)
+    assert spec["locked_test_authorized"] is False
+    assert old["files"].items() <= spec["files"].items()
+    for k in ["defaults", "split_sha256", "physics", "input"]:
+        assert old[k] == spec[k]
+    for name, sha in read(OUT / "training.json")["freeze"].items():
+        assert spec["files"]["phase52_v4/" + name] == sha
+    (bundle / "phase52_v4/native.pt").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="integrity"):
+        verify(bundle, spec)
+
+
+@pytest.mark.parametrize("name", ["react", "native_rank", "contain"])
+def test_examples_match_contract(name):
+    import jsonschema
+
+    contract = "contain" if name == "contain" else "react"
+    obj = read(EX / (name + ".json"))
+    jsonschema.validate(obj, read("tests/contracts/" + contract + "_v1.json"))
+    if contract == "react":
+        assert obj["model_version"] == ("phase3_v1" if name == "react" else "phase52_v4")
+        active = np.zeros((64, 64), bool)
+        for h in obj["horizons"]:
+            assert h["growth_gate_open"] == (h["growth_probability"] >= h["growth_gate_threshold"])
+            if h["growth_gate_open"]:
+                active |= np.array(h["new_burn_probability"]) >= h["spatial_probability_threshold"]
+            np.testing.assert_array_equal(active, h["new_burn_mask"])
+
+
+def test_calendar_archive_and_dates(bundle):
+    from fireline.research.calendar import record
+
+    w = pd.DataFrame(
+        dict(T2M_MAX=24.0, RH2M=53.0, WS10M=3.0, PRECTOTCORR=0.0),
+        index=pd.date_range(end="2021-07-01", periods=30),
+    )
+    a = record("roseburg", "2021-07-03", w, bundle)
+    assert a["ignition_probability"] is None and 0 < a["recorded_start_probability"] < 1
+    for site, day in [("foreign", "2021-07-03"), ("roseburg", "2021-07-02")]:
+        with pytest.raises(ValueError):
+            record(site, day, w, bundle)
+    with pytest.raises(ValueError):
+        record("roseburg", "2021-07-03", w.assign(WS10M=-999), bundle)
+
+
+def test_offline_context_fallback_and_prefix(bundle):
+    from fireline.research.offline import forecast
+    from fireline.selection.offline import load_model
+
+    case = build("assets", load_model(root=bundle))
+    sc = case.scenario
+    template = read(EX / "react.json")
+    template["initial_fire_mask"] = sc.initial_fire_mask.tolist()
+    x = (template, sc, case.weather[0], np.zeros((64, 64), np.float32))
+    a = forecast(*x, root=bundle, name="context")
+    assert a["model_id"] == "native_rank" and "Missing" in a["notes"][-1]
+    template["horizons"] = template["horizons"][:1]
+    b = forecast(*x, root=bundle)
+    np.testing.assert_allclose(
+        a["horizons"][0]["new_burn_probability"], b["horizons"][0]["new_burn_probability"], atol=1e-6
+    )
+    template["initial_fire_mask"] = np.zeros((64, 64), bool).tolist()
+    with pytest.raises(ValueError, match="footprint"):
+        forecast(*x, root=bundle)

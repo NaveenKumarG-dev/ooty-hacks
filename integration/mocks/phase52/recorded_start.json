@@ -1,0 +1,19 @@
+{
+  "model_version": "phase52_v4",
+  "model_id": "odf_site_season",
+  "data_origin": "model_generated",
+  "target": "odf_recorded_estimated_start",
+  "center_lat_lon": [
+    43.22,
+    -123.35
+  ],
+  "radius_km": 40,
+  "site": "roseburg",
+  "day": "2023-07-15",
+  "last_weather": "2023-07-13",
+  "recorded_start_probability": 0.37385391618623853,
+  "ignition_probability": null,
+  "applicability": "known_study_circle",
+  "outside_training_range": [],
+  "uncertainty": "Reporting effort and exact location error unknown. Local history required."
+}
