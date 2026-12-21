@@ -14,17 +14,18 @@ RECIPES = ("both", "wide", "timed", "line")
 COSTS = ("travel_km", "water_l", "retardant_l", "line_m", "violations", "asset_km2", "escape", "burned_km2")
 
 
-def dominates_or_equal(a, b):
+def dominates_or_equal(a, b, reserve=False):
+    constraints = COSTS + (("withdrawal_used", "budget_used") if reserve else ())
     return (
-        all(a[k] <= b[k] + 1e-9 for k in COSTS)
+        all(a[k] <= b[k] + 1e-9 for k in constraints)
         and a["contained"] >= b["contained"]
         and (not b["contained"] or a["contain_min"] <= b["contain_min"])
     )
 
 
-def choose(rows):
+def choose(rows, reserve=False):
     ref = rows["both"]
-    safe = [k for k, p in rows.items() if all(dominates_or_equal(p[h], ref[h]) for h in (12, 24))]
+    safe = [k for k, p in rows.items() if all(dominates_or_equal(p[h], ref[h], reserve) for h in (12, 24))]
     # Strict dominance screen, then minimize active-window area first. Stable ties use insertion order.
     return min(
         safe,
@@ -47,6 +48,7 @@ class Allocation(Simulation):
     recipe = "both"
     caps = None
     selecting = False
+    reserve = False
     previous = None
     choices = ()
     forecast = None
@@ -110,6 +112,7 @@ class Allocation(Simulation):
 
     def preview(self, wx):
         rows = {}
+        limits = None
         for mode in RECIPES:
             trial = deepcopy(self)
             trial.selecting = trial.record = False
@@ -122,7 +125,7 @@ class Allocation(Simulation):
             for _ in range(72):
                 passive(trial, wx)
             rows[mode] = {12: m, 24: trial.metrics()}
-        name = choose(rows)
+        name = choose(rows, self.reserve)
         self.set_recipe(name, None if name == "both" else limits)
         self.choices += ((self.now, name),)
         self.previous = deepcopy(wx)
@@ -134,7 +137,7 @@ class Allocation(Simulation):
 
 
 def allocate(case, strategy="portfolio"):
-    if strategy not in (*RECIPES, "portfolio"):
+    if strategy not in (*RECIPES, "portfolio", "constrained"):
         raise ValueError(strategy)
     s = dispatch(case, "both")
     if s.cfg.horizon != 72 or s.env.stochastic_sigma:
@@ -142,6 +145,7 @@ def allocate(case, strategy="portfolio"):
     sim = Allocation(
         s.env, s.map, list(s.units.values()), s.depot, "rolling", s.cfg, s.pred, s.prevent, False
     )
-    sim.selecting = strategy == "portfolio"
+    sim.selecting = strategy in ("portfolio", "constrained")
+    sim.reserve = strategy == "constrained"
     sim.set_recipe("both" if sim.selecting else strategy)
     return sim

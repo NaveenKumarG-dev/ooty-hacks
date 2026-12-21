@@ -205,3 +205,33 @@ def test_cluster_case_weighting():
     x = pd.concat([d.assign(model="a", q=[1, 1, 4]), d.assign(model="b", q=0)])
     r = cluster_interval(x, "a", "b", "q")
     assert (r["n"], r["groups"], r["delta"], r["lo"], r["hi"]) == (3, 2, 2, 1, 4)
+
+
+@pytest.mark.parametrize("field", ["withdrawal_used", "budget_used"])
+def test_dispatch_budget_veto(field):
+    base = dict.fromkeys(COSTS, 10.0)
+    base.update(contained=0, contain_min=None, withdrawal_used=0, budget_used=9)
+    win = dict(base, burned_km2=8.0)
+    loss = {**win, field: base[field] + 1}
+    options = {"both": {12: base, 24: base}, "wide": {12: win, 24: loss}}
+    assert choose(options) == "wide"
+    assert choose(options, reserve=True) == "both"
+
+
+def test_budget_confirmation_geography_and_endpoints():
+    from scripts.p52_constraints import panels, separation
+
+    p = panels()
+    assert p.tile.tolist() == pd.read_csv(OUT / "constraints_panel.csv").tile.tolist()
+    assert p.event_id.nunique() == len(p) == 79
+    assert p.tail(24).merge(separation(), on="tile").nearest_m.min() >= 10000
+    g = distances(manifest(False).query("h==12").set_index("tile").loc[p.tile])
+    np.fill_diagonal(g, np.inf)
+    assert g[-24:].min() >= 10000
+    a = pd.read_csv(OUT / "constrained.csv").query("panel!='update'")
+    for k in (*COSTS, "withdrawal_used", "budget_used"):
+        d = a.pivot(index=["tile", "h"], columns="model", values=k)
+        assert len(d) == 158 and (d.constrained <= d.both + 1e-7).all()
+    s = a.query("model=='constrained' and h==12")
+    assert s.contained.sum() == 1 and s.contain_min.dropna().item() == 330
+    assert (s.observed_min == 720).sum() == 78
