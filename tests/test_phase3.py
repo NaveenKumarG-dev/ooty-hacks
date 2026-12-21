@@ -130,3 +130,37 @@ def test_future_corruption_and_missing_inputs():
     sample.weather_valid_mask[0, 0] = False
     with pytest.raises(ValueError, match="wind_speed_ms"):
         from_canonical(sample, times[0])
+
+
+def test_packaged_inference(tmp_path):
+    from pathlib import Path
+    import zipfile, hashlib, json
+    from fireline.predictive import Predictor, FireDayProxy
+    import torch
+
+    torch.set_num_threads(2)
+    archive = Path("releases/phase3_v1.zip")
+    expected = json.loads(Path("reports/phase_3/release.json").read_text())
+    frozen = json.loads(Path("reports/phase_3/react_freeze.json").read_text())
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == expected["sha256"]
+    assert frozen.items() <= expected["files"].items()
+    with zipfile.ZipFile(archive) as z:
+        for k, digest in expected["files"].items():
+            data = z.read("phase3_v1/" + k)
+            assert hashlib.sha256(data).hexdigest() == digest
+            if "/" not in k:
+                (tmp_path / k).write_bytes(data)
+    engine = Predictor(tmp_path, all_models=True)
+    weather = _make_uniform_weather()
+    sc = _make_uniform_scenario()
+    result = engine.predict(sc, weather, hours=48)
+    assert len(result.hours) == 4 and result.cumulative_mask[:, sc.initial_fire_mask].all()
+    assert not (result.cumulative_mask[:-1] & ~result.cumulative_mask[1:]).any()
+    assert np.all(np.diff(result.growth_probability) >= 0)
+    assert FireDayProxy(tmp_path).features[-1] == "dmc"
+    weather.wind_speed_ms = None
+    with pytest.raises(ValueError, match="wind_speed_ms"):
+        engine.predict(sc, weather)
+    (tmp_path / "config.json").write_text('{"version":"unknown"}')
+    with pytest.raises(ValueError, match="schema"):
+        Predictor(tmp_path)

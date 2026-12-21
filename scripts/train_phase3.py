@@ -262,6 +262,8 @@ def select(df, X, Y, V, native, oof, w):
 
 
 if __name__ == "__main__":
+    for folder in (STORE, CACHE):
+        folder.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
     torch.set_num_threads(2)
     torch.use_deterministic_algorithms(True)
@@ -317,7 +319,10 @@ if __name__ == "__main__":
                 history=log,
                 device=torch.cuda.get_device_name() if device == "cuda" else device,
                 seconds=time.perf_counter() - start,
-                peak_mb=psutil.Process().memory_info().peak_wset / 1e6,
+                peak_mb=getattr(
+                    psutil.Process().memory_info(), "peak_wset", psutil.Process().memory_info().rss
+                )
+                / 1e6,
                 peak_gpu_mb=torch.cuda.max_memory_allocated() / 1e6 if device == "cuda" else 0,
             ),
             indent=2,

@@ -166,6 +166,8 @@ def process(row):
 
 
 if __name__ == "__main__":
+    DATA.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     ledger = pd.read_csv("reports/phase_2_1/inputs.csv")
     regions = pd.read_csv(
         "reports/phase_1_1/split_assignments_v2.csv", usecols=["event_id", "macro_region"]

@@ -84,7 +84,8 @@ def from_canonical(sample, issue_time):
         np.isfinite(elev) & np.isfinite(slope),
         get("static", "canopy_cover_pct", 0, True),
     )
-    wd = (get("weather", "wind_dir_deg") + grid_north_offset(sp.bounds, sp.crs)) % 360
+    direction = "wind_dir_from_deg" if "wind_dir_from_deg" in m.weather_channels else "wind_dir_deg"
+    wd = (get("weather", direction) + grid_north_offset(sp.bounds, sp.crs)) % 360
     weather = WeatherState(
         get("weather", "wind_speed_ms"),
         wd,
@@ -187,6 +188,22 @@ class Predictor:
             or scenario.initial_fire_mask.shape != (64, 64)
         ):
             raise ValueError("Expected standard grid, tick and native forecast horizons")
+        if not scenario.initial_fire_mask.any():
+            raise ValueError("Expected an observed seed")
+        for k in (
+            "wind_speed_ms",
+            "wind_dir_from_deg",
+            "dead_fm_1h_pct",
+            "dead_fm_10h_pct",
+            "dead_fm_100h_pct",
+            "live_herb_fm_pct",
+            "live_woody_fm_pct",
+        ):
+            a = getattr(weather, k, None)
+            if np.shape(a) != (64, 64) or not np.isfinite(a).all():
+                raise ValueError("Missing or invalid " + k)
+        if frp is not None and (np.shape(frp) != (64, 64) or not np.isfinite(frp).all()):
+            raise ValueError("Invalid FRP")
         if frp is None:
             frp = np.zeros((64, 64))
         arr = simulate(scenario, [weather], self.config["physics"], hours)

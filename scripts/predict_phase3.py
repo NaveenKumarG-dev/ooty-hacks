@@ -22,6 +22,9 @@ def main():
     sample = CanonicalSample(
         metadata=CanonicalSampleMetadata.model_validate(data["metadata"]), **data["arrays"]
     )
+    import torch
+
+    torch.set_num_threads(2)
     predictor = Predictor(args.models)
     pred = predictor.predict_canonical(sample, args.issue, args.hours)
     with args.output.open("xb") as f:
@@ -29,6 +32,8 @@ def main():
             f,
             **asdict(pred),
             issue=args.issue,
+            valid_terrain=sample.static_valid_mask[sample.metadata.static_channels.index("elevation_m")]
+            & sample.static_valid_mask[sample.metadata.static_channels.index("slope_deg")],
             transform=sample.metadata.spatial.transform,
             crs=sample.metadata.spatial.crs,
         )

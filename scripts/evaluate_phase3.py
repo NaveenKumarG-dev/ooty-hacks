@@ -29,6 +29,7 @@ def evaluate():
     for filename, digest in json.loads((OUT / "react_freeze.json").read_text()).items():
         if hashlib.sha256((STORE / filename).read_bytes()).hexdigest() != digest:
             raise ValueError("Checkpoint changed")
+    CACHE.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(2)
     engine = Predictor(STORE, True)
     params = engine.config["parameters"]
