@@ -1,0 +1,953 @@
+{
+  "dataset": "PyroStack",
+  "local_incidents_total": 1184,
+  "year_counts": {
+    "2019": 501,
+    "2023": 349,
+    "2024": 334
+  },
+  "region_counts": {
+    "CONUS": 1065,
+    "AK": 119
+  },
+  "top_states": {
+    "AZ": 154,
+    "AK": 119,
+    "FL": 111,
+    "AR": 91,
+    "TX": 90,
+    "OK": 71,
+    "CA": 59,
+    "NM": 59,
+    "OR": 39,
+    "MT": 36,
+    "AL": 34,
+    "LA": 33,
+    "ID": 31,
+    "CO": 28,
+    "WA": 26
+  },
+  "incident_type_counts": {
+    "Wildfire": 646,
+    "Prescribed Fire": 536,
+    "Unknown": 2
+  },
+  "in_manifest_count": 1184,
+  "has_fire_times_count": 1184,
+  "complete_22_layers_count": 1060,
+  "missing_layer_counts": {
+    "farea": 0,
+    "fline": 0,
+    "nfp": 0,
+    "frp": 0,
+    "d2m": 0,
+    "sp": 0,
+    "t2m": 0,
+    "tp": 0,
+    "lh": 0,
+    "lw": 0,
+    "m1": 0,
+    "m10": 0,
+    "m100": 0,
+    "wd": 1,
+    "ws": 1,
+    "cbd": 0,
+    "cbh": 0,
+    "cc": 0,
+    "ch": 0,
+    "asp": 0,
+    "elev": 0,
+    "slpd": 0,
+    "evt": 0,
+    "fbfm13": 5,
+    "fbfm40": 5,
+    "roads": 119
+  },
+  "temporal_aligned_count": 1184,
+  "monotonic_time_count": 1184,
+  "incidents_with_time_gaps_gt_1h": 0,
+  "crs_consistent_count": 1184,
+  "manifest_bbox_in_epsg5070_pass": 923,
+  "manifest_bbox_in_epsg5070_fail": 261,
+  "bounds_diff_gt_1m_count": 1,
+  "bounds_diff_gt_100m_count": 1,
+  "bounds_max_diff_p95_m": 9.313225746154785e-10,
+  "bounds_max_diff_max_m": 3300.0,
+  "corrupt_files_count": 0,
+  "corrupt_files_sample": [],
+  "unmatched_files": {
+    "220f13_22.tif": 5,
+    "220f40_22.tif": 5,
+    "240evt.tif": 2,
+    "240fbfm13.tif": 2,
+    "240fbfm40.tif": 2,
+    "ak_220f13_22.tif": 1,
+    "ak_220f40_22.tif": 1,
+    "230evt.tif": 1
+  },
+  "farea_global_class_balance": {
+    "total_valid_pixels_all_steps": 52034640,
+    "burned_pixels_all_steps": 7875224,
+    "positive_rate": 0.15134579580064358,
+    "zero_fire_incidents": 0
+  },
+  "duration_hours_summary": {
+    "min": 71.0,
+    "p25": 71.0,
+    "median": 119.0,
+    "p75": 269.0,
+    "p95": 811.3999999999978,
+    "max": 2207.0
+  },
+  "n_feds_steps_summary": {
+    "min": 1,
+    "median": 5.0,
+    "p95": 62.69999999999982,
+    "max": 180,
+    "lt_2_feds_steps": 315
+  },
+  "manifest_summary": {
+    "present": true,
+    "total_rows": 6994,
+    "columns": [
+      "Unnamed: 0",
+      "Year",
+      "Incid_Name",
+      "Event_ID",
+      "BurnBndAc",
+      "tst",
+      "ted",
+      "lon0",
+      "lon1",
+      "lat0",
+      "lat1",
+      "Incid_Type"
+    ],
+    "year_counts": {
+      "2012": 570,
+      "2013": 416,
+      "2014": 410,
+      "2015": 582,
+      "2016": 608,
+      "2017": 714,
+      "2018": 653,
+      "2019": 501,
+      "2020": 513,
+      "2021": 631,
+      "2022": 713,
+      "2023": 349,
+      "2024": 334
+    },
+    "incident_type_counts": {
+      "Wildfire": 4495,
+      "Prescribed Fire": 2414,
+      "Unknown": 85
+    },
+    "duplicate_event_ids": 0
+  },
+  "pixel_stats_sample_size": 120,
+  "layer_summary": {
+    "farea": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "300.0x300.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 840600,
+        "valid_pixels": 840600,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.09723292886033785,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.09723292886033785,
+        "std": 0.29627468066910195,
+        "p05": 0.0,
+        "p50": 0.0,
+        "p95": 1.0
+      }
+    },
+    "fline": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "300.0x300.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 840600,
+        "valid_pixels": 641700,
+        "nan_fraction": 0.2366167023554604,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.00880162069502883,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.00880162069502883,
+        "std": 0.09340317001135277,
+        "p05": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    },
+    "nfp": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "300.0x300.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 840600,
+        "valid_pixels": 681300,
+        "nan_fraction": 0.18950749464668093,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.00437839424629385,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.00437839424629385,
+        "std": 0.06602441904415268,
+        "p05": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    },
+    "frp": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "300.0x300.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 840600,
+        "valid_pixels": 840600,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.003634308827028313,
+        "min": 0.0,
+        "max": 2040.172607421875,
+        "mean": 0.3542544147150306,
+        "std": 11.28790417066088,
+        "p05": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    },
+    "d2m": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "9000.0x9000.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 1059,
+        "valid_pixels": 1059,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9971671388101983,
+        "min": -6062.2099609375,
+        "max": 299.50164794921875,
+        "mean": 235.53914000247312,
+        "std": 392.2166975611155,
+        "p05": 230.78199310302736,
+        "p50": 273.8434143066406,
+        "p95": 288.47698669433595
+      }
+    },
+    "sp": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "9000.0x9000.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 1059,
+        "valid_pixels": 1059,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9971671388101983,
+        "min": 0.0,
+        "max": 102629.1484375,
+        "mean": 90568.37312802467,
+        "std": 13024.530261876904,
+        "p05": 75021.1265625,
+        "p50": 92104.6015625,
+        "p95": 100787.06484375
+      }
+    },
+    "t2m": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "9000.0x9000.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 1059,
+        "valid_pixels": 1059,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9971671388101983,
+        "min": -6060.890625,
+        "max": 313.2929992675781,
+        "mean": 252.564072561219,
+        "std": 393.6668893232688,
+        "p05": 249.6589050292969,
+        "p50": 292.4480285644531,
+        "p95": 309.0807220458984
+      }
+    },
+    "tp": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "9000.0x9000.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 1059,
+        "valid_pixels": 1059,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.8555240793201133,
+        "min": -6175.69775390625,
+        "max": 0.041756827384233475,
+        "mean": -32.230643408258516,
+        "std": 381.54163582753444,
+        "p05": 0.0,
+        "p50": 1.7317988749709912e-06,
+        "p95": 0.02164926528930663
+      }
+    },
+    "lh": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 30.0,
+        "max": 250.0,
+        "mean": 44.11737280107194,
+        "std": 37.45779508895298,
+        "p05": 30.0,
+        "p50": 30.0,
+        "p95": 160.58172302246092
+      }
+    },
+    "lw": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 60.0,
+        "max": 200.0,
+        "mean": 68.98378271823898,
+        "std": 23.836778756689874,
+        "p05": 60.0,
+        "p50": 60.0,
+        "p95": 143.09747009277342
+      }
+    },
+    "m1": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 1.7639477252960205,
+        "max": 59.99998474121094,
+        "mean": 8.227701926643007,
+        "std": 9.0878979901888,
+        "p05": 3.399612748622894,
+        "p50": 8.30998182296753,
+        "p95": 26.796479415893554
+      }
+    },
+    "m10": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 2.9545295238494873,
+        "max": 55.41939926147461,
+        "mean": 9.524813980754539,
+        "std": 6.24843981841972,
+        "p05": 4.862754559516906,
+        "p50": 10.759271621704102,
+        "p95": 23.11566858291624
+      }
+    },
+    "m100": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 3.150930404663086,
+        "max": 32.40865707397461,
+        "mean": 10.863802299693297,
+        "std": 4.393060413046218,
+        "p05": 6.018417239189148,
+        "p50": 13.410650730133057,
+        "p95": 22.86611804962157
+      }
+    },
+    "wd": {
+      "incidents_present": 1183,
+      "presence_fraction": 0.9991554054054054,
+      "crs_counts": {
+        "EPSG:5070": 1183
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1183
+      },
+      "dtype_counts": {
+        "float32": 1183
+      },
+      "nodata_counts": {
+        "nan": 1183
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9908228851419513,
+        "min": 0.0,
+        "max": 360.0,
+        "mean": 198.4758919365171,
+        "std": 83.69113094239057,
+        "p05": 5.099999904632568,
+        "p50": 197.61557006835938,
+        "p95": 342.8000183105469
+      }
+    },
+    "ws": {
+      "incidents_present": 1183,
+      "presence_fraction": 0.9991554054054054,
+      "crs_counts": {
+        "EPSG:5070": 1183
+      },
+      "resolution_counts": {
+        "600.0x600.0": 1183
+      },
+      "dtype_counts": {
+        "float32": 1183
+      },
+      "nodata_counts": {
+        "nan": 1183
+      },
+      "sample_stats": {
+        "total_pixels": 238275,
+        "valid_pixels": 173475,
+        "nan_fraction": 0.2719546742209632,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9955440265167892,
+        "min": 0.0,
+        "max": 41.12100601196289,
+        "mean": 8.438013430863545,
+        "std": 5.3631382351512205,
+        "p05": 0.31852972507476807,
+        "p50": 5.170789957046509,
+        "p95": 14.463781738281241
+      }
+    },
+    "cbd": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "int16": 525,
+        "float32": 659
+      },
+      "nodata_counts": {
+        "32767.0": 501,
+        "255.0": 24,
+        "nan": 659
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31770000,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.4375793515895499,
+        "min": -10000.0,
+        "max": 45.0,
+        "mean": 3.0079555240793203,
+        "std": 6.171186737031719,
+        "p05": 0.0,
+        "p50": 1.0,
+        "p95": 18.0
+      }
+    },
+    "cbh": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "int16": 525,
+        "float32": 659
+      },
+      "nodata_counts": {
+        "32767.0": 501,
+        "127.0": 24,
+        "nan": 659
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31770000,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.45228885741265346,
+        "min": -10000.0,
+        "max": 100.0,
+        "mean": 13.200015014164306,
+        "std": 26.726575271695967,
+        "p05": 0.0,
+        "p50": 4.0,
+        "p95": 100.0
+      }
+    },
+    "cc": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "int16": 525,
+        "float32": 659
+      },
+      "nodata_counts": {
+        "32767.0": 501,
+        "255.0": 24,
+        "nan": 659
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31770000,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.4578044696254328,
+        "min": -10000.0,
+        "max": 95.0,
+        "mean": 18.628180642115204,
+        "std": 25.657165617050623,
+        "p05": 0.0,
+        "p50": 30.0,
+        "p95": 77.0
+      }
+    },
+    "ch": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "int16": 525,
+        "float32": 659
+      },
+      "nodata_counts": {
+        "32767.0": 525,
+        "nan": 659
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31770000,
+        "nan_fraction": 0.0,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.46099748190116463,
+        "min": -10000.0,
+        "max": 510.0,
+        "mean": 54.42462319798552,
+        "std": 77.53549725946131,
+        "p05": 0.0,
+        "p50": 93.0,
+        "p95": 233.0
+      }
+    },
+    "asp": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 15413826,
+        "nan_fraction": 0.5148307837582625,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9974141397470038,
+        "min": 0.0,
+        "max": 359.0,
+        "mean": 180.26937439153653,
+        "std": 103.85629521438744,
+        "p05": 17.0,
+        "p50": 181.0,
+        "p95": 341.0
+      }
+    },
+    "elev": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31747840,
+        "nan_fraction": 0.000697513377400063,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.9908149971777608,
+        "min": 0.0,
+        "max": 3639.0,
+        "mean": 680.5184117407672,
+        "std": 526.4632212393117,
+        "p05": 3.0,
+        "p50": 397.5,
+        "p95": 2455.0
+      }
+    },
+    "slpd": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "float32": 1184
+      },
+      "nodata_counts": {
+        "nan": 1184
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31769998,
+        "nan_fraction": 6.295247088448221e-08,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.8132898528983225,
+        "min": 0.0,
+        "max": 70.0,
+        "mean": 4.8157863906695875,
+        "std": 6.562173741432398,
+        "p05": 0.0,
+        "p50": 4.0,
+        "p95": 25.0
+      }
+    },
+    "evt": {
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
+      "crs_counts": {
+        "EPSG:5070": 1184
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1184
+      },
+      "dtype_counts": {
+        "int16": 501,
+        "float32": 683
+      },
+      "nodata_counts": {
+        "32767.0": 501,
+        "nan": 683
+      },
+      "sample_stats": {
+        "total_pixels": 31770000,
+        "valid_pixels": 31769998,
+        "nan_fraction": 6.295247088448221e-08,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 4404.0,
+        "max": 9994.0,
+        "mean": 6719.5936448280545,
+        "std": 1497.6230877379894,
+        "p05": 4466.0,
+        "p50": 7303.0,
+        "p95": 9322.0
+      }
+    },
+    "fbfm13": {
+      "incidents_present": 1179,
+      "presence_fraction": 0.995777027027027,
+      "crs_counts": {
+        "EPSG:5070": 1179
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1179
+      },
+      "dtype_counts": {
+        "int16": 501,
+        "float32": 678
+      },
+      "nodata_counts": {
+        "32767.0": 95,
+        "-32768.0": 406,
+        "nan": 678
+      },
+      "sample_stats": {
+        "total_pixels": 31410000,
+        "valid_pixels": 31409998,
+        "nan_fraction": 6.367398917542184e-08,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 1.0,
+        "max": 99.0,
+        "mean": 10.910974970453676,
+        "std": 21.429926626914913,
+        "p05": 2.0,
+        "p50": 8.0,
+        "p95": 91.0
+      }
+    },
+    "fbfm40": {
+      "incidents_present": 1179,
+      "presence_fraction": 0.995777027027027,
+      "crs_counts": {
+        "EPSG:5070": 1179
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1179
+      },
+      "dtype_counts": {
+        "int16": 501,
+        "float32": 678
+      },
+      "nodata_counts": {
+        "32767.0": 501,
+        "nan": 678
+      },
+      "sample_stats": {
+        "total_pixels": 31410000,
+        "valid_pixels": 31409998,
+        "nan_fraction": 6.367398917542184e-08,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 1.0,
+        "min": 91.0,
+        "max": 203.0,
+        "mean": 131.941566567435,
+        "std": 32.32178686842935,
+        "p05": 99.0,
+        "p50": 144.0,
+        "p95": 188.0
+      }
+    },
+    "roads": {
+      "incidents_present": 1065,
+      "presence_fraction": 0.8994932432432432,
+      "crs_counts": {
+        "EPSG:5070": 1065
+      },
+      "resolution_counts": {
+        "30.0x30.0": 1065
+      },
+      "dtype_counts": {
+        "float32": 1065
+      },
+      "nodata_counts": {
+        "nan": 1065
+      },
+      "sample_stats": {
+        "total_pixels": 23130000,
+        "valid_pixels": 23129998,
+        "nan_fraction": 8.64677907479464e-08,
+        "nodata_fraction": 0.0,
+        "nonzero_fraction": 0.023107567929750793,
+        "min": 0.0,
+        "max": 23.0,
+        "mean": 0.5110610904505914,
+        "std": 3.324675095733482,
+        "p05": 0.0,
+        "p50": 0.0,
+        "p95": 0.0
+      }
+    }
+  },
+  "license_and_provenance": {
+    "documented_in_readme": "Sourced from MTBS/FEDS (Chen et al., 2022, 2026), ERA5-Land (Mu\u00f1oz Sabater et al., 2021), RTMA via CloudFire Inc. Worldgen Server, and LANDFIRE (Ryan & Opperman, 2013).",
+    "local_license_file_present": false
+  }
+}

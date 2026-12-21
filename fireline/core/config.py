@@ -19,6 +19,26 @@ from fireline.core.constants import (
 )
 
 
+def configure_proj_env() -> str | None:
+    """Ensure GDAL/rasterio uses its bundled PROJ database on Windows.
+
+    Prevents PROJ database version mismatch errors when a system-wide PROJ_LIB
+    points to an older `proj.db` (e.g., from an earlier pyproj installation).
+    """
+    try:
+        import rasterio
+
+        proj_dir = Path(rasterio.__file__).resolve().parent / "proj_data"
+        if proj_dir.is_dir() and (proj_dir / "proj.db").is_file():
+            proj_str = str(proj_dir)
+            os.environ["PROJ_DATA"] = proj_str
+            os.environ["PROJ_LIB"] = proj_str
+            return proj_str
+    except ImportError:
+        return None
+    return None
+
+
 def resolve_repo_root(start: Path | None = None) -> Path:
     """Locate repository root from env var, explicit path, or parent search."""
     env_root = os.environ.get("FIRELINE_ROOT")

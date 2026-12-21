@@ -1,0 +1,29 @@
+{
+  "generated_at_utc": "2026-12-21T05:07:48.068335+00:00",
+  "pyrostack": {
+    "local_dir": "datasets/PyroStack",
+    "local_incidents_total": 1184,
+    "year_counts": {
+      "2019": 501,
+      "2023": 349,
+      "2024": 334
+    },
+    "complete_22_layers_count": 1060,
+    "corrupt_files_count": 0,
+    "manifest_total_rows": 6994
+  },
+  "burnmd": {
+    "local_dir": "datasets/BurnMD/BurnMD",
+    "total_shapefiles": 616,
+    "unique_incidents": 243,
+    "incidents_by_year": {
+      "2018": 51,
+      "2019": 38,
+      "2020": 86,
+      "2021": 68
+    },
+    "missing_prj_count": 125,
+    "read_failures_count": 0,
+    "pyrostack_2019_overlap_count": 37
+  }
+}
