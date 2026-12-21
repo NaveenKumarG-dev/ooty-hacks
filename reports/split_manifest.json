@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0.0",
+  "random_seed": 2026,
+  "total_incidents": 1184,
+  "eligible_incidents": 869,
+  "conus_weather_ready_incidents": 750,
+  "excluded_incidents": 315,
+  "primary_strategy": "chronological_holdout",
+  "primary_rationale": "Primary locked split uses strict chronological year holdouts (train=[2019], val=[2023], test=[2024]) at the wildfire incident level (event_id). This mirrors real operational deployment (predicting future fire seasons from past seasons), prevents temporal leakage across overlapping weather regimes, and isolates any PyroStack-2019 <-> BurnMD-2019 shared incidents entirely inside train (never contaminating the locked 2024 test or 2023 validation sets).",
+  "secondary_strategy": "geographic_macro_region_holdout",
+  "secondary_rationale": "Secondary split holds out entire US macro-regions (val=pacific_nw, test=southwest+great_basin) to diagnose cross-biome generalization (important for transfer to an unseen organizer dataset).",
+  "chronological_split": {
+    "disjoint_incidents": true,
+    "train_count": 379,
+    "val_count": 286,
+    "test_count": 204,
+    "excluded_count": 315,
+    "years": {
+      "train": [
+        2019
+      ],
+      "val": [
+        2023
+      ],
+      "test": [
+        2024
+      ]
+    },
+    "burnmd_overlap_in_val_or_test": 0,
+    "by_region": {
+      "train": {
+        "alaska": 95,
+        "east_other": 76,
+        "southwest": 76,
+        "northern_rockies": 29,
+        "plains_south": 28,
+        "california": 24,
+        "great_basin": 24,
+        "pacific_nw": 21,
+        "rockies_sw": 6
+      },
+      "val": {
+        "southwest": 97,
+        "plains_south": 48,
+        "pacific_nw": 29,
+        "california": 27,
+        "northern_rockies": 24,
+        "alaska": 23,
+        "east_other": 19,
+        "rockies_sw": 13,
+        "great_basin": 6
+      },
+      "test": {
+        "east_other": 97,
+        "plains_south": 49,
+        "southwest": 23,
+        "northern_rockies": 17,
+        "pacific_nw": 9,
+        "rockies_sw": 4,
+        "great_basin": 3,
+        "california": 2
+      }
+    },
+    "ak_vs_conus": {
+      "train": {
+        "CONUS": 284,
+        "AK": 95
+      },
+      "val": {
+        "CONUS": 263,
+        "AK": 23
+      },
+      "test": {
+        "CONUS": 204
+      }
+    }
+  },
+  "geographic_split": {
+    "disjoint_incidents": true,
+    "train_count": 581,
+    "val_count": 59,
+    "test_count": 229,
+    "excluded_count": 315,
+    "region_assignment": {
+      "val": [
+        "pacific_nw"
+      ],
+      "test": [
+        "southwest",
+        "great_basin"
+      ],
+      "train": [
+        "alaska",
+        "california",
+        "northern_rockies",
+        "rockies_sw",
+        "plains_south",
+        "east_other"
+      ]
+    },
+    "by_year": {
+      "train": {
+        "2019": 258,
+        "2023": 154,
+        "2024": 169
+      },
+      "val": {
+        "2019": 21,
+        "2023": 29,
+        "2024": 9
+      },
+      "test": {
+        "2019": 100,
+        "2023": 103,
+        "2024": 26
+      }
+    }
+  },
+  "burnmd_2019_overlap_incidents_flagged": 37
+}

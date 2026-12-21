@@ -1,0 +1,65 @@
+{
+  "n_incidents_pyrostack": 1184,
+  "representative_incidents": [
+    "CA3760511996620191006",
+    "AK6450014637720230725"
+  ],
+  "burned_vs_unburned_covariate_stats": {
+    "elev": {
+      "burned_n": 3828,
+      "unburned_n": 6000,
+      "burned_median": 417.0,
+      "unburned_median": 306.0,
+      "burned_mean": 821.2816091954023,
+      "unburned_mean": 795.6235
+    },
+    "slpd": {
+      "burned_n": 3828,
+      "unburned_n": 6000,
+      "burned_median": 7.0,
+      "unburned_median": 5.0,
+      "burned_mean": 9.90282131661442,
+      "unburned_mean": 7.9031666666666665
+    },
+    "cc": {
+      "burned_n": 3828,
+      "unburned_n": 6000,
+      "burned_median": 32.0,
+      "unburned_median": 18.0,
+      "burned_mean": 33.06739811912226,
+      "unburned_mean": 26.116833333333332
+    },
+    "ws": {
+      "burned_n": 2704,
+      "unburned_n": 4400,
+      "burned_median": 4.762827157974243,
+      "unburned_median": 5.188145160675049,
+      "burned_mean": 5.310581096618838,
+      "unburned_mean": 5.5985168735005635
+    },
+    "m1": {
+      "burned_n": 2704,
+      "unburned_n": 4400,
+      "burned_median": 10.161399841308594,
+      "unburned_median": 10.111073017120361,
+      "burned_mean": 10.490153275650634,
+      "unburned_mean": 10.294662364938043
+    },
+    "t2m": {
+      "burned_n": 3828,
+      "unburned_n": 6000,
+      "burned_median": 289.0165710449219,
+      "unburned_median": 288.5970458984375,
+      "burned_mean": 273.4183471902909,
+      "unburned_mean": 269.45945656935373
+    }
+  },
+  "figures": [
+    "01_temporal_spatial_coverage.png",
+    "02_size_duration_class_imbalance.png",
+    "03_layer_completeness_missingness.png",
+    "04_representative_fire_progression.png",
+    "05_environmental_rasters_and_spread.png",
+    "06_terrain_fuel_weather_relationships.png"
+  ]
+}
