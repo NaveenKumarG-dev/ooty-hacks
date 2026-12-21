@@ -465,6 +465,7 @@ class PyroStackAdapter(BaseDatasetAdapter):
         min_valid_fraction: float = 0.0,
         observation_mode: ObservationMode = ObservationMode.HISTORICAL_HINDCAST,
         forecast_issue_time_utc: str | None = None,
+        initial_pixel: tuple[int,int] | None = None,
     ) -> CanonicalSample:
         incident_dir = Path(source).resolve()
         if not incident_dir.is_dir():
@@ -538,6 +539,15 @@ class PyroStackAdapter(BaseDatasetAdapter):
             known_local_cs_substring=self.config.known_local_cs_substring,
             known_local_cs_crs_override=self.config.known_local_cs_crs_override,
         )
+        if initial_pixel is not None:
+            # Optional disconnected-component window. Verify against band 1 only.
+            with rasterio.open(layers["farea"]) as src:
+                row, col = initial_pixel
+                if (str(src.crs) != crs or not (0 <= row < src.height and 0 <= col < src.width)
+                        or not (src.read(1, masked=True).filled(0)[row,col] > 0)):
+                    raise SchemaValidationError("Expected an observed band-1 pixel in target CRS")
+                anchor_x, anchor_y = src.xy(row,col)
+                anchor_note = "earliest_feds_band1_pixel"
         # Snap top-left corner to exact grid multiples around initial anchor
         half_w = 0.5 * w * res
         half_h = 0.5 * h * res
