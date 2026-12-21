@@ -1,0 +1,446 @@
+{
+  "schema_version": "2.0.0",
+  "supersedes": "reports/archive_phase1/split_manifest.json (preserved for reproducibility)",
+  "total_incidents": 1184,
+  "eligible_incidents": 869,
+  "conus_weather_ready_incidents": 750,
+  "burnmd_2019_overlaps_total": 37,
+  "leakage_checks": {
+    "chronological_all_disjoint": true,
+    "chronological_conus_disjoint": true,
+    "geo_dev_2019_2023_disjoint": true,
+    "locked_2024_in_geo_dev": 0,
+    "burnmd_2019_in_chrono_val_or_test": 0,
+    "burnmd_2019_in_geo_dev_val_or_test": 0
+  },
+  "chronological_all": {
+    "disjoint_incidents": true,
+    "train_count": 379,
+    "val_count": 286,
+    "test_count": 204,
+    "excluded_count": 315,
+    "details": {
+      "test": {
+        "incidents": 204,
+        "feds_obs_pairs": 1574,
+        "by_year": {
+          "2024": 204
+        },
+        "by_macro_region": {
+          "east_other": 97,
+          "plains_south": 49,
+          "southwest": 23,
+          "northern_rockies": 17,
+          "pacific_nw": 9,
+          "rockies_sw": 4,
+          "great_basin": 3,
+          "california": 2
+        },
+        "burnmd_2019_overlaps": 0
+      },
+      "train": {
+        "incidents": 379,
+        "feds_obs_pairs": 8103,
+        "by_year": {
+          "2019": 379
+        },
+        "by_macro_region": {
+          "alaska": 95,
+          "east_other": 76,
+          "southwest": 76,
+          "northern_rockies": 29,
+          "plains_south": 28,
+          "california": 24,
+          "great_basin": 24,
+          "pacific_nw": 21,
+          "rockies_sw": 6
+        },
+        "burnmd_2019_overlaps": 36
+      },
+      "val": {
+        "incidents": 286,
+        "feds_obs_pairs": 6019,
+        "by_year": {
+          "2023": 286
+        },
+        "by_macro_region": {
+          "southwest": 97,
+          "plains_south": 48,
+          "pacific_nw": 29,
+          "california": 27,
+          "northern_rockies": 24,
+          "alaska": 23,
+          "east_other": 19,
+          "rockies_sw": 13,
+          "great_basin": 6
+        },
+        "burnmd_2019_overlaps": 0
+      }
+    }
+  },
+  "chronological_conus_primary": {
+    "disjoint_incidents": true,
+    "train_count": 284,
+    "val_count": 263,
+    "test_count": 203,
+    "excluded_count": 434,
+    "rationale": "Primary REACT evaluation split restricted to CONUS weather-ready incidents (2019 train, 2023 val, strictly locked 2024 test). Excludes Alaska (100% NaN RTMA) and NY4117507430420241108 (missing wd/ws).",
+    "details": {
+      "test": {
+        "incidents": 203,
+        "feds_obs_pairs": 1557,
+        "by_year": {
+          "2024": 203
+        },
+        "by_macro_region": {
+          "east_other": 96,
+          "plains_south": 49,
+          "southwest": 23,
+          "northern_rockies": 17,
+          "pacific_nw": 9,
+          "rockies_sw": 4,
+          "great_basin": 3,
+          "california": 2
+        },
+        "burnmd_2019_overlaps": 0
+      },
+      "train": {
+        "incidents": 284,
+        "feds_obs_pairs": 4745,
+        "by_year": {
+          "2019": 284
+        },
+        "by_macro_region": {
+          "east_other": 76,
+          "southwest": 76,
+          "northern_rockies": 29,
+          "plains_south": 28,
+          "california": 24,
+          "great_basin": 24,
+          "pacific_nw": 21,
+          "rockies_sw": 6
+        },
+        "burnmd_2019_overlaps": 36
+      },
+      "val": {
+        "incidents": 263,
+        "feds_obs_pairs": 5475,
+        "by_year": {
+          "2023": 263
+        },
+        "by_macro_region": {
+          "southwest": 97,
+          "plains_south": 48,
+          "pacific_nw": 29,
+          "california": 27,
+          "northern_rockies": 24,
+          "east_other": 19,
+          "rockies_sw": 13,
+          "great_basin": 6
+        },
+        "burnmd_2019_overlaps": 0
+      }
+    }
+  },
+  "geo_dev_2019_2023": {
+    "disjoint_incidents": true,
+    "train_count": 376,
+    "val_count": 76,
+    "test_count": 95,
+    "excluded_count": 434,
+    "locked_2024_excluded_count": 203,
+    "region_assignment": {
+      "val": [
+        "plains_south"
+      ],
+      "test": [
+        "east_other"
+      ],
+      "train": [
+        "california",
+        "southwest",
+        "great_basin",
+        "pacific_nw",
+        "northern_rockies",
+        "rockies_sw"
+      ]
+    },
+    "rationale": "Geographic generalization dev split built strictly from 2019+2023 CONUS weather-ready incidents. ZERO 2024 exposure keeps 2024 locked for final test. Holding out plains_south (val) and east_other (test) places ALL 37 BurnMD-2019 western-US overlaps strictly inside train.",
+    "details": {
+      "test": {
+        "incidents": 95,
+        "feds_obs_pairs": 1157,
+        "by_year": {
+          "2019": 76,
+          "2023": 19
+        },
+        "by_macro_region": {
+          "east_other": 95
+        },
+        "burnmd_2019_overlaps": 0
+      },
+      "train": {
+        "incidents": 376,
+        "feds_obs_pairs": 8235,
+        "by_year": {
+          "2019": 180,
+          "2023": 196
+        },
+        "by_macro_region": {
+          "southwest": 173,
+          "northern_rockies": 53,
+          "california": 51,
+          "pacific_nw": 50,
+          "great_basin": 30,
+          "rockies_sw": 19
+        },
+        "burnmd_2019_overlaps": 36
+      },
+      "val": {
+        "incidents": 76,
+        "feds_obs_pairs": 828,
+        "by_year": {
+          "2019": 28,
+          "2023": 48
+        },
+        "by_macro_region": {
+          "plains_south": 76
+        },
+        "burnmd_2019_overlaps": 0
+      }
+    }
+  },
+  "cross_experiment_overlap_matrix": {
+    "chrono_train": {
+      "geo_train": 180,
+      "geo_val": 28,
+      "geo_test": 76,
+      "geo_locked_2024_excluded": 0,
+      "geo_excluded": 0
+    },
+    "chrono_val": {
+      "geo_train": 196,
+      "geo_val": 48,
+      "geo_test": 19,
+      "geo_locked_2024_excluded": 0,
+      "geo_excluded": 0
+    },
+    "chrono_test": {
+      "geo_train": 0,
+      "geo_val": 0,
+      "geo_test": 0,
+      "geo_locked_2024_excluded": 203,
+      "geo_excluded": 0
+    },
+    "chrono_excluded": {
+      "geo_train": 0,
+      "geo_val": 0,
+      "geo_test": 0,
+      "geo_locked_2024_excluded": 0,
+      "geo_excluded": 434
+    }
+  },
+  "cohorts": {
+    "wildfire_only": {
+      "total_incidents": 456,
+      "total_feds_obs_pairs": 8769,
+      "chronological_conus": {
+        "test": {
+          "incidents": 104,
+          "feds_obs_pairs": 877,
+          "by_year": {
+            "2024": 104
+          },
+          "by_macro_region": {
+            "plains_south": 39,
+            "southwest": 19,
+            "northern_rockies": 17,
+            "east_other": 11,
+            "pacific_nw": 9,
+            "rockies_sw": 4,
+            "great_basin": 3,
+            "california": 2
+          },
+          "burnmd_2019_overlaps": 0
+        },
+        "train": {
+          "incidents": 174,
+          "feds_obs_pairs": 3321,
+          "by_year": {
+            "2019": 174
+          },
+          "by_macro_region": {
+            "southwest": 56,
+            "northern_rockies": 24,
+            "california": 22,
+            "plains_south": 21,
+            "great_basin": 21,
+            "pacific_nw": 13,
+            "east_other": 12,
+            "rockies_sw": 5
+          },
+          "burnmd_2019_overlaps": 35
+        },
+        "val": {
+          "incidents": 178,
+          "feds_obs_pairs": 4571,
+          "by_year": {
+            "2023": 178
+          },
+          "by_macro_region": {
+            "southwest": 46,
+            "plains_south": 38,
+            "pacific_nw": 27,
+            "california": 24,
+            "northern_rockies": 20,
+            "rockies_sw": 11,
+            "east_other": 10,
+            "great_basin": 2
+          },
+          "burnmd_2019_overlaps": 0
+        }
+      },
+      "geo_dev_2019_2023": {
+        "test": {
+          "incidents": 22,
+          "feds_obs_pairs": 323,
+          "by_year": {
+            "2019": 12,
+            "2023": 10
+          },
+          "by_macro_region": {
+            "east_other": 22
+          },
+          "burnmd_2019_overlaps": 0
+        },
+        "train": {
+          "incidents": 271,
+          "feds_obs_pairs": 6897,
+          "by_year": {
+            "2019": 141,
+            "2023": 130
+          },
+          "by_macro_region": {
+            "southwest": 102,
+            "california": 46,
+            "northern_rockies": 44,
+            "pacific_nw": 40,
+            "great_basin": 23,
+            "rockies_sw": 16
+          },
+          "burnmd_2019_overlaps": 35
+        },
+        "val": {
+          "incidents": 59,
+          "feds_obs_pairs": 672,
+          "by_year": {
+            "2019": 21,
+            "2023": 38
+          },
+          "by_macro_region": {
+            "plains_south": 59
+          },
+          "burnmd_2019_overlaps": 0
+        }
+      }
+    },
+    "prescribed_only": {
+      "total_incidents": 294,
+      "total_feds_obs_pairs": 3008,
+      "chronological_conus": {
+        "test": {
+          "incidents": 99,
+          "feds_obs_pairs": 680,
+          "by_year": {
+            "2024": 99
+          },
+          "by_macro_region": {
+            "east_other": 85,
+            "plains_south": 10,
+            "southwest": 4
+          },
+          "burnmd_2019_overlaps": 0
+        },
+        "train": {
+          "incidents": 110,
+          "feds_obs_pairs": 1424,
+          "by_year": {
+            "2019": 110
+          },
+          "by_macro_region": {
+            "east_other": 64,
+            "southwest": 20,
+            "pacific_nw": 8,
+            "plains_south": 7,
+            "northern_rockies": 5,
+            "great_basin": 3,
+            "california": 2,
+            "rockies_sw": 1
+          },
+          "burnmd_2019_overlaps": 1
+        },
+        "val": {
+          "incidents": 85,
+          "feds_obs_pairs": 904,
+          "by_year": {
+            "2023": 85
+          },
+          "by_macro_region": {
+            "southwest": 51,
+            "plains_south": 10,
+            "east_other": 9,
+            "northern_rockies": 4,
+            "great_basin": 4,
+            "california": 3,
+            "rockies_sw": 2,
+            "pacific_nw": 2
+          },
+          "burnmd_2019_overlaps": 0
+        }
+      },
+      "geo_dev_2019_2023": {
+        "test": {
+          "incidents": 73,
+          "feds_obs_pairs": 834,
+          "by_year": {
+            "2019": 64,
+            "2023": 9
+          },
+          "by_macro_region": {
+            "east_other": 73
+          },
+          "burnmd_2019_overlaps": 0
+        },
+        "train": {
+          "incidents": 105,
+          "feds_obs_pairs": 1338,
+          "by_year": {
+            "2019": 39,
+            "2023": 66
+          },
+          "by_macro_region": {
+            "southwest": 71,
+            "pacific_nw": 10,
+            "northern_rockies": 9,
+            "great_basin": 7,
+            "california": 5,
+            "rockies_sw": 3
+          },
+          "burnmd_2019_overlaps": 1
+        },
+        "val": {
+          "incidents": 17,
+          "feds_obs_pairs": 156,
+          "by_year": {
+            "2019": 7,
+            "2023": 10
+          },
+          "by_macro_region": {
+            "plains_south": 17
+          },
+          "burnmd_2019_overlaps": 0
+        }
+      }
+    }
+  }
+}
