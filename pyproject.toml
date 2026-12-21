@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fireline"
+version = "0.1.0"
+description = "FIRELINE — Autonomous Wildfire Simulation & Containment Intelligence (Ooty Hacks 2026)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "FIRELINE Team — Ooty Hacks 2026" }]
+dependencies = [
+    "geopandas==1.1.2",
+    "matplotlib==3.10.8",
+    "numpy==2.4.4",
+    "pandas==3.0.1",
+    "pyarrow==20.0.0",
+    "pydantic==2.12.5",
+    "pyproj==3.7.2",
+    "PyYAML==6.0.3",
+    "rasterio==1.4.4",
+    "scipy==1.17.0",
+    "shapely==2.1.2",
+    "tqdm==4.67.3",
+]
+
+[project.optional-dependencies]
+ml = [
+    "scikit-learn==1.8.0",
+    "torch==2.5.1+cu121",
+    "torchvision==0.20.1+cu121",
+    "segmentation-models-pytorch==0.5.0",
+]
+dev = [
+    "pytest==9.0.2",
+]
+
+[project.scripts]
+fireline-audit = "fireline.data.cli:audit_main"
+fireline-eda = "fireline.data.cli:eda_main"
+fireline-preprocess = "fireline.data.cli:preprocess_main"
+fireline-split = "fireline.data.cli:split_main"
+
+[tool.setuptools.packages.find]
+include = ["fireline*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
+filterwarnings = [
+    "ignore::DeprecationWarning:pyogrio.*",
+]

@@ -1,0 +1,59 @@
+# FIRELINE Phase 1 Configuration (relative paths only; resolved from repo root)
+
+project:
+  name: fireline
+  version: "0.1.0"
+  phase: 1
+
+competition:
+  grid_height: 64
+  grid_width: 64
+  resolution_m: 100.0
+  time_step_minutes: 10
+  area_km2: 40.96
+
+paths:
+  datasets_root: datasets
+  pyrostack_dir: datasets/PyroStack
+  burnmd_dir: datasets/BurnMD/BurnMD
+  processed_dir: artifacts/processed
+  benchmarks_dir: artifacts/benchmarks
+  eda_dir: experiments/eda
+  reports_dir: reports
+  docs_dir: docs
+
+audit:
+  ignore_names:
+    - "__MACOSX"
+    - ".DS_Store"
+    - "Thumbs.db"
+  # Validate all raster headers & integrity on PyroStack (1,184 incidents)
+  # Sample pixel statistics across a deterministic stratified subset if needed
+  pixel_stats_sample_per_year: 40
+  random_seed: 2026
+
+preprocess:
+  target_crs: "EPSG:5070"
+  grid_height: 64
+  grid_width: 64
+  resolution_m: 100.0
+  time_step_minutes: 10
+  # Representative subset for initial validation (stratified across years and sizes)
+  subset_size: 24
+  # Minimum valid fraction required across static terrain/fuel layers in a 64x64 window
+  min_valid_fraction: 0.70
+  # Window selection strategy: "initial_ignition" uses ONLY earliest observation / manifest ignition
+  # point so future fire boundaries never leak into operational region selection.
+  window_anchor_strategy: "initial_ignition"
+  output_format: "npz"
+
+splits:
+  random_seed: 2026
+  # Primary strategy: chronological holdout + geographic validation checks
+  strategy: "chronological_with_spatial_audit"
+  train_years: [2019]
+  val_years: [2023]
+  test_years: [2024]
+  # Also generate an alternative incident-stratified random split for sensitivity comparison
+  # (never mixed with the locked chronological test manifest).
+  generate_spatial_group_split: true
