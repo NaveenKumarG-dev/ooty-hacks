@@ -83,6 +83,7 @@ class CanonicalSample:
     weather_valid_mask: np.ndarray  # (T_w, C_weather, H, W) bool
     fire_data: np.ndarray  # (T_f, C_fire, H, W) float32
     fire_valid_mask: np.ndarray  # (T_f, C_fire, H, W) bool
+    valid_domain_mask: np.ndarray | None = None  # (H, W) bool: valid simulation domain
 
 
 class BaseDatasetAdapter(ABC):

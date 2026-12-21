@@ -174,11 +174,11 @@ features:
     native_temporal_res_hours: 1.0
     notes: "Converted from Pa to hPa; native 9 km resolution."
 
-  precip_mm_hr:
-    canonical_name: precip_mm_hr
+  precip_cum_daily_mm:
+    canonical_name: precip_cum_daily_mm
     group: weather
-    canonical_units: "mm/hr"
-    description: "Total hourly precipitation"
+    canonical_units: "mm (daily cum., 01:00 UTC reset)"
+    description: "ERA5-Land daily cumulative total precipitation depth (resetting at 01:00 UTC)"
     is_categorical: false
     resampling: bilinear
     required_for_simulation: false
@@ -186,7 +186,7 @@ features:
     valid_max: 500.0
     native_spatial_res_m: 9000.0
     native_temporal_res_hours: 1.0
-    notes: "Converted from m/hr to mm/hr; native 9 km resolution."
+    notes: "Converted from m to mm. CORRECTION (Phase 1.1): PyroStack Dataset_README.md labels tp as m/hr, but raw ERA5-Land tp.tif empirically accumulates daily and resets at 01:00 UTC (e.g., AL3277908693520190402). Use deaccumulate_era5_tp() before summing over intervals."
 
   wind_speed_ms:
     canonical_name: wind_speed_ms
@@ -206,7 +206,7 @@ features:
     canonical_name: wind_dir_deg
     group: weather
     canonical_units: "deg"
-    description: "20-foot wind direction (meteorological degrees)"
+    description: "20-foot wind direction (meteorological FROM direction, clockwise from True North)"
     is_categorical: false
     resampling: nearest
     required_for_simulation: true
@@ -214,7 +214,7 @@ features:
     valid_max: 360.0
     native_spatial_res_m: 600.0
     native_temporal_res_hours: 1.0
-    notes: "Nearest resampling preserves circular wind direction semantics."
+    notes: "Verified RTMA WDIR meteorological convention (0/360=N, 90=E, 180=S, 270=W FROM). Nearest resampling prevents 0/360 wrap-around averaging; convert with wind_met_to_uv() for vector math."
 
   dead_fm_1h_pct:
     canonical_name: dead_fm_1h_pct

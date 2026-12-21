@@ -34,7 +34,10 @@ from fireline.data.discovery import resolve_pyrostack_layers
 from fireline.data.feature_registry import FeatureRegistry, convert_units
 from fireline.data.schema import (
     CanonicalSampleMetadata,
+    DomainIntegrityMetrics,
+    InitializationMode,
     LayerProvenance,
+    ObservationMode,
     SampleOrigin,
     SchemaValidationError,
     SpatialMetadata,
@@ -133,74 +136,6 @@ def _compute_initial_anchor_xy(
             return float(cx), float(cy), "raster_center_fallback_empty_band1"
 
 
-def _reproject_layer_to_grid(
-    tif_path: Path,
-    band_indices: list[int],
-    dst_crs: str,
-    dst_transform: Any,
-    dst_height: int,
-    dst_width: int,
-    resampling_name: str,
-    conversion: str,
-    known_local_cs_substring: str | None = None,
-    known_local_cs_crs_override: str | None = None,
-) -> tuple[np.ndarray, np.ndarray, float, bool]:
-    """Reproject selected bands from a GeoTIFF to the canonical grid with explicit valid mask."""
-    method = _resampling_method(resampling_name)
-    out_data = np.full((len(band_indices), dst_height, dst_width), np.nan, dtype=np.float32)
-    out_valid = np.zeros((len(band_indices), dst_height, dst_width), dtype=bool)
-    used_crs_override = False
-
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
-        with rasterio.open(tif_path) as src:
-            eff_crs, used_crs_override = _resolve_src_crs(
-                src.crs, tif_path, known_local_cs_substring, known_local_cs_crs_override
-            )
-            native_res = float(0.5 * (abs(src.res[0]) + abs(src.res[1])))
-            src_nodata = src.nodata
-
-            # Vectorized multi-band read + single GDAL reproject call per layer
-            # (50-100x faster than looping over 1,000+ hourly climate bands).
-            src_stack = src.read(band_indices).astype(np.float32)  # (B, Hs, Ws)
-            invalid = ~np.isfinite(src_stack)
-            if src_nodata is not None and not (
-                isinstance(src_nodata, float) and math.isnan(src_nodata)
-            ):
-                invalid |= src_stack == np.float32(src_nodata)
-            src_stack[invalid] = np.nan
-
-            dst_stack = np.full(
-                (len(band_indices), dst_height, dst_width), np.nan, dtype=np.float32
-            )
-            # Chunk multi-band reproject slightly to keep RAM bounded for huge stacks
-            chunk = 64
-            for start in range(0, len(band_indices), chunk):
-                end = min(start + chunk, len(band_indices))
-                reproject(
-                    source=src_stack[start:end],
-                    destination=dst_stack[start:end],
-                    src_transform=src.transform,
-                    src_crs=eff_crs,
-                    src_nodata=np.nan,
-                    dst_transform=dst_transform,
-                    dst_crs=dst_crs,
-                    dst_nodata=np.nan,
-                    resampling=method,
-                )
-
-            valid_mask = np.isfinite(dst_stack)
-            if valid_mask.any():
-                converted = np.full_like(dst_stack, np.nan, dtype=np.float32)
-                converted[valid_mask] = convert_units(dst_stack[valid_mask], conversion)
-                out_data = converted
-                out_valid = valid_mask & np.isfinite(converted)
-            else:
-                out_data = dst_stack
-                out_valid = valid_mask
-
-    return out_data, out_valid, native_res, used_crs_override
-
-
 def _apply_physical_bounds_mask(
     arr: np.ndarray,
     valid_mask: np.ndarray,
@@ -220,6 +155,277 @@ def _apply_physical_bounds_mask(
         arr[out_of_range] = np.nan
         valid_mask[out_of_range] = False
     return arr, valid_mask, n_masked
+
+
+def _post_reproject_validate(
+    arr: np.ndarray,
+    valid_mask: np.ndarray,
+    canonical_name: str,
+    is_categorical: bool,
+    source_unique_values: np.ndarray | None,
+    valid_min: float | None,
+    valid_max: float | None,
+) -> None:
+    """Independently validate categorical, circular, and continuous layers post-reprojection."""
+    if not valid_mask.any():
+        return
+    vals = arr[valid_mask]
+    if not np.isfinite(vals).all():
+        raise SchemaValidationError(
+            f"Post-reprojection validation failed for '{canonical_name}': "
+            "non-finite values detected where valid_mask is True."
+        )
+    if is_categorical and source_unique_values is not None and source_unique_values.size > 0:
+        # Nearest-neighbor resampling MUST never invent interpolated class IDs
+        out_unique = np.unique(vals)
+        unexpected = np.setdiff1d(out_unique, source_unique_values)
+        if unexpected.size > 0:
+            raise SchemaValidationError(
+                f"Categorical layer '{canonical_name}' invented unexpected values after "
+                f"resampling: {unexpected[:10].tolist()}"
+            )
+    if canonical_name in ("aspect_deg", "wind_dir_deg"):
+        if (vals < -1.0).any() or (vals > 360.0).any():
+            raise SchemaValidationError(
+                f"Circular angle layer '{canonical_name}' out of [0, 360] bounds: "
+                f"min={float(vals.min()):.2f}, max={float(vals.max()):.2f}"
+            )
+    if valid_min is not None and (vals < np.float32(valid_min) - 1e-4).any():
+        raise SchemaValidationError(
+            f"Continuous layer '{canonical_name}' below valid_min {valid_min}: "
+            f"got min={float(vals.min()):.4f}"
+        )
+    if valid_max is not None and (vals > np.float32(valid_max) + 1e-4).any():
+        raise SchemaValidationError(
+            f"Continuous layer '{canonical_name}' above valid_max {valid_max}: "
+            f"got max={float(vals.max()):.4f}"
+        )
+
+
+def _compute_domain_integrity(
+    farea_path: Path,
+    farea_in_domain: np.ndarray,
+    farea_in_domain_valid: np.ndarray,
+    valid_domain_mask: np.ndarray,
+    fire_band_indices: list[int],
+    grid_res_m: float,
+    known_local_cs_substring: str | None = None,
+    known_local_cs_crs_override: str | None = None,
+) -> DomainIntegrityMetrics:
+    """Compare in-domain 64x64 burned area vs complete native incident burned area."""
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+        with rasterio.open(farea_path) as src:
+            last_band_idx = fire_band_indices[-1]
+            native_last = src.read(last_band_idx).astype(np.float32)
+            nd = src.nodata
+            n_valid = np.isfinite(native_last)
+            if nd is not None and not (isinstance(nd, float) and math.isnan(nd)):
+                n_valid &= native_last != np.float32(nd)
+            native_res_x, native_res_y = abs(float(src.res[0])), abs(float(src.res[1]))
+            native_cell_km2 = (native_res_x * native_res_y) / 1_000_000.0
+            native_pos = int(((native_last > 0) & n_valid).sum())
+            native_area_km2 = native_pos * native_cell_km2
+
+    grid_cell_km2 = (grid_res_m * grid_res_m) / 1_000_000.0
+    in_dom_last = (farea_in_domain[-1] > 0) & farea_in_domain_valid[-1]
+    in_dom_pos = int(in_dom_last.sum())
+    in_dom_area_km2 = in_dom_pos * grid_cell_km2
+
+    # Clamp fraction to [0, 1] because nearest resampling 300m->100m can shift edge rounding slightly
+    raw_frac = (in_dom_area_km2 / native_area_km2) if native_area_km2 > 0 else 1.0
+    in_dom_frac = float(min(1.0, max(0.0, raw_frac)))
+    lost_km2 = float(max(0.0, native_area_km2 - in_dom_area_km2))
+
+    # Boundary contact detection across all fire timesteps
+    active = (farea_in_domain > 0) & farea_in_domain_valid
+    edge_contact = (
+        active[:, 0, :].any(axis=1)
+        | active[:, -1, :].any(axis=1)
+        | active[:, :, 0].any(axis=1)
+        | active[:, :, -1].any(axis=1)
+    )
+    contact_steps = int(edge_contact.sum())
+    first_contact = int(np.argmax(edge_contact)) if edge_contact.any() else None
+
+    return DomainIntegrityMetrics(
+        in_domain_final_burned_px_64x64=in_dom_pos,
+        in_domain_final_burned_area_km2=round(in_dom_area_km2, 6),
+        total_incident_final_burned_px_native=native_pos,
+        total_incident_final_burned_area_km2=round(native_area_km2, 6),
+        in_domain_area_fraction=round(in_dom_frac, 6),
+        lost_outside_domain_area_km2=round(lost_km2, 6),
+        touches_domain_boundary=contact_steps > 0,
+        boundary_contact_steps=contact_steps,
+        first_boundary_contact_step=first_contact,
+        valid_domain_fraction=round(float(valid_domain_mask.mean()), 6),
+    )
+
+
+def _reproject_layer_to_grid(
+    tif_path: Path,
+    band_indices: list[int],
+    dst_crs: str,
+    dst_transform: Any,
+    dst_height: int,
+    dst_width: int,
+    resampling_name: str,
+    conversion: str,
+    known_local_cs_substring: str | None = None,
+    known_local_cs_crs_override: str | None = None,
+    valid_min: float | None = None,
+    valid_max: float | None = None,
+    is_categorical: bool = False,
+    canonical_name: str = "",
+) -> tuple[np.ndarray, np.ndarray, float, bool, int]:
+    """Pre-masked, mask-aware reprojection from GeoTIFF to canonical grid.
+
+    Guarantees:
+    1. NoData, non-finite values, unmarked sentinels, and out-of-range source values
+       are masked BEFORE unit conversion and BEFORE interpolation/reprojection.
+    2. Bilinear resampling uses normalized convolution over the binary validity mask
+       so NaN/sentinel neighbors never contaminate or artificially shrink valid edges.
+    3. Post-reprojection validation checks categorical subset identity, circular angle
+       bounds, and continuous physical bounds + finiteness.
+
+    Returns `(data, valid_mask, native_res_m, used_crs_override, n_source_range_masked)`.
+    """
+    method = _resampling_method(resampling_name)
+    out_data = np.full((len(band_indices), dst_height, dst_width), np.nan, dtype=np.float32)
+    out_valid = np.zeros((len(band_indices), dst_height, dst_width), dtype=bool)
+    used_crs_override = False
+    n_source_masked = 0
+
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+        with rasterio.open(tif_path) as src:
+            eff_crs, used_crs_override = _resolve_src_crs(
+                src.crs, tif_path, known_local_cs_substring, known_local_cs_crs_override
+            )
+            native_res = float(0.5 * (abs(src.res[0]) + abs(src.res[1])))
+            src_nodata = src.nodata
+
+            # 1. Read source stack & mask NoData / non-finite BEFORE conversion & reprojection
+            src_raw = src.read(band_indices).astype(np.float32)  # (B, Hs, Ws)
+            src_valid = np.isfinite(src_raw)
+            if src_nodata is not None and not (
+                isinstance(src_nodata, float) and math.isnan(src_nodata)
+            ):
+                src_valid &= src_raw != np.float32(src_nodata)
+
+            # 2. Convert units strictly on valid source pixels, then mask physically impossible sentinels
+            src_conv = np.full_like(src_raw, np.nan, dtype=np.float32)
+            if src_valid.any():
+                src_conv[src_valid] = convert_units(src_raw[src_valid], conversion)
+                src_valid &= np.isfinite(src_conv)
+            if valid_min is not None or valid_max is not None:
+                src_conv, src_valid, n_source_masked = _apply_physical_bounds_mask(
+                    src_conv, src_valid, valid_min, valid_max
+                )
+            src_conv[~src_valid] = np.nan
+
+            # Track exact unique valid class IDs prior to categorical nearest resampling
+            src_unique = (
+                np.unique(src_conv[src_valid])
+                if (is_categorical and src_valid.any())
+                else None
+            )
+
+            # 3. Mask-aware chunked reprojection
+            chunk = 64
+            dst_stack = np.full(
+                (len(band_indices), dst_height, dst_width), np.nan, dtype=np.float32
+            )
+            dst_valid_stack = np.zeros(
+                (len(band_indices), dst_height, dst_width), dtype=bool
+            )
+            for start in range(0, len(band_indices), chunk):
+                end = min(start + chunk, len(band_indices))
+                if method == Resampling.nearest:
+                    # Nearest preserves exact discrete/circular values & masks
+                    dst_chunk = np.full(
+                        (end - start, dst_height, dst_width), np.nan, dtype=np.float32
+                    )
+                    reproject(
+                        source=src_conv[start:end],
+                        destination=dst_chunk,
+                        src_transform=src.transform,
+                        src_crs=eff_crs,
+                        src_nodata=np.nan,
+                        dst_transform=dst_transform,
+                        dst_crs=dst_crs,
+                        dst_nodata=np.nan,
+                        resampling=Resampling.nearest,
+                    )
+                    dst_stack[start:end] = dst_chunk
+                    dst_valid_stack[start:end] = np.isfinite(dst_chunk)
+                else:
+                    # Normalized-convolution mask-aware bilinear resampling:
+                    # reproject (val * mask) and mask separately, then divide by weight.
+                    w_src = src_valid[start:end].astype(np.float32)
+                    val_src = np.where(src_valid[start:end], src_conv[start:end], 0.0).astype(
+                        np.float32
+                    )
+                    num_dst = np.zeros(
+                        (end - start, dst_height, dst_width), dtype=np.float32
+                    )
+                    den_dst = np.zeros(
+                        (end - start, dst_height, dst_width), dtype=np.float32
+                    )
+                    reproject(
+                        source=val_src,
+                        destination=num_dst,
+                        src_transform=src.transform,
+                        src_crs=eff_crs,
+                        src_nodata=None,
+                        dst_transform=dst_transform,
+                        dst_crs=dst_crs,
+                        dst_nodata=None,
+                        resampling=Resampling.bilinear,
+                    )
+                    reproject(
+                        source=w_src,
+                        destination=den_dst,
+                        src_transform=src.transform,
+                        src_crs=eff_crs,
+                        src_nodata=None,
+                        dst_transform=dst_transform,
+                        dst_crs=dst_crs,
+                        dst_nodata=None,
+                        resampling=Resampling.bilinear,
+                    )
+                    ok = den_dst > np.float32(1e-6)
+                    dst_chunk = np.full_like(num_dst, np.nan, dtype=np.float32)
+                    dst_chunk[ok] = num_dst[ok] / den_dst[ok]
+                    dst_stack[start:end] = dst_chunk
+                    dst_valid_stack[start:end] = ok & np.isfinite(dst_chunk)
+
+            # 4. Clamp tiny float32 interpolation overshoot strictly within epsilon of bounds
+            if not is_categorical and dst_valid_stack.any():
+                if valid_min is not None:
+                    tiny_lo = dst_valid_stack & (dst_stack < np.float32(valid_min)) & (
+                        dst_stack >= np.float32(valid_min) - 1e-4
+                    )
+                    dst_stack[tiny_lo] = np.float32(valid_min)
+                if valid_max is not None:
+                    tiny_hi = dst_valid_stack & (dst_stack > np.float32(valid_max)) & (
+                        dst_stack <= np.float32(valid_max) + 1e-4
+                    )
+                    dst_stack[tiny_hi] = np.float32(valid_max)
+
+            out_data = dst_stack
+            out_valid = dst_valid_stack
+
+            # 5. Post-reprojection scientific validation
+            _post_reproject_validate(
+                arr=out_data,
+                valid_mask=out_valid,
+                canonical_name=canonical_name or tif_path.stem,
+                is_categorical=is_categorical,
+                source_unique_values=src_unique,
+                valid_min=valid_min,
+                valid_max=valid_max,
+            )
+
+    return out_data, out_valid, native_res, used_crs_override, n_source_masked
 
 
 class PyroStackAdapter(BaseDatasetAdapter):
@@ -248,6 +454,8 @@ class PyroStackAdapter(BaseDatasetAdapter):
         anchor_strategy: str = "initial_ignition",
         ignition_lonlat: tuple[float, float] | None = None,
         min_valid_fraction: float = 0.0,
+        observation_mode: ObservationMode = ObservationMode.HISTORICAL_HINDCAST,
+        forecast_issue_time_utc: str | None = None,
     ) -> CanonicalSample:
         incident_dir = Path(source).resolve()
         if not incident_dir.is_dir():
@@ -271,9 +479,27 @@ class PyroStackAdapter(BaseDatasetAdapter):
         if len(fire_ts) == 0:
             raise SchemaValidationError(f"Incident {eid} has zero FEDS fire observations")
 
-        # Optional deterministic truncation (never alters ordering or timestamps)
+        # Strict operational forecast anti-leakage guard: reject future timestamps
         w_indices = list(range(1, len(weather_ts) + 1))
         f_indices = list(range(1, len(fire_ts) + 1))
+        if observation_mode == ObservationMode.OPERATIONAL_FORECAST:
+            if not forecast_issue_time_utc:
+                raise SchemaValidationError(
+                    "forecast_issue_time_utc is required when observation_mode='operational_forecast'"
+                )
+            issue_ts = pd.to_datetime(forecast_issue_time_utc, utc=True)
+            f_keep = [i for i, t in enumerate(fire_ts) if pd.to_datetime(t, utc=True) <= issue_ts]
+            w_keep = [i for i, t in enumerate(weather_ts) if pd.to_datetime(t, utc=True) <= issue_ts]
+            if not f_keep:
+                raise SchemaValidationError(
+                    f"No fire observations <= forecast_issue_time_utc ({forecast_issue_time_utc}) for {eid}"
+                )
+            f_indices = [f_indices[i] for i in f_keep]
+            fire_ts = [fire_ts[i] for i in f_keep]
+            w_indices = [w_indices[i] for i in w_keep]
+            weather_ts = [weather_ts[i] for i in w_keep]
+
+        # Optional deterministic truncation (never alters ordering or timestamps)
         if max_weather_steps is not None:
             w_indices = w_indices[:max_weather_steps]
             weather_ts = weather_ts[:max_weather_steps]
@@ -330,7 +556,7 @@ class PyroStackAdapter(BaseDatasetAdapter):
                 resamp = spec.resampling if spec else "bilinear"
                 units = spec.canonical_units if spec else "unknown"
                 is_cat = spec.is_categorical if spec else False
-                arr, mask, measured_res, used_ov = _reproject_layer_to_grid(
+                arr, mask, measured_res, used_ov, n_masked = _reproject_layer_to_grid(
                     tif_path=layers[src_key],
                     band_indices=band_idx,
                     dst_crs=crs,
@@ -341,14 +567,14 @@ class PyroStackAdapter(BaseDatasetAdapter):
                     conversion=rule.conversion,
                     known_local_cs_substring=self.config.known_local_cs_substring,
                     known_local_cs_crs_override=self.config.known_local_cs_crs_override,
+                    valid_min=spec.valid_min if spec else None,
+                    valid_max=spec.valid_max if spec else None,
+                    is_categorical=is_cat,
+                    canonical_name=rule.canonical,
                 )
                 any_crs_override = any_crs_override or used_ov
-                if spec is not None and (spec.valid_min is not None or spec.valid_max is not None):
-                    arr, mask, n_masked = _apply_physical_bounds_mask(
-                        arr, mask, spec.valid_min, spec.valid_max
-                    )
-                    if n_masked > 0:
-                        range_masked_counts[rule.canonical] = n_masked
+                if n_masked > 0:
+                    range_masked_counts[rule.canonical] = n_masked
                 native_res = rule.native_spatial_res_m or measured_res
                 vf = float(mask.mean()) if mask.size > 0 else 0.0
                 layer_prov[rule.canonical] = LayerProvenance(
@@ -395,12 +621,43 @@ class PyroStackAdapter(BaseDatasetAdapter):
                     f"{layer_prov[req_name].valid_fraction:.3f} < threshold {min_valid_fraction:.3f}"
                 )
 
+        # Explicit valid simulation domain mask (requires valid elevation & slope & fire observation)
+        valid_domain_mask = np.ones((h, w), dtype=bool)
+        for req_s in ("elevation_m", "slope_deg"):
+            if req_s in s_names:
+                valid_domain_mask &= s_mask[s_names.index(req_s)]
+        if "fire_area" in f_names:
+            fi_idx = f_names.index("fire_area")
+            valid_domain_mask &= f_mask[:, fi_idx].all(axis=0)
+            domain_integrity = _compute_domain_integrity(
+                farea_path=layers["farea"],
+                farea_in_domain=f_data[:, fi_idx],
+                farea_in_domain_valid=f_mask[:, fi_idx],
+                valid_domain_mask=valid_domain_mask,
+                fire_band_indices=f_indices,
+                grid_res_m=res,
+                known_local_cs_substring=self.config.known_local_cs_substring,
+                known_local_cs_crs_override=self.config.known_local_cs_crs_override,
+            )
+        else:
+            domain_integrity = None
+
+        init_mode_map = {
+            "earliest_feds_band1_centroid": InitializationMode.EARLIEST_OBSERVATION_CENTROID,
+            "external_initial_point": InitializationMode.EXTERNAL_INITIAL_POINT,
+            "raster_center_fallback_empty_band1": InitializationMode.RASTER_CENTER_FALLBACK,
+        }
+        init_mode = init_mode_map.get(anchor_note, InitializationMode.EARLIEST_OBSERVATION_CENTROID)
+
         metadata = CanonicalSampleMetadata(
             schema_version=self.config.schema_version,
             sample_id=f"pyrostack_{eid}_g{h}x{w}_{int(res)}m",
             incident_id=eid,
             source_dataset=self.config.dataset_name,
             sample_origin=SampleOrigin.HISTORICAL_OBSERVATION,
+            observation_mode=observation_mode,
+            forecast_issue_time_utc=forecast_issue_time_utc,
+            initialization_mode=init_mode,
             year=yr,
             region=reg,
             spatial=SpatialMetadata(
@@ -421,6 +678,7 @@ class PyroStackAdapter(BaseDatasetAdapter):
                 anchor_x=anchor_x,
                 anchor_y=anchor_y,
             ),
+            domain_integrity=domain_integrity,
             time_step_minutes=self.config.grid.time_step_minutes,
             fire_timestamps_utc=fire_ts,
             weather_timestamps_utc=weather_ts,
@@ -432,6 +690,7 @@ class PyroStackAdapter(BaseDatasetAdapter):
             layer_provenance=layer_prov,
             notes=[
                 f"window_anchor_source={anchor_note}",
+                f"initialization_mode={init_mode.value} (NOT true physical ignition point)",
                 (
                     f"crs_override_applied=LOCAL_CS('{self.config.known_local_cs_substring}')"
                     f"->{self.config.known_local_cs_crs_override}"
@@ -439,10 +698,12 @@ class PyroStackAdapter(BaseDatasetAdapter):
                     else "crs_override_applied=false"
                 ),
                 (
-                    f"physical_range_masked_cells={range_masked_counts}"
+                    f"source_pre_reproject_range_masked_cells={range_masked_counts}"
                     if range_masked_counts
-                    else "physical_range_masked_cells=none"
+                    else "source_pre_reproject_range_masked_cells=none"
                 ),
+                "Mask-aware normalized bilinear resampling applied to continuous layers; "
+                "nearest-neighbor verified for categorical and circular layers.",
                 "Native weather (1h, 600m/9km) and fire (12h, 300m) resolutions preserved; "
                 "not interpolated to 10-minute ground truth.",
             ],
@@ -469,4 +730,5 @@ class PyroStackAdapter(BaseDatasetAdapter):
             weather_valid_mask=w_mask,
             fire_data=f_data,
             fire_valid_mask=f_mask,
+            valid_domain_mask=valid_domain_mask,
         )

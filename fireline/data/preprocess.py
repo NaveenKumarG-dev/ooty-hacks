@@ -36,15 +36,17 @@ def save_canonical_sample(sample: CanonicalSample, out_dir: Path) -> tuple[Path,
     npz_path = target_dir / f"{sample.metadata.sample_id}.npz"
     meta_path = target_dir / f"{sample.metadata.sample_id}.json"
 
-    np.savez_compressed(
-        npz_path,
-        static_data=sample.static_data,
-        static_valid_mask=sample.static_valid_mask,
-        weather_data=sample.weather_data,
-        weather_valid_mask=sample.weather_valid_mask,
-        fire_data=sample.fire_data,
-        fire_valid_mask=sample.fire_valid_mask,
-    )
+    payload: dict[str, np.ndarray] = {
+        "static_data": sample.static_data,
+        "static_valid_mask": sample.static_valid_mask,
+        "weather_data": sample.weather_data,
+        "weather_valid_mask": sample.weather_valid_mask,
+        "fire_data": sample.fire_data,
+        "fire_valid_mask": sample.fire_valid_mask,
+    }
+    if sample.valid_domain_mask is not None:
+        payload["valid_domain_mask"] = sample.valid_domain_mask
+    np.savez_compressed(npz_path, **payload)
     with meta_path.open("w", encoding="utf-8") as fh:
         json.dump(sample.metadata.model_dump(mode="json"), fh, indent=2)
 

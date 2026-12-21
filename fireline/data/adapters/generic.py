@@ -130,7 +130,7 @@ class GenericGeoAdapter(BaseDatasetAdapter):
                 resamp = spec.resampling if spec else "bilinear"
                 units = spec.canonical_units if spec else "unknown"
                 is_cat = spec.is_categorical if spec else False
-                arr, mask, measured_res, _ = _reproject_layer_to_grid(
+                arr, mask, measured_res, _, _ = _reproject_layer_to_grid(
                     tif_path=path,
                     band_indices=band_idx,
                     dst_crs=crs,
@@ -141,6 +141,10 @@ class GenericGeoAdapter(BaseDatasetAdapter):
                     conversion=rule.conversion,
                     known_local_cs_substring=self.config.known_local_cs_substring,
                     known_local_cs_crs_override=self.config.known_local_cs_crs_override,
+                    valid_min=spec.valid_min if spec else None,
+                    valid_max=spec.valid_max if spec else None,
+                    is_categorical=is_cat,
+                    canonical_name=rule.canonical,
                 )
                 native_res = rule.native_spatial_res_m or measured_res
                 layer_prov[rule.canonical] = LayerProvenance(

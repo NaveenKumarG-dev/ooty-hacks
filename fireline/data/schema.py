@@ -45,6 +45,37 @@ class TemporalOrigin(str, Enum):
     SIMULATED_STEP = "simulated_step"
 
 
+class InitializationMode(str, Enum):
+    """Explicitly distinguishes earliest observed fire perimeter from true ignition."""
+
+    EARLIEST_OBSERVATION_CENTROID = "earliest_observation_centroid"
+    TRUE_IGNITION_POINT = "true_ignition_point"
+    EXTERNAL_INITIAL_POINT = "external_initial_point"
+    RASTER_CENTER_FALLBACK = "raster_center_fallback"
+
+
+class ObservationMode(str, Enum):
+    """Enforces distinction between hindcast archives and operational forecast inputs."""
+
+    HISTORICAL_HINDCAST = "historical_hindcast"
+    OPERATIONAL_FORECAST = "operational_forecast"
+
+
+class DomainIntegrityMetrics(BaseModel):
+    """Quantifies simulation-domain clipping, boundary contact, and burned area loss."""
+
+    in_domain_final_burned_px_64x64: int = Field(ge=0)
+    in_domain_final_burned_area_km2: float = Field(ge=0.0)
+    total_incident_final_burned_px_native: int = Field(ge=0)
+    total_incident_final_burned_area_km2: float = Field(ge=0.0)
+    in_domain_area_fraction: float = Field(ge=0.0, le=1.0)
+    lost_outside_domain_area_km2: float = Field(ge=0.0)
+    touches_domain_boundary: bool = False
+    boundary_contact_steps: int = Field(default=0, ge=0)
+    first_boundary_contact_step: int | None = None
+    valid_domain_fraction: float = Field(ge=0.0, le=1.0)
+
+
 class LayerProvenance(BaseModel):
     """Tracks true source resolution and missingness for one canonical channel."""
 
@@ -113,11 +144,15 @@ class CanonicalSampleMetadata(BaseModel):
     incident_id: str
     source_dataset: str
     sample_origin: SampleOrigin
+    observation_mode: ObservationMode = ObservationMode.HISTORICAL_HINDCAST
+    forecast_issue_time_utc: str | None = None
+    initialization_mode: InitializationMode = InitializationMode.EARLIEST_OBSERVATION_CENTROID
     year: int
     region: str | None = None
     split: str | None = None  # "train", "val", "test", or None before splitting
 
     spatial: SpatialMetadata
+    domain_integrity: DomainIntegrityMetrics | None = None
     time_step_minutes: int = TIME_STEP_MINUTES
 
     # Dynamic observation timestamps (UTC ISO-8601 strings)
