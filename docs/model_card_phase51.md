@@ -1,0 +1,10 @@
+## Model card • Frozen choices and scope
+
+| Component | Stable selection | Optional research modes | Fallback and limits |
+|---|---|---|---|
+| REACT | phase3_v1 logistic + guided_net, issue persistence. Platt slopes / intercepts 0.422280 / 0.577986 and 0.845357 / −0.175627. Gate ≥0.67 and pixels ≥0.20. Full precision in manifest. | phase5_v2 expanded_fusion (1.106420, 0.097985), power 1.5 and cutoff 0.24. phase51_v3 initial direct_cal, fusion, joint and adaptive. Later single and history use T+12 as new issue. | Reject incomplete or mistimed forecasts. Explicitly request persistence and label it on fallback. Missing prior frame can use the single head at the same second issue. No substitution for test scoring. |
+| Physics | Frozen aniso 0.005 with wind 0.08, iso 0.004, grouped Rothermel ROS 0.2, WAF 0.7 with canopy, grass 0.25 and woody 2.0. | No new physics promoted. | Each 100 m simulation tick represents ten minutes. Physics is deterministic given inputs. |
+| PREVENT | within_grid_rank_v1, cell ignition_probability remains null. | phase5_v2 calibrated LightGBM recorded estimated starts, phase51_v3 local odds adjustment. | Restrict to ten Oregon study circles. Suppress outside coverage. Use the relative map independently of circle probabilities. |
+| CONTAIN | Phase 4 rolling MILP, Phase 5 both signal configuration, 18 candidate cells, 220 task ticks. | rolling with entropy penalty, linked, sequence, top64 and untreated control. | Deterministic greedy if solver fails. Missing optional signals contribute zero. Retain strict confirmation and finite inventory. No real deployment advice. |
+
+**Operating boundary.** The 2023 cohort has been inspected. Results measure development behavior. Pixel entropy is Bernoulli entropy of the published score. It does not quantify model error, weather uncertainty or intervention effectiveness. The five-unit scenario, speeds, doses, stocks, replenishment times, synthetic assets, travel and decay rules are assumptions. Human review is required for interpretation. No operational safety or efficacy validation exists.
