@@ -113,3 +113,4 @@ desktop.ini
 *.log
 tmp/
 temp/
+/artifacts/phase5/

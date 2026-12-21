@@ -1,0 +1,45 @@
+{
+  "url": "https://zenodo.org/records/20434804/files/fires_2014.zip?download=1",
+  "size": 1164380710,
+  "limit": 80,
+  "errors": [
+    [
+      "TX3608010012020140320",
+      "Missing regular 12h followup: [Timestamp('2014-03-18 20:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "OR4485911972220140730",
+      "Missing regular 12h followup: [Timestamp('2014-07-30 21:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "OR4473411775220140717",
+      "Missing regular 12h followup: [Timestamp('2014-07-17 21:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "ID4255511311720140811",
+      "Missing regular 12h followup: [Timestamp('2014-08-11 21:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "ID4294111425620140627",
+      "Missing regular 12h followup: [Timestamp('2014-06-27 21:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "ID4311811407220140705",
+      "Missing regular 12h followup: [Timestamp('2014-07-05 21:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "WA4676312055420140617",
+      "Missing regular 12h followup: [Timestamp('2014-06-17 21:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "KS3949009662020140320",
+      "Missing regular 12h followup: [Timestamp('2014-03-15 19:00:00+0000', tz='UTC')]"
+    ],
+    [
+      "CA3341811755020140516",
+      "Missing regular 12h followup: [Timestamp('2014-05-16 21:00:00+0000', tz='UTC')]"
+    ]
+  ],
+  "seconds": 20.59835457801819,
+  "index_sha256": "ddb4a3d17d2eb8b00e1203bd759ea1c88b58a43eee30296bd869134952d14d40"
+}

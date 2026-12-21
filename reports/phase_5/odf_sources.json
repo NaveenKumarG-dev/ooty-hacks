@@ -1,0 +1,71 @@
+{
+  "seconds": 3.336461305618286,
+  "centers": {
+    "medford": [
+      42.37,
+      -122.87
+    ],
+    "roseburg": [
+      43.22,
+      -123.35
+    ],
+    "klamath": [
+      42.23,
+      -121.78
+    ],
+    "bend": [
+      44.06,
+      -121.31
+    ],
+    "pendleton": [
+      45.67,
+      -118.79
+    ],
+    "eugene": [
+      44.05,
+      -123.09
+    ],
+    "burns": [
+      43.59,
+      -119.05
+    ],
+    "baker": [
+      44.77,
+      -117.83
+    ],
+    "coos": [
+      43.37,
+      -124.22
+    ],
+    "hillsboro": [
+      45.52,
+      -122.99
+    ]
+  },
+  "urls": {
+    "odf": "https://data.oregon.gov/resource/fa7z-shhx.csv?$select=serial,fireyear,firecategory,districtname,lat_dd,long_dd,ign_datetime,discover_datetime,reportdatetime&$where=fireyear%20between%20%272010%27%20and%20%272023%27&$limit=50000&$order=serial",
+    "medford": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-122.87&latitude=42.37&start=20091201&end=20231231&format=CSV",
+    "roseburg": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-123.35&latitude=43.22&start=20091201&end=20231231&format=CSV",
+    "klamath": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-121.78&latitude=42.23&start=20091201&end=20231231&format=CSV",
+    "bend": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-121.31&latitude=44.06&start=20091201&end=20231231&format=CSV",
+    "pendleton": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-118.79&latitude=45.67&start=20091201&end=20231231&format=CSV",
+    "eugene": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-123.09&latitude=44.05&start=20091201&end=20231231&format=CSV",
+    "burns": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-119.05&latitude=43.59&start=20091201&end=20231231&format=CSV",
+    "baker": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-117.83&latitude=44.77&start=20091201&end=20231231&format=CSV",
+    "coos": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-124.22&latitude=43.37&start=20091201&end=20231231&format=CSV",
+    "hillsboro": "https://power.larc.nasa.gov/api/temporal/daily/point?parameters=T2M_MAX,RH2M,WS10M,PRECTOTCORR&community=AG&longitude=-122.99&latitude=45.52&start=20091201&end=20231231&format=CSV"
+  },
+  "sha256": {
+    "odf": "14ff39260ca2f5290062a53864db4c0b084c218d015ef71884a4febe54591e39",
+    "medford": "e761b7c8dc070cbc627d7ac4458fb487e98c5a906dc3ba5acf7f410d4d9e6247",
+    "roseburg": "56fe8f2c5181be9d83a94c334acaa3fbb107ca11594187987e911fead85a7236",
+    "klamath": "a5cd0607ec4dc08e7afe08ed446ae09a81091ab4119cf3eea956e1d4a0cff8da",
+    "bend": "04a6f028a2e0cbd7273031ca1ea1d02bb2d287f37881117804f4052a67daa302",
+    "pendleton": "c8a87db45e6d664b9dc4462d0e6707f1826122ed11a515007c3de86ba0dc5f0a",
+    "eugene": "7c27e31b3224812211e178f8dcd606b94d128ed5fb5368b4038045b0b6a82191",
+    "burns": "6eb2bd20abf350d95b254e51371eb289368b88a99877d863dafadac019061549",
+    "baker": "816b59458164e766e19a807217e81e626681afd3a66ecb94cf8b3db95273bf7f",
+    "coos": "31e4597ddee32dddd469b49e4530b41e08c1ebada303a9042afb5ac44013ac48",
+    "hillsboro": "326e2d21bde5bfc4ea51d99c6460fc72a9cffa3a455b3b9b11407b389230bd21"
+  }
+}

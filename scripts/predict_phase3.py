@@ -10,6 +10,38 @@ from fireline.data.preprocess import load_canonical_sample_npz
 from fireline.predictive.forecast import Predictor
 
 
+def load_input(path: Path) -> CanonicalSample:
+    """Normalize standard and cropped compact samples to the same named channel order."""
+    import json
+
+    meta = json.loads(path.with_suffix(".json").read_text(encoding="utf8"))
+    if meta.get("storage_format", "").startswith("compact_v1"):
+        from fireline.data.compact_storage import load_compact_sample
+
+        a = load_compact_sample(path)["arrays"]
+        names = a["weather_channels_resampled"]
+        if len(names) != len(set(names)):
+            raise ValueError("Duplicate compact fields")
+        meta["weather_channels"] = names
+        arrays = {
+            k: a[k]
+            for k in [
+                "static_data",
+                "static_valid_mask",
+                "fire_data",
+                "fire_valid_mask",
+                "valid_domain_mask",
+            ]
+            if k in a
+        }
+        arrays.update(
+            weather_data=a["weather_data_resampled"], weather_valid_mask=a["weather_valid_mask_resampled"]
+        )
+    else:
+        arrays = load_canonical_sample_npz(path)["arrays"]
+    return CanonicalSample(metadata=CanonicalSampleMetadata.model_validate(meta), **arrays)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sample", type=Path)
@@ -18,10 +50,7 @@ def main():
     parser.add_argument("--hours", type=int, default=48)
     parser.add_argument("--models", type=Path, default=Path("artifacts/models/phase3_v1"))
     args = parser.parse_args()
-    data = load_canonical_sample_npz(args.sample)
-    sample = CanonicalSample(
-        metadata=CanonicalSampleMetadata.model_validate(data["metadata"]), **data["arrays"]
-    )
+    sample = load_input(args.sample)
     import torch
 
     torch.set_num_threads(2)

@@ -1,0 +1,19 @@
+Registry 13667 missing 98 valid 13528 same as discovery 2731
+                y       count
+             size   sum   sum
+split                        
+cal          5840   439   547
+geographic   2922   362   600
+temporal    11688   841  1086
+train       23376  1500  1921
+unused       7304   882  1545
+lightgbm
+     split    model     n  prevalence     ap    auc  raw_brier  brier    ece  precision  recall    fpr  false_alarms
+  temporal   season 11688      0.0720 0.1607 0.7644     0.0630 0.0629 0.0048     0.1695  0.5529 0.2101          2279
+  temporal logistic 11688      0.0720 0.2105 0.8087     0.0610 0.0608 0.0051     0.2202  0.5398 0.1482          1608
+  temporal lightgbm 11688      0.0720 0.2309 0.8166     0.0601 0.0601 0.0031     0.2136  0.6040 0.1724          1870
+  temporal  xgboost 11688      0.0720 0.2293 0.8171     0.0601 0.0600 0.0023     0.2406  0.5232 0.1281          1389
+geographic   season  2922      0.1239 0.2733 0.7775     0.1023 0.1010 0.0488     0.2901  0.5497 0.1902           487
+geographic logistic  2922      0.1239 0.4336 0.8463     0.0958 0.0947 0.0513     0.4101  0.5359 0.1090           279
+geographic lightgbm  2922      0.1239 0.4195 0.8494     0.0954 0.0945 0.0539     0.3989  0.6160 0.1312           336
+geographic  xgboost  2922      0.1239 0.4289 0.8480     0.0966 0.0951 0.0548     0.4658  0.4696 0.0762           195

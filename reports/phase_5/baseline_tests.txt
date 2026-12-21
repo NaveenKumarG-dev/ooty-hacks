@@ -1,0 +1,21 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0
+rootdir: D:\ooty-hacks
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.12.1, langsmith-0.7.4, zarr-3.1.5
+collected 85 items
+
+tests\test_contain.py ..................                                 [ 21%]
+tests\test_discovery.py ..                                               [ 23%]
+tests\test_phase1_1_validation.py .........                              [ 34%]
+tests\test_phase21.py ....                                               [ 38%]
+tests\test_phase3.py .........                                           [ 49%]
+tests\test_prevent.py ....                                               [ 54%]
+tests\test_react_physics.py .........                                    [ 64%]
+tests\test_rothermel_reference.py ....                                   [ 69%]
+tests\test_schema_and_adapters.py .....                                  [ 75%]
+tests\test_splits.py ..                                                  [ 77%]
+tests\test_wavefront.py ...................                              [100%]
+
+============================= 85 passed in 11.40s =============================
