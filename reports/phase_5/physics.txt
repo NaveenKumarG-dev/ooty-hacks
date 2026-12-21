@@ -1,0 +1,17 @@
+train 0 4
+train 30 11
+train 60 18
+train 90 24
+train 120 34
+train 150 42
+train 180 52
+train 210 62
+train 240 70
+validation 0 72
+validation 30 78
+validation 60 85
+validation 90 92
+validation 120 100
+validation 150 109
+validation 180 116
+116.48265433311462
