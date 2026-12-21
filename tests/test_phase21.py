@@ -20,3 +20,13 @@ def test_year_guard_before_io():
     p = Path("pyrostack_CA12320240101_g64x64_100m.npz")
     with pytest.raises(RuntimeError, match="development"):
         _load_incident_for_sim(p, p.with_suffix(".json"))
+
+def test_epsg5070_true_north_rotation():
+    from fireline.react.benchmark import grid_north_offset
+    from pyproj import Transformer
+    tr = Transformer.from_crs(4326,5070,always_xy=True)
+    for lon in (-120,-96,-72):
+        x,y = tr.transform(lon,40.)
+        angle = grid_north_offset([x-3200,y-3200,x+3200,y+3200],"EPSG:5070")
+        # Albers cone constant for the two standard parallels.
+        assert angle == pytest.approx(-.60290277*(lon+96),abs=1e-4)

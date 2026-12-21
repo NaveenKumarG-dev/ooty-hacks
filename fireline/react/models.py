@@ -91,6 +91,9 @@ def _advance_travel_time_wavefront(
     """
     arr, progress = arrival_time_min, cell_progress
     h, w = arr.shape
+    if (burnable_mask.shape != arr.shape or ros_head_ms.shape != arr.shape
+            or eccentricity.shape != arr.shape or head_u.shape != arr.shape or head_v.shape != arr.shape):
+        raise ValueError("Invalid field shape")
     if progress.shape != (16, h, w):
         raise ValueError("Expected directed progress (16,H,W)")
     if t_end_min <= t_start_min:

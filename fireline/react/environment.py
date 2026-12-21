@@ -88,7 +88,11 @@ class WildfireSimEnv:
         ):
             if arr.shape != (h, w):
                 raise ValueError(f"{name} shape {arr.shape} != expected {(h, w)}")
-        if scenario.resolution_m <= 0 or scenario.time_step_min <= 0 or n_substeps < 1:
+        for layer in (scenario.operational_valid_mask, scenario.canopy_cover_pct):
+            if layer is not None and layer.shape != (h,w):
+                raise ValueError("Optional grid shape mismatch")
+        durations = (scenario.time_step_min, scenario.burn_duration_min, scenario.resolution_m)
+        if not all(np.isfinite(v) and v > 0 for v in durations) or n_substeps < 1 or n_substeps != int(n_substeps):
             raise ValueError("resolution_m, time_step_min, and n_substeps must be positive")
 
         self.scenario = scenario
@@ -132,7 +136,7 @@ class WildfireSimEnv:
         self.arrival_time_min = np.full((self.height, self.width), np.inf, dtype=np.float64)
         self.cell_progress = np.zeros((16, self.height, self.width), dtype=np.float64)
         init_fire = self.scenario.initial_fire_mask.astype(bool)
-        self.arrival_time_min[init_fire] = np.float32(0.0)
+        self.arrival_time_min[init_fire] = 0.
         self.boundary_contact_steps = 0
         self.first_boundary_contact_step = None
         if hasattr(self.model, "clear_cache"):
@@ -207,6 +211,8 @@ class WildfireSimEnv:
 
     def step(self, weather: WeatherState) -> dict[str, Any]:
         """Advance simulation by one external step (default 10 min) with optional substeps."""
+        if any(a is not None and a.shape != self.state.shape for a in vars(weather).values()):
+            raise ValueError("Weather grid shape mismatch")
         sub_dt = self.scenario.time_step_min / self.n_substeps
         eff_burnable = self._effective_burnable_mask()
 
@@ -288,6 +294,8 @@ class WildfireSimEnv:
 
     def deserialize(self, payload: dict[str, Any]) -> None:
         """Restore exact dynamic simulation state from `serialize()` output."""
+        if np.shape(payload["arrival_time_min"]) != (self.height, self.width):
+            raise ValueError("Arrival grid shape mismatch")
         if np.shape(payload["cell_progress"]) != (16, self.height, self.width):
             raise ValueError("Checkpoint requires directed edge progress")
         self.step_index = int(payload["step_index"])

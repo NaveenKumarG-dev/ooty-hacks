@@ -1,0 +1,256 @@
+{
+  "year": 2019,
+  "n": 174,
+  "objective": "mean(final IoU)/2 + mean(growth IoU | growth)/2",
+  "fold": "sha256(event_id) as integer mod 3",
+  "fold_choices": [
+    {
+      "aniso": {
+        "rate": 0.003,
+        "wind": 0.04,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.5022449402,
+        "new_burn_iou": 0.2051183614,
+        "area_mae_km2": 3.0095689655,
+        "area_bias_km2": -1.7361206897,
+        "direction_err_deg": 68.7632020858,
+        "score": 0.3536816508
+      },
+      "iso": {
+        "rate": 0.002,
+        "wind": null,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.5118296035,
+        "new_burn_iou": 0.180457434,
+        "area_mae_km2": 3.0887931034,
+        "area_bias_km2": -2.2894827586,
+        "direction_err_deg": 93.34063202,
+        "score": 0.3461435188
+      },
+      "global": {
+        "rate": 0.1,
+        "wind": null,
+        "waf": 0.35,
+        "grass": 1.0,
+        "woody": 1.0,
+        "iou": 0.5315671574,
+        "new_burn_iou": 0.125004421,
+        "area_mae_km2": 3.1206034483,
+        "area_bias_km2": -2.3902586207,
+        "direction_err_deg": 80.8999637176,
+        "score": 0.3282857892
+      },
+      "grouped": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 0.35,
+        "grass": 0.25,
+        "woody": 2.0,
+        "iou": 0.4768788389,
+        "new_burn_iou": 0.1711803539,
+        "area_mae_km2": 4.0706896552,
+        "area_bias_km2": 0.215,
+        "direction_err_deg": 75.6436284028,
+        "score": 0.3240295964
+      }
+    },
+    {
+      "aniso": {
+        "rate": 0.005,
+        "wind": 0.08,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.4381175195,
+        "new_burn_iou": 0.2341067379,
+        "area_mae_km2": 3.2270247934,
+        "area_bias_km2": -0.2509917355,
+        "direction_err_deg": 56.6399183149,
+        "score": 0.3361121287
+      },
+      "grouped": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 0.7,
+        "grass": 0.25,
+        "woody": 2.0,
+        "iou": 0.4497213768,
+        "new_burn_iou": 0.2124240749,
+        "area_mae_km2": 4.6858677686,
+        "area_bias_km2": 1.537107438,
+        "direction_err_deg": 58.8050585375,
+        "score": 0.3310727258
+      },
+      "global": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 0.35,
+        "grass": 1.0,
+        "woody": 1.0,
+        "iou": 0.4693150439,
+        "new_burn_iou": 0.185070152,
+        "area_mae_km2": 3.4472727273,
+        "area_bias_km2": -0.560661157,
+        "direction_err_deg": 70.5394132451,
+        "score": 0.327192598
+      },
+      "iso": {
+        "rate": 0.004,
+        "wind": null,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.4325167354,
+        "new_burn_iou": 0.2211435295,
+        "area_mae_km2": 3.2797520661,
+        "area_bias_km2": -0.677107438,
+        "direction_err_deg": 55.5828762355,
+        "score": 0.3268301324
+      }
+    },
+    {
+      "aniso": {
+        "rate": 0.005,
+        "wind": 0.08,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.424058644,
+        "new_burn_iou": 0.2140390083,
+        "area_mae_km2": 2.7645945946,
+        "area_bias_km2": 0.4512612613,
+        "direction_err_deg": 79.8244945012,
+        "score": 0.3190488261
+      },
+      "iso": {
+        "rate": 0.004,
+        "wind": null,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.424274926,
+        "new_burn_iou": 0.2088973099,
+        "area_mae_km2": 2.7921621622,
+        "area_bias_km2": 0.1635135135,
+        "direction_err_deg": 93.6746214518,
+        "score": 0.316586118
+      },
+      "grouped": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 1.0,
+        "grass": 0.25,
+        "woody": 2.0,
+        "iou": 0.4173198707,
+        "new_burn_iou": 0.1996697204,
+        "area_mae_km2": 4.5725225225,
+        "area_bias_km2": 2.6797297297,
+        "direction_err_deg": 70.1592766281,
+        "score": 0.3084947956
+      },
+      "global": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 0.35,
+        "grass": 1.0,
+        "woody": 1.0,
+        "iou": 0.4518922743,
+        "new_burn_iou": 0.1614607497,
+        "area_mae_km2": 2.7083783784,
+        "area_bias_km2": -0.3968468468,
+        "direction_err_deg": 81.5625403217,
+        "score": 0.306676512
+      }
+    }
+  ],
+  "full_train": {
+    "aniso": {
+      "rate": 0.005,
+      "wind": 0.08,
+      "waf": null,
+      "grass": null,
+      "woody": null,
+      "iou": 0.4386218017,
+      "new_burn_iou": 0.2294262128,
+      "area_mae_km2": 3.103908046,
+      "area_bias_km2": 0.1705747126,
+      "direction_err_deg": 67.9603862451,
+      "score": 0.3340240072
+    },
+    "iso": {
+      "rate": 0.004,
+      "wind": null,
+      "waf": null,
+      "grass": null,
+      "woody": null,
+      "iou": 0.4368301003,
+      "new_burn_iou": 0.2205052628,
+      "area_mae_km2": 3.1252873563,
+      "area_bias_km2": -0.2287356322,
+      "direction_err_deg": 77.6030986119,
+      "score": 0.3286676816
+    },
+    "global": {
+      "rate": 0.2,
+      "wind": null,
+      "waf": 0.35,
+      "grass": 1.0,
+      "woody": 1.0,
+      "iou": 0.4667000124,
+      "new_burn_iou": 0.1751695054,
+      "area_mae_km2": 3.2505172414,
+      "area_bias_km2": -0.3609770115,
+      "direction_err_deg": 77.5950396319,
+      "score": 0.3209347589
+    },
+    "grouped": {
+      "rate": 0.2,
+      "wind": null,
+      "waf": 0.7,
+      "grass": 0.25,
+      "woody": 2.0,
+      "iou": 0.4440281768,
+      "new_burn_iou": 0.1966448707,
+      "area_mae_km2": 4.4287356322,
+      "area_bias_km2": 1.4273563218,
+      "direction_err_deg": 64.722578467,
+      "score": 0.3203365238
+    }
+  },
+  "out_of_fold": {
+    "aniso": {
+      "iou": 0.443869986,
+      "new_burn_iou": 0.2075171688,
+      "area_mae_km2": 3.1633908046,
+      "area_bias_km2": -0.4363793103,
+      "J": 0.3256935774
+    },
+    "global": {
+      "iou": 0.4700962649,
+      "new_burn_iou": 0.1464915495,
+      "area_mae_km2": 3.3775862069,
+      "area_bias_km2": -0.9483908046,
+      "J": 0.3082939072
+    },
+    "grouped": {
+      "iou": 0.4411316875,
+      "new_burn_iou": 0.1888164798,
+      "area_mae_km2": 4.4139655172,
+      "area_bias_km2": 1.2424712644,
+      "J": 0.3149740836
+    },
+    "iso": {
+      "iou": 0.4465083667,
+      "new_burn_iou": 0.194109666,
+      "area_mae_km2": 3.1876436782,
+      "area_bias_km2": -0.8805172414,
+      "J": 0.3203090163
+    }
+  },
+  "physics": "grouped",
+  "decision": "require grouped OOF J > global OOF J + 0.005"
+}

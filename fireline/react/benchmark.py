@@ -143,13 +143,8 @@ def _load_incident_for_sim(
     }
 
     # True north projected onto a north-up tile. LANDFIRE aspect is assumed grid-relative.
-    from pyproj import Transformer
-    left, bottom, right, top = sp["bounds"]
-    x, y = (left + right) / 2, (bottom + top) / 2
-    tr = Transformer.from_crs(sp["crs"], "EPSG:4326", always_xy=True)
-    lon, lat = tr.transform(x, y)
-    nx, ny = tr.transform(lon, lat + 0.001, direction="INVERSE")
-    rotation = math.degrees(math.atan2(nx - x, ny - y))
+    rotation = grid_north_offset(sp["bounds"], sp["crs"])
+    raw_wd = wx_stack["wd"]
     wx_stack["wd"] = (wx_stack["wd"] + rotation) % 360
 
     scenario = SimulationScenario(
@@ -166,6 +161,7 @@ def _load_incident_for_sim(
         "year": int(meta["year"]),
         "region": str(meta.get("region", "CONUS")),
         "scenario": scenario,
+        "raw_wd": raw_wd,
         "north_rotation_deg": rotation,
         "farea": farea,
         "eval_valid": eval_valid,
@@ -174,6 +170,17 @@ def _load_incident_for_sim(
         "wx_stack": wx_stack,
         "domain_integrity": meta.get("domain_integrity"),
     }
+
+
+def grid_north_offset(bounds, crs):
+    """Grid azimuth of true north, in degrees clockwise from the projected y axis."""
+    from pyproj import Transformer
+    left, bottom, right, top = bounds
+    x, y = (left + right) / 2, (bottom + top) / 2
+    tr = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
+    lon, lat = tr.transform(x, y)
+    nx, ny = tr.transform(lon, lat + 0.001, direction="INVERSE")
+    return math.degrees(math.atan2(nx - x, ny - y))
 
 
 def weather_index(times: pd.DatetimeIndex, current: pd.Timestamp) -> int:
@@ -204,6 +211,10 @@ def _simulate_incident_rollout(
 
     for k in range(1, n_target + 1):
         target_min = float((fire_ts[k] - t_init).total_seconds() / 60.0)
+        if target_min <= env.time_min or not math.isclose(
+            target_min % env.scenario.time_step_min, 0, abs_tol=1e-8
+        ):
+            raise ValueError("FEDS target must be increasing and on a simulation tick")
         last_idx = -1
         cur_wx: WeatherState | None = None
         while env.time_min + 1e-6 < target_min:

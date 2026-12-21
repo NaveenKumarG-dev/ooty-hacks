@@ -118,3 +118,26 @@ def test_substeps_and_launch_lifetime():
     env.model.base_ros_ms = 1
     env.step(wx)
     assert env.burned_or_burning_mask.sum() == 1
+
+def test_weather_content_cache_and_wrong_shape():
+    env = WildfireSimEnv(_make_uniform_scenario(),RothermelTravelTimeModel())
+    wx = _make_uniform_weather(ws_ms=4,lh_pct=30)
+    env.step(wx)
+    first = env.model._last_field.ros_head_ms.copy()
+    wx.live_herb_fm_pct[:] = 120
+    env.step(wx)
+    assert not np.allclose(first,env.model._last_field.ros_head_ms)
+    with pytest.raises(ValueError,match="shape"):
+        env.step(_make_uniform_weather(3,4))
+
+
+def test_crossed_or_reinforcing_wind_and_slope():
+    sc = _make_uniform_scenario(slope_deg=20, aspect_deg=180)
+    env = WildfireSimEnv(sc,RothermelTravelTimeModel())
+    def vector(direction):
+        env.step(_make_uniform_weather(ws_ms=3,wd_from_deg=direction))
+        field = env.model._last_field
+        return (field.head_dir_u[0,0],field.head_dir_v[0,0],field.ros_head_ms[0,0])
+    u,v,cross = vector(270)
+    assert u > 0 and v > 0 and u*u+v*v == pytest.approx(1)
+    assert vector(180)[2] > cross > vector(0)[2]
