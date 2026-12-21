@@ -1,0 +1,119 @@
+[
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230816/00/atmos/gfs.t00z.pgrb2.1p00.f009",
+    "fields": [
+      "581:34866910:d=2023081600:TMP:2 m above ground:9 hour fcst:",
+      "584:35061169:d=2023081600:RH:2 m above ground:9 hour fcst:",
+      "588:35276316:d=2023081600:UGRD:10 m above ground:9 hour fcst:",
+      "589:35355991:d=2023081600:VGRD:10 m above ground:9 hour fcst:",
+      "596:35720586:d=2023081600:APCP:surface:6-9 hour acc fcst:"
+    ],
+    "available": "2023-08-16T03:35:15+00:00",
+    "bytes": 307244,
+    "sha256": "28a16371eb80e3ce40bcf5a647f9ebfc4600425e6eb9de8eaa5fb3e33ca1eecb"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230816/00/atmos/gfs.t00z.pgrb2.1p00.f012",
+    "fields": [
+      "581:34864239:d=2023081600:TMP:2 m above ground:12 hour fcst:",
+      "584:35058342:d=2023081600:RH:2 m above ground:12 hour fcst:",
+      "588:35272452:d=2023081600:UGRD:10 m above ground:12 hour fcst:",
+      "589:35352098:d=2023081600:VGRD:10 m above ground:12 hour fcst:",
+      "596:35719875:d=2023081600:APCP:surface:6-12 hour acc fcst:"
+    ],
+    "available": "2023-08-16T03:36:49+00:00",
+    "bytes": 311678,
+    "sha256": "d508dbca8c0ff6522cde480a2a8b47670259ab8f350d45546381ff0d70861e7d"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230816/00/atmos/gfs.t00z.pgrb2.1p00.f015",
+    "fields": [
+      "581:34792714:d=2023081600:TMP:2 m above ground:15 hour fcst:",
+      "584:34987834:d=2023081600:RH:2 m above ground:15 hour fcst:",
+      "588:35203414:d=2023081600:UGRD:10 m above ground:15 hour fcst:",
+      "589:35283122:d=2023081600:VGRD:10 m above ground:15 hour fcst:",
+      "596:35640413:d=2023081600:APCP:surface:12-15 hour acc fcst:"
+    ],
+    "available": "2023-08-16T03:37:00+00:00",
+    "bytes": 307706,
+    "sha256": "bf6e2655ff4d4654f2994ab4df75ab3bd8b8a1ba03c9105ab5dd3e36e24ed78b"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230816/00/atmos/gfs.t00z.pgrb2.1p00.f018",
+    "fields": [
+      "581:34947917:d=2023081600:TMP:2 m above ground:18 hour fcst:",
+      "584:35142824:d=2023081600:RH:2 m above ground:18 hour fcst:",
+      "588:35357471:d=2023081600:UGRD:10 m above ground:18 hour fcst:",
+      "589:35437461:d=2023081600:VGRD:10 m above ground:18 hour fcst:",
+      "596:35799763:d=2023081600:APCP:surface:12-18 hour acc fcst:"
+    ],
+    "available": "2023-08-16T03:38:12+00:00",
+    "bytes": 312438,
+    "sha256": "39e0f9ca812df105bcf5232f7917bfda9c6e087de241853230389ef952b70967"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230331/12/atmos/gfs.t12z.pgrb2.1p00.f006",
+    "fields": [
+      "581:34800064:d=2023033112:TMP:2 m above ground:6 hour fcst:",
+      "584:34992875:d=2023033112:RH:2 m above ground:6 hour fcst:",
+      "588:35205011:d=2023033112:UGRD:10 m above ground:6 hour fcst:",
+      "589:35284218:d=2023033112:VGRD:10 m above ground:6 hour fcst:",
+      "596:35655131:d=2023033112:APCP:surface:0-6 hour acc fcst:"
+    ],
+    "available": "2023-03-31T15:33:04+00:00",
+    "bytes": 308711,
+    "sha256": "f44c242812b13da30d941f9bbb79fd91f9491296c9a9fdffde513410a0e37a00"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230331/12/atmos/gfs.t12z.pgrb2.1p00.f009",
+    "fields": [
+      "581:34813723:d=2023033112:TMP:2 m above ground:9 hour fcst:",
+      "584:35005833:d=2023033112:RH:2 m above ground:9 hour fcst:",
+      "588:35218960:d=2023033112:UGRD:10 m above ground:9 hour fcst:",
+      "589:35297613:d=2023033112:VGRD:10 m above ground:9 hour fcst:",
+      "596:35654448:d=2023033112:APCP:surface:6-9 hour acc fcst:"
+    ],
+    "available": "2023-03-31T15:34:16+00:00",
+    "bytes": 303016,
+    "sha256": "3d82751250ee539f445e66296fd16270e1214155b36a9b40de00a1fdd71a8c17"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230331/12/atmos/gfs.t12z.pgrb2.1p00.f012",
+    "fields": [
+      "581:34839701:d=2023033112:TMP:2 m above ground:12 hour fcst:",
+      "584:35039332:d=2023033112:RH:2 m above ground:12 hour fcst:",
+      "588:35251475:d=2023033112:UGRD:10 m above ground:12 hour fcst:",
+      "589:35329983:d=2023033112:VGRD:10 m above ground:12 hour fcst:",
+      "596:35690290:d=2023033112:APCP:surface:6-12 hour acc fcst:"
+    ],
+    "available": "2023-03-31T15:34:36+00:00",
+    "bytes": 307168,
+    "sha256": "33490d966f2ed18e3ca80ac499c9470374be65b657599904d33af8e7cfd196ea"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230331/12/atmos/gfs.t12z.pgrb2.1p00.f015",
+    "fields": [
+      "581:35217360:d=2023033112:TMP:2 m above ground:15 hour fcst:",
+      "584:35435716:d=2023033112:RH:2 m above ground:15 hour fcst:",
+      "588:35701162:d=2023033112:UGRD:10 m above ground:15 hour fcst:",
+      "589:35779667:d=2023033112:VGRD:10 m above ground:15 hour fcst:",
+      "596:36140253:d=2023033112:APCP:surface:12-15 hour acc fcst:"
+    ],
+    "available": "2023-03-31T15:35:17+00:00",
+    "bytes": 328290,
+    "sha256": "2dcd0480f5098ac2294b51e0d6de9286ce094e2385813de91d62ecf6a9481396"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230331/12/atmos/gfs.t12z.pgrb2.1p00.f018",
+    "fields": [
+      "581:35555877:d=2023033112:TMP:2 m above ground:18 hour fcst:",
+      "584:35740009:d=2023033112:RH:2 m above ground:18 hour fcst:",
+      "588:35977846:d=2023033112:UGRD:10 m above ground:18 hour fcst:",
+      "589:36056479:d=2023033112:VGRD:10 m above ground:18 hour fcst:",
+      "596:36421569:d=2023033112:APCP:surface:12-18 hour acc fcst:"
+    ],
+    "available": "2023-03-31T15:36:19+00:00",
+    "bytes": 299163,
+    "sha256": "0a7c0cd6da4dd604db46e40e3e441967fd6750587fe6b7cd0f49a01e95505143"
+  }
+]

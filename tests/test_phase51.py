@@ -56,3 +56,82 @@ def test_sensitivity_does_not_change_strength(arm):
     s = start(case, arm)
     for a in s.units.values():
         assert a.spec.strength == next(b for b in case.fleet if b.kind == a.kind).spec.strength
+
+
+from dataclasses import replace
+import pandas as pd
+from fireline.selection.forecast import Candidate, motion, decide
+from fireline.selection.forcing import Sequence as ForecastSequence
+from scripts.p51_heads import observed
+
+
+def test_motion_zero_and_direction():
+    p = np.zeros((64, 64), bool)
+    p[32, 32] = True
+    assert not motion(p, p).any()
+    cur = p.copy()
+    cur[32, 33] = True
+    rate, recent, axis = motion(cur, p)
+    assert rate.min() > 0 and axis[32, 35] > 0 and axis[32, 30] < 0
+    assert recent[32, 33] == 1
+    with pytest.raises(ValueError):
+        motion(cur, ~np.ones_like(p))
+
+
+def test_past_only():
+    c = build("wind", None)
+    for t in ["2023-01-02T01Z", "2023-01-01T12", "2023-01-01T11Z"]:
+        with pytest.raises(ValueError):
+            Candidate("history").predict(
+                c.scenario,
+                c.weather[0],
+                hours=12,
+                previous=c.scenario.initial_fire_mask,
+                previous_at=t,
+                as_of="2023-01-02T00Z",
+            )
+    with pytest.raises(ValueError):
+        observed("OR12320240701_0", 0)
+
+
+def test_different_cuts_preserve_past():
+    p = np.ones((2, 2, 2)) * 0.3
+    assert decide(p, np.ones(2), dict(cuts=[[0.2, 0], [0.4, 0]])).all()
+
+
+@pytest.mark.parametrize("mode", ["adaptive", "joint", "direct_cal", "fusion", "single", "history"])
+def test_prefix_probability_and_mask(mode):
+    c = build("wind", None)
+    model = Candidate(mode)
+    kw = (
+        dict(previous=c.scenario.initial_fire_mask, previous_at="2023-07-01T00Z", as_of="2023-07-01T12Z")
+        if mode == "history"
+        else {}
+    )
+    a = model.predict(c.scenario, c.weather[0], hours=12, **kw)
+    b = model.predict(c.scenario, c.weather[0], hours=24, **kw)
+    np.testing.assert_allclose(a.new_burn_probability[0], b.new_burn_probability[0], atol=2e-6)
+    assert not (b.cumulative_mask[0] & ~b.cumulative_mask[1]).any()
+    assert np.all(np.diff(b.new_burn_probability, axis=0) >= 0)
+    assert np.isfinite(b.uncertainty).all()
+    assert not b.new_burn_mask[:, 32, 32].any()
+    if mode == "joint":
+        assert (b.new_burn_probability <= b.growth_probability[:, None, None]).all()
+
+
+def test_weather_release_validity_and_kind():
+    times = tuple(pd.date_range("2023-01-02T00Z", periods=12, freq="h"))
+    w = build("wind", None).weather[0]
+    s = ForecastSequence("2023-01-01T12Z", "2023-01-01T19Z", times, (w,) * 12, "test")
+    assert s.hourly(times[0], 12)[-1] is w
+    for bad in [
+        dict(kind="replay"),
+        dict(available="2023-01-02T01Z"),
+        dict(available="2023-01-01T10Z"),
+        dict(initialized="2023-01-01"),
+        dict(valid=times[::-1]),
+        dict(states=(w,) * 11),
+        dict(states=(replace(w, wind_speed_ms=np.full((64, 64), np.nan)),) * 12),
+    ]:
+        with pytest.raises(ValueError):
+            replace(s, **bad).hourly(times[0], 12)
