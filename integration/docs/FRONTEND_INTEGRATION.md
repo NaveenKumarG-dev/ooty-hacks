@@ -1,43 +1,32 @@
-# FIRELINE Frontend Integration Guide (Vite + React + TypeScript)
+# FIRELINE Frontend Integration Guide (`v1.0.0`)
 
-Develop the full UI independently using either **static JSON fixtures** or the **standalone FastAPI mock server** — zero Python or ML dependencies needed.
+## 1. Load Mock JSON
 
-## 1. Setup & Types
+Read directly from `mocks/scenarios/<scenario_id>/`:
+- `environment.json` — terrain, fuel, masks, roads, water, weather
+- `prevent.json` — relative susceptibility (`ignition_probability: null`)
+- `react.json` — `12, 24, 36, 48 h` probabilities, masks, entropy, physics arrivals
+- `simulation.json` — session state and latest `64×64` fire snapshot
+- `history.json` — step-by-step timeline and sparse cell deltas
+- `contain.json` *(CONTAIN scenarios only)* — provisional agents, routes, recommendations, metrics
 
-Copy or import `integration/schemas/typescript/` (`models.ts`, `websocket.ts`, `geo.ts`, `index.ts`) into your React project (e.g., `src/contracts/`).
+Real model-generated examples live in `mocks/model_generated/` (`ar35846_2019_*`, `co38720_2023_*`).  
+WGS84 GeoJSON examples live in `mocks/geojson/*.json`.
 
-Configure environment variables in `.env.local`:
-```env
-VITE_API_BASE_URL=http://localhost:8000/api/v1
-VITE_WS_BASE_URL=ws://localhost:8000/api/v1
-VITE_USE_STATIC_MOCKS=false
-```
+## 2. Render `64 × 64` Layers
 
-To switch from the mock server to the real FastAPI backend later, update only `VITE_API_BASE_URL` and `VITE_WS_BASE_URL`.
+- Row-major order: `row 0` = north/top, `col 0` = west/left.
+- Burn state codes: `0` unburned (transparent), `1` burning (red), `2` burned (dark grey), `3` non-burnable (slate), `4` invalid (transparent).
+- Treat `null` cells as transparent/missing — never convert `null` to `0`.
+- Overlay WGS84 geometries directly from `*_geojson` fields (`EPSG:4326`, `[lon, lat]`).
 
-## 2. Loading Data
+## 3. Required UI Disclosures
 
-- **Option A (Mock Server):** Start `uvicorn integration.mock_server.main:app --reload --port 8000` and use [`../examples/frontend/apiClient.ts`](../examples/frontend/apiClient.ts).
-- **Option B (Static JSON, no server):** Serve `integration/mocks/` from `public/mocks/` and fetch `/mocks/scenarios/active_slow_fire/environment.json`, `prevent.json`, `react.json`, `simulation.json`, and `history.json`.
+- Label `relative_percentile` as **Relative Susceptibility (Within-Grid Percentile)**, never as ignition probability.
+- Show a badge when `growth_gate_open === false` (persistence forecast).
+- Show **MOCK** / **PROVISIONAL** badges when `data_origin` is `synthetic_mock` or `provisional_synthetic`.
+- Keep AI horizons (`12/24/36/48 h`) visually separate from the `10-min` simulation clock (`simulation_time_min`).
 
-## 3. Rendering 64 × 64 Grid Layers & Heatmaps
+## 4. Playback & WebSockets
 
-All grids are row-major `64 × 64` (`row 0` = top/north, `col 0` = left/west). Use [`../examples/frontend/gridRendering.ts`](../examples/frontend/gridRendering.ts) to draw directly to an offscreen `<canvas>` and overlay onto Leaflet/MapLibre using `spatial.bounds_wgs84` (`[minLon, minLat, maxLon, maxLat]`):
-
-- **Fire state codes:** `0` unburned (transparent), `1` burning (`#ef4444`), `2` burned (`#374151`), `3` non-burnable (`#9ca3af`), `4` invalid (transparent/hatched).
-- **REACT probability heatmap:** `new_burn_probability[r][c]` in `[0, 1]`. Always show a badge if `growth_gate_open === false` (e.g., `"Growth gate closed (< 0.67) — persistence forecast"`).
-- **Uncertainty:** Render `uncertainty_entropy_bits` (`[0, 1]` bits) as a toggleable overlay alongside probabilities.
-- **Null / missing values:** Treat `null` cells (e.g., `missing_env_data` scenario or unreached `arrival_time_min`) as transparent — never coerce `null` to `0`!
-
-## 4. Displaying Model Availability, Provenance & Warnings
-
-Always surface these UI indicators:
-- If `response.data_origin === "synthetic_mock"` or `is_provisional === true`, show a subtle `"MOCK"` / `"PROVISIONAL CONTAIN"` badge.
-- For `PREVENT`: **NEVER** label `relative_percentile` as `"Ignition Probability"`! Label it `"Relative Susceptibility (Within-Grid Percentile)"`, and show `"Ignition probability unavailable in v1"` when `ignition_probability === null`.
-- Keep **AI Forecast Horizon** (`12 / 24 / 36 / 48 h`) visually distinct from the **10-min Simulation Playback Clock** (`simulation_time_min`).
-
-## 5. Animating Simulations & Real-Time WebSockets
-
-- Use [`../examples/frontend/useSimulationSocket.ts`](../examples/frontend/useSimulationSocket.ts) for streaming updates with monotonic `seq` deduplication and automatic reconnection (`?last_seq=`).
-- Apply sparse `delta.changed_cells` (`[row, col, stateCode, arrivalMin]`) directly onto your in-memory `Uint8Array(4096)` grid — static terrain/fuel grids are cached once and never re-fetched on each step.
-- Render **agents**, **planned routes**, **intervention lines**, and **water sources** directly from `*_geojson` fields (already WGS84 `EPSG:4326` `[lon, lat]`). Do not plot raw `EPSG:5070` meters on a web map!
+See [`../contracts/websocket.md`](../contracts/websocket.md) and [`../mocks/websocket/simulation_timeline_events.json`](../mocks/websocket/simulation_timeline_events.json) for event format, `seq` deduplication, reconnection (`?last_seq=`), and sparse delta updates.

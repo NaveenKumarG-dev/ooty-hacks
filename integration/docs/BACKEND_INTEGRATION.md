@@ -1,37 +1,25 @@
-# FIRELINE Backend Integration Guide (FastAPI)
+# FIRELINE Backend Integration Guide (`v1.0.0`)
 
-Use this guide when implementing the production FastAPI service under `backend/` (without breaking frontend contracts).
+## 1. Endpoints & Response Shapes
 
-## 1. Reuse Shared Pydantic v2 Schemas
+Implement the `/api/v1/` routes listed in [`API_REFERENCE.md`](API_REFERENCE.md) matching the exact field names, nullability, and status codes in `mocks/requests/`, `mocks/responses/`, and `mocks/scenarios/`.
 
-Import or copy `integration/schemas/python/models.py` and `geo.py` into `backend/app/contracts/`. They carry zero ML/PyTorch/rasterio dependencies and validate every request, response, grid shape (`64 × 64`), coordinate bound, and error envelope automatically.
+## 2. Connect Existing AI Modules
 
-## 2. Connecting Existing AI Interfaces
+- **REACT:** `fireline.predictive.forecast.Predictor("artifacts/models/phase3_v1").predict(...)` (~`229 ms` median CPU). Load once at startup.
+- **Standard NPZ loading:** `fireline.data.preprocess.load_canonical_sample_npz` + `from_canonical`.
+- **Compact NPZ loading:** Use `fireline.react.benchmark._load_incident_for_sim` (`predict_phase3.py` rejects compact archives).
+- **PREVENT:** `fireline.predictive.prevent.environmental_vulnerability(...)` (always return `ignition_probability: null`).
+- **PREVENT proxy:** `FireDayProxy.score(..., calibrated=False)` (diagnostic only; XGBoost Platt slope is `-0.3315`).
+- **Simulation:** `fireline.react.environment.WildfireSimEnv` (`reset`, `step`, `apply_intervention`, `serialize`, `deserialize`).
 
-See [`../examples/backend/ai_adapter.py`](../examples/backend/ai_adapter.py) for clean wrappers around:
-- `Predictor("artifacts/models/phase3_v1").predict_canonical(sample, issue_time, hours)`
-- `environmental_vulnerability(...)` (always sets `ignition_probability=None`)
-- `WildfireSimEnv` (10-minute physics steps, `serialize()`/`deserialize()`, `apply_intervention()`)
+## 3. Serialization & Errors
 
-> **Compact NPZ caveat:** Standard samples (`artifacts/processed/historical/*.npz`) load via `load_canonical_sample_npz`. Compact archives (`artifacts/processed/compact_conus/historical/*.npz`) require `fireline.react.benchmark._load_incident_for_sim` because they split weather into `hr_weather_data` / `lr_weather_data`.
+- Convert `NaN` / `Inf` to JSON `null` (never emit non-RFC-8259 numbers).
+- Convert `EPSG:5070` geometries to WGS84 `EPSG:4326` `[lon, lat]` for all GeoJSON outputs.
+- Error mapping: `burnout` → `501`, invalid shape/coords/horizon → `422`, unknown ID → `404`, bad lifecycle transition → `409`, locked `2024` holdout → `403`.
+- Stream simulation updates as sparse deltas over WebSocket (see [`../contracts/websocket.md`](../contracts/websocket.md)) and run CPU-heavy rollouts off the main async event loop.
 
-## 3. NumPy Serialization & Geospatial Conversion
+## 4. Going Live
 
-Use [`../examples/backend/serializer.py`](../examples/backend/serializer.py):
-- Always convert `NaN` / `Inf` to JSON `null` (`allow_nan=False`).
-- Transform `EPSG:5070` perimeters/points/routes into WGS84 `EPSG:4326` `[lon, lat]` GeoJSON via `pyproj.Transformer(..., always_xy=True)`.
-- Never emit raw `EPSG:5070` coordinates inside GeoJSON features.
-
-## 4. CPU-Intensive Jobs & Session Management
-
-- **Model loading:** Load `Predictor("artifacts/models/phase3_v1")` once at FastAPI `lifespan` startup (`torch.set_num_threads(2)`), ~`229 ms` median CPU per 48 h forecast.
-- **Background execution:** Offload physics rollouts and `Predictor.predict()` calls via `asyncio.to_thread()` or a bounded worker pool so the event loop stays responsive for WebSockets.
-- **Session store:** Manage lifecycle state machine (`created → initialized → running ↔ paused → completed | stopped | failed`) per [`../examples/backend/session_manager.py`](../examples/backend/session_manager.py). Keep an event ring buffer keyed by monotonic `seq` so reconnecting WebSocket clients can replay missed frames via `?last_seq=`.
-- **Error mapping:** Map `NotImplementedError` (`burnout`) → `501`, `SchemaValidationError` / `ValueError` → `422`, unknown IDs → `404`, invalid transitions → `409`, and any `2024` holdout request → `403`.
-
-## 5. Replacing Mock Fixtures With Real AI Outputs
-
-1. Keep exact `/api/v1/` routes, field names, enums, and status codes identical to `contracts/openapi.yaml`.
-2. Switch `data_origin` from `"synthetic_mock"` → `"model_generated"` (REACT/PREVENT) or `"simulation_generated"` (physics runs).
-3. Remove `X-Fireline-Mock: true` (or set `is_mock: false` in `/health` and `/capabilities`).
-4. Keep `is_provisional: true` and `"provisional_synthetic"` on CONTAIN routes until Phase 4 algorithms ship.
+Swap `data_origin` from `"synthetic_mock"` to `"model_generated"` or `"simulation_generated"`. Keep `"provisional_synthetic"` on CONTAIN endpoints until Phase 4 ships.
