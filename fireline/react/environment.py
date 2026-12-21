@@ -212,8 +212,12 @@ class WildfireSimEnv:
                 live_woody_fm_pct=weather.live_woody_fm_pct,
                 cell_progress=self.cell_progress,
                 canopy_cover_pct=self.scenario.canopy_cover_pct,
-                retardant_damping=self.interventions.retardant_damping,
-                water_moisture_bonus_pct=self.interventions.water_moisture_bonus_pct,
+                retardant_damping=(
+                    self.interventions.retardant_damping if self.interventions.history else None
+                ),
+                water_moisture_bonus_pct=(
+                    self.interventions.water_moisture_bonus_pct if self.interventions.history else None
+                ),
                 rng=self.rng if self.stochastic_sigma > 0 else None,
                 stochastic_sigma=self.stochastic_sigma,
             )

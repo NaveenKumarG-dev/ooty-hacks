@@ -1,0 +1,163 @@
+{
+  "calibration_cohort": "wildfire_only_train_2019",
+  "n_train_incidents": 174,
+  "max_feds_horizon": 4,
+  "objective": "0.5 * mean(final_iou) + 0.5 * mean(growth_new_burn_iou)",
+  "best_isotropic": {
+    "base_ros_ms": 0.005,
+    "train_score": 0.29657221300430125,
+    "iou": 0.37009326441166757,
+    "new_burn_iou": 0.22305116159693494
+  },
+  "best_anisotropic": {
+    "base_ros_ms": 0.01,
+    "wind_coeff": 0.08,
+    "train_score": 0.2358172595687298,
+    "iou": 0.28409215580471947,
+    "new_burn_iou": 0.18754236333274013
+  },
+  "best_rothermel": {
+    "ros_scale": 0.2,
+    "waf_scale": 0.7,
+    "train_score": 0.27257127822358285,
+    "iou": 0.3981070871348769,
+    "new_burn_iou": 0.14703546931228884,
+    "area_bias_km2": 3.066436781609195
+  },
+  "isotropic_grid": [
+    {
+      "base_ros_ms": 0.005,
+      "train_score": 0.29657221300430125,
+      "iou": 0.37009326441166757,
+      "new_burn_iou": 0.22305116159693494
+    },
+    {
+      "base_ros_ms": 0.015,
+      "train_score": 0.1889370014555425,
+      "iou": 0.22289858196234477,
+      "new_burn_iou": 0.15497542094874026
+    },
+    {
+      "base_ros_ms": 0.03,
+      "train_score": 0.17141829783986703,
+      "iou": 0.19589443481001198,
+      "new_burn_iou": 0.1469421608697221
+    },
+    {
+      "base_ros_ms": 0.06,
+      "train_score": 0.16696630770733742,
+      "iou": 0.18963838612730102,
+      "new_burn_iou": 0.14429422928737382
+    }
+  ],
+  "anisotropic_grid": [
+    {
+      "base_ros_ms": 0.01,
+      "wind_coeff": 0.08,
+      "train_score": 0.2358172595687298,
+      "iou": 0.28409215580471947,
+      "new_burn_iou": 0.18754236333274013
+    },
+    {
+      "base_ros_ms": 0.01,
+      "wind_coeff": 0.18,
+      "train_score": 0.223202355105723,
+      "iou": 0.2658383532756807,
+      "new_burn_iou": 0.18056635693576528
+    },
+    {
+      "base_ros_ms": 0.025,
+      "wind_coeff": 0.08,
+      "train_score": 0.1785982255219823,
+      "iou": 0.2072637388201133,
+      "new_burn_iou": 0.1499327122238513
+    },
+    {
+      "base_ros_ms": 0.025,
+      "wind_coeff": 0.18,
+      "train_score": 0.17561325900535713,
+      "iou": 0.20248924386065156,
+      "new_burn_iou": 0.1487372741500627
+    },
+    {
+      "base_ros_ms": 0.05,
+      "wind_coeff": 0.08,
+      "train_score": 0.16863663627482905,
+      "iou": 0.19249076025724704,
+      "new_burn_iou": 0.14478251229241104
+    },
+    {
+      "base_ros_ms": 0.05,
+      "wind_coeff": 0.18,
+      "train_score": 0.16794198950641798,
+      "iou": 0.19144604208807534,
+      "new_burn_iou": 0.14443793692476065
+    }
+  ],
+  "rothermel_grid": [
+    {
+      "ros_scale": 0.2,
+      "waf_scale": 0.7,
+      "train_score": 0.27257127822358285,
+      "iou": 0.3981070871348769,
+      "new_burn_iou": 0.14703546931228884,
+      "area_bias_km2": 3.066436781609195
+    },
+    {
+      "ros_scale": 0.2,
+      "waf_scale": 1.0,
+      "train_score": 0.26647473659492404,
+      "iou": 0.3789524172117974,
+      "new_burn_iou": 0.1539970559780507,
+      "area_bias_km2": 4.660402298850575
+    },
+    {
+      "ros_scale": 0.45,
+      "waf_scale": 0.7,
+      "train_score": 0.2516459899858439,
+      "iou": 0.3278295685113,
+      "new_burn_iou": 0.1754624114603878,
+      "area_bias_km2": 10.194137931034485
+    },
+    {
+      "ros_scale": 0.45,
+      "waf_scale": 1.0,
+      "train_score": 0.24070658490123176,
+      "iou": 0.3106998468932823,
+      "new_burn_iou": 0.17071332290918126,
+      "area_bias_km2": 11.99741379310345
+    },
+    {
+      "ros_scale": 0.8,
+      "waf_scale": 0.7,
+      "train_score": 0.22763601917650034,
+      "iou": 0.282831422874042,
+      "new_burn_iou": 0.17244061547895864,
+      "area_bias_km2": 15.925172413793101
+    },
+    {
+      "ros_scale": 0.8,
+      "waf_scale": 1.0,
+      "train_score": 0.21956003246515549,
+      "iou": 0.27176705739311513,
+      "new_burn_iou": 0.16735300753719584,
+      "area_bias_km2": 17.380862068965513
+    },
+    {
+      "ros_scale": 1.2,
+      "waf_scale": 0.7,
+      "train_score": 0.20859372914685576,
+      "iou": 0.2550976319857914,
+      "new_burn_iou": 0.16208982630792015,
+      "area_bias_km2": 19.598793103448273
+    },
+    {
+      "ros_scale": 1.2,
+      "waf_scale": 1.0,
+      "train_score": 0.2034516571453659,
+      "iou": 0.24840293705962108,
+      "new_burn_iou": 0.15850037723111068,
+      "area_bias_km2": 20.59568965517241
+    }
+  ]
+}

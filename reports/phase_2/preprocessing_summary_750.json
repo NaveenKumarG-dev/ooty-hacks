@@ -1,0 +1,39 @@
+{
+  "storage_format": "compact_v1_cropped_float32",
+  "halo_pixels": 1,
+  "target_incidents": 750,
+  "succeeded": 750,
+  "failed": 0,
+  "failures": [],
+  "total_npz_mb": 583.12,
+  "median_npz_mb": 0.483,
+  "max_npz_mb": 5.7923,
+  "elapsed_seconds": 382.19,
+  "peak_rss_mb": 1329.6,
+  "by_cohort": {
+    "wildfire_only": 456,
+    "prescribed_only": 294
+  },
+  "by_chrono_split": {
+    "train": 284,
+    "val": 263,
+    "test": 203
+  },
+  "by_cohort_and_split": {
+    "wildfire_only": {
+      "val": 178,
+      "train": 174,
+      "test": 104
+    },
+    "prescribed_only": {
+      "train": 110,
+      "test": 99,
+      "val": 85
+    }
+  },
+  "boundary_clipping": {
+    "touches_boundary_count": 422,
+    "touches_boundary_pct": 56.27,
+    "median_in_domain_area_fraction": 0.9546
+  }
+}

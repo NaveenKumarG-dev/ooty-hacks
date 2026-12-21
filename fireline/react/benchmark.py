@@ -57,7 +57,16 @@ def _load_incident_for_sim(
     npz_path: Path, meta_path: Path
 ) -> dict[str, Any]:
     """Load cropped compact_v1 sample, resample weather on-demand, and extract causal series."""
-    loaded = load_compact_sample(npz_path, meta_path, resample_weather=True)
+    # Truncate weather arrays strictly to max_feds_horizon * 12h + margin before resampling!
+    max_wx_hours = 72
+    meta_raw = json.loads(meta_path.read_text(encoding="utf-8"))
+    f_ts_tmp = pd.to_datetime(meta_raw["fire_timestamps_utc"], utc=True)
+    w_ts_tmp = pd.to_datetime(meta_raw["weather_timestamps_utc"], utc=True)
+    if len(f_ts_tmp) > 1:
+        end_needed = f_ts_tmp[min(len(f_ts_tmp) - 1, 4)] + pd.Timedelta(hours=2)
+        max_wx_hours = int(max(24, (w_ts_tmp <= end_needed).sum()))
+
+    loaded = load_compact_sample(npz_path, meta_path, resample_weather=False)
     meta = loaded["metadata"]
     arrs = loaded["arrays"]
     if int(meta["year"]) == 2024:
@@ -65,6 +74,18 @@ def _load_incident_for_sim(
             f"LOCKED TEST VIOLATION: attempted to load 2024 incident {meta['incident_id']} "
             "during Phase 2 calibration/benchmarking!"
         )
+    # Resample only needed causal weather hours (10x faster load)
+    from fireline.data.compact_storage import resample_compact_weather_to_grid
+    sp = meta["spatial"]
+    hr_d, hr_m = resample_compact_weather_to_grid(
+        arrs["hr_weather_data"][:max_wx_hours], arrs["hr_weather_valid_mask"][:max_wx_hours],
+        meta["hr_weather_channels"], meta["hr_weather_grid"],
+        sp["crs"], tuple(sp["transform"]), sp["height"], sp["width"],
+    )
+    arrs["weather_data_resampled"] = hr_d
+    arrs["weather_valid_mask_resampled"] = hr_m
+    arrs["weather_channels_resampled"] = meta["hr_weather_channels"]
+    meta["weather_timestamps_utc"] = meta["weather_timestamps_utc"][:max_wx_hours]
 
     sc_names = meta["static_channels"]
     fc_names = meta["fire_channels"]
@@ -160,21 +181,25 @@ def _simulate_incident_rollout(
 
     for k in range(1, n_target + 1):
         target_min = float((fire_ts[k] - t_init).total_seconds() / 60.0)
+        last_idx = -1
+        cur_wx: WeatherState | None = None
         while env.time_min + 1e-6 < target_min:
             # Causal weather lookup: latest observation timestamp <= current simulation time
             cur_ts = t_init + pd.Timedelta(minutes=env.time_min)
             idx = int(np.searchsorted(wx_ts.asi8, cur_ts.value, side="right") - 1)
             idx = max(0, min(idx, len(wx_ts) - 1))
-            wx = WeatherState(
-                wind_speed_ms=wx_stack["ws"][idx],
-                wind_dir_from_deg=wx_stack["wd"][idx],
-                dead_fm_1h_pct=wx_stack["m1"][idx],
-                dead_fm_10h_pct=wx_stack["m10"][idx],
-                dead_fm_100h_pct=wx_stack["m100"][idx],
-                live_herb_fm_pct=wx_stack["lh"][idx],
-                live_woody_fm_pct=wx_stack["lw"][idx],
-            )
-            env.step(wx)
+            if idx != last_idx or cur_wx is None:
+                last_idx = idx
+                cur_wx = WeatherState(
+                    wind_speed_ms=wx_stack["ws"][idx],
+                    wind_dir_from_deg=wx_stack["wd"][idx],
+                    dead_fm_1h_pct=wx_stack["m1"][idx],
+                    dead_fm_10h_pct=wx_stack["m10"][idx],
+                    dead_fm_100h_pct=wx_stack["m100"][idx],
+                    live_herb_fm_pct=wx_stack["lh"][idx],
+                    live_woody_fm_pct=wx_stack["lw"][idx],
+                )
+            env.step(cur_wx)
             n_sim_steps += 1
 
         pred_m = env.burned_or_burning_mask
@@ -248,9 +273,27 @@ def _evaluate_model_set(
     label: str,
     max_feds_horizon: int = 4,
     show_progress: bool = False,
+    max_workers: int = 8,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    it = tqdm(incidents, desc=label, unit="inc") if show_progress else incidents
-    res = [_simulate_incident_rollout(inc, model, max_feds_horizon=max_feds_horizon) for inc in it]
+    import copy
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _run_one(inc: dict[str, Any]) -> dict[str, Any]:
+        # Clone stateless/cache-bearing model per thread so caches never collide
+        m_local = copy.copy(model)
+        if hasattr(m_local, "clear_cache"):
+            m_local.clear_cache()
+        return _simulate_incident_rollout(inc, m_local, max_feds_horizon=max_feds_horizon)
+
+    if max_workers <= 1 or len(incidents) <= 4:
+        it = tqdm(incidents, desc=label, unit="inc") if show_progress else incidents
+        res = [_run_one(inc) for inc in it]
+    else:
+        with ThreadPoolExecutor(max_workers=max_workers) as ex:
+            it = ex.map(_run_one, incidents)
+            if show_progress:
+                it = tqdm(it, total=len(incidents), desc=label, unit="inc")
+            res = list(it)
     return _aggregate_incident_metrics(res, label), res
 
 
@@ -261,9 +304,9 @@ def _calibrate_models(
     logger.info("Calibrating candidate engines on %d wildfire-only train incidents...", len(train_incs))
     # Subsample deterministically for coarse sweep? No — 174 fast incidents takes only ~2-3s per config!
     # 1. Isotropic CA: base_ros_ms
-    iso_grid = [0.005, 0.010, 0.015, 0.025, 0.040, 0.060]
+    iso_grid = [0.005, 0.015, 0.030, 0.060]
     iso_hist = []
-    for r0 in iso_grid:
+    for r0 in tqdm(iso_grid, desc="Calibrate isotropic", unit="cfg"):
         agg, _ = _evaluate_model_set(train_incs, IsotropicCAModel(base_ros_ms=r0), f"iso_{r0}", max_feds_horizon)
         score = 0.5 * (agg["final_iou"]["mean"] or 0.0) + 0.5 * (agg["growth_new_burn_iou"]["mean"] or 0.0)
         iso_hist.append({"base_ros_ms": r0, "train_score": score, "iou": agg["final_iou"]["mean"], "new_burn_iou": agg["growth_new_burn_iou"]["mean"]})
@@ -271,22 +314,22 @@ def _calibrate_models(
 
     # 2. Anisotropic CA: base_ros_ms x wind_coeff (keep slope/moisture interpretable)
     aniso_hist = []
-    for r0 in (0.008, 0.015, 0.025, 0.040):
-        for wc in (0.05, 0.12, 0.22):
-            m = AnisotropicCAModel(base_ros_ms=r0, wind_coeff=wc, slope_coeff=2.0, moisture_coeff=0.04)
-            agg, _ = _evaluate_model_set(train_incs, m, f"aniso_{r0}_{wc}", max_feds_horizon)
-            score = 0.5 * (agg["final_iou"]["mean"] or 0.0) + 0.5 * (agg["growth_new_burn_iou"]["mean"] or 0.0)
-            aniso_hist.append({"base_ros_ms": r0, "wind_coeff": wc, "train_score": score, "iou": agg["final_iou"]["mean"], "new_burn_iou": agg["growth_new_burn_iou"]["mean"]})
+    aniso_cfgs = [(r0, wc) for r0 in (0.010, 0.025, 0.050) for wc in (0.08, 0.18)]
+    for r0, wc in tqdm(aniso_cfgs, desc="Calibrate anisotropic", unit="cfg"):
+        m = AnisotropicCAModel(base_ros_ms=r0, wind_coeff=wc, slope_coeff=2.0, moisture_coeff=0.04)
+        agg, _ = _evaluate_model_set(train_incs, m, f"aniso_{r0}_{wc}", max_feds_horizon)
+        score = 0.5 * (agg["final_iou"]["mean"] or 0.0) + 0.5 * (agg["growth_new_burn_iou"]["mean"] or 0.0)
+        aniso_hist.append({"base_ros_ms": r0, "wind_coeff": wc, "train_score": score, "iou": agg["final_iou"]["mean"], "new_burn_iou": agg["growth_new_burn_iou"]["mean"]})
     best_aniso = max(aniso_hist, key=lambda x: x["train_score"])
 
     # 3. Rothermel (1972): ros_scale x waf_scale (keeps textbook physics structure intact)
     roth_hist = []
-    for rs in (0.15, 0.30, 0.50, 0.75, 1.00):
-        for ws in (0.50, 0.80, 1.00):
-            p = RothermelParams(ros_scale=rs, waf_scale=ws)
-            agg, _ = _evaluate_model_set(train_incs, RothermelTravelTimeModel(p), f"roth_{rs}_{ws}", max_feds_horizon)
-            score = 0.5 * (agg["final_iou"]["mean"] or 0.0) + 0.5 * (agg["growth_new_burn_iou"]["mean"] or 0.0)
-            roth_hist.append({"ros_scale": rs, "waf_scale": ws, "train_score": score, "iou": agg["final_iou"]["mean"], "new_burn_iou": agg["growth_new_burn_iou"]["mean"], "area_bias_km2": agg["area_bias_km2"]["mean"]})
+    roth_cfgs = [(rs, ws) for rs in (0.20, 0.45, 0.80, 1.20) for ws in (0.70, 1.00)]
+    for rs, ws in tqdm(roth_cfgs, desc="Calibrate Rothermel", unit="cfg"):
+        p = RothermelParams(ros_scale=rs, waf_scale=ws)
+        agg, _ = _evaluate_model_set(train_incs, RothermelTravelTimeModel(p), f"roth_{rs}_{ws}", max_feds_horizon)
+        score = 0.5 * (agg["final_iou"]["mean"] or 0.0) + 0.5 * (agg["growth_new_burn_iou"]["mean"] or 0.0)
+        roth_hist.append({"ros_scale": rs, "waf_scale": ws, "train_score": score, "iou": agg["final_iou"]["mean"], "new_burn_iou": agg["growth_new_burn_iou"]["mean"], "area_bias_km2": agg["area_bias_km2"]["mean"]})
     best_roth = max(roth_hist, key=lambda x: x["train_score"])
 
     return {
@@ -574,6 +617,7 @@ def run_phase2_benchmark(cfg: FirelineConfig, max_feds_horizon: int = 4) -> dict
         "Loading pre-2024 compact samples: WF train=%d, WF val=%d, RX train=%d, RX val=%d",
         len(wf_train_df), len(wf_val_df), len(rx_train_df), len(rx_val_df),
     )
+    # Avoid redundant weather loading: only load first 80h needed for max_feds_horizon!
     t_load0 = time.perf_counter()
     wf_train = [_load_incident_for_sim(root / r["npz_path"], root / r["meta_path"]) for r in tqdm(wf_train_df.to_dict(orient="records"), desc="Load WF train")]
     wf_val = [_load_incident_for_sim(root / r["npz_path"], root / r["meta_path"]) for r in tqdm(wf_val_df.to_dict(orient="records"), desc="Load WF val")]
