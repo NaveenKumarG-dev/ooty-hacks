@@ -1,0 +1,107 @@
+{
+  "contract_version": "1.0.0",
+  "plan_id": "limited_resources-rolling-7",
+  "scenario_id": "limited_resources",
+  "session_id": null,
+  "data_origin": "provisional_synthetic",
+  "is_provisional": true,
+  "model_availability": "provisional",
+  "status": "feasible",
+  "agents": [
+    {
+      "agent_id": "hand_crew-1",
+      "agent_type": "hand_crew",
+      "name": "hand_crew-1",
+      "status": "working",
+      "row": 32,
+      "col": 33,
+      "lon": null,
+      "lat": null,
+      "speed_cells_per_step": 2,
+      "cooldown_remaining_min": 0,
+      "task_progress": 0.3333333333333333,
+      "active_task": {
+        "task_id": "job-00001",
+        "agent_id": "hand_crew-1",
+        "task_type": "build_control_line",
+        "status": "in_progress",
+        "target_cells": [
+          [
+            32,
+            33
+          ]
+        ],
+        "assigned_step": 0,
+        "estimated_duration_min": 90,
+        "progress": 0.3333333333333333,
+        "priority": 5,
+        "rationale": "front"
+      },
+      "planned_route": [],
+      "planned_route_wgs84": null,
+      "is_provisional": true,
+      "capacity_line_cells": 6,
+      "remaining_line_cells": 6,
+      "capacity_water_l": 0,
+      "remaining_water_l": 0,
+      "capacity_retardant_l": 0,
+      "remaining_retardant_l": 0
+    }
+  ],
+  "recommendations": [
+    {
+      "recommendation_id": "job-00001",
+      "agent_id": "hand_crew-1",
+      "agent_type": "hand_crew",
+      "action_type": "control_line",
+      "target_cells": [
+        [
+          32,
+          33
+        ]
+      ],
+      "start_step": 7,
+      "estimated_cost_water_l": 0,
+      "estimated_cost_retardant_l": 0,
+      "estimated_area_saved_km2": null,
+      "confidence": null,
+      "rationale": "front"
+    }
+  ],
+  "interventions_planned": [
+    {
+      "step_index": 9,
+      "timestamp_utc": null,
+      "agent_id": "hand_crew-1",
+      "action_type": "control_line",
+      "rows": [
+        32
+      ],
+      "cols": [
+        33
+      ],
+      "strength": 1,
+      "cells_modified": 0
+    }
+  ],
+  "metrics": {
+    "horizon_steps": 7,
+    "horizon_hours": 1.1666666666666667,
+    "baseline_burned_cells": 1,
+    "baseline_burned_area_km2": 0.01,
+    "intervention_burned_cells": 1,
+    "intervention_burned_area_km2": 0.01,
+    "burned_area_avoided_km2": 0.0,
+    "burned_area_avoided_pct": 0.0,
+    "containment_progress_pct": 0.0,
+    "water_utilization_pct": 0.0,
+    "retardant_utilization_pct": 0.0,
+    "line_utilization_pct": 0.0,
+    "resource_exhausted": false
+  },
+  "constraint_violations": [],
+  "agents_geojson": null,
+  "routes_geojson": null,
+  "interventions_geojson": null,
+  "disclaimer": "Phase 4 simulated counterfactual with assumed units and effects. Research only."
+}

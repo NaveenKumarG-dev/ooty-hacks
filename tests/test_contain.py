@@ -188,3 +188,107 @@ def test_strategies_and_boundary():
     assert rows[0]["tasks"] == 0
     assert all(row["steps"] == 10 and not row["contained"] for row in rows)
     assert all(row["budget_used"] <= 220 for row in rows)
+
+
+def test_wire_and_examples():
+    import json, jsonschema
+    from pathlib import Path
+    from fireline.contain import response
+
+    v1 = json.loads(Path("tests/contracts/contain_v1.json").read_text())
+    v11 = json.loads(Path("integration/contracts/contain_v1_1.schema.json").read_text())
+    for root in ["integration/mocks/scenarios", "integration/mocks/phase4"]:
+        for p in Path(root).glob("*/*.json"):
+            if p.name not in ("contain.json", "final.json"):
+                continue
+            doc = json.loads(p.read_text())
+            for schema in [v1, v11]:
+                jsonschema.validate(doc, schema)
+    s = episode()
+    b = episode(None, policy="none")
+    s.step(wx)
+    with pytest.raises(ValueError):
+        response(s, b, "test")
+    b.step(wx)
+    jsonschema.validate(json.loads(json.dumps(response(s, b, "test"), allow_nan=False)), v11)
+
+
+def test_replay_and_conflicts():
+    from fireline.contain import build
+
+    sim = build("assets", None, Settings(horizon=20)).start("aniso", "rolling")
+    sim.step(wx)
+    state = sim.checkpoint()
+
+    def replay():
+        for _ in range(16):
+            sim.step(wx)
+            targets = [a.task.target for a in sim.units.values() if a.task]
+            assert len(targets) == len(set(targets))
+        return sim.events, sim.snapshot()["agents"], sim.env.state.tolist()
+
+    expected = replay()
+    sim.restore(state)
+    assert replay() == expected
+
+
+def test_return_and_abort():
+    sim = episode("engine", (20, 20))
+    a = sim.units["A"]
+    a.pos = (20, 26)
+    a.stock = 0
+    a.consumed = a.spec.capacity
+    sim.request(a.id, "refill", a.base, wx)
+    sim.step(wx)
+    assert a.state == State.RETURN
+    sim.unavailable(a.id)
+    assert sim.depot[WATER] == 1000 and a.state == State.OUT
+
+
+def test_contract_resource_totals():
+    from fireline.contain.contract import resources
+
+    cfg = dict(
+        max_hand_crews=1,
+        max_dozers=1,
+        max_engines=1,
+        max_air_tankers=1,
+        max_helicopters=1,
+        total_water_liters=3000.0,
+        total_retardant_liters=0,
+        max_control_line_cells=0,
+    )
+    fleet, reserve = resources(cfg, {"engine": [[3, 4]]})
+    assert fleet[0].stock == 3000 and reserve[WATER] == 0
+    with pytest.raises(ValueError):
+        resources(cfg, {"engine": [[3, 4]], "helicopter": [[2, 1]]})
+
+
+def test_credit_and_restricted_road():
+    a = Agent("u", "engine", (2, 2), replace(SPECS["engine"], speed=0.5, roads_only=True))
+    t = terrain()
+    t.roads[2] = True
+    eta = np.full((64, 64), np.inf)
+    cost = t.cost(a.spec, t.water)
+    assert not np.isfinite(cost[3, 2])
+    goal = (2, 5)
+    path, ticks = routes(a, {goal}, cost, eta, 0, 1)[goal]
+    a.assign(Task("t", goal, WATER, 1, 10, 0, ticks, 1, 1000, a.id), path)
+    for i in range(6):
+        assert move(a, cost, eta, i, 1)
+        assert a.distance_m <= 50 * (i + 1)
+    assert a.distance_m == 300
+
+
+def test_barrier_gap_and_horizon():
+    from fireline.contain import build
+
+    sim = build("breach", None).start("aniso", "none")
+    for _ in range(72):
+        sim.step(_make_uniform_weather(ws_ms=22, wd_from_deg=270, m1_pct=5))
+    mask = sim.env.burned_or_burning_mask
+    assert mask[32, 33] and mask[:, 34:].any()
+    assert not mask[sim.env.interventions.firebreak_mask].any()
+    assert sim.contained is None
+    with pytest.raises(StopIteration):
+        sim.step(wx)

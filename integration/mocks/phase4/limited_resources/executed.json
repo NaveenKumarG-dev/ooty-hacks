@@ -1,0 +1,86 @@
+[
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 9,
+    "action_type": "control_line",
+    "rows": [
+      32
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 24,
+    "action_type": "control_line",
+    "rows": [
+      33
+    ],
+    "cols": [
+      32
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 36,
+    "action_type": "control_line",
+    "rows": [
+      31
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 48,
+    "action_type": "control_line",
+    "rows": [
+      31
+    ],
+    "cols": [
+      31
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 60,
+    "action_type": "control_line",
+    "rows": [
+      30
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 70,
+    "action_type": "control_line",
+    "rows": [
+      29
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  }
+]

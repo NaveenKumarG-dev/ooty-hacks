@@ -1,0 +1,506 @@
+[
+  {
+    "agent_id": "helicopter-1",
+    "step_index": 2,
+    "action_type": "water",
+    "rows": [
+      32
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 52,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "air_tanker-1",
+    "step_index": 2,
+    "action_type": "retardant",
+    "rows": [
+      31
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 0.91,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 3,
+    "action_type": "water",
+    "rows": [
+      33
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 6,
+    "action_type": "control_line",
+    "rows": [
+      32
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 7,
+    "action_type": "control_line",
+    "rows": [
+      34
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 8,
+    "action_type": "water",
+    "rows": [
+      33
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "helicopter-1",
+    "step_index": 8,
+    "action_type": "water",
+    "rows": [
+      30
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 52,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "air_tanker-1",
+    "step_index": 8,
+    "action_type": "retardant",
+    "rows": [
+      31
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 0.91,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 14,
+    "action_type": "water",
+    "rows": [
+      32
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 15,
+    "action_type": "control_line",
+    "rows": [
+      30
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 16,
+    "action_type": "control_line",
+    "rows": [
+      34
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "helicopter-1",
+    "step_index": 20,
+    "action_type": "water",
+    "rows": [
+      35
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 52,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "air_tanker-1",
+    "step_index": 20,
+    "action_type": "retardant",
+    "rows": [
+      31
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 0.91,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 21,
+    "action_type": "control_line",
+    "rows": [
+      29
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 22,
+    "action_type": "control_line",
+    "rows": [
+      35
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 26,
+    "action_type": "water",
+    "rows": [
+      36
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "helicopter-1",
+    "step_index": 26,
+    "action_type": "water",
+    "rows": [
+      33
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 52,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "air_tanker-1",
+    "step_index": 26,
+    "action_type": "retardant",
+    "rows": [
+      34
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 0.91,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 27,
+    "action_type": "control_line",
+    "rows": [
+      29
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 28,
+    "action_type": "control_line",
+    "rows": [
+      35
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 33,
+    "action_type": "control_line",
+    "rows": [
+      30
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 33,
+    "action_type": "water",
+    "rows": [
+      33
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 34,
+    "action_type": "control_line",
+    "rows": [
+      36
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 38,
+    "action_type": "water",
+    "rows": [
+      33
+    ],
+    "cols": [
+      34
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "helicopter-1",
+    "step_index": 38,
+    "action_type": "water",
+    "rows": [
+      32
+    ],
+    "cols": [
+      36
+    ],
+    "cells_modified": 1,
+    "strength": 52,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 39,
+    "action_type": "control_line",
+    "rows": [
+      30
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 40,
+    "action_type": "control_line",
+    "rows": [
+      36
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "helicopter-1",
+    "step_index": 44,
+    "action_type": "water",
+    "rows": [
+      35
+    ],
+    "cols": [
+      33
+    ],
+    "cells_modified": 1,
+    "strength": 52,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 45,
+    "action_type": "control_line",
+    "rows": [
+      32
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 51,
+    "action_type": "control_line",
+    "rows": [
+      31
+    ],
+    "cols": [
+      36
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "engine-1",
+    "step_index": 52,
+    "action_type": "water",
+    "rows": [
+      33
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 65,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 57,
+    "action_type": "control_line",
+    "rows": [
+      30
+    ],
+    "cols": [
+      36
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 58,
+    "action_type": "control_line",
+    "rows": [
+      33
+    ],
+    "cols": [
+      36
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "dozer-1",
+    "step_index": 63,
+    "action_type": "control_line",
+    "rows": [
+      29
+    ],
+    "cols": [
+      35
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 64,
+    "action_type": "control_line",
+    "rows": [
+      32
+    ],
+    "cols": [
+      36
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  },
+  {
+    "agent_id": "hand_crew-1",
+    "step_index": 70,
+    "action_type": "control_line",
+    "rows": [
+      32
+    ],
+    "cols": [
+      37
+    ],
+    "cells_modified": 1,
+    "strength": 1,
+    "timestamp_utc": null
+  }
+]

@@ -1,0 +1,295 @@
+{
+  "contract_version": "1.0.0",
+  "plan_id": "firefighting_intervention-rolling-7",
+  "scenario_id": "firefighting_intervention",
+  "session_id": null,
+  "data_origin": "provisional_synthetic",
+  "is_provisional": true,
+  "model_availability": "provisional",
+  "status": "feasible",
+  "agents": [
+    {
+      "agent_id": "hand_crew-1",
+      "agent_type": "hand_crew",
+      "name": "hand_crew-1",
+      "status": "cooldown",
+      "row": 34,
+      "col": 33,
+      "lon": null,
+      "lat": null,
+      "speed_cells_per_step": 2,
+      "cooldown_remaining_min": 10,
+      "task_progress": 0.0,
+      "active_task": null,
+      "planned_route": [],
+      "planned_route_wgs84": null,
+      "is_provisional": true,
+      "capacity_line_cells": 6,
+      "remaining_line_cells": 5,
+      "capacity_water_l": 0,
+      "remaining_water_l": 0,
+      "capacity_retardant_l": 0,
+      "remaining_retardant_l": 0
+    },
+    {
+      "agent_id": "dozer-1",
+      "agent_type": "dozer",
+      "name": "dozer-1",
+      "status": "idle",
+      "row": 32,
+      "col": 34,
+      "lon": null,
+      "lat": null,
+      "speed_cells_per_step": 3,
+      "cooldown_remaining_min": 0,
+      "task_progress": 0.0,
+      "active_task": null,
+      "planned_route": [],
+      "planned_route_wgs84": null,
+      "is_provisional": true,
+      "capacity_line_cells": 10,
+      "remaining_line_cells": 9,
+      "capacity_water_l": 0,
+      "remaining_water_l": 0,
+      "capacity_retardant_l": 0,
+      "remaining_retardant_l": 0
+    },
+    {
+      "agent_id": "engine-1",
+      "agent_type": "engine",
+      "name": "engine-1",
+      "status": "en_route",
+      "row": 33,
+      "col": 34,
+      "lon": null,
+      "lat": null,
+      "speed_cells_per_step": 4,
+      "cooldown_remaining_min": 0,
+      "task_progress": 0.0,
+      "active_task": {
+        "task_id": "job-00006",
+        "agent_id": "engine-1",
+        "task_type": "drop_water",
+        "status": "in_progress",
+        "target_cells": [
+          [
+            33,
+            34
+          ]
+        ],
+        "assigned_step": 6,
+        "estimated_duration_min": 20,
+        "progress": 0.0,
+        "priority": 5,
+        "rationale": "asset"
+      },
+      "planned_route": [],
+      "planned_route_wgs84": null,
+      "is_provisional": true,
+      "capacity_line_cells": 0,
+      "remaining_line_cells": 0,
+      "capacity_water_l": 3000,
+      "remaining_water_l": 2000,
+      "capacity_retardant_l": 0,
+      "remaining_retardant_l": 0
+    },
+    {
+      "agent_id": "helicopter-1",
+      "agent_type": "helicopter",
+      "name": "helicopter-1",
+      "status": "en_route",
+      "row": 30,
+      "col": 33,
+      "lon": null,
+      "lat": null,
+      "speed_cells_per_step": 12,
+      "cooldown_remaining_min": 0,
+      "task_progress": 0.0,
+      "active_task": {
+        "task_id": "job-00007",
+        "agent_id": "helicopter-1",
+        "task_type": "drop_water",
+        "status": "in_progress",
+        "target_cells": [
+          [
+            30,
+            33
+          ]
+        ],
+        "assigned_step": 6,
+        "estimated_duration_min": 20,
+        "progress": 0.0,
+        "priority": 5,
+        "rationale": "front"
+      },
+      "planned_route": [],
+      "planned_route_wgs84": null,
+      "is_provisional": true,
+      "capacity_line_cells": 0,
+      "remaining_line_cells": 0,
+      "capacity_water_l": 1600,
+      "remaining_water_l": 800,
+      "capacity_retardant_l": 0,
+      "remaining_retardant_l": 0
+    },
+    {
+      "agent_id": "air_tanker-1",
+      "agent_type": "air_tanker",
+      "name": "air_tanker-1",
+      "status": "en_route",
+      "row": 31,
+      "col": 34,
+      "lon": null,
+      "lat": null,
+      "speed_cells_per_step": 20,
+      "cooldown_remaining_min": 0,
+      "task_progress": 0.0,
+      "active_task": {
+        "task_id": "job-00008",
+        "agent_id": "air_tanker-1",
+        "task_type": "drop_retardant",
+        "status": "in_progress",
+        "target_cells": [
+          [
+            31,
+            34
+          ]
+        ],
+        "assigned_step": 6,
+        "estimated_duration_min": 20,
+        "progress": 0.0,
+        "priority": 5,
+        "rationale": "asset"
+      },
+      "planned_route": [],
+      "planned_route_wgs84": null,
+      "is_provisional": true,
+      "capacity_line_cells": 0,
+      "remaining_line_cells": 0,
+      "capacity_water_l": 0,
+      "remaining_water_l": 0,
+      "capacity_retardant_l": 4000,
+      "remaining_retardant_l": 2000
+    }
+  ],
+  "recommendations": [
+    {
+      "recommendation_id": "job-00006",
+      "agent_id": "engine-1",
+      "agent_type": "engine",
+      "action_type": "water",
+      "target_cells": [
+        [
+          33,
+          34
+        ]
+      ],
+      "start_step": 7,
+      "estimated_cost_water_l": 1000,
+      "estimated_cost_retardant_l": 0,
+      "estimated_area_saved_km2": null,
+      "confidence": null,
+      "rationale": "asset"
+    },
+    {
+      "recommendation_id": "job-00007",
+      "agent_id": "helicopter-1",
+      "agent_type": "helicopter",
+      "action_type": "water",
+      "target_cells": [
+        [
+          30,
+          33
+        ]
+      ],
+      "start_step": 7,
+      "estimated_cost_water_l": 800,
+      "estimated_cost_retardant_l": 0,
+      "estimated_area_saved_km2": null,
+      "confidence": null,
+      "rationale": "front"
+    },
+    {
+      "recommendation_id": "job-00008",
+      "agent_id": "air_tanker-1",
+      "agent_type": "air_tanker",
+      "action_type": "retardant",
+      "target_cells": [
+        [
+          31,
+          34
+        ]
+      ],
+      "start_step": 7,
+      "estimated_cost_water_l": 0,
+      "estimated_cost_retardant_l": 2000,
+      "estimated_area_saved_km2": null,
+      "confidence": null,
+      "rationale": "asset"
+    }
+  ],
+  "interventions_planned": [
+    {
+      "step_index": 8,
+      "timestamp_utc": null,
+      "agent_id": "engine-1",
+      "action_type": "water",
+      "rows": [
+        33
+      ],
+      "cols": [
+        34
+      ],
+      "strength": 65,
+      "cells_modified": 0
+    },
+    {
+      "step_index": 8,
+      "timestamp_utc": null,
+      "agent_id": "helicopter-1",
+      "action_type": "water",
+      "rows": [
+        30
+      ],
+      "cols": [
+        33
+      ],
+      "strength": 52,
+      "cells_modified": 0
+    },
+    {
+      "step_index": 8,
+      "timestamp_utc": null,
+      "agent_id": "air_tanker-1",
+      "action_type": "retardant",
+      "rows": [
+        31
+      ],
+      "cols": [
+        34
+      ],
+      "strength": 0.91,
+      "cells_modified": 0
+    }
+  ],
+  "metrics": {
+    "horizon_steps": 7,
+    "horizon_hours": 1.1666666666666667,
+    "baseline_burned_cells": 1,
+    "baseline_burned_area_km2": 0.01,
+    "intervention_burned_cells": 1,
+    "intervention_burned_area_km2": 0.01,
+    "burned_area_avoided_km2": 0.0,
+    "burned_area_avoided_pct": 0.0,
+    "containment_progress_pct": 0.0,
+    "water_utilization_pct": 14.285714285714286,
+    "retardant_utilization_pct": 25.0,
+    "line_utilization_pct": 7.142857142857143,
+    "resource_exhausted": false
+  },
+  "constraint_violations": [],
+  "agents_geojson": null,
+  "routes_geojson": null,
+  "interventions_geojson": null,
+  "disclaimer": "Phase 4 simulated counterfactual with assumed units and effects. Research only."
+}
