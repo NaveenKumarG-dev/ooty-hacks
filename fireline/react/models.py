@@ -246,7 +246,7 @@ class AnisotropicCAModel(BasePropagationModel):
         ws = np.clip(np.nan_to_num(inputs.wind_speed_ms, nan=0.0), 0.0, 60.0)
         wd = np.deg2rad(np.nan_to_num(inputs.wind_dir_from_deg, nan=0.0))
         slp = np.clip(np.nan_to_num(inputs.slope_deg, nan=0.0), 0.0, 75.0)
-        asp_ok = np.isfinite(inputs.aspect_deg) & (slp > 0.1)
+        asp_ok = np.isfinite(inputs.aspect_deg) & (inputs.aspect_deg >= 0) & (slp > 0)
         asp = np.deg2rad(np.where(asp_ok, inputs.aspect_deg, 0.0))
         m1 = np.clip(np.nan_to_num(inputs.dead_fm_1h_pct, nan=10.0), 0.0, 100.0)
         if inputs.water_moisture_bonus_pct is not None:

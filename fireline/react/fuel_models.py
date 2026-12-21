@@ -10,8 +10,8 @@ All physical parameters are stored in native USDA Rothermel imperial units:
 - SAV (`sav_*`): ft^-1
 - Fuel bed depth (`depth_ft`): ft
 - Moisture of extinction (`mx_dead_pct`): percent (%)
-- Heat content: 8,000 Btu/lb standard
-- Default 20-ft -> midflame wind adjustment factor (WAF): Albini & Baughman (1979)
+- Heat content: 8,000 Btu/lb except GR6 (9,000)
+- Default 20-ft -> midflame wind adjustment factor (WAF): empirical
   sheltered/unsheltered representative values by fuel group.
 """
 
@@ -142,5 +142,6 @@ def build_fuel_arrays(
         is_dynamic[mask] = params.is_dynamic
         for k in keys:
             out[k][mask] = np.float32(getattr(params, k))
+    out["fuel_code"] = codes
     out["is_dynamic"] = is_dynamic.astype(np.float32)
     return out, burnable, n_unmapped
