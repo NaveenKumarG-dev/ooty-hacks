@@ -1,0 +1,13 @@
+{
+  "resources": {
+    "max_hand_crews": 3,
+    "max_engines": 2,
+    "max_air_tankers": 1,
+    "max_helicopters": 1,
+    "max_dozers": 1,
+    "total_water_liters": 50000.0,
+    "total_retardant_liters": 20000.0,
+    "max_control_line_cells": 120,
+    "is_provisional": true
+  }
+}

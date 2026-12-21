@@ -1,0 +1,11 @@
+{
+  "contract_version": "1.0.0",
+  "session_id": "sim-firefighting_intervention-001",
+  "step_index": 2,
+  "action_type": "control_line",
+  "cells_requested": 5,
+  "cells_modified": 5,
+  "effective_strength": 1.0,
+  "data_origin": "synthetic_mock",
+  "message": "Applied control_line to 5 eligible unburned cells."
+}

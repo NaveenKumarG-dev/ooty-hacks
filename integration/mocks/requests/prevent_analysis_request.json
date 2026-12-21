@@ -1,0 +1,9 @@
+{
+  "scenario_id": "high_susceptibility",
+  "timestamp_utc": null,
+  "include_factors": true,
+  "override_temperature_c": null,
+  "override_precipitation_24h_mm": null,
+  "override_wind_speed_ms": null,
+  "override_dead_fm_1h_pct": null
+}

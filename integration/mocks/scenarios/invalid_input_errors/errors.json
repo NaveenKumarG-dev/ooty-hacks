@@ -1,0 +1,101 @@
+{
+  "scenario_id": "invalid_input_errors",
+  "data_origin": "synthetic_mock",
+  "description": "Reference API error payloads for invalid inputs, out-of-bounds coordinates, bad horizon, and missing scenarios.",
+  "examples": {
+    "invalid_horizon_422": {
+      "error": {
+        "code": "UNSUPPORTED_FORECAST_HORIZON",
+        "message": "Requested horizon 60 h is not supported. Allowed values: [12, 24, 36, 48].",
+        "field": "max_horizon_hours",
+        "details": {
+          "received": 60,
+          "allowed": [
+            12,
+            24,
+            36,
+            48
+          ]
+        }
+      },
+      "request_id": "req-err-001",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "invalid_grid_shape_422": {
+      "error": {
+        "code": "INVALID_GRID_SHAPE",
+        "message": "override_temperature_c must be exactly 64x64 (4096 cells), got 32x32.",
+        "field": "override_temperature_c",
+        "details": {
+          "expected": [
+            64,
+            64
+          ],
+          "received": [
+            32,
+            32
+          ]
+        }
+      },
+      "request_id": "req-err-002",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "out_of_bounds_intervention_422": {
+      "error": {
+        "code": "COORDINATE_OUT_OF_BOUNDS",
+        "message": "Coordinate (72, 10) is outside the valid 64x64 grid domain.",
+        "field": "rows",
+        "details": {
+          "row": 72,
+          "col": 10,
+          "max_index": 63
+        }
+      },
+      "request_id": "req-err-003",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "scenario_not_found_404": {
+      "error": {
+        "code": "SCENARIO_NOT_FOUND",
+        "message": "Scenario 'nonexistent_fire_999' does not exist.",
+        "field": "scenario_id",
+        "details": {
+          "scenario_id": "nonexistent_fire_999"
+        }
+      },
+      "request_id": "req-err-004",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "invalid_state_transition_409": {
+      "error": {
+        "code": "INVALID_SIMULATION_STATE",
+        "message": "Cannot resume simulation in state 'completed'. Reset session first.",
+        "field": "status",
+        "details": {
+          "current_status": "completed",
+          "requested_action": "resume"
+        }
+      },
+      "request_id": "req-err-005",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "locked_holdout_forbidden_403": {
+      "error": {
+        "code": "LOCKED_HOLDOUT_FORBIDDEN",
+        "message": "2024 chronological holdout incidents are strictly locked and cannot be served.",
+        "field": "scenario_id",
+        "details": {
+          "year": 2024
+        }
+      },
+      "request_id": "req-err-006",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    }
+  }
+}

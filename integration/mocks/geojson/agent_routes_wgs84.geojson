@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "crs_standard": "EPSG:4326",
+  "source_crs": "EPSG:5070",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "route-crew-alpha-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -110.501095,
+            38.580225
+          ],
+          [
+            -110.49898,
+            38.581378
+          ],
+          [
+            -110.498187,
+            38.583277
+          ],
+          [
+            -110.49757,
+            38.586058
+          ]
+        ]
+      },
+      "properties": {
+        "agent_id": "crew-alpha-01",
+        "agent_type": "hand_crew",
+        "is_provisional": true,
+        "data_origin": "provisional_synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "route-tanker-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -110.484349,
+            38.602065
+          ],
+          [
+            -110.489814,
+            38.594197
+          ],
+          [
+            -110.49334,
+            38.588364
+          ],
+          [
+            -110.500213,
+            38.587551
+          ]
+        ]
+      },
+      "properties": {
+        "agent_id": "tanker-01",
+        "agent_type": "air_tanker",
+        "is_provisional": true,
+        "data_origin": "provisional_synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "route-engine-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -110.520826,
+            38.561639
+          ],
+          [
+            -110.513075,
+            38.569779
+          ],
+          [
+            -110.506293,
+            38.576902
+          ]
+        ]
+      },
+      "properties": {
+        "agent_id": "engine-02",
+        "agent_type": "engine",
+        "is_provisional": true,
+        "data_origin": "provisional_synthetic"
+      }
+    }
+  ]
+}

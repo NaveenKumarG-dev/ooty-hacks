@@ -1,0 +1,52 @@
+{
+  "scenario_id": "unsupported_capability",
+  "data_origin": "synthetic_mock",
+  "description": "Reference 501 Not Implemented / capability-unavailable responses.",
+  "examples": {
+    "burnout_not_implemented_501": {
+      "error": {
+        "code": "INTERVENTION_NOT_IMPLEMENTED",
+        "message": "Intervention action 'burnout' raises NotImplementedError in WildfireSimEnv v1. Explicit ignition and fuel consumption dynamics are unresolved.",
+        "field": "action_type",
+        "details": {
+          "action_type": "burnout",
+          "supported": [
+            "control_line",
+            "retardant",
+            "water"
+          ]
+        }
+      },
+      "request_id": "req-unsup-001",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "ignition_probability_unavailable_501": {
+      "error": {
+        "code": "CAPABILITY_UNAVAILABLE",
+        "message": "Calibrated ignition probability is unavailable in phase3_v1 (Alberta registry returned HTTP 403). Use relative_percentile susceptibility instead.",
+        "field": "ignition_probability",
+        "details": {
+          "fallback_model": "within_grid_rank_v1"
+        }
+      },
+      "request_id": "req-unsup-002",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    },
+    "live_contain_unavailable_501": {
+      "error": {
+        "code": "PHASE4_NOT_IMPLEMENTED",
+        "message": "Live Phase 4 CONTAIN optimization is not yet implemented. Only provisional synthetic fixtures are served in v1.0.0.",
+        "field": "mode",
+        "details": {
+          "phase": 4,
+          "is_provisional": true
+        }
+      },
+      "request_id": "req-unsup-003",
+      "timestamp_utc": "2026-12-21T09:30:00Z",
+      "contract_version": "1.0.0"
+    }
+  }
+}

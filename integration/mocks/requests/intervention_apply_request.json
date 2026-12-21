@@ -1,0 +1,19 @@
+{
+  "action_type": "control_line",
+  "rows": [
+    28,
+    29,
+    30,
+    31,
+    32
+  ],
+  "cols": [
+    37,
+    37,
+    37,
+    37,
+    37
+  ],
+  "strength": 1.0,
+  "agent_id": "crew-alpha-01"
+}

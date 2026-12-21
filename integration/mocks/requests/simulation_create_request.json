@@ -1,0 +1,23 @@
+{
+  "scenario_id": "firefighting_intervention",
+  "model_id": "anisotropic_ca",
+  "mode": "contain_simulation",
+  "max_steps": 18,
+  "playback_speed": 2.0,
+  "weather_mode": "issue_persistence",
+  "seed": 2026,
+  "stochastic_sigma": 0.0,
+  "n_substeps": 1,
+  "burn_duration_min": 120.0,
+  "resources": {
+    "max_hand_crews": 2,
+    "max_engines": 2,
+    "max_air_tankers": 1,
+    "max_helicopters": 1,
+    "max_dozers": 1,
+    "total_water_liters": 40000.0,
+    "total_retardant_liters": 20000.0,
+    "max_control_line_cells": 120,
+    "is_provisional": true
+  }
+}

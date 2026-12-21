@@ -1,0 +1,10 @@
+{
+  "model": "logistic",
+  "calibrated": false,
+  "temp_c": 34.0,
+  "rh_pct": 28.0,
+  "wind_kmh": 18.0,
+  "rain_mm": 0.0,
+  "ffmc": 91.2,
+  "dmc": 24.5
+}

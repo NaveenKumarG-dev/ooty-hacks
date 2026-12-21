@@ -1,0 +1,1482 @@
+[
+  {
+    "event_id": "evt-0001",
+    "event_type": "simulation.initialized",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 1,
+    "wall_clock_utc": "2026-12-21T09:30:01Z",
+    "simulation_time_min": 0.0,
+    "simulation_timestamp_utc": "2023-07-15T18:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "scenario_id": "firefighting_intervention",
+      "model_id": "anisotropic_ca",
+      "max_steps": 18,
+      "time_step_minutes": 10,
+      "spatial": {
+        "crs": "EPSG:5070",
+        "height": 64,
+        "width": 64,
+        "resolution_m": 100.0,
+        "transform": [
+          100.0,
+          0.0,
+          -1250000.0,
+          0.0,
+          -100.0,
+          1826400.0
+        ],
+        "bounds": [
+          -1250000.0,
+          1820000.0,
+          -1243600.0,
+          1826400.0
+        ],
+        "bounds_wgs84": [
+          -110.546347,
+          38.547765,
+          -110.461772,
+          38.612881
+        ],
+        "grid_north_offset_deg": 8.7445,
+        "window_anchor_strategy": "initial_ignition",
+        "anchor_x": -1246750.0,
+        "anchor_y": 1823150.0
+      },
+      "initial_burned_cells": 29,
+      "initial_burned_area_km2": 0.29,
+      "status": "initialized"
+    }
+  },
+  {
+    "event_id": "evt-0002",
+    "event_type": "simulation.started",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 2,
+    "wall_clock_utc": "2026-12-21T09:30:02Z",
+    "simulation_time_min": 0.0,
+    "simulation_timestamp_utc": "2023-07-15T18:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "status": "running",
+      "playback_speed": 2.0
+    }
+  },
+  {
+    "event_id": "evt-0003",
+    "event_type": "agent.deployed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 3,
+    "wall_clock_utc": "2026-12-21T09:30:03Z",
+    "simulation_time_min": 0.0,
+    "simulation_timestamp_utc": "2023-07-15T18:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "provisional_synthetic",
+    "is_provisional": true,
+    "payload": {
+      "agent": {
+        "agent_id": "crew-alpha-01",
+        "agent_type": "hand_crew",
+        "name": "Alpha Hotshots",
+        "status": "working",
+        "row": 29.0,
+        "col": 37.0,
+        "lon": -110.498187,
+        "lat": 38.583277,
+        "speed_cells_per_step": 1.2,
+        "capacity_water_l": 0.0,
+        "remaining_water_l": 0.0,
+        "capacity_retardant_l": 0.0,
+        "remaining_retardant_l": 0.0,
+        "capacity_line_cells": 40,
+        "remaining_line_cells": 22,
+        "cooldown_remaining_min": 0.0,
+        "task_progress": 0.45,
+        "active_task": {
+          "task_id": "task-line-01",
+          "agent_id": "crew-alpha-01",
+          "task_type": "build_control_line",
+          "status": "in_progress",
+          "target_cells": [
+            [
+              25,
+              38
+            ],
+            [
+              26,
+              38
+            ],
+            [
+              27,
+              38
+            ],
+            [
+              28,
+              38
+            ],
+            [
+              29,
+              38
+            ],
+            [
+              30,
+              38
+            ],
+            [
+              31,
+              38
+            ],
+            [
+              32,
+              38
+            ],
+            [
+              33,
+              38
+            ],
+            [
+              34,
+              38
+            ],
+            [
+              35,
+              38
+            ]
+          ],
+          "assigned_step": 2,
+          "estimated_duration_min": 90.0,
+          "progress": 0.45,
+          "priority": 1,
+          "rationale": "Anchor flank east of active head to halt downwind spread."
+        },
+        "planned_route": [
+          [
+            32.0,
+            34.0
+          ],
+          [
+            31.0,
+            36.0
+          ],
+          [
+            29.0,
+            37.0
+          ],
+          [
+            26.0,
+            38.0
+          ]
+        ],
+        "planned_route_wgs84": [
+          [
+            -110.501095,
+            38.580225
+          ],
+          [
+            -110.49898,
+            38.581378
+          ],
+          [
+            -110.498187,
+            38.583277
+          ],
+          [
+            -110.49757,
+            38.586058
+          ]
+        ],
+        "is_provisional": true
+      }
+    }
+  },
+  {
+    "event_id": "evt-0004",
+    "event_type": "agent.task_assigned",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 4,
+    "wall_clock_utc": "2026-12-21T09:30:04Z",
+    "simulation_time_min": 0.0,
+    "simulation_timestamp_utc": "2023-07-15T18:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "provisional_synthetic",
+    "is_provisional": true,
+    "payload": {
+      "agent": {
+        "agent_id": "crew-alpha-01",
+        "agent_type": "hand_crew",
+        "name": "Alpha Hotshots",
+        "status": "working",
+        "row": 29.0,
+        "col": 37.0,
+        "lon": -110.498187,
+        "lat": 38.583277,
+        "speed_cells_per_step": 1.2,
+        "capacity_water_l": 0.0,
+        "remaining_water_l": 0.0,
+        "capacity_retardant_l": 0.0,
+        "remaining_retardant_l": 0.0,
+        "capacity_line_cells": 40,
+        "remaining_line_cells": 22,
+        "cooldown_remaining_min": 0.0,
+        "task_progress": 0.45,
+        "active_task": {
+          "task_id": "task-line-01",
+          "agent_id": "crew-alpha-01",
+          "task_type": "build_control_line",
+          "status": "in_progress",
+          "target_cells": [
+            [
+              25,
+              38
+            ],
+            [
+              26,
+              38
+            ],
+            [
+              27,
+              38
+            ],
+            [
+              28,
+              38
+            ],
+            [
+              29,
+              38
+            ],
+            [
+              30,
+              38
+            ],
+            [
+              31,
+              38
+            ],
+            [
+              32,
+              38
+            ],
+            [
+              33,
+              38
+            ],
+            [
+              34,
+              38
+            ],
+            [
+              35,
+              38
+            ]
+          ],
+          "assigned_step": 2,
+          "estimated_duration_min": 90.0,
+          "progress": 0.45,
+          "priority": 1,
+          "rationale": "Anchor flank east of active head to halt downwind spread."
+        },
+        "planned_route": [
+          [
+            32.0,
+            34.0
+          ],
+          [
+            31.0,
+            36.0
+          ],
+          [
+            29.0,
+            37.0
+          ],
+          [
+            26.0,
+            38.0
+          ]
+        ],
+        "planned_route_wgs84": [
+          [
+            -110.501095,
+            38.580225
+          ],
+          [
+            -110.49898,
+            38.581378
+          ],
+          [
+            -110.498187,
+            38.583277
+          ],
+          [
+            -110.49757,
+            38.586058
+          ]
+        ],
+        "is_provisional": true
+      },
+      "task": {
+        "task_id": "task-line-01",
+        "agent_id": "crew-alpha-01",
+        "task_type": "build_control_line",
+        "status": "in_progress",
+        "target_cells": [
+          [
+            25,
+            38
+          ],
+          [
+            26,
+            38
+          ],
+          [
+            27,
+            38
+          ],
+          [
+            28,
+            38
+          ],
+          [
+            29,
+            38
+          ],
+          [
+            30,
+            38
+          ],
+          [
+            31,
+            38
+          ],
+          [
+            32,
+            38
+          ],
+          [
+            33,
+            38
+          ],
+          [
+            34,
+            38
+          ],
+          [
+            35,
+            38
+          ]
+        ],
+        "assigned_step": 2,
+        "estimated_duration_min": 90.0,
+        "progress": 0.45,
+        "priority": 1,
+        "rationale": "Anchor flank east of active head to halt downwind spread."
+      }
+    }
+  },
+  {
+    "event_id": "evt-0005",
+    "event_type": "simulation.step_completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 5,
+    "wall_clock_utc": "2026-12-21T09:30:05Z",
+    "simulation_time_min": 10.0,
+    "simulation_timestamp_utc": "2023-07-15T18:10:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "step_index": 1,
+      "burned_cells": 29,
+      "burning_cells": 29,
+      "active_front_cells": 16,
+      "burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "step_compute_ms": 14.2
+    }
+  },
+  {
+    "event_id": "evt-0006",
+    "event_type": "fire.state_updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 6,
+    "wall_clock_utc": "2026-12-21T09:30:06Z",
+    "simulation_time_min": 10.0,
+    "simulation_timestamp_utc": "2023-07-15T18:10:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "update_mode": "delta",
+      "delta": {
+        "step_index": 1,
+        "simulation_time_min": 10.0,
+        "simulation_timestamp_utc": "2023-07-15T18:10:00Z",
+        "changed_cells": [],
+        "active_front_cells_rc": [
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            33,
+            26
+          ],
+          [
+            33,
+            30
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            34,
+            27
+          ],
+          [
+            34,
+            29
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            28
+          ]
+        ],
+        "burned_cells": 29,
+        "burning_cells": 29,
+        "burned_area_km2": 0.29,
+        "boundary_crossed": false
+      }
+    }
+  },
+  {
+    "event_id": "evt-0007",
+    "event_type": "agent.moved",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 7,
+    "wall_clock_utc": "2026-12-21T09:30:07Z",
+    "simulation_time_min": 20.0,
+    "simulation_timestamp_utc": "2023-07-15T18:20:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "provisional_synthetic",
+    "is_provisional": true,
+    "payload": {
+      "agent": {
+        "agent_id": "crew-alpha-01",
+        "agent_type": "hand_crew",
+        "name": "Alpha Hotshots",
+        "status": "working",
+        "row": 29.0,
+        "col": 37.0,
+        "lon": -110.498187,
+        "lat": 38.583277,
+        "speed_cells_per_step": 1.2,
+        "capacity_water_l": 0.0,
+        "remaining_water_l": 0.0,
+        "capacity_retardant_l": 0.0,
+        "remaining_retardant_l": 0.0,
+        "capacity_line_cells": 40,
+        "remaining_line_cells": 22,
+        "cooldown_remaining_min": 0.0,
+        "task_progress": 0.45,
+        "active_task": {
+          "task_id": "task-line-01",
+          "agent_id": "crew-alpha-01",
+          "task_type": "build_control_line",
+          "status": "in_progress",
+          "target_cells": [
+            [
+              25,
+              38
+            ],
+            [
+              26,
+              38
+            ],
+            [
+              27,
+              38
+            ],
+            [
+              28,
+              38
+            ],
+            [
+              29,
+              38
+            ],
+            [
+              30,
+              38
+            ],
+            [
+              31,
+              38
+            ],
+            [
+              32,
+              38
+            ],
+            [
+              33,
+              38
+            ],
+            [
+              34,
+              38
+            ],
+            [
+              35,
+              38
+            ]
+          ],
+          "assigned_step": 2,
+          "estimated_duration_min": 90.0,
+          "progress": 0.45,
+          "priority": 1,
+          "rationale": "Anchor flank east of active head to halt downwind spread."
+        },
+        "planned_route": [
+          [
+            32.0,
+            34.0
+          ],
+          [
+            31.0,
+            36.0
+          ],
+          [
+            29.0,
+            37.0
+          ],
+          [
+            26.0,
+            38.0
+          ]
+        ],
+        "planned_route_wgs84": [
+          [
+            -110.501095,
+            38.580225
+          ],
+          [
+            -110.49898,
+            38.581378
+          ],
+          [
+            -110.498187,
+            38.583277
+          ],
+          [
+            -110.49757,
+            38.586058
+          ]
+        ],
+        "is_provisional": true
+      },
+      "previous_row": 31.0,
+      "previous_col": 36.0
+    }
+  },
+  {
+    "event_id": "evt-0008",
+    "event_type": "intervention.applied",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 8,
+    "wall_clock_utc": "2026-12-21T09:30:08Z",
+    "simulation_time_min": 20.0,
+    "simulation_timestamp_utc": "2023-07-15T18:20:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "agent_id": "crew-alpha-01",
+      "action_type": "control_line",
+      "rows": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "cols": [
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37,
+        37
+      ],
+      "cells_modified": 15,
+      "strength": 1.0
+    }
+  },
+  {
+    "event_id": "evt-0009",
+    "event_type": "simulation.step_completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 9,
+    "wall_clock_utc": "2026-12-21T09:30:09Z",
+    "simulation_time_min": 20.0,
+    "simulation_timestamp_utc": "2023-07-15T18:20:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "step_index": 2,
+      "burned_cells": 29,
+      "burning_cells": 29,
+      "active_front_cells": 16,
+      "burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "step_compute_ms": 14.2
+    }
+  },
+  {
+    "event_id": "evt-0010",
+    "event_type": "fire.state_updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 10,
+    "wall_clock_utc": "2026-12-21T09:30:10Z",
+    "simulation_time_min": 20.0,
+    "simulation_timestamp_utc": "2023-07-15T18:20:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "update_mode": "delta",
+      "delta": {
+        "step_index": 2,
+        "simulation_time_min": 20.0,
+        "simulation_timestamp_utc": "2023-07-15T18:20:00Z",
+        "changed_cells": [
+          [
+            24,
+            37,
+            3,
+            null
+          ],
+          [
+            25,
+            37,
+            3,
+            null
+          ],
+          [
+            26,
+            37,
+            3,
+            null
+          ],
+          [
+            27,
+            37,
+            3,
+            null
+          ],
+          [
+            28,
+            37,
+            3,
+            null
+          ],
+          [
+            29,
+            37,
+            3,
+            null
+          ],
+          [
+            30,
+            37,
+            3,
+            null
+          ],
+          [
+            31,
+            37,
+            3,
+            null
+          ],
+          [
+            32,
+            37,
+            3,
+            null
+          ],
+          [
+            33,
+            37,
+            3,
+            null
+          ],
+          [
+            34,
+            37,
+            3,
+            null
+          ],
+          [
+            35,
+            37,
+            3,
+            null
+          ],
+          [
+            36,
+            37,
+            3,
+            null
+          ],
+          [
+            37,
+            37,
+            3,
+            null
+          ],
+          [
+            38,
+            37,
+            3,
+            null
+          ]
+        ],
+        "active_front_cells_rc": [
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            33,
+            26
+          ],
+          [
+            33,
+            30
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            34,
+            27
+          ],
+          [
+            34,
+            29
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            28
+          ]
+        ],
+        "burned_cells": 29,
+        "burning_cells": 29,
+        "burned_area_km2": 0.29,
+        "boundary_crossed": false
+      }
+    }
+  },
+  {
+    "event_id": "evt-0011",
+    "event_type": "intervention.applied",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 11,
+    "wall_clock_utc": "2026-12-21T09:30:11Z",
+    "simulation_time_min": 30.0,
+    "simulation_timestamp_utc": "2023-07-15T18:30:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "agent_id": "tanker-01",
+      "action_type": "retardant",
+      "rows": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "cols": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ],
+      "cells_modified": 7,
+      "strength": 0.85
+    }
+  },
+  {
+    "event_id": "evt-0012",
+    "event_type": "simulation.step_completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 12,
+    "wall_clock_utc": "2026-12-21T09:30:12Z",
+    "simulation_time_min": 30.0,
+    "simulation_timestamp_utc": "2023-07-15T18:30:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "step_index": 3,
+      "burned_cells": 29,
+      "burning_cells": 29,
+      "active_front_cells": 16,
+      "burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "step_compute_ms": 14.2
+    }
+  },
+  {
+    "event_id": "evt-0013",
+    "event_type": "fire.state_updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 13,
+    "wall_clock_utc": "2026-12-21T09:30:13Z",
+    "simulation_time_min": 30.0,
+    "simulation_timestamp_utc": "2023-07-15T18:30:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "update_mode": "delta",
+      "delta": {
+        "step_index": 3,
+        "simulation_time_min": 30.0,
+        "simulation_timestamp_utc": "2023-07-15T18:30:00Z",
+        "changed_cells": [],
+        "active_front_cells_rc": [
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            33,
+            26
+          ],
+          [
+            33,
+            30
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            34,
+            27
+          ],
+          [
+            34,
+            29
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            28
+          ]
+        ],
+        "burned_cells": 29,
+        "burning_cells": 29,
+        "burned_area_km2": 0.29,
+        "boundary_crossed": false
+      }
+    }
+  },
+  {
+    "event_id": "evt-0014",
+    "event_type": "weather.updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 14,
+    "wall_clock_utc": "2026-12-21T09:30:14Z",
+    "simulation_time_min": 30.0,
+    "simulation_timestamp_utc": "2023-07-15T18:30:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "wind_speed_mean_ms": 9.1,
+      "wind_dir_from_deg": 247.0,
+      "temperature_mean_c": 32.2,
+      "dead_fm_1h_mean_pct": 5.3,
+      "source": "hourly_series"
+    }
+  },
+  {
+    "event_id": "evt-0015",
+    "event_type": "intervention.applied",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 15,
+    "wall_clock_utc": "2026-12-21T09:30:15Z",
+    "simulation_time_min": 40.0,
+    "simulation_timestamp_utc": "2023-07-15T18:40:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "agent_id": "engine-02",
+      "action_type": "water",
+      "rows": [
+        34,
+        35,
+        35,
+        36
+      ],
+      "cols": [
+        29,
+        29,
+        30,
+        30
+      ],
+      "cells_modified": 4,
+      "strength": 45.0
+    }
+  },
+  {
+    "event_id": "evt-0016",
+    "event_type": "simulation.step_completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 16,
+    "wall_clock_utc": "2026-12-21T09:30:16Z",
+    "simulation_time_min": 40.0,
+    "simulation_timestamp_utc": "2023-07-15T18:40:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "step_index": 4,
+      "burned_cells": 29,
+      "burning_cells": 29,
+      "active_front_cells": 16,
+      "burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "step_compute_ms": 14.2
+    }
+  },
+  {
+    "event_id": "evt-0017",
+    "event_type": "fire.state_updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 17,
+    "wall_clock_utc": "2026-12-21T09:30:17Z",
+    "simulation_time_min": 40.0,
+    "simulation_timestamp_utc": "2023-07-15T18:40:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "update_mode": "delta",
+      "delta": {
+        "step_index": 4,
+        "simulation_time_min": 40.0,
+        "simulation_timestamp_utc": "2023-07-15T18:40:00Z",
+        "changed_cells": [],
+        "active_front_cells_rc": [
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            33,
+            26
+          ],
+          [
+            33,
+            30
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            34,
+            27
+          ],
+          [
+            34,
+            29
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            28
+          ]
+        ],
+        "burned_cells": 29,
+        "burning_cells": 29,
+        "burned_area_km2": 0.29,
+        "boundary_crossed": false
+      }
+    }
+  },
+  {
+    "event_id": "evt-0018",
+    "event_type": "simulation.paused",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 18,
+    "wall_clock_utc": "2026-12-21T09:30:18Z",
+    "simulation_time_min": 40.0,
+    "simulation_timestamp_utc": "2023-07-15T18:40:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "status": "paused",
+      "current_step": 4
+    }
+  },
+  {
+    "event_id": "evt-0019",
+    "event_type": "simulation.resumed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 19,
+    "wall_clock_utc": "2026-12-21T09:30:19Z",
+    "simulation_time_min": 40.0,
+    "simulation_timestamp_utc": "2023-07-15T18:40:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "status": "running",
+      "playback_speed": 2.0
+    }
+  },
+  {
+    "event_id": "evt-0020",
+    "event_type": "simulation.step_completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 20,
+    "wall_clock_utc": "2026-12-21T09:30:20Z",
+    "simulation_time_min": 50.0,
+    "simulation_timestamp_utc": "2023-07-15T18:50:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "step_index": 5,
+      "burned_cells": 29,
+      "burning_cells": 29,
+      "active_front_cells": 16,
+      "burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "step_compute_ms": 14.2
+    }
+  },
+  {
+    "event_id": "evt-0021",
+    "event_type": "fire.state_updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 21,
+    "wall_clock_utc": "2026-12-21T09:30:21Z",
+    "simulation_time_min": 50.0,
+    "simulation_timestamp_utc": "2023-07-15T18:50:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "update_mode": "delta",
+      "delta": {
+        "step_index": 5,
+        "simulation_time_min": 50.0,
+        "simulation_timestamp_utc": "2023-07-15T18:50:00Z",
+        "changed_cells": [],
+        "active_front_cells_rc": [
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            33,
+            26
+          ],
+          [
+            33,
+            30
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            34,
+            27
+          ],
+          [
+            34,
+            29
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            28
+          ]
+        ],
+        "burned_cells": 29,
+        "burning_cells": 29,
+        "burned_area_km2": 0.29,
+        "boundary_crossed": false
+      }
+    }
+  },
+  {
+    "event_id": "evt-0022",
+    "event_type": "resource.depleted",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 22,
+    "wall_clock_utc": "2026-12-21T09:30:22Z",
+    "simulation_time_min": 50.0,
+    "simulation_timestamp_utc": "2023-07-15T18:50:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "provisional_synthetic",
+    "is_provisional": true,
+    "payload": {
+      "agent_id": "engine-02",
+      "resource_type": "water",
+      "remaining": 0.0,
+      "capacity": 8000.0,
+      "severity": "depleted"
+    }
+  },
+  {
+    "event_id": "evt-0023",
+    "event_type": "simulation.step_completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 23,
+    "wall_clock_utc": "2026-12-21T09:30:23Z",
+    "simulation_time_min": 60.0,
+    "simulation_timestamp_utc": "2023-07-15T19:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "step_index": 6,
+      "burned_cells": 29,
+      "burning_cells": 29,
+      "active_front_cells": 16,
+      "burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "step_compute_ms": 14.2
+    }
+  },
+  {
+    "event_id": "evt-0024",
+    "event_type": "fire.state_updated",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 24,
+    "wall_clock_utc": "2026-12-21T09:30:24Z",
+    "simulation_time_min": 60.0,
+    "simulation_timestamp_utc": "2023-07-15T19:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "update_mode": "delta",
+      "delta": {
+        "step_index": 6,
+        "simulation_time_min": 60.0,
+        "simulation_timestamp_utc": "2023-07-15T19:00:00Z",
+        "changed_cells": [],
+        "active_front_cells_rc": [
+          [
+            29,
+            28
+          ],
+          [
+            30,
+            26
+          ],
+          [
+            30,
+            27
+          ],
+          [
+            30,
+            29
+          ],
+          [
+            30,
+            30
+          ],
+          [
+            31,
+            26
+          ],
+          [
+            31,
+            30
+          ],
+          [
+            32,
+            25
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            33,
+            26
+          ],
+          [
+            33,
+            30
+          ],
+          [
+            34,
+            26
+          ],
+          [
+            34,
+            27
+          ],
+          [
+            34,
+            29
+          ],
+          [
+            34,
+            30
+          ],
+          [
+            35,
+            28
+          ]
+        ],
+        "burned_cells": 29,
+        "burning_cells": 29,
+        "burned_area_km2": 0.29,
+        "boundary_crossed": false
+      }
+    }
+  },
+  {
+    "event_id": "evt-0025",
+    "event_type": "simulation.completed",
+    "session_id": "sim-firefighting_intervention-001",
+    "seq": 25,
+    "wall_clock_utc": "2026-12-21T09:30:25Z",
+    "simulation_time_min": 60.0,
+    "simulation_timestamp_utc": "2023-07-15T19:00:00Z",
+    "playback_speed": 2.0,
+    "data_origin": "synthetic_mock",
+    "is_provisional": false,
+    "payload": {
+      "final_step": 6,
+      "final_burned_cells": 29,
+      "final_burned_area_km2": 0.29,
+      "boundary_crossed": false,
+      "containment_progress_pct": 62.5,
+      "status": "completed"
+    }
+  }
+]

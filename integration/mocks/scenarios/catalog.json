@@ -1,0 +1,332 @@
+{
+  "contract_version": "1.0.0",
+  "is_mock": true,
+  "count": 10,
+  "scenarios": [
+    {
+      "scenario_id": "low_risk_env",
+      "title": "Low-Risk Environmental Conditions",
+      "description": "Cool, humid, calm weather over flat moist fuel with minimal fire susceptibility.",
+      "category": "environment",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_LOW_RISK_ENV",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 9,
+      "initial_burned_area_km2": 0.09,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "low_risk",
+        "environment",
+        "no_growth"
+      ]
+    },
+    {
+      "scenario_id": "high_susceptibility",
+      "title": "High Relative Environmental Susceptibility",
+      "description": "Hot, dry, windy ridge terrain producing elevated within-grid relative susceptibility (ignition_probability=null).",
+      "category": "prevent",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_HIGH_SUSCEPTIBILITY",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 13,
+      "initial_burned_area_km2": 0.13,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "high_susceptibility",
+        "prevent",
+        "extreme_weather"
+      ]
+    },
+    {
+      "scenario_id": "active_slow_fire",
+      "title": "Active Wildfire \u2014 Slow Propagation",
+      "description": "Moderate moisture and light wind driving slow steady perimeter expansion.",
+      "category": "react",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_ACTIVE_SLOW_FIRE",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 29,
+      "initial_burned_area_km2": 0.29,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "active_fire",
+        "slow_spread",
+        "react"
+      ]
+    },
+    {
+      "scenario_id": "rapid_propagation",
+      "title": "Rapid Wildfire Propagation",
+      "description": "Strong SW wind over dry grass/shrub fuels driving fast elliptical NE spread.",
+      "category": "react",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_RAPID_PROPAGATION",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 21,
+      "initial_burned_area_km2": 0.21,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "active_fire",
+        "rapid_spread",
+        "wind_driven"
+      ]
+    },
+    {
+      "scenario_id": "no_observed_growth",
+      "title": "No Observed Growth (Gated Off)",
+      "description": "Growth gate stays closed (< 0.67) across horizons; predicted new_burn_mask remains empty.",
+      "category": "react",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_NO_OBSERVED_GROWTH",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 13,
+      "initial_burned_area_km2": 0.13,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "no_growth",
+        "gated",
+        "persistence"
+      ]
+    },
+    {
+      "scenario_id": "firefighting_intervention",
+      "title": "Firefighting Intervention (PROVISIONAL CONTAIN)",
+      "description": "Control line, retardant drop, and water application reduce burned area vs unmitigated baseline.",
+      "category": "contain",
+      "data_origin": "provisional_synthetic",
+      "is_synthetic": true,
+      "is_provisional": true,
+      "year": 2023,
+      "incident_id": "SYNTH_FIREFIGHTING_INTERVENTION",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 29,
+      "initial_burned_area_km2": 0.29,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "contain",
+        "provisional",
+        "intervention"
+      ]
+    },
+    {
+      "scenario_id": "limited_resources",
+      "title": "Limited Resources (Partial Containment, PROVISIONAL)",
+      "description": "Constrained control-line budget yields partial protection and warning constraint violation.",
+      "category": "contain",
+      "data_origin": "provisional_synthetic",
+      "is_synthetic": true,
+      "is_provisional": true,
+      "year": 2023,
+      "incident_id": "SYNTH_LIMITED_RESOURCES",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 29,
+      "initial_burned_area_km2": 0.29,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "contain",
+        "provisional",
+        "limited_resources"
+      ]
+    },
+    {
+      "scenario_id": "resource_exhausted",
+      "title": "Resource Exhaustion (PROVISIONAL)",
+      "description": "Zero remaining water and retardant; infeasible assignments and depletion events.",
+      "category": "contain",
+      "data_origin": "provisional_synthetic",
+      "is_synthetic": true,
+      "is_provisional": true,
+      "year": 2023,
+      "incident_id": "SYNTH_RESOURCE_EXHAUSTED",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 37,
+      "initial_burned_area_km2": 0.37,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "contain",
+        "provisional",
+        "exhausted"
+      ]
+    },
+    {
+      "scenario_id": "missing_env_data",
+      "title": "Missing Environmental Data (Null Masking)",
+      "description": "Demonstrates null cells in elevation/slope/weather grids, roads_mask=null, and valid_domain_mask handling.",
+      "category": "edge_case",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_MISSING_ENV_DATA",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 21,
+      "initial_burned_area_km2": 0.21,
+      "valid_domain_fraction": 0.9131,
+      "missing_fields": [
+        "roads_mask",
+        "water_sources_mask",
+        "elevation_m (partial null)",
+        "weather (partial null)"
+      ],
+      "tags": [
+        "missing_data",
+        "null_handling",
+        "edge_case"
+      ]
+    },
+    {
+      "scenario_id": "completed_simulation",
+      "title": "Completed Simulation (18 Steps / 3 Hours)",
+      "description": "Finished physics simulation rollout with complete historical playback timeline and final state.",
+      "category": "simulation",
+      "data_origin": "synthetic_mock",
+      "is_synthetic": true,
+      "is_provisional": false,
+      "year": 2023,
+      "incident_id": "SYNTH_COMPLETED_SIMULATION",
+      "region": "CONUS_SYNTHETIC",
+      "crs": "EPSG:5070",
+      "bounds_wgs84": [
+        -110.546347,
+        38.547765,
+        -110.461772,
+        38.612881
+      ],
+      "grid_height": 64,
+      "grid_width": 64,
+      "resolution_m": 100.0,
+      "time_step_minutes": 10,
+      "initial_burned_cells": 29,
+      "initial_burned_area_km2": 0.29,
+      "valid_domain_fraction": 1.0,
+      "missing_fields": [],
+      "tags": [
+        "completed",
+        "playback",
+        "timeline"
+      ]
+    }
+  ]
+}

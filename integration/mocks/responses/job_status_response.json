@@ -1,0 +1,12 @@
+{
+  "job_id": "job-react-001",
+  "job_type": "react_forecast",
+  "status": "succeeded",
+  "progress": 1.0,
+  "submitted_at_utc": "2026-12-21T09:29:58Z",
+  "started_at_utc": "2026-12-21T09:29:58Z",
+  "completed_at_utc": "2026-12-21T09:29:59Z",
+  "result_url": "/api/v1/react/forecasts/rapid_propagation",
+  "error": null,
+  "data_origin": "synthetic_mock"
+}

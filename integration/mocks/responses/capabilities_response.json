@@ -1,0 +1,101 @@
+{
+  "contract_version": "1.0.0",
+  "api_prefix": "/api/v1",
+  "is_mock": true,
+  "grid_height": 64,
+  "grid_width": 64,
+  "resolution_m": 100.0,
+  "time_step_minutes": 10,
+  "simulation_area_km2": 40.96,
+  "canonical_crs": "EPSG:5070",
+  "supported_forecast_horizons_h": [
+    12,
+    24,
+    36,
+    48
+  ],
+  "supported_interventions": {
+    "control_line": true,
+    "retardant": true,
+    "water": true,
+    "burnout": false
+  },
+  "models": [
+    {
+      "model_id": "within_grid_rank_v1",
+      "module": "prevent",
+      "version": "phase3_v1",
+      "availability": "available",
+      "description": "Deterministic within-grid midrank relative environmental susceptibility composite.",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Relative within-grid ranking only; NOT calibrated ignition probability.",
+        "ignition_probability is always null."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "ignition_probability",
+      "module": "prevent",
+      "version": "unavailable",
+      "availability": "unavailable",
+      "description": "True calibrated ignition probability model.",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Blocked: Alberta wildfire registry returned HTTP 403."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "logistic+guided_net",
+      "module": "react",
+      "version": "phase3_v1",
+      "availability": "available",
+      "description": "Frozen Phase 3 growth gate (logistic) + physics-guided residual U-Net (69,613 params).",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "issue_persistence weather mode.",
+        "Trades growth IoU (0.213 -> 0.180) to cut false growth (93.8% -> 54.4%)."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "anisotropic_ca",
+      "module": "physics",
+      "version": "phase2_1",
+      "availability": "available",
+      "description": "Empirical wind/slope anisotropic travel-time solver (10-minute step).",
+      "supported_horizons_h": null,
+      "limitations": [],
+      "is_provisional": false
+    },
+    {
+      "model_id": "rothermel_travel_time",
+      "module": "physics",
+      "version": "phase2_1",
+      "availability": "available",
+      "description": "Rothermel (1972) + Scott & Burgan (2005) FBFM40 surface ROS wavefront solver.",
+      "supported_horizons_h": null,
+      "limitations": [],
+      "is_provisional": false
+    },
+    {
+      "model_id": "contain_optimizer_v1",
+      "module": "contain",
+      "version": "provisional",
+      "availability": "provisional",
+      "description": "Future Phase 4 multi-agent containment planner (NOT IMPLEMENTED).",
+      "supported_horizons_h": null,
+      "limitations": [
+        "All fixtures are synthetic placeholders."
+      ],
+      "is_provisional": true
+    }
+  ],
+  "locked_holdout_note": "2024 chronological holdout (104 wildfire incidents) remains strictly locked."
+}

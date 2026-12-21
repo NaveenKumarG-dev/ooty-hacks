@@ -1,0 +1,8 @@
+{
+  "scenario_id": "rapid_propagation",
+  "issue_time_utc": "2023-07-15T18:00:00Z",
+  "max_horizon_hours": 48,
+  "model_id": "logistic+guided_net",
+  "include_physics_arrival": true,
+  "include_geojson_perimeters": true
+}

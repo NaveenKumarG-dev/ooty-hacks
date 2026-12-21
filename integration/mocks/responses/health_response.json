@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "service": "fireline-mock-api",
+  "is_mock": true,
+  "contract_version": "1.0.0",
+  "timestamp_utc": "2026-12-21T09:30:00Z",
+  "models_loaded": false,
+  "warnings": [
+    "Mock server serves static/synthetic fixtures without PyTorch or checkpoints."
+  ]
+}

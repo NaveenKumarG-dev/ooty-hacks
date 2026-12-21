@@ -1,0 +1,11 @@
+{
+  "contract_version": "1.0.0",
+  "session_id": "sim-firefighting_intervention-001",
+  "action": "start",
+  "previous_status": "initialized",
+  "status": "running",
+  "current_step": 0,
+  "simulation_time_min": 0.0,
+  "message": "Simulation started at 2.0x playback speed.",
+  "updated_at_utc": "2026-12-21T09:30:00Z"
+}

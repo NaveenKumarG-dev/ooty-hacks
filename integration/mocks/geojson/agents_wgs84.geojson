@@ -1,0 +1,70 @@
+{
+  "type": "FeatureCollection",
+  "crs_standard": "EPSG:4326",
+  "source_crs": "EPSG:5070",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "crew-alpha-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.498187,
+          38.583277
+        ]
+      },
+      "properties": {
+        "agent_id": "crew-alpha-01",
+        "agent_type": "hand_crew",
+        "name": "Alpha Hotshots",
+        "status": "working",
+        "row": 29.0,
+        "col": 37.0,
+        "is_provisional": true,
+        "data_origin": "provisional_synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "tanker-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.49334,
+          38.588364
+        ]
+      },
+      "properties": {
+        "agent_id": "tanker-01",
+        "agent_type": "air_tanker",
+        "name": "VLAT-01",
+        "status": "en_route",
+        "row": 24.0,
+        "col": 42.0,
+        "is_provisional": true,
+        "data_origin": "provisional_synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "engine-02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -110.506293,
+          38.576902
+        ]
+      },
+      "properties": {
+        "agent_id": "engine-02",
+        "agent_type": "engine",
+        "name": "Engine Bravo-2",
+        "status": "working",
+        "row": 35.0,
+        "col": 29.0,
+        "is_provisional": true,
+        "data_origin": "provisional_synthetic"
+      }
+    }
+  ]
+}
