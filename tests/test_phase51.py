@@ -135,3 +135,26 @@ def test_weather_release_validity_and_kind():
     ]:
         with pytest.raises(ValueError):
             replace(s, **bad).hourly(times[0], 12)
+
+
+def test_geographic_warning_and_range():
+    from fireline.selection.occurrence import applicability
+
+    spec = dict(ranges={"t": [0, 20]})
+    assert applicability("medford", {"t": 10}, spec)["geographic_transfer"]
+    assert applicability("roseburg", {"t": 21}, spec)["outside_training_range"] == ["t"]
+    with pytest.raises(ValueError):
+        applicability("unknown", {"t": 1}, spec)
+    with pytest.raises(ValueError):
+        applicability("bend", {"t": np.nan}, spec)
+
+
+def test_local_offset_cutoff():
+    from scripts.p51_odf import offset
+    from fireline.selection.occurrence import adjust
+
+    d = pd.DataFrame(dict(date=pd.date_range("2019-01-01", periods=365), p=0.1, y=[1] * 73 + [0] * 292))
+    assert adjust(0.1, offset(d)) == pytest.approx(0.15)
+    d.loc[0, "date"] = pd.Timestamp("2020-01-01")
+    with pytest.raises(ValueError):
+        offset(d)

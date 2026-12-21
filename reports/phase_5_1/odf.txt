@@ -1,0 +1,5 @@
+https://data.oregon.gov/resource/fa7z-shhx.csv?$select=serial,fireyear,firecategory,districtname,lat_dd,long_dd,ign_datetime,discover_datetime,reportdatetime,humanorlightning,generalcause&$where=fireyear%20between%20%272010%27%20and%20%272023%27&$limit=50000&$order=serial 60c451ec3d75a4bb4e543c2f62657121dcb420c394bcec3b5fc4524d94003d9f
+13667 13528 2731 {'Human': 10198, 'Lightning': 3306, 'Under Invest': 24}
+geographic Brier delta -0.015535457858511691 [-0.02137489 -0.01023172]
+temporal Brier delta -0.001579430422598626 [-0.00229236 -0.00094539]
+0.6380478999926709
