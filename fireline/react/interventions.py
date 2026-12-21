@@ -7,7 +7,7 @@ implementing any firefighting agents or optimization policies in Phase 2.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any
 
@@ -53,6 +53,14 @@ class InterventionBuffer:
         self.water_moisture_bonus_pct = np.zeros((self.height, self.width), dtype=np.float32)
         self.history.clear()
 
+    @property
+    def has_water(self):
+        return bool(self.water_moisture_bonus_pct.any())
+
+    @property
+    def has_retardant(self):
+        return bool((self.retardant_damping < 1.).any())
+
     def apply(
         self,
         action_type: InterventionActionType | str,
@@ -75,6 +83,11 @@ class InterventionBuffer:
             InterventionActionType.RETARDANT, InterventionActionType.CONTROL_LINE
         ) else float(max(0.0, strength))
 
+        if not np.isfinite(strength):
+            raise ValueError("Non-finite intervention strength")
+        if s == 0:
+            return 0
+        rr, cc = np.unique(np.stack((rr, cc)), axis=1)
         if act == InterventionActionType.CONTROL_LINE:
             self.firebreak_mask[rr, cc] = True
         elif act == InterventionActionType.RETARDANT:
@@ -87,8 +100,7 @@ class InterventionBuffer:
                 150.0, self.water_moisture_bonus_pct[rr, cc] + np.float32(s)
             )
         elif act == InterventionActionType.BURNOUT:
-            # Consumed fuel acts as barrier once burned out
-            self.firebreak_mask[rr, cc] = True
+            raise NotImplementedError("Burnout requires explicit ignition and consumption dynamics")
 
         self.history.append(
             InterventionRecord(
@@ -105,17 +117,20 @@ class InterventionBuffer:
         """Apply physical evaporation/decay to transient retardant and water buffers."""
         if dt_minutes <= 0:
             return
-        if self.retardant_half_life_min > 0:
+        if self.has_retardant and self.retardant_half_life_min > 0:
             decay_r = float(0.5 ** (dt_minutes / self.retardant_half_life_min))
             # Multiplier relaxes back toward 1.0
             self.retardant_damping = (
                 1.0 - (1.0 - self.retardant_damping) * np.float32(decay_r)
             ).astype(np.float32)
-        if self.water_half_life_min > 0:
+            self.retardant_damping[self.retardant_damping > 1.-1e-4] = 1.
+        if self.has_water and self.water_half_life_min > 0:
             decay_w = float(0.5 ** (dt_minutes / self.water_half_life_min))
             self.water_moisture_bonus_pct = (
                 self.water_moisture_bonus_pct * np.float32(decay_w)
             ).astype(np.float32)
+
+            self.water_moisture_bonus_pct[self.water_moisture_bonus_pct < .01] = 0.
 
     def serialize(self) -> dict[str, Any]:
         return {
@@ -126,6 +141,7 @@ class InterventionBuffer:
             "firebreak_mask": self.firebreak_mask.copy(),
             "retardant_damping": self.retardant_damping.copy(),
             "water_moisture_bonus_pct": self.water_moisture_bonus_pct.copy(),
+            "history": [asdict(record) for record in self.history],
             "n_records": len(self.history),
         }
 
@@ -142,4 +158,5 @@ class InterventionBuffer:
         buf.water_moisture_bonus_pct = np.asarray(
             state["water_moisture_bonus_pct"], dtype=np.float32
         ).copy()
+        buf.history = [InterventionRecord(**record) for record in state.get("history", [])]
         return buf

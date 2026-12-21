@@ -104,6 +104,7 @@ class WildfireSimEnv:
         else:
             self.valid_mask = np.isfinite(scenario.elevation_m) & np.isfinite(scenario.slope_deg)
 
+        self.valid_mask &= np.isfinite(scenario.elevation_m) & np.isfinite(scenario.slope_deg)
         self.fuel_arrays, self.static_burnable, self.n_unmapped_fuel_codes = build_fuel_arrays(
             scenario.fuel_code_40, valid_mask=self.valid_mask
         )
@@ -113,8 +114,8 @@ class WildfireSimEnv:
         # Dynamic state initialized by reset()
         self.step_index: int = 0
         self.time_min: float = 0.0
-        self.arrival_time_min: np.ndarray = np.full((h, w), np.inf, dtype=np.float32)
-        self.cell_progress: np.ndarray = np.zeros((h, w), dtype=np.float32)
+        self.arrival_time_min: np.ndarray = np.full((h, w), np.inf, dtype=np.float64)
+        self.cell_progress: np.ndarray = np.zeros((16, h, w), dtype=np.float64)
         self.state: np.ndarray = np.zeros((h, w), dtype=np.uint8)
         self.boundary_contact_steps: int = 0
         self.first_boundary_contact_step: int | None = None
@@ -128,13 +129,14 @@ class WildfireSimEnv:
         self.step_index = 0
         self.time_min = 0.0
         self.interventions.reset()
-        self.arrival_time_min = np.full((self.height, self.width), np.inf, dtype=np.float32)
-        self.cell_progress = np.zeros((self.height, self.width), dtype=np.float32)
-        init_fire = self.scenario.initial_fire_mask.astype(bool) & self.valid_mask
+        self.arrival_time_min = np.full((self.height, self.width), np.inf, dtype=np.float64)
+        self.cell_progress = np.zeros((16, self.height, self.width), dtype=np.float64)
+        init_fire = self.scenario.initial_fire_mask.astype(bool)
         self.arrival_time_min[init_fire] = np.float32(0.0)
-        self.cell_progress[init_fire] = np.float32(1.0)
         self.boundary_contact_steps = 0
         self.first_boundary_contact_step = None
+        if hasattr(self.model, "clear_cache"):
+            self.model.clear_cache()
         self._update_discrete_state()
         return self.get_observation()
 
@@ -143,10 +145,11 @@ class WildfireSimEnv:
 
     def _update_discrete_state(self) -> None:
         st = np.full((self.height, self.width), STATE_UNBURNED, dtype=np.uint8)
-        st[~self.static_burnable] = STATE_NON_BURNABLE
+        eligible = self._effective_burnable_mask()
+        st[~eligible] = STATE_NON_BURNABLE
         st[~self.valid_mask] = STATE_INVALID
         arrived = np.isfinite(self.arrival_time_min) & (self.arrival_time_min <= self.time_min)
-        burning = arrived & ((self.time_min - self.arrival_time_min) <= self.scenario.burn_duration_min)
+        burning = arrived & eligible & ((self.time_min - self.arrival_time_min) < self.scenario.burn_duration_min)
         burned = arrived & (~burning)
         st[burned] = STATE_BURNED
         st[burning] = STATE_BURNING
@@ -181,20 +184,33 @@ class WildfireSimEnv:
         cols: list[int] | np.ndarray,
         strength: float = 1.0,
     ) -> int:
-        return self.interventions.apply(
+        r, c = np.asarray(rows).ravel(), np.asarray(cols).ravel()
+        if r.size != c.size or not np.all(np.isfinite(r)) or not np.all(np.isfinite(c)):
+            raise ValueError("Expected paired finite coordinates")
+        if np.any(r != np.floor(r)) or np.any(c != np.floor(c)):
+            raise ValueError("Expected integer coordinates")
+        ok = (r >= 0) & (r < self.height) & (c >= 0) & (c < self.width)
+        r, c = r[ok].astype(int), c[ok].astype(int)
+        allowed = self._effective_burnable_mask()[r,c] & (self.state[r,c] != STATE_BURNED)
+        if InterventionActionType(action_type) == InterventionActionType.CONTROL_LINE:
+            allowed &= self.state[r,c] == STATE_UNBURNED
+        rows, cols = r[allowed], c[allowed]
+        count = self.interventions.apply(
             action_type=action_type,
             rows=rows,
             cols=cols,
             strength=strength,
             step_index=self.step_index,
         )
+        self._update_discrete_state()
+        return count
 
     def step(self, weather: WeatherState) -> dict[str, Any]:
         """Advance simulation by one external step (default 10 min) with optional substeps."""
         sub_dt = self.scenario.time_step_min / self.n_substeps
         eff_burnable = self._effective_burnable_mask()
 
-        for _ in range(self.n_substeps):
+        for sub in range(self.n_substeps):
             inp = StepInputs(
                 t_start_min=self.time_min,
                 dt_min=sub_dt,
@@ -211,18 +227,19 @@ class WildfireSimEnv:
                 live_herb_fm_pct=weather.live_herb_fm_pct,
                 live_woody_fm_pct=weather.live_woody_fm_pct,
                 cell_progress=self.cell_progress,
+                burn_duration_min=self.scenario.burn_duration_min,
                 canopy_cover_pct=self.scenario.canopy_cover_pct,
                 retardant_damping=(
-                    self.interventions.retardant_damping if self.interventions.history else None
+                    self.interventions.retardant_damping if self.interventions.has_retardant else None
                 ),
                 water_moisture_bonus_pct=(
-                    self.interventions.water_moisture_bonus_pct if self.interventions.history else None
+                    self.interventions.water_moisture_bonus_pct if self.interventions.has_water else None
                 ),
                 rng=self.rng if self.stochastic_sigma > 0 else None,
                 stochastic_sigma=self.stochastic_sigma,
             )
             self.arrival_time_min = self.model.step(self.arrival_time_min, inp)
-            self.time_min += sub_dt
+            self.time_min = (self.step_index + (sub+1)/self.n_substeps)*self.scenario.time_step_min
             self.interventions.step_decay(sub_dt)
 
         self.step_index += 1
@@ -271,12 +288,14 @@ class WildfireSimEnv:
 
     def deserialize(self, payload: dict[str, Any]) -> None:
         """Restore exact dynamic simulation state from `serialize()` output."""
+        if np.shape(payload["cell_progress"]) != (16, self.height, self.width):
+            raise ValueError("Checkpoint requires directed edge progress")
         self.step_index = int(payload["step_index"])
         self.time_min = float(payload["time_min"])
         self.seed = payload["seed"]
         self.rng.bit_generator.state = payload["rng_state"]
-        self.arrival_time_min = np.asarray(payload["arrival_time_min"], dtype=np.float32).copy()
-        self.cell_progress = np.asarray(payload["cell_progress"], dtype=np.float32).copy()
+        self.arrival_time_min = np.asarray(payload["arrival_time_min"], dtype=np.float64).copy()
+        self.cell_progress = np.asarray(payload["cell_progress"], dtype=np.float64).copy()
         self.boundary_contact_steps = int(payload["boundary_contact_steps"])
         self.first_boundary_contact_step = payload["first_boundary_contact_step"]
         self.interventions = InterventionBuffer.deserialize(payload["interventions"])

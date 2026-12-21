@@ -36,7 +36,7 @@ NEIGHBORS_16: tuple[tuple[int, int, float, float, float], ...] = tuple(
         # 8 cardinal + diagonal
         (-1, 0), (1, 0), (0, -1), (0, 1),
         (-1, -1), (-1, 1), (1, -1), (1, 1),
-        # 8 knight-move (22.5/26.6 deg intermediate azimuths)
+        # 8 knight-move (26.6/63.4 deg intermediate azimuths)
         (-2, -1), (-2, 1), (2, -1), (2, 1),
         (-1, -2), (-1, 2), (1, -2), (1, 2),
     )
@@ -67,160 +67,98 @@ class StepInputs:
     water_moisture_bonus_pct: np.ndarray | None = None
     rng: np.random.Generator | None = None
     stochastic_sigma: float = 0.0
+    burn_duration_min: float = math.inf
 
 
+# Optional acceleration of exactly the same scalar reference implementation.
+try:
+    from numba import njit
+except ImportError:
+    def njit(**kwargs):
+        return lambda fn: fn
+
+
+@njit(cache=True)
 def _advance_travel_time_wavefront(
-    arrival_time_min: np.ndarray,
-    cell_progress: np.ndarray,
-    burnable_mask: np.ndarray,
-    ros_head_ms: np.ndarray,
-    eccentricity: np.ndarray,
-    head_u: np.ndarray,
-    head_v: np.ndarray,
-    t_start_min: float,
-    t_end_min: float,
-    resolution_m: float,
-) -> np.ndarray:
-    """Sub-cell-accurate 16-neighbor dynamic travel-time wavefront update on `[t_start, t_end]`.
+    arrival_time_min, cell_progress, burnable_mask, ros_head_ms, eccentricity,
+    head_u, head_v, t_start_min, t_end_min, resolution_m, burn_duration_min=math.inf,
+):
+    """Advance directed edges in a piecewise constant field.
 
-    Handles **both** physical regimes accurately without CFL blow-up or sub-cell stall:
-    1. **Slow fires (ROS < 1 cell / step):** Each unarrived burnable cell adjacent to
-       already-burning cells accumulates exact fractional edge progress `cell_progress`
-       in `[0, 1]` using the maximum directional speed among its active neighbors.
-       Once `cell_progress >= 1.0`, the cell ignites at its exact interpolated arrival
-       time inside `[t_start, t_end]` and enters the priority queue.
-    2. **Fast fires (ROS >= 1 cell / step):** Continuous Dijkstra priority queue propagates
-       arbitrarily many cells within a single external 10-minute step using exact
-       midpoint-averaged elliptical slowness.
+    Progress is fractional distance indexed by (outgoing direction, source row,
+    source column). Only a burning source launches a new edge. Already moving
+    fronts can complete slow crossings after the source has been consumed.
     """
-    h, w = arrival_time_min.shape
-    arr = arrival_time_min
-    prog = cell_progress
-    t_end = float(t_end_min)
-    t_start = float(t_start_min)
-    dt_step = t_end - t_start
-    if dt_step <= 0.0:
+    arr, progress = arrival_time_min, cell_progress
+    h, w = arr.shape
+    if progress.shape != (16, h, w):
+        raise ValueError("Expected directed progress (16,H,W)")
+    if t_end_min <= t_start_min:
         return arr
-
-    # Check if any unreached burnable cell remains
-    unreached = burnable_mask & (arr > t_end)
-    if not unreached.any():
-        return arr
-
-    min_ros_ms = 1e-5
-    pq: list[tuple[float, int, int]] = []
-
-    # 1. Vectorized C-speed fractional progress update from arrived <= t_start cells
-    #    (exact identical math to neighbor loop, ~15x faster than Python dicts).
-    arrived_mask = np.isfinite(arr) & (arr <= t_start)
-    if not arrived_mask.any():
-        return arr
-
-    best_rate = np.zeros((h, w), dtype=np.float32)
-    best_t_eff = np.full((h, w), t_start, dtype=np.float32)
-    one_minus_e = (1.0 - eccentricity).astype(np.float32)
-    safe_ros = ros_head_ms.astype(np.float32)
-
-    for dr, dc, dist_cells, du, dv in NEIGHBORS_16:
-        r0_s, r1_s = max(0, -dr), min(h, h - dr)
-        c0_s, c1_s = max(0, -dc), min(w, w - dc)
-        r0_d, r1_d = max(0, dr), min(h, h + dr)
-        c0_d, c1_d = max(0, dc), min(w, w + dc)
-
-        src_arr = arrived_mask[r0_s:r1_s, c0_s:c1_s]
-        dst_unr = unreached[r0_d:r1_d, c0_d:c1_d]
-        pair_ok = src_arr & dst_unr
-        if not pair_ok.any():
-            continue
-
-        du32, dv32 = np.float32(du), np.float32(dv)
-        cos_s = head_u[r0_s:r1_s, c0_s:c1_s] * du32 + head_v[r0_s:r1_s, c0_s:c1_s] * dv32
-        ros_s = safe_ros[r0_s:r1_s, c0_s:c1_s] * one_minus_e[r0_s:r1_s, c0_s:c1_s] / np.maximum(
-            1.0 - eccentricity[r0_s:r1_s, c0_s:c1_s] * cos_s, np.float32(1e-4)
-        )
-        cos_d = head_u[r0_d:r1_d, c0_d:c1_d] * du32 + head_v[r0_d:r1_d, c0_d:c1_d] * dv32
-        ros_d = safe_ros[r0_d:r1_d, c0_d:c1_d] * one_minus_e[r0_d:r1_d, c0_d:c1_d] / np.maximum(
-            1.0 - eccentricity[r0_d:r1_d, c0_d:c1_d] * cos_d, np.float32(1e-4)
-        )
-        valid_pair = pair_ok & (ros_s > min_ros_ms) & (ros_d > min_ros_ms)
-        if not valid_pair.any():
-            continue
-        dist_m = np.float32(dist_cells * resolution_m)
-        rate = np.zeros_like(ros_s, dtype=np.float32)
-        dt_edge = np.float32(0.5) * dist_m * (
-            1.0 / np.maximum(ros_s, min_ros_ms) + 1.0 / np.maximum(ros_d, min_ros_ms)
-        ) / np.float32(60.0)
-        rate[valid_pair] = 1.0 / dt_edge[valid_pair]
-
-        br_view = best_rate[r0_d:r1_d, c0_d:c1_d]
-        bt_view = best_t_eff[r0_d:r1_d, c0_d:c1_d]
-        better = rate > br_view
-        br_view[better] = rate[better]
-        src_t_eff = np.maximum(arr[r0_s:r1_s, c0_s:c1_s], np.float32(t_start))
-        bt_view[better] = src_t_eff[better]
-
-    cand_r, cand_c = np.where(best_rate > 0.0)
-    for r, c in zip(cand_r.tolist(), cand_c.tolist()):
-        rate_v = float(best_rate[r, c])
-        t_eff = float(best_t_eff[r, c])
-        avail_dt = max(0.0, t_end - t_eff)
-        new_prog = float(prog[r, c]) + rate_v * avail_dt
-        if new_prog >= 1.0 - 1e-6:
-            rem = max(0.0, 1.0 - float(prog[r, c]))
-            t_new = t_eff + rem / rate_v
-            if t_new <= t_end + 1e-4 and t_new < float(arr[r, c]):
-                arr[r, c] = np.float32(min(t_new, t_end))
-                prog[r, c] = np.float32(1.0)
-                heapq.heappush(pq, (float(arr[r, c]), r, c))
-        else:
-            prog[r, c] = np.float32(new_prog)
-
-    # Also seed any cell that arrived strictly inside (t_start, t_end] already
-    mid_r, mid_c = np.where(np.isfinite(arr) & (arr > t_start) & (arr <= t_end))
-    for r, c in zip(mid_r.tolist(), mid_c.tolist()):
-        heapq.heappush(pq, (float(arr[r, c]), r, c))
-
-    # 2. Fast-fire multi-cell continuous Dijkstra propagation within [t_start, t_end]
+    # A negative first slot marks a source with no remaining destinations.
+    # Cumulative arrivals and hard barriers are permanent until reset.
+    pq = [(0.0, 0, 0)]
+    pq.pop()
+    for r in range(h):
+        for c in range(w):
+            if arr[r, c] <= t_start_min and progress[0, r, c] >= 0 and burnable_mask[r, c]:
+                pq.append((float(t_start_min) * 1.0, r, c))
+    # Initial queue keys have identical times and row-major tie order.
     while pq:
-        t_cur, r, c = heapq.heappop(pq)
-        if t_cur > t_end:
-            break
-        if t_cur > float(arr[r, c]) + 1e-6:
+        t, r, c = heapq.heappop(pq)
+        if t > max(t_start_min, arr[r, c]):
             continue
-        r_head_s = float(ros_head_ms[r, c])
-        e_s = float(eccentricity[r, c])
-        hu_s = float(head_u[r, c])
-        hv_s = float(head_v[r, c])
-        avail_dt = t_end - t_cur
-
-        for dr, dc, dist_cells, du, dv in NEIGHBORS_16:
-            nr, nc = r + dr, c + dc
-            if nr < 0 or nr >= h or nc < 0 or nc >= w:
+        launching = t < arr[r, c] + burn_duration_min
+        remaining = False
+        for k in range(16):
+            dr, dc, dist, du, dv = NEIGHBORS_16[k]
+            y, x = r + dr, c + dc
+            if y < 0 or y >= h or x < 0 or x >= w or arr[y, x] <= t:
                 continue
-            if not burnable_mask[nr, nc]:
+            if not burnable_mask[y, x]:
+                progress[k, r, c] = 0.
                 continue
-            cos_s = hu_s * du + hv_s * dv
-            ros_s = r_head_s * (1.0 - e_s) / max(1.0 - e_s * cos_s, 1e-4)
-            r_head_d = float(ros_head_ms[nr, nc])
-            e_d = float(eccentricity[nr, nc])
-            cos_d = float(head_u[nr, nc]) * du + float(head_v[nr, nc]) * dv
-            ros_d = r_head_d * (1.0 - e_d) / max(1.0 - e_d * cos_d, 1e-4)
-            if ros_s <= min_ros_ms or ros_d <= min_ros_ms:
+            fraction = progress[k, r, c]
+            if not launching and fraction == 0.:
                 continue
-            dist_m = dist_cells * resolution_m
-            dt_edge_min = 0.5 * dist_m * (1.0 / ros_s + 1.0 / ros_d) / 60.0
-            rate = 1.0 / dt_edge_min
-            t_new = t_cur + dt_edge_min
-            if t_new <= t_end + 1e-4 and t_new < float(arr[nr, nc]):
-                arr[nr, nc] = np.float32(min(t_new, t_end))
-                prog[nr, nc] = np.float32(1.0)
-                heapq.heappush(pq, (float(arr[nr, nc]), nr, nc))
-            elif arr[nr, nc] > t_end and avail_dt > 0.0:
-                # Partial progress earned during the remainder of this step
-                inc = rate * avail_dt
-                if inc > float(prog[nr, nc]):
-                    prog[nr, nc] = np.float32(min(0.999999, inc))
-
+            # Conservative supercover. A diagonal touches two corners. A
+            # knight crosses both central cells along its longer dimension.
+            if dr and dc:
+                a, b, i, j = r, x, y, c
+                if abs(dr) == 2:
+                    a = i = (r + y) // 2
+                elif abs(dc) == 2:
+                    b = j = (c + x) // 2
+                if not burnable_mask[a,b] or not burnable_mask[i,j]:
+                    progress[k,r,c] = 0.
+                    continue
+                if not (ros_head_ms[a,b] > 0 and ros_head_ms[i,j] > 0):
+                    remaining = True
+                    continue
+            remaining = True
+            # Evaluate the SAME forward dot product at both endpoints.
+            inverse_speed = 0.
+            for row, col in ((r,c), (y,x)):
+                e = eccentricity[row,col]
+                speed = ros_head_ms[row,col]
+                if not (speed > 0 and 0 <= e < 1):
+                    inverse_speed = math.inf
+                    break
+                dot = min(1., max(-1., du*head_u[row,col] + dv*head_v[row,col]))
+                inverse_speed += (1. - e*dot) / (speed*(1. - e))
+            travel = dist * resolution_m * inverse_speed / 120.
+            if not math.isfinite(travel) or travel <= 0:
+                continue
+            candidate = t + (1. - fraction)*travel
+            if candidate <= t_end_min + 1e-10:
+                candidate = min(candidate, t_end_min)
+                if candidate < arr[y,x]:
+                    arr[y,x] = candidate
+                    heapq.heappush(pq, (candidate, y, x))
+            else:
+                progress[k,r,c] = fraction + (t_end_min - t)/travel
+        if not remaining:
+            progress[0,r,c] = -1.
     return arr
 
 
@@ -268,10 +206,10 @@ class IsotropicCAModel(BasePropagationModel):
         ecc = np.zeros((h, w), dtype=np.float32)
         hu = np.zeros((h, w), dtype=np.float32)
         hv = np.ones((h, w), dtype=np.float32)
-        prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((h, w), dtype=np.float32)
+        prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((16, h, w))
         return _advance_travel_time_wavefront(
             arrival_time_min, prog, inputs.burnable_mask, ros, ecc, hu, hv,
-            inputs.t_start_min, inputs.t_start_min + inputs.dt_min, inputs.resolution_m,
+            inputs.t_start_min, inputs.t_start_min + inputs.dt_min, inputs.resolution_m, inputs.burn_duration_min,
         )
 
     def get_params(self) -> dict[str, Any]:
@@ -338,10 +276,10 @@ class AnisotropicCAModel(BasePropagationModel):
             ros *= np.exp(inputs.rng.normal(0.0, inputs.stochastic_sigma, size=(h, w))).astype(np.float32)
 
         ecc = np.clip(np.tanh(0.6 * mag) * self.max_eccentricity, 0.0, self.max_eccentricity).astype(np.float32)
-        prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((h, w), dtype=np.float32)
+        prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((16, h, w))
         return _advance_travel_time_wavefront(
             arrival_time_min, prog, inputs.burnable_mask, ros, ecc, hu, hv,
-            inputs.t_start_min, inputs.t_start_min + inputs.dt_min, inputs.resolution_m,
+            inputs.t_start_min, inputs.t_start_min + inputs.dt_min, inputs.resolution_m, inputs.burn_duration_min,
         )
 
     def get_params(self) -> dict[str, Any]:
@@ -363,7 +301,7 @@ class RothermelTravelTimeModel(BasePropagationModel):
 
     def __init__(self, params: RothermelParams | None = None) -> None:
         self.params = params or RothermelParams()
-        self._last_weather_key: int | None = None
+        self._last_weather_key = None
         self._last_field: Any = None
 
     def clear_cache(self) -> None:
@@ -379,13 +317,13 @@ class RothermelTravelTimeModel(BasePropagationModel):
         )
         cache_key = None
         if can_cache:
-            cache_key = (
-                id(inputs.wind_speed_ms),
-                id(inputs.wind_dir_from_deg),
-                id(inputs.dead_fm_1h_pct),
-                id(inputs.burnable_mask),
-                id(inputs.fuel_arrays),
-            )
+            # Object IDs can be reused and callers may mutate weather in place.
+            cache_key = (self.params, *((a.dtype, a.tobytes()) if a is not None else None for a in (
+                inputs.wind_speed_ms, inputs.wind_dir_from_deg, inputs.dead_fm_1h_pct,
+                inputs.dead_fm_10h_pct, inputs.dead_fm_100h_pct, inputs.live_herb_fm_pct,
+                inputs.live_woody_fm_pct, inputs.slope_deg, inputs.aspect_deg,
+                inputs.canopy_cover_pct, inputs.burnable_mask, *inputs.fuel_arrays.values(),
+            )), inputs.burnable_mask.shape)
         if can_cache and cache_key == self._last_weather_key and self._last_field is not None:
             field = self._last_field
         else:
@@ -415,7 +353,7 @@ class RothermelTravelTimeModel(BasePropagationModel):
                 inputs.rng.normal(0.0, inputs.stochastic_sigma, size=ros.shape)
             ).astype(np.float32)
             ros = np.clip(ros * noise, 0.0, self.params.max_ros_ms)
-        prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros(ros.shape, dtype=np.float32)
+        prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((16, *ros.shape))
         return _advance_travel_time_wavefront(
             arrival_time_min,
             prog,
@@ -426,7 +364,7 @@ class RothermelTravelTimeModel(BasePropagationModel):
             field.head_dir_v,
             inputs.t_start_min,
             inputs.t_start_min + inputs.dt_min,
-            inputs.resolution_m,
+            inputs.resolution_m, inputs.burn_duration_min,
         )
 
     def get_params(self) -> dict[str, Any]:

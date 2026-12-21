@@ -106,8 +106,6 @@ FBFM13_TO_40_FALLBACK: dict[int, int] = {
     91: 91, 92: 92, 93: 93, 98: 98, 99: 99,
 }
 
-# Fallback burnable fuel for unmapped valid codes (tracked explicitly, never silent)
-DEFAULT_FALLBACK_CODE = 122  # GS2 moderate grass-shrub
 
 
 def build_fuel_arrays(
@@ -119,7 +117,7 @@ def build_fuel_arrays(
     Returns `(param_dict, burnable_mask, n_unmapped_codes)`.
     """
     h, w = fuel_code_grid.shape
-    codes = np.where(np.isfinite(fuel_code_grid), np.rint(fuel_code_grid), 99).astype(np.int32)
+    codes = np.where(np.isfinite(fuel_code_grid) & (fuel_code_grid == np.rint(fuel_code_grid)), fuel_code_grid, 99).astype(np.int32)
     if valid_mask is not None:
         codes = np.where(valid_mask, codes, 99)
 
@@ -139,7 +137,7 @@ def build_fuel_arrays(
         params = FBFM40_TABLE.get(c)
         if params is None:
             n_unmapped += int(mask.sum())
-            params = FBFM40_TABLE[DEFAULT_FALLBACK_CODE]
+            continue  # Unknown classification cannot authorize spread.
         burnable[mask] = params.is_burnable
         is_dynamic[mask] = params.is_dynamic
         for k in keys:
