@@ -39,3 +39,28 @@ def test_route():
 def test_bad_agent():
     with pytest.raises(ValueError):
         Agent("x", "engine", (-1, 2))
+
+
+from fireline.contain.planning import choose, Option, signals
+
+
+def test_assignment_and_timeout(monkeypatch):
+    def opt(a, c, u):
+        return Option(Task("t", (0, c), LINE, u, 4, 0, 0, 2, 1, a), [], u, 2)
+
+    options = [opt("a", 1, 9), opt("b", 1, 8), opt("a", 2, 7)]
+    for policy in ("hungarian", "milp", "rolling"):
+        result, fail = choose(options, policy, 4, 2.0)
+        assert not fail and sum(o.utility for o in result) == 15
+    assert choose(options, "milp", 1, 1) == ([], False)
+    assert choose(options, "milp", 4, 0) == ([options[0]], True)
+    monkeypatch.setattr(
+        "fireline.contain.planning.milp", lambda *a, **k: type("Failed", (), {"success": False})
+    )
+    assert choose(options, "milp", 4, 2)[1]
+
+
+def test_invalid_predictions():
+    for x in (None, object()):
+        p, u, g, s = signals(x, np.full((64, 64), np.nan), 0)
+        assert not (p.any() or u.any() or g or s.any())
