@@ -1,0 +1,156 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\navee\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: .pytest_cache
+rootdir: D:\ooty-hacks
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.12.1, langsmith-0.7.4, zarr-3.1.5
+collecting ... collected 122 items
+
+tests/test_contain.py::test_route PASSED                                 [  0%]
+tests/test_contain.py::test_bad_agent PASSED                             [  1%]
+tests/test_contain.py::test_assignment_and_timeout PASSED                [  2%]
+tests/test_contain.py::test_invalid_predictions PASSED                   [  3%]
+tests/test_contain.py::test_causal_checkpoint[dozer-control_line] PASSED [  4%]
+tests/test_contain.py::test_causal_checkpoint[engine-water] PASSED       [  4%]
+tests/test_contain.py::test_causal_checkpoint[air_tanker-retardant] PASSED [  5%]
+tests/test_contain.py::test_resupply_conservation_and_conflict PASSED    [  6%]
+tests/test_contain.py::test_boundary_and_inflight PASSED                 [  7%]
+tests/test_contain.py::test_replan_and_budget PASSED                     [  8%]
+tests/test_contain.py::test_exhausted_withdrawal PASSED                  [  9%]
+tests/test_contain.py::test_strategies_and_boundary PASSED               [  9%]
+tests/test_contain.py::test_wire_and_examples PASSED                     [ 10%]
+tests/test_contain.py::test_replay_and_conflicts PASSED                  [ 11%]
+tests/test_contain.py::test_return_and_abort PASSED                      [ 12%]
+tests/test_contain.py::test_contract_resource_totals PASSED              [ 13%]
+tests/test_contain.py::test_credit_and_restricted_road PASSED            [ 13%]
+tests/test_contain.py::test_barrier_gap_and_horizon PASSED               [ 14%]
+tests/test_discovery.py::test_ignored_macos_metadata PASSED              [ 15%]
+tests/test_discovery.py::test_veg_fm_topo_layer_matching PASSED          [ 16%]
+tests/test_phase1_1_validation.py::test_pre_reproject_sentinel_masking_prevents_bleeding PASSED [ 17%]
+tests/test_phase1_1_validation.py::test_categorical_resampling_preserves_exact_codes PASSED [ 18%]
+tests/test_phase1_1_validation.py::test_nodata_propagation_and_mask_aware_bilinear PASSED [ 18%]
+tests/test_phase1_1_validation.py::test_circular_wind_direction_and_uv_convention PASSED [ 19%]
+tests/test_phase1_1_validation.py::test_deaccumulate_era5_tp_reset_at_01_utc PASSED [ 20%]
+tests/test_phase1_1_validation.py::test_splits_v2_prevents_2024_and_burnmd_leakage PASSED [ 21%]
+tests/test_phase1_1_validation.py::test_real_pyrostack_integration_forecast_guard_and_compact_roundtrip PASSED [ 22%]
+tests/test_phase1_1_validation.py::test_real_pyrostack_missing_required_wind_fails_loudly PASSED [ 22%]
+tests/test_phase1_1_validation.py::test_separated_clusters_anchor_on_observation PASSED [ 23%]
+tests/test_phase21.py::test_hourly_weather[us] PASSED                    [ 24%]
+tests/test_phase21.py::test_hourly_weather[ns] PASSED                    [ 25%]
+tests/test_phase21.py::test_year_guard_before_io PASSED                  [ 26%]
+tests/test_phase21.py::test_epsg5070_true_north_rotation PASSED          [ 27%]
+tests/test_phase3.py::test_locked_and_mismatched_id PASSED               [ 27%]
+tests/test_phase3.py::test_native_subpixel_geometry PASSED               [ 28%]
+tests/test_phase3.py::test_components_band_one PASSED                    [ 29%]
+tests/test_phase3.py::test_prior_right_censoring PASSED                  [ 30%]
+tests/test_phase3.py::test_temporal_gate PASSED                          [ 31%]
+tests/test_phase3.py::test_offline_react_checkpoint PASSED               [ 31%]
+tests/test_phase3.py::test_no_incident_leakage PASSED                    [ 32%]
+tests/test_phase3.py::test_future_corruption_and_missing_inputs PASSED   [ 33%]
+tests/test_phase3.py::test_packaged_inference PASSED                     [ 34%]
+tests/test_phase5.py::test_no_reversed_calibration PASSED                [ 35%]
+tests/test_phase5.py::test_calendar PASSED                               [ 36%]
+tests/test_phase5.py::test_expansion_boundaries PASSED                   [ 36%]
+tests/test_phase5.py::test_format_parity PASSED                          [ 37%]
+tests/test_phase5.py::test_physics_baselines PASSED                      [ 38%]
+tests/test_phase5.py::test_arms_and_censoring PASSED                     [ 39%]
+tests/test_phase5.py::test_issue_aware_and_monotone PASSED               [ 40%]
+tests/test_phase5.py::test_release_and_contract PASSED                   [ 40%]
+tests/test_phase5.py::test_native_2014_index PASSED                      [ 41%]
+tests/test_phase51.py::test_seal_requires_confirmation PASSED            [ 42%]
+tests/test_phase51.py::test_gap_is_not_a_seal PASSED                     [ 43%]
+tests/test_phase51.py::test_delay_prevents_orders PASSED                 [ 44%]
+tests/test_phase51.py::test_rollout_is_private_and_repeatable PASSED     [ 45%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[budget110] PASSED [ 45%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[budget440] PASSED [ 46%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[twin] PASSED [ 47%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[slow_build] PASSED [ 48%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[no_refill] PASSED [ 49%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[lines_only] PASSED [ 50%]
+tests/test_phase51.py::test_sensitivity_does_not_change_strength[distant] PASSED [ 50%]
+tests/test_phase51.py::test_motion_zero_and_direction PASSED             [ 51%]
+tests/test_phase51.py::test_past_only PASSED                             [ 52%]
+tests/test_phase51.py::test_different_cuts_preserve_past PASSED          [ 53%]
+tests/test_phase51.py::test_prefix_probability_and_mask[adaptive] PASSED [ 54%]
+tests/test_phase51.py::test_prefix_probability_and_mask[joint] PASSED    [ 54%]
+tests/test_phase51.py::test_prefix_probability_and_mask[direct_cal] PASSED [ 55%]
+tests/test_phase51.py::test_prefix_probability_and_mask[fusion] PASSED   [ 56%]
+tests/test_phase51.py::test_prefix_probability_and_mask[single] PASSED   [ 57%]
+tests/test_phase51.py::test_prefix_probability_and_mask[history] PASSED  [ 58%]
+tests/test_phase51.py::test_weather_release_validity_and_kind PASSED     [ 59%]
+tests/test_phase51.py::test_geographic_warning_and_range PASSED          [ 59%]
+tests/test_phase51.py::test_local_offset_cutoff PASSED                   [ 60%]
+tests/test_phase51.py::test_offline_defaults_and_corruption PASSED       [ 61%]
+tests/test_phase51.py::test_checkpoint_outputs PASSED                    [ 62%]
+tests/test_phase51.py::test_wire_treatment_of_hourly_forecast PASSED     [ 63%]
+tests/test_phase51.py::test_deployment_strategy_parity PASSED            [ 63%]
+tests/test_phase51.py::test_cardinal_minimum_separator PASSED            [ 64%]
+tests/test_prevent.py::test_relative_ties_and_missing PASSED             [ 65%]
+tests/test_prevent.py::test_lagged_calendar PASSED                       [ 66%]
+tests/test_prevent.py::test_proxy_checkpoints PASSED                     [ 67%]
+tests/test_prevent.py::test_source_if_downloaded PASSED                  [ 68%]
+tests/test_react_physics.py::test_flat_no_wind_isotropic_symmetry_and_grid_bias PASSED [ 68%]
+tests/test_react_physics.py::test_wind_driven_directional_spread_rtma_from_convention PASSED [ 69%]
+tests/test_react_physics.py::test_uphill_exceeds_flat_exceeds_downhill PASSED [ 70%]
+tests/test_react_physics.py::test_non_burnable_barrier_blocks_spread PASSED [ 71%]
+tests/test_react_physics.py::test_changing_dynamic_weather_turns_fire_front PASSED [ 72%]
+tests/test_react_physics.py::test_multiple_ignition_sources_and_boundary_contact PASSED [ 72%]
+tests/test_react_physics.py::test_high_ros_exceeding_one_cell_per_step_is_stable PASSED [ 73%]
+tests/test_react_physics.py::test_reproducibility_serialization_reset_and_interventions PASSED [ 74%]
+tests/test_react_physics.py::test_invalid_inputs_and_models PASSED       [ 75%]
+tests/test_rothermel_reference.py::test_andrews_2018_figure46_and_finney_ellipse PASSED [ 76%]
+tests/test_rothermel_reference.py::test_all_fuels[30] PASSED             [ 77%]
+tests/test_rothermel_reference.py::test_all_fuels[75] PASSED             [ 77%]
+tests/test_rothermel_reference.py::test_all_fuels[120] PASSED            [ 78%]
+tests/test_schema_and_adapters.py::test_unit_conversions PASSED          [ 79%]
+tests/test_schema_and_adapters.py::test_feature_registry_loads PASSED    [ 80%]
+tests/test_schema_and_adapters.py::test_schema_rejects_nan_inside_valid_mask PASSED [ 81%]
+tests/test_schema_and_adapters.py::test_generic_adapter_fails_on_missing_required_fields PASSED [ 81%]
+tests/test_schema_and_adapters.py::test_generic_adapter_ingests_valid_synthetic_bundle PASSED [ 82%]
+tests/test_splits.py::test_chronological_and_geographic_splits_disjoint PASSED [ 83%]
+tests/test_splits.py::test_verify_no_leakage_catches_overlap PASSED      [ 84%]
+tests/test_wavefront.py::test_forward_slowness_in_both_regimes[1] PASSED [ 85%]
+tests/test_wavefront.py::test_forward_slowness_in_both_regimes[3] PASSED [ 86%]
+tests/test_wavefront.py::test_forward_slowness_in_both_regimes[60] PASSED [ 86%]
+tests/test_wavefront.py::test_no_borrowing_after_weather_shift PASSED    [ 87%]
+tests/test_wavefront.py::test_thin_wall[line-0.05] PASSED                [ 88%]
+tests/test_wavefront.py::test_thin_wall[line-1.5] PASSED                 [ 89%]
+tests/test_wavefront.py::test_thin_wall[invalid-0.05] PASSED             [ 90%]
+tests/test_wavefront.py::test_thin_wall[invalid-1.5] PASSED              [ 90%]
+tests/test_wavefront.py::test_thin_wall[fuel-0.05] PASSED                [ 91%]
+tests/test_wavefront.py::test_thin_wall[fuel-1.5] PASSED                 [ 92%]
+tests/test_wavefront.py::test_thin_wall[unknown-0.05] PASSED             [ 93%]
+tests/test_wavefront.py::test_thin_wall[unknown-1.5] PASSED              [ 94%]
+tests/test_wavefront.py::test_no_corner_cutting PASSED                   [ 95%]
+tests/test_wavefront.py::test_history_survives_masks_and_dynamic_line PASSED [ 95%]
+tests/test_wavefront.py::test_suppression_and_restore[water-100.0-90.0] PASSED [ 96%]
+tests/test_wavefront.py::test_suppression_and_restore[retardant-0.99-240.0] PASSED [ 97%]
+tests/test_wavefront.py::test_substeps_and_launch_lifetime PASSED        [ 98%]
+tests/test_wavefront.py::test_weather_content_cache_and_wrong_shape PASSED [ 99%]
+tests/test_wavefront.py::test_crossed_or_reinforcing_wind_and_slope PASSED [100%]
+
+============================ 122 passed in 15.31s =============================
+phase3_v1 17 5ef7eb4b232168fa0734205ec364bc889f081111a33619c6c120bbcdb06b2dcf
+phase5_v2 15 031a19294d27e0e76c1c5841c8dacd3d7087f2143ef141502510d52d076a13b8
+expanded_fusion 0.24 1.5
+available fit       current    expanded      frozen
+mean    76.278497   76.278497   78.773491
+count  119.000000  119.000000  133.000000 matched incidents [ 0.1349192  -4.54623549  4.79254656]
+strict pairs 233 109 fit
+frozen      74.343133
+expanded    77.469321
+dtype: float64 [ 3.12618742 -1.1905016   7.69909205]
+70 paired summaries matched
+temporal lightgbm 0.2309368000929098 0.060065399170809844
+temporal logistic 0.2105333076679119 0.06082257741866464
+temporal season 0.1607204945043386 0.06289272369077475
+temporal xgboost 0.22931119093124652 0.060049113614972574
+geographic lightgbm 0.41948858437977365 0.09451146038020858
+geographic logistic 0.4336129470330744 0.09469573172745387
+geographic season 0.2732659743497731 0.10103288720501603
+geographic xgboost 0.42888720339008396 0.09514073902038139
+expanded_fusion 634 178 {'iou': 0.5563117914544825, 'growth': 0.14851231702747122, 'false_growth': 0.328125, 'brier': 0.07955367605961038, 'pixel_ap': 0.47759812153086734}
+hazard 634 178 {'iou': 0.5448944590624406, 'growth': 0.1367822315881448, 'false_growth': 0.296875, 'brier': 0.08131314364270133, 'pixel_ap': 0.4364228914036326}
+AZ3150111115820230701_0
+matched control AZ3150111115820230701_0
