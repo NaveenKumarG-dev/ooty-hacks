@@ -1,0 +1,50 @@
+{
+  "contract_version": "1.0.0",
+  "date": "2026-12-21",
+  "integration_tests": {
+    "command": "pytest integration/tests/test_integration_kit.py -v",
+    "passed": 9,
+    "failed": 0,
+    "duration_s": 3.44
+  },
+  "repository_tests": {
+    "command": "pytest -v",
+    "passed": 67,
+    "failed": 0,
+    "duration_s": 8.70
+  },
+  "typescript_syntax_check": {
+    "command": "node --experimental-transform-types",
+    "status": "passed",
+    "verified_output": "TS MODELS OK: 1.0.0 4096 model_generated"
+  },
+  "archive": {
+    "path": "releases/fireline_integration_kit_v1.0.0.zip",
+    "files": 115,
+    "bytes": 1705161,
+    "size_mb": 1.63,
+    "sha256": "cc3c4313d95c7ff909cf6e9a739b8f66d5c911cdf1baaedd4a76ac59bd0f4fe4"
+  },
+  "model_generated_outputs": {
+    "ar35846_2019": {
+      "sample_id": "pyrostack_AR3584609352320190422_g64x64_100m",
+      "year": 2019,
+      "growth_probability": [0.666937, 0.71472, 0.756619, 0.794268],
+      "new_burned_cells": [0, 315, 407, 516],
+      "ignition_probability": null,
+      "matches_phase3_report": true
+    },
+    "co38720_2023": {
+      "sample_id": "pyrostack_CO3872010707620230726_g64x64_100m",
+      "year": 2023,
+      "growth_probability": [0.640373, 0.688776, 0.732113, 0.773063],
+      "new_burned_cells": [0, 264, 412, 580],
+      "ignition_probability": null
+    }
+  },
+  "locked_2024_holdout_accessed": false,
+  "backend_modified": false,
+  "frontend_modified": false,
+  "fireline_algorithms_modified": false,
+  "verdict": "GO (Independent Frontend & Backend Development Ready)"
+}
