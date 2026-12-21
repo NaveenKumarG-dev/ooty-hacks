@@ -247,3 +247,17 @@ def test_deployment_strategy_parity():
         a.step(c.weather[0])
         b.step(c.weather[0])
         assert a.jobs == b.jobs and a.cfg == b.cfg
+
+
+def test_cardinal_minimum_separator():
+    from scripts.p51_edges import line_bound
+
+    seed = np.zeros((7, 7), bool)
+    seed[3, 3] = True
+    assert line_bound(~seed, seed) == 4
+    strip = np.zeros_like(seed)
+    strip[3, 4:] = True
+    assert line_bound(strip, seed) == 1
+    assert line_bound(np.zeros_like(seed), seed) == 0
+    seed[0, 0] = True
+    assert line_bound(~seed, seed) is None
