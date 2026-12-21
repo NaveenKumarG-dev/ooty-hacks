@@ -89,10 +89,14 @@ class WildfireSimEnv:
             if arr.shape != (h, w):
                 raise ValueError(f"{name} shape {arr.shape} != expected {(h, w)}")
         for layer in (scenario.operational_valid_mask, scenario.canopy_cover_pct):
-            if layer is not None and layer.shape != (h,w):
+            if layer is not None and layer.shape != (h, w):
                 raise ValueError("Optional grid shape mismatch")
         durations = (scenario.time_step_min, scenario.burn_duration_min, scenario.resolution_m)
-        if not all(np.isfinite(v) and v > 0 for v in durations) or n_substeps < 1 or n_substeps != int(n_substeps):
+        if (
+            not all(np.isfinite(v) and v > 0 for v in durations)
+            or n_substeps < 1
+            or n_substeps != int(n_substeps)
+        ):
             raise ValueError("resolution_m, time_step_min, and n_substeps must be positive")
 
         self.scenario = scenario
@@ -136,7 +140,7 @@ class WildfireSimEnv:
         self.arrival_time_min = np.full((self.height, self.width), np.inf, dtype=np.float64)
         self.cell_progress = np.zeros((16, self.height, self.width), dtype=np.float64)
         init_fire = self.scenario.initial_fire_mask.astype(bool)
-        self.arrival_time_min[init_fire] = 0.
+        self.arrival_time_min[init_fire] = 0.0
         self.boundary_contact_steps = 0
         self.first_boundary_contact_step = None
         if hasattr(self.model, "clear_cache"):
@@ -153,7 +157,9 @@ class WildfireSimEnv:
         st[~eligible] = STATE_NON_BURNABLE
         st[~self.valid_mask] = STATE_INVALID
         arrived = np.isfinite(self.arrival_time_min) & (self.arrival_time_min <= self.time_min)
-        burning = arrived & eligible & ((self.time_min - self.arrival_time_min) < self.scenario.burn_duration_min)
+        burning = (
+            arrived & eligible & ((self.time_min - self.arrival_time_min) < self.scenario.burn_duration_min)
+        )
         burned = arrived & (~burning)
         st[burned] = STATE_BURNED
         st[burning] = STATE_BURNING
@@ -195,9 +201,9 @@ class WildfireSimEnv:
             raise ValueError("Expected integer coordinates")
         ok = (r >= 0) & (r < self.height) & (c >= 0) & (c < self.width)
         r, c = r[ok].astype(int), c[ok].astype(int)
-        allowed = self._effective_burnable_mask()[r,c] & (self.state[r,c] != STATE_BURNED)
+        allowed = self._effective_burnable_mask()[r, c] & (self.state[r, c] != STATE_BURNED)
         if InterventionActionType(action_type) == InterventionActionType.CONTROL_LINE:
-            allowed &= self.state[r,c] == STATE_UNBURNED
+            allowed &= self.state[r, c] == STATE_UNBURNED
         rows, cols = r[allowed], c[allowed]
         count = self.interventions.apply(
             action_type=action_type,
@@ -245,7 +251,7 @@ class WildfireSimEnv:
                 stochastic_sigma=self.stochastic_sigma,
             )
             self.arrival_time_min = self.model.step(self.arrival_time_min, inp)
-            self.time_min = (self.step_index + (sub+1)/self.n_substeps)*self.scenario.time_step_min
+            self.time_min = (self.step_index + (sub + 1) / self.n_substeps) * self.scenario.time_step_min
             self.interventions.step_decay(sub_dt)
 
         self.step_index += 1
@@ -253,9 +259,7 @@ class WildfireSimEnv:
 
         # Check boundary contact
         bmask = self.burned_or_burning_mask
-        touches = bool(
-            bmask[0, :].any() or bmask[-1, :].any() or bmask[:, 0].any() or bmask[:, -1].any()
-        )
+        touches = bool(bmask[0, :].any() or bmask[-1, :].any() or bmask[:, 0].any() or bmask[:, -1].any())
         if touches:
             self.boundary_contact_steps += 1
             if self.first_boundary_contact_step is None:

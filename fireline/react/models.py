@@ -34,11 +34,23 @@ NEIGHBORS_16: tuple[tuple[int, int, float, float, float], ...] = tuple(
     )
     for dr, dc in (
         # 8 cardinal + diagonal
-        (-1, 0), (1, 0), (0, -1), (0, 1),
-        (-1, -1), (-1, 1), (1, -1), (1, 1),
+        (-1, 0),
+        (1, 0),
+        (0, -1),
+        (0, 1),
+        (-1, -1),
+        (-1, 1),
+        (1, -1),
+        (1, 1),
         # 8 knight-move (26.6/63.4 deg intermediate azimuths)
-        (-2, -1), (-2, 1), (2, -1), (2, 1),
-        (-1, -2), (-1, 2), (1, -2), (1, 2),
+        (-2, -1),
+        (-2, 1),
+        (2, -1),
+        (2, 1),
+        (-1, -2),
+        (-1, 2),
+        (1, -2),
+        (1, 2),
     )
 )
 
@@ -74,14 +86,24 @@ class StepInputs:
 try:
     from numba import njit
 except ImportError:
+
     def njit(**kwargs):
         return lambda fn: fn
 
 
 @njit(cache=True)
 def _advance_travel_time_wavefront(
-    arrival_time_min, cell_progress, burnable_mask, ros_head_ms, eccentricity,
-    head_u, head_v, t_start_min, t_end_min, resolution_m, burn_duration_min=math.inf,
+    arrival_time_min,
+    cell_progress,
+    burnable_mask,
+    ros_head_ms,
+    eccentricity,
+    head_u,
+    head_v,
+    t_start_min,
+    t_end_min,
+    resolution_m,
+    burn_duration_min=math.inf,
 ):
     """Advance directed edges in a piecewise constant field.
 
@@ -91,8 +113,13 @@ def _advance_travel_time_wavefront(
     """
     arr, progress = arrival_time_min, cell_progress
     h, w = arr.shape
-    if (burnable_mask.shape != arr.shape or ros_head_ms.shape != arr.shape
-            or eccentricity.shape != arr.shape or head_u.shape != arr.shape or head_v.shape != arr.shape):
+    if (
+        burnable_mask.shape != arr.shape
+        or ros_head_ms.shape != arr.shape
+        or eccentricity.shape != arr.shape
+        or head_u.shape != arr.shape
+        or head_v.shape != arr.shape
+    ):
         raise ValueError("Invalid field shape")
     if progress.shape != (16, h, w):
         raise ValueError("Expected directed progress (16,H,W)")
@@ -100,12 +127,13 @@ def _advance_travel_time_wavefront(
         return arr
     # A negative first slot marks a source with no remaining destinations.
     # Cumulative arrivals and hard barriers are permanent until reset.
+    # Seed and clear to fix the heterogeneous heap tuple type for Numba.
     pq = [(0.0, 0, 0)]
     pq.pop()
     for r in range(h):
         for c in range(w):
             if arr[r, c] <= t_start_min and progress[0, r, c] >= 0 and burnable_mask[r, c]:
-                pq.append((float(t_start_min) * 1.0, r, c))
+                pq.append((t_start_min * 1.0, r, c))
     # Initial queue keys have identical times and row-major tie order.
     while pq:
         t, r, c = heapq.heappop(pq)
@@ -119,10 +147,10 @@ def _advance_travel_time_wavefront(
             if y < 0 or y >= h or x < 0 or x >= w or arr[y, x] <= t:
                 continue
             if not burnable_mask[y, x]:
-                progress[k, r, c] = 0.
+                progress[k, r, c] = 0.0
                 continue
             fraction = progress[k, r, c]
-            if not launching and fraction == 0.:
+            if not launching and fraction == 0.0:
                 continue
             # Conservative supercover. A diagonal touches two corners. A
             # knight crosses both central cells along its longer dimension.
@@ -132,36 +160,36 @@ def _advance_travel_time_wavefront(
                     a = i = (r + y) // 2
                 elif abs(dc) == 2:
                     b = j = (c + x) // 2
-                if not burnable_mask[a,b] or not burnable_mask[i,j]:
-                    progress[k,r,c] = 0.
+                if not burnable_mask[a, b] or not burnable_mask[i, j]:
+                    progress[k, r, c] = 0.0
                     continue
-                if not (ros_head_ms[a,b] > 0 and ros_head_ms[i,j] > 0):
+                if not (ros_head_ms[a, b] > 0 and ros_head_ms[i, j] > 0):
                     remaining = True
                     continue
             remaining = True
             # Evaluate the SAME forward dot product at both endpoints.
-            inverse_speed = 0.
-            for row, col in ((r,c), (y,x)):
-                e = eccentricity[row,col]
-                speed = ros_head_ms[row,col]
+            inverse_speed = 0.0
+            for row, col in ((r, c), (y, x)):
+                e = eccentricity[row, col]
+                speed = ros_head_ms[row, col]
                 if not (speed > 0 and 0 <= e < 1):
                     inverse_speed = math.inf
                     break
-                dot = min(1., max(-1., du*head_u[row,col] + dv*head_v[row,col]))
-                inverse_speed += (1. - e*dot) / (speed*(1. - e))
-            travel = dist * resolution_m * inverse_speed / 120.
+                dot = min(1.0, max(-1.0, du * head_u[row, col] + dv * head_v[row, col]))
+                inverse_speed += (1.0 - e * dot) / (speed * (1.0 - e))
+            travel = dist * resolution_m * inverse_speed / 120.0
             if not math.isfinite(travel) or travel <= 0:
                 continue
-            candidate = t + (1. - fraction)*travel
+            candidate = t + (1.0 - fraction) * travel
             if candidate <= t_end_min + 1e-10:
                 candidate = min(candidate, t_end_min)
-                if candidate < arr[y,x]:
-                    arr[y,x] = candidate
+                if candidate < arr[y, x]:
+                    arr[y, x] = candidate
                     heapq.heappush(pq, (candidate, y, x))
             else:
-                progress[k,r,c] = fraction + (t_end_min - t)/travel
+                progress[k, r, c] = fraction + (t_end_min - t) / travel
         if not remaining:
-            progress[0,r,c] = -1.
+            progress[0, r, c] = -1.0
     return arr
 
 
@@ -211,8 +239,17 @@ class IsotropicCAModel(BasePropagationModel):
         hv = np.ones((h, w), dtype=np.float32)
         prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((16, h, w))
         return _advance_travel_time_wavefront(
-            arrival_time_min, prog, inputs.burnable_mask, ros, ecc, hu, hv,
-            inputs.t_start_min, inputs.t_start_min + inputs.dt_min, inputs.resolution_m, inputs.burn_duration_min,
+            arrival_time_min,
+            prog,
+            inputs.burnable_mask,
+            ros,
+            ecc,
+            hu,
+            hv,
+            inputs.t_start_min,
+            inputs.t_start_min + inputs.dt_min,
+            inputs.resolution_m,
+            inputs.burn_duration_min,
         )
 
     def get_params(self) -> dict[str, Any]:
@@ -259,8 +296,8 @@ class AnisotropicCAModel(BasePropagationModel):
         wu = -self.wind_coeff * ws * np.sin(wd)
         wv = -self.wind_coeff * ws * np.cos(wd)
         tan_s = np.tan(np.deg2rad(slp))
-        su = np.where(asp_ok, -self.slope_coeff * (tan_s ** 2) * np.sin(asp), 0.0)
-        sv = np.where(asp_ok, -self.slope_coeff * (tan_s ** 2) * np.cos(asp), 0.0)
+        su = np.where(asp_ok, -self.slope_coeff * (tan_s**2) * np.sin(asp), 0.0)
+        sv = np.where(asp_ok, -self.slope_coeff * (tan_s**2) * np.cos(asp), 0.0)
 
         cu, cv = wu + su, wv + sv
         mag = np.hypot(cu, cv)
@@ -268,9 +305,7 @@ class AnisotropicCAModel(BasePropagationModel):
         hv = np.where(mag > 1e-6, cv / np.maximum(mag, 1e-6), 1.0).astype(np.float32)
 
         ros = (
-            self.base_ros_ms
-            * np.exp(-self.moisture_coeff * m1)
-            * np.exp(np.clip(mag, 0.0, 4.0))
+            self.base_ros_ms * np.exp(-self.moisture_coeff * m1) * np.exp(np.clip(mag, 0.0, 4.0))
         ).astype(np.float32)
         ros = np.where(inputs.burnable_mask, np.clip(ros, 0.0, self.max_ros_ms), 0.0)
         if inputs.retardant_damping is not None:
@@ -278,11 +313,22 @@ class AnisotropicCAModel(BasePropagationModel):
         if inputs.stochastic_sigma > 0 and inputs.rng is not None:
             ros *= np.exp(inputs.rng.normal(0.0, inputs.stochastic_sigma, size=(h, w))).astype(np.float32)
 
-        ecc = np.clip(np.tanh(0.6 * mag) * self.max_eccentricity, 0.0, self.max_eccentricity).astype(np.float32)
+        ecc = np.clip(np.tanh(0.6 * mag) * self.max_eccentricity, 0.0, self.max_eccentricity).astype(
+            np.float32
+        )
         prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((16, h, w))
         return _advance_travel_time_wavefront(
-            arrival_time_min, prog, inputs.burnable_mask, ros, ecc, hu, hv,
-            inputs.t_start_min, inputs.t_start_min + inputs.dt_min, inputs.resolution_m, inputs.burn_duration_min,
+            arrival_time_min,
+            prog,
+            inputs.burnable_mask,
+            ros,
+            ecc,
+            hu,
+            hv,
+            inputs.t_start_min,
+            inputs.t_start_min + inputs.dt_min,
+            inputs.resolution_m,
+            inputs.burn_duration_min,
         )
 
     def get_params(self) -> dict[str, Any]:
@@ -321,12 +367,27 @@ class RothermelTravelTimeModel(BasePropagationModel):
         cache_key = None
         if can_cache:
             # Object IDs can be reused and callers may mutate weather in place.
-            cache_key = (self.params, *((a.dtype, a.tobytes()) if a is not None else None for a in (
-                inputs.wind_speed_ms, inputs.wind_dir_from_deg, inputs.dead_fm_1h_pct,
-                inputs.dead_fm_10h_pct, inputs.dead_fm_100h_pct, inputs.live_herb_fm_pct,
-                inputs.live_woody_fm_pct, inputs.slope_deg, inputs.aspect_deg,
-                inputs.canopy_cover_pct, inputs.burnable_mask, *inputs.fuel_arrays.values(),
-            )), inputs.burnable_mask.shape)
+            cache_key = (
+                self.params,
+                *(
+                    (a.dtype, a.tobytes()) if a is not None else None
+                    for a in (
+                        inputs.wind_speed_ms,
+                        inputs.wind_dir_from_deg,
+                        inputs.dead_fm_1h_pct,
+                        inputs.dead_fm_10h_pct,
+                        inputs.dead_fm_100h_pct,
+                        inputs.live_herb_fm_pct,
+                        inputs.live_woody_fm_pct,
+                        inputs.slope_deg,
+                        inputs.aspect_deg,
+                        inputs.canopy_cover_pct,
+                        inputs.burnable_mask,
+                        *inputs.fuel_arrays.values(),
+                    )
+                ),
+                inputs.burnable_mask.shape,
+            )
         if can_cache and cache_key == self._last_weather_key and self._last_field is not None:
             field = self._last_field
         else:
@@ -352,9 +413,9 @@ class RothermelTravelTimeModel(BasePropagationModel):
                 self._last_field = field
         ros = field.ros_head_ms
         if inputs.stochastic_sigma > 0 and inputs.rng is not None:
-            noise = np.exp(
-                inputs.rng.normal(0.0, inputs.stochastic_sigma, size=ros.shape)
-            ).astype(np.float32)
+            noise = np.exp(inputs.rng.normal(0.0, inputs.stochastic_sigma, size=ros.shape)).astype(
+                np.float32
+            )
             ros = np.clip(ros * noise, 0.0, self.params.max_ros_ms)
         prog = inputs.cell_progress if inputs.cell_progress is not None else np.zeros((16, *ros.shape))
         return _advance_travel_time_wavefront(
@@ -367,7 +428,8 @@ class RothermelTravelTimeModel(BasePropagationModel):
             field.head_dir_v,
             inputs.t_start_min,
             inputs.t_start_min + inputs.dt_min,
-            inputs.resolution_m, inputs.burn_duration_min,
+            inputs.resolution_m,
+            inputs.burn_duration_min,
         )
 
     def get_params(self) -> dict[str, Any]:

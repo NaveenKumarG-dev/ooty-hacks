@@ -59,7 +59,7 @@ class InterventionBuffer:
 
     @property
     def has_retardant(self):
-        return bool((self.retardant_damping < 1.).any())
+        return bool((self.retardant_damping < 1.0).any())
 
     def apply(
         self,
@@ -79,9 +79,11 @@ class InterventionBuffer:
         rr, cc = r_arr[in_bounds], c_arr[in_bounds]
         if rr.size == 0:
             return 0
-        s = float(np.clip(strength, 0.0, 1.0)) if act in (
-            InterventionActionType.RETARDANT, InterventionActionType.CONTROL_LINE
-        ) else float(max(0.0, strength))
+        s = (
+            float(np.clip(strength, 0.0, 1.0))
+            if act in (InterventionActionType.RETARDANT, InterventionActionType.CONTROL_LINE)
+            else float(max(0.0, strength))
+        )
 
         if not np.isfinite(strength):
             raise ValueError("Non-finite intervention strength")
@@ -120,17 +122,17 @@ class InterventionBuffer:
         if self.has_retardant and self.retardant_half_life_min > 0:
             decay_r = float(0.5 ** (dt_minutes / self.retardant_half_life_min))
             # Multiplier relaxes back toward 1.0
-            self.retardant_damping = (
-                1.0 - (1.0 - self.retardant_damping) * np.float32(decay_r)
-            ).astype(np.float32)
-            self.retardant_damping[self.retardant_damping > 1.-1e-4] = 1.
+            self.retardant_damping = (1.0 - (1.0 - self.retardant_damping) * np.float32(decay_r)).astype(
+                np.float32
+            )
+            self.retardant_damping[self.retardant_damping > 1.0 - 1e-4] = 1.0
         if self.has_water and self.water_half_life_min > 0:
             decay_w = float(0.5 ** (dt_minutes / self.water_half_life_min))
-            self.water_moisture_bonus_pct = (
-                self.water_moisture_bonus_pct * np.float32(decay_w)
-            ).astype(np.float32)
+            self.water_moisture_bonus_pct = (self.water_moisture_bonus_pct * np.float32(decay_w)).astype(
+                np.float32
+            )
 
-            self.water_moisture_bonus_pct[self.water_moisture_bonus_pct < .01] = 0.
+            self.water_moisture_bonus_pct[self.water_moisture_bonus_pct < 0.01] = 0.0
 
     def serialize(self) -> dict[str, Any]:
         return {

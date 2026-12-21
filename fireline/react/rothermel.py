@@ -38,7 +38,7 @@ M_S_TO_FT_MIN = 1.0 / FT_MIN_TO_M_S  # m/s -> ft/min (196.8503937...)
 RHO_P_LB_FT3 = 32.0
 S_T = 0.0555
 S_E = 0.010
-ETA_S_CONST = float(min(1.0, 0.174 * (S_E ** -0.19)))  # ~0.417
+ETA_S_CONST = float(min(1.0, 0.174 * (S_E**-0.19)))  # ~0.417
 
 
 @dataclass(frozen=True)
@@ -56,7 +56,6 @@ class RothermelParams:
     apply_wind_limit: bool = False  # Andrews (2018), section 5.4.4
     grass_scale: float = 1.0  # optional landscape correction, GR only
     woody_scale: float = 1.0  # SH/TU/TL
-
 
 
 @dataclass(slots=True)
@@ -113,77 +112,83 @@ def compute_rothermel_field(
     hc = fuel_arrays["heat_content_btu_lb"].astype(np.float64)
 
     # Clean moisture inputs (fractions) and apply optional water intervention bonus
-    bonus = (
-        water_moisture_bonus_pct.astype(np.float64)
-        if water_moisture_bonus_pct is not None
-        else 0.0
-    )
-    m1 = (np.clip(np.nan_to_num(dead_fm_1h_pct.astype(np.float64), nan=10.0), 0.0, 300.0) * p.moisture_scale + bonus) / 100.0
-    m10 = (np.clip(np.nan_to_num(dead_fm_10h_pct.astype(np.float64), nan=12.0), 0.0, 300.0) * p.moisture_scale + 0.5 * bonus) / 100.0
-    m100 = (np.clip(np.nan_to_num(dead_fm_100h_pct.astype(np.float64), nan=14.0), 0.0, 300.0) * p.moisture_scale + 0.25 * bonus) / 100.0
+    bonus = water_moisture_bonus_pct.astype(np.float64) if water_moisture_bonus_pct is not None else 0.0
+    m1 = (
+        np.clip(np.nan_to_num(dead_fm_1h_pct.astype(np.float64), nan=10.0), 0.0, 300.0) * p.moisture_scale
+        + bonus
+    ) / 100.0
+    m10 = (
+        np.clip(np.nan_to_num(dead_fm_10h_pct.astype(np.float64), nan=12.0), 0.0, 300.0) * p.moisture_scale
+        + 0.5 * bonus
+    ) / 100.0
+    m100 = (
+        np.clip(np.nan_to_num(dead_fm_100h_pct.astype(np.float64), nan=14.0), 0.0, 300.0) * p.moisture_scale
+        + 0.25 * bonus
+    ) / 100.0
     mlh = np.clip(np.nan_to_num(live_herb_fm_pct.astype(np.float64), nan=120.0), 0.0, 400.0) / 100.0
     mlw = np.clip(np.nan_to_num(live_woody_fm_pct.astype(np.float64), nan=120.0), 0.0, 400.0) / 100.0
 
     # Scott & Burgan (2005) dynamic herbaceous curing transfer (120% -> 0% cured; 30% -> 100% cured)
     c_frac = np.where(is_dyn, np.clip((1.20 - mlh) / 0.90, 0.0, 1.0), 0.0)
-    c_frac = np.where(is_dyn & (mlh <= .30), 1., c_frac)
+    c_frac = np.where(is_dyn & (mlh <= 0.30), 1.0, c_frac)
     w_cured = wlh * c_frac
     wlh_live = wlh * (1.0 - c_frac)
     w1_tot = w1 + w_cured
     # Keep cured herbs at herb SAV and 1-hour moisture (Andrews 2018,
     # tables 6 and 13). Constant particle density cancels in area fractions.
-    a1, ac = w1*s1, w_cured*slh
-    a10, a100 = w10*s10, w100*s100
-    alh, alw = wlh_live*slh, wlw*slw
+    a1, ac = w1 * s1, w_cured * slh
+    a10, a100 = w10 * s10, w100 * s100
+    alh, alw = wlh_live * slh, wlw * slw
     a_dead = np.maximum(a1 + ac + a10 + a100, eps)
     a_live = np.maximum(alh + alw, eps)
     total_area = np.maximum(a1 + ac + a10 + a100 + alh + alw, eps)
-    sigma = np.maximum((a1*s1 + ac*slh + a10*s10 + a100*s100
-                        + alh*slh + alw*slw) / total_area, 1.)
+    sigma = np.maximum(
+        (a1 * s1 + ac * slh + a10 * s10 + a100 * s100 + alh * slh + alw * slw) / total_area, 1.0
+    )
 
     # Bulk density, packing ratio, optimum packing ratio
     w_tot = w1_tot + w10 + w100 + wlh_live + wlw
     rho_b = w_tot / depth
     beta = np.maximum(rho_b / RHO_P_LB_FT3, 1e-6)
-    beta_op = 3.348 * (sigma ** -0.8189)
+    beta_op = 3.348 * (sigma**-0.8189)
     beta_ratio = np.clip(beta / np.maximum(beta_op, 1e-6), 1e-4, 1e4)
 
     # Reaction velocity (Albini 1976 Eq. 27-29)
-    gamma_max = (sigma ** 1.5) / (495.0 + 0.0594 * (sigma ** 1.5))
-    a_exp = 133.0 * (sigma ** -0.7913)
+    gamma_max = (sigma**1.5) / (495.0 + 0.0594 * (sigma**1.5))
+    a_exp = 133.0 * (sigma**-0.7913)
     gamma = gamma_max * np.exp(a_exp * (np.log(beta_ratio) + 1.0 - beta_ratio))
 
     # Weighted dead/live moisture and net loads
-    mf_dead = ((a1+ac)*m1 + a10*m10 + a100*m100) / a_dead
-    mf_live = (alh*mlh + alw*mlw) / a_live
+    mf_dead = ((a1 + ac) * m1 + a10 * m10 + a100 * m100) / a_dead
+    mf_live = (alh * mlh + alw * mlw) / a_live
 
     def heating(sav):
         return np.exp(-138.0 / np.maximum(sav, 1.0))
 
-    fine1 = w1*heating(s1) + w_cured*heating(slh)
-    fine10, fine100 = w10*heating(s10), w100*heating(s100)
-    fine_live = (wlh_live*np.exp(-500.0/np.maximum(slh, 1.0))
-                 + wlw*np.exp(-500.0/np.maximum(slw, 1.0)))
-    dry_equivalent = (fine1*(1-m1/mx_d) + fine10*(1-m10/mx_d)
-                      + fine100*(1-m100/mx_d))
-    mx_live = np.maximum(mx_d, 2.9 * dry_equivalent / np.maximum(fine_live, eps) - .226)
+    fine1 = w1 * heating(s1) + w_cured * heating(slh)
+    fine10, fine100 = w10 * heating(s10), w100 * heating(s100)
+    fine_live = wlh_live * np.exp(-500.0 / np.maximum(slh, 1.0)) + wlw * np.exp(
+        -500.0 / np.maximum(slw, 1.0)
+    )
+    dry_equivalent = fine1 * (1 - m1 / mx_d) + fine10 * (1 - m10 / mx_d) + fine100 * (1 - m100 / mx_d)
+    mx_live = np.maximum(mx_d, 2.9 * dry_equivalent / np.maximum(fine_live, eps) - 0.226)
 
     # Moisture damping coefficients (eta_M)
     r_md = np.clip(mf_dead / mx_d, 0.0, 1.0)
-    eta_md = np.clip(1.0 - 2.59 * r_md + 5.11 * (r_md ** 2) - 3.52 * (r_md ** 3), 0.0, 1.0)
-    eta_md = np.where(r_md >= 1.-1e-12, 0.0, eta_md)
+    eta_md = np.clip(1.0 - 2.59 * r_md + 5.11 * (r_md**2) - 3.52 * (r_md**3), 0.0, 1.0)
+    eta_md = np.where(r_md >= 1.0 - 1e-12, 0.0, eta_md)
 
     r_ml = np.clip(mf_live / np.maximum(mx_live, 0.05), 0.0, 1.0)
-    eta_ml = np.clip(1.0 - 2.59 * r_ml + 5.11 * (r_ml ** 2) - 3.52 * (r_ml ** 3), 0.0, 1.0)
-    eta_ml = np.where(r_ml >= 1.-1e-12, 0.0, eta_ml)
+    eta_ml = np.clip(1.0 - 2.59 * r_ml + 5.11 * (r_ml**2) - 3.52 * (r_ml**3), 0.0, 1.0)
+    eta_ml = np.where(r_ml >= 1.0 - 1e-12, 0.0, eta_ml)
 
     # Albini g weights specialized to FBFM40. Only SH9 has 1h and
     # cured herb in separate SAV bins. All coexisting live classes share
     # the >=1200 bin. 109 and 30 each occupy their own bin.
-    fine_weighted = np.where(s1 >= 1200, (a1+ac)*w1_tot, a1*w1 + ac*w_cured)
-    wn_dead = (1-S_T)*(fine_weighted + a10*w10 + a100*w100) / a_dead
-    wn_live = (1-S_T)*(wlh_live + wlw)
-    i_r = gamma * hc * ETA_S_CONST * (wn_dead*eta_md + wn_live*eta_ml)
+    fine_weighted = np.where(s1 >= 1200, (a1 + ac) * w1_tot, a1 * w1 + ac * w_cured)
+    wn_dead = (1 - S_T) * (fine_weighted + a10 * w10 + a100 * w100) / a_dead
+    wn_live = (1 - S_T) * (wlh_live + wlw)
+    i_r = gamma * hc * ETA_S_CONST * (wn_dead * eta_md + wn_live * eta_ml)
     i_r = np.where(burnable_mask, np.maximum(i_r, 0.0), 0.0)
 
     # Propagating flux ratio (xi)
@@ -195,9 +200,14 @@ def compute_rothermel_field(
         q_ig = 250.0 + 1116.0 * mf_ij
         return eps_ij * q_ig
 
-    sink = (a1*_sink_term(s1,m1) + ac*_sink_term(slh,m1)
-            + a10*_sink_term(s10,m10) + a100*_sink_term(s100,m100)
-            + alh*_sink_term(slh,mlh) + alw*_sink_term(slw,mlw))
+    sink = (
+        a1 * _sink_term(s1, m1)
+        + ac * _sink_term(slh, m1)
+        + a10 * _sink_term(s10, m10)
+        + a100 * _sink_term(s100, m100)
+        + alh * _sink_term(slh, mlh)
+        + alw * _sink_term(slw, mlw)
+    )
     heat_sink = np.maximum(rho_b * sink / total_area, eps)
 
     # Base no-wind, no-slope rate of spread R0 (ft/min)
@@ -215,15 +225,15 @@ def compute_rothermel_field(
     u_20_ms = np.clip(np.nan_to_num(wind_speed_20ft_ms, nan=0.0), 0.0, 80.0)
     u_mid_ftmin = u_20_ms * waf * M_S_TO_FT_MIN
     # Wind factor (phi_w)
-    c_w = 7.47 * np.exp(-0.133 * (sigma ** 0.55))
-    b_w = 0.02526 * (sigma ** 0.54)
+    c_w = 7.47 * np.exp(-0.133 * (sigma**0.55))
+    b_w = 0.02526 * (sigma**0.54)
     e_w = 0.715 * np.exp(-0.000359 * sigma)
-    phi_w = c_w * (u_mid_ftmin ** b_w) * (beta_ratio ** -e_w) * p.wind_factor_scale
+    phi_w = c_w * (u_mid_ftmin**b_w) * (beta_ratio**-e_w) * p.wind_factor_scale
 
     # Slope factor (phi_s)
     slp = np.clip(np.nan_to_num(slope_deg, nan=0.0), 0.0, 75.0)
     tan_slope = np.tan(np.deg2rad(slp))
-    phi_s = 5.275 * (beta ** -0.3) * (tan_slope ** 2) * p.slope_factor_scale
+    phi_s = 5.275 * (beta**-0.3) * (tan_slope**2) * p.slope_factor_scale
 
     # Vector combination of wind (blowing TO = wd_from + 180) and upslope (aspect + 180)
     wd_from = np.deg2rad(np.nan_to_num(wind_dir_from_deg, nan=0.0))
@@ -247,14 +257,17 @@ def compute_rothermel_field(
     if p.apply_wind_limit:
         # Legacy sensitivity only. Cap the resultant equivalent wind,
         # preserving vector direction even in opposing winds.
-        phi_limit = c_w * (0.9*i_r)**b_w * beta_ratio**(-e_w)
+        phi_limit = c_w * (0.9 * i_r) ** b_w * beta_ratio ** (-e_w)
         phi_eff = np.minimum(phi_eff, phi_limit)
 
     scale = p.ros_scale
     if p.grass_scale != 1 or p.woody_scale != 1:
         codes = fuel_arrays["fuel_code"]
-        scale = scale * np.where((codes >= 101) & (codes <= 109), p.grass_scale,
-                                 np.where((codes >= 141) & (codes <= 189), p.woody_scale, 1.))
+        scale = scale * np.where(
+            (codes >= 101) & (codes <= 109),
+            p.grass_scale,
+            np.where((codes >= 141) & (codes <= 189), p.woody_scale, 1.0),
+        )
 
     # Head-fire rate of spread (m/s)
     ros_head_ms = r0_ftmin * (1.0 + phi_eff) * FT_MIN_TO_M_S * scale
@@ -265,7 +278,7 @@ def compute_rothermel_field(
     # Effective wind speed for Anderson (1983) / Finney (1998) length-to-breadth ratio (m/s)
     u_eff_ftmin = np.where(
         phi_eff > 1e-8,
-        (phi_eff / np.maximum(c_w * (beta_ratio ** -e_w), 1e-8)) ** (1.0 / np.maximum(b_w, 0.05)),
+        (phi_eff / np.maximum(c_w * (beta_ratio**-e_w), 1e-8)) ** (1.0 / np.maximum(b_w, 0.05)),
         0.0,
     )
     u_eff_ms = np.clip(u_eff_ftmin * FT_MIN_TO_M_S, 0.0, 25.0)

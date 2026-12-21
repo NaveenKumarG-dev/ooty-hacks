@@ -6,7 +6,7 @@ Includes:
 - Burned-area MAE & bias (km^2)
 - Symmetric boundary Chamfer distance & p95 Hausdorff distance (m)
 - Spread direction angular error (deg) between simulated and observed centroid shifts
-- Block aggregation from 100 m simulation grid to native 300 m FEDS resolution
+- Block aggregation from 100 m simulation grid to nominal 300 m blocks
 - Bootstrap 95% confidence intervals across incidents
 """
 
@@ -127,7 +127,7 @@ def evaluate_prediction(
     obs_km2 = float((obs_mask.astype(bool) & vm).sum() * cell_km2)
     err_km2 = pred_km2 - obs_km2
 
-    # Native 300 m aggregated evaluation (exact FEDS observation scale)
+    # Tile-aligned proxy only. The native 300 m FEDS origin may differ.
     pred_300 = aggregate_100m_to_300m(pred_mask & vm, threshold=0.5)
     obs_300 = aggregate_100m_to_300m(obs_mask & vm, threshold=0.5)
     vm_300 = aggregate_100m_to_300m(vm, threshold=0.5)

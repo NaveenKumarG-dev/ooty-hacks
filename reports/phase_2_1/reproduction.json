@@ -1,0 +1,13 @@
+{
+  "iou": 0.0,
+  "new_burn_iou": 0.0,
+  "dice": 0.0,
+  "precision": 0.0,
+  "recall": 0.0,
+  "area_mae_km2": 0.0,
+  "area_bias_km2": 0.0,
+  "chamfer_m": 0.0,
+  "hausdorff_p95_m": 0.0,
+  "direction_err_deg": 0.0,
+  "iou_300m": 0.0
+}
