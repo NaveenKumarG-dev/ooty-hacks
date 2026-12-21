@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fireline.local/schemas/v1/common.schema.json",
+  "title": "FIRELINE Contract v1.0.0 \u2014 common",
+  "contract_version": "1.0.0",
+  "$defs": {
+    "HealthResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "degraded"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "service": {
+          "title": "Service",
+          "type": "string"
+        },
+        "is_mock": {
+          "description": "[PROPOSED] True when served by the standalone mock server.",
+          "title": "Is Mock",
+          "type": "boolean"
+        },
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "timestamp_utc": {
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "models_loaded": {
+          "title": "Models Loaded",
+          "type": "boolean"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "service",
+        "is_mock",
+        "timestamp_utc",
+        "models_loaded"
+      ],
+      "title": "HealthResponse",
+      "type": "object"
+    },
+    "CapabilitiesResponse": {
+      "$defs": {
+        "ModelAvailability": {
+          "enum": [
+            "available",
+            "limited",
+            "unavailable",
+            "provisional"
+          ],
+          "title": "ModelAvailability",
+          "type": "string"
+        },
+        "ModelInfo": {
+          "additionalProperties": false,
+          "description": "Metadata describing one model/capability exposed by the API.",
+          "properties": {
+            "model_id": {
+              "title": "Model Id",
+              "type": "string"
+            },
+            "module": {
+              "enum": [
+                "prevent",
+                "react",
+                "contain",
+                "physics"
+              ],
+              "title": "Module",
+              "type": "string"
+            },
+            "version": {
+              "title": "Version",
+              "type": "string"
+            },
+            "availability": {
+              "$ref": "#/$defs/ModelAvailability"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "supported_horizons_h": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Supported Horizons H"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "is_provisional": {
+              "default": false,
+              "title": "Is Provisional",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "model_id",
+            "module",
+            "version",
+            "availability",
+            "description"
+          ],
+          "title": "ModelInfo",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "api_prefix": {
+          "default": "/api/v1",
+          "title": "Api Prefix",
+          "type": "string"
+        },
+        "is_mock": {
+          "title": "Is Mock",
+          "type": "boolean"
+        },
+        "grid_height": {
+          "default": 64,
+          "title": "Grid Height",
+          "type": "integer"
+        },
+        "grid_width": {
+          "default": 64,
+          "title": "Grid Width",
+          "type": "integer"
+        },
+        "resolution_m": {
+          "default": 100.0,
+          "title": "Resolution M",
+          "type": "number"
+        },
+        "time_step_minutes": {
+          "default": 10,
+          "title": "Time Step Minutes",
+          "type": "integer"
+        },
+        "simulation_area_km2": {
+          "default": 40.96,
+          "title": "Simulation Area Km2",
+          "type": "number"
+        },
+        "canonical_crs": {
+          "default": "EPSG:5070",
+          "title": "Canonical Crs",
+          "type": "string"
+        },
+        "supported_forecast_horizons_h": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Supported Forecast Horizons H",
+          "type": "array"
+        },
+        "supported_interventions": {
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Whether each InterventionActionType is implemented in WildfireSimEnv.",
+          "title": "Supported Interventions",
+          "type": "object"
+        },
+        "models": {
+          "items": {
+            "$ref": "#/$defs/ModelInfo"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "locked_holdout_note": {
+          "default": "2024 chronological holdout (104 wildfire incidents) remains strictly locked.",
+          "title": "Locked Holdout Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "is_mock",
+        "supported_interventions",
+        "models"
+      ],
+      "title": "CapabilitiesResponse",
+      "type": "object"
+    },
+    "JobStatusResponse": {
+      "$defs": {
+        "ApiErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Field"
+            },
+            "details": {
+              "additionalProperties": true,
+              "title": "Details",
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "title": "ApiErrorDetail",
+          "type": "object"
+        },
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "JobStatus": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ],
+          "title": "JobStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "[PROPOSED] Asynchronous job tracking for CPU-intensive simulations or optimization.",
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "job_type": {
+          "enum": [
+            "react_forecast",
+            "simulation_rollout",
+            "contain_optimization"
+          ],
+          "title": "Job Type",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/JobStatus"
+        },
+        "progress": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Progress",
+          "type": "number"
+        },
+        "submitted_at_utc": {
+          "title": "Submitted At Utc",
+          "type": "string"
+        },
+        "started_at_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At Utc"
+        },
+        "completed_at_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At Utc"
+        },
+        "result_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Url"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApiErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin",
+          "default": "synthetic_mock"
+        }
+      },
+      "required": [
+        "job_id",
+        "job_type",
+        "status",
+        "progress",
+        "submitted_at_utc"
+      ],
+      "title": "JobStatusResponse",
+      "type": "object"
+    },
+    "ScenarioListResponse": {
+      "$defs": {
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "ScenarioSummary": {
+          "additionalProperties": false,
+          "description": "Compact metadata for scenario discovery listing.",
+          "properties": {
+            "scenario_id": {
+              "title": "Scenario Id",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "category": {
+              "title": "Category",
+              "type": "string"
+            },
+            "data_origin": {
+              "$ref": "#/$defs/DataOrigin"
+            },
+            "is_synthetic": {
+              "title": "Is Synthetic",
+              "type": "boolean"
+            },
+            "is_provisional": {
+              "default": false,
+              "title": "Is Provisional",
+              "type": "boolean"
+            },
+            "year": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Year"
+            },
+            "incident_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Incident Id"
+            },
+            "region": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Region"
+            },
+            "crs": {
+              "default": "EPSG:5070",
+              "title": "Crs",
+              "type": "string"
+            },
+            "bounds_wgs84": {
+              "anyOf": [
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bounds Wgs84"
+            },
+            "grid_height": {
+              "default": 64,
+              "title": "Grid Height",
+              "type": "integer"
+            },
+            "grid_width": {
+              "default": 64,
+              "title": "Grid Width",
+              "type": "integer"
+            },
+            "resolution_m": {
+              "default": 100.0,
+              "title": "Resolution M",
+              "type": "number"
+            },
+            "time_step_minutes": {
+              "default": 10,
+              "title": "Time Step Minutes",
+              "type": "integer"
+            },
+            "initial_burned_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Initial Burned Cells",
+              "type": "integer"
+            },
+            "initial_burned_area_km2": {
+              "maximum": 40.96,
+              "minimum": 0.0,
+              "title": "Initial Burned Area Km2",
+              "type": "number"
+            },
+            "valid_domain_fraction": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Valid Domain Fraction",
+              "type": "number"
+            },
+            "missing_fields": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Missing Fields",
+              "type": "array"
+            },
+            "tags": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Tags",
+              "type": "array"
+            }
+          },
+          "required": [
+            "scenario_id",
+            "title",
+            "description",
+            "category",
+            "data_origin",
+            "is_synthetic",
+            "initial_burned_cells",
+            "initial_burned_area_km2",
+            "valid_domain_fraction"
+          ],
+          "title": "ScenarioSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "is_mock": {
+          "title": "Is Mock",
+          "type": "boolean"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "scenarios": {
+          "items": {
+            "$ref": "#/$defs/ScenarioSummary"
+          },
+          "title": "Scenarios",
+          "type": "array"
+        }
+      },
+      "required": [
+        "is_mock",
+        "count",
+        "scenarios"
+      ],
+      "title": "ScenarioListResponse",
+      "type": "object"
+    },
+    "GeoJsonFeatureCollection": {
+      "$defs": {
+        "GeoJsonFeature": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Feature",
+              "default": "Feature",
+              "title": "Type",
+              "type": "string"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "geometry": {
+              "additionalProperties": true,
+              "title": "Geometry",
+              "type": "object"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Properties"
+            }
+          },
+          "required": [
+            "geometry"
+          ],
+          "title": "GeoJsonFeature",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+      "properties": {
+        "type": {
+          "const": "FeatureCollection",
+          "default": "FeatureCollection",
+          "title": "Type",
+          "type": "string"
+        },
+        "crs_standard": {
+          "const": "EPSG:4326",
+          "default": "EPSG:4326",
+          "title": "Crs Standard",
+          "type": "string"
+        },
+        "source_crs": {
+          "default": "EPSG:5070",
+          "title": "Source Crs",
+          "type": "string"
+        },
+        "features": {
+          "items": {
+            "$ref": "#/$defs/GeoJsonFeature"
+          },
+          "title": "Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "features"
+      ],
+      "title": "GeoJsonFeatureCollection",
+      "type": "object"
+    }
+  }
+}

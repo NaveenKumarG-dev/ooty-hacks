@@ -1,0 +1,919 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fireline.local/schemas/v1/react.schema.json",
+  "title": "FIRELINE Contract v1.0.0 \u2014 react",
+  "contract_version": "1.0.0",
+  "$defs": {
+    "ReactForecastRequest": {
+      "$defs": {
+        "ForecastHorizonHours": {
+          "description": "Supported AI REACT forecast horizons (hours). Distinct from 10-min physics steps.",
+          "enum": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "title": "ForecastHorizonHours",
+          "type": "integer"
+        },
+        "ReactModelId": {
+          "description": "Available physics engines and frozen Phase 3 predictive models.",
+          "enum": [
+            "logistic+guided_net",
+            "logistic+anisotropic_ca",
+            "guided_net",
+            "direct_net",
+            "guided_tree",
+            "direct_tree",
+            "anisotropic_ca",
+            "isotropic_ca",
+            "rothermel_travel_time",
+            "persistence"
+          ],
+          "title": "ReactModelId",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "[PROPOSED] Request for offline issue-time REACT forecast.",
+      "properties": {
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "issue_time_utc": {
+          "title": "Issue Time Utc",
+          "type": "string"
+        },
+        "max_horizon_hours": {
+          "$ref": "#/$defs/ForecastHorizonHours",
+          "default": 48
+        },
+        "model_id": {
+          "$ref": "#/$defs/ReactModelId",
+          "default": "logistic+guided_net"
+        },
+        "include_physics_arrival": {
+          "default": true,
+          "title": "Include Physics Arrival",
+          "type": "boolean"
+        },
+        "include_geojson_perimeters": {
+          "default": true,
+          "title": "Include Geojson Perimeters",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "issue_time_utc"
+      ],
+      "title": "ReactForecastRequest",
+      "type": "object"
+    },
+    "ReactHorizonForecast": {
+      "$defs": {
+        "ForecastHorizonHours": {
+          "description": "Supported AI REACT forecast horizons (hours). Distinct from 10-min physics steps.",
+          "enum": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "title": "ForecastHorizonHours",
+          "type": "integer"
+        },
+        "GeoJsonFeature": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Feature",
+              "default": "Feature",
+              "title": "Type",
+              "type": "string"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "geometry": {
+              "additionalProperties": true,
+              "title": "Geometry",
+              "type": "object"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Properties"
+            }
+          },
+          "required": [
+            "geometry"
+          ],
+          "title": "GeoJsonFeature",
+          "type": "object"
+        },
+        "GeoJsonFeatureCollection": {
+          "additionalProperties": false,
+          "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+          "properties": {
+            "type": {
+              "const": "FeatureCollection",
+              "default": "FeatureCollection",
+              "title": "Type",
+              "type": "string"
+            },
+            "crs_standard": {
+              "const": "EPSG:4326",
+              "default": "EPSG:4326",
+              "title": "Crs Standard",
+              "type": "string"
+            },
+            "source_crs": {
+              "default": "EPSG:5070",
+              "title": "Source Crs",
+              "type": "string"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/GeoJsonFeature"
+              },
+              "title": "Features",
+              "type": "array"
+            }
+          },
+          "required": [
+            "features"
+          ],
+          "title": "GeoJsonFeatureCollection",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Prediction slice at one supported AI forecast horizon (12, 24, 36, or 48 h).",
+      "properties": {
+        "horizon_hours": {
+          "$ref": "#/$defs/ForecastHorizonHours"
+        },
+        "equivalent_sim_steps_10min": {
+          "description": "horizon_hours * 6 (clarifies relation to 10-minute physics steps).",
+          "title": "Equivalent Sim Steps 10Min",
+          "type": "integer"
+        },
+        "target_time_utc": {
+          "title": "Target Time Utc",
+          "type": "string"
+        },
+        "growth_probability": {
+          "description": "Incident-level probability of new burn growth by horizon.",
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Growth Probability",
+          "type": "number"
+        },
+        "growth_gate_threshold": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Growth Gate Threshold",
+          "type": "number"
+        },
+        "growth_gate_open": {
+          "title": "Growth Gate Open",
+          "type": "boolean"
+        },
+        "spatial_probability_threshold": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Spatial Probability Threshold",
+          "type": "number"
+        },
+        "new_burn_probability": {
+          "description": "Per-cell calibrated probability of newly burned status [0,1]; 0 on initial fire.",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "New Burn Probability",
+          "type": "array"
+        },
+        "new_burn_mask": {
+          "description": "History-safe binary newly burned mask gated by growth_gate_open.",
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "New Burn Mask",
+          "type": "array"
+        },
+        "cumulative_mask": {
+          "description": "Cumulative fire mask = initial_fire_mask OR new_burn_mask (monotonically non-decreasing).",
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Cumulative Mask",
+          "type": "array"
+        },
+        "uncertainty_entropy_bits": {
+          "description": "Per-cell binary Shannon entropy H(p) in bits [0, 1].",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Uncertainty Entropy Bits",
+          "type": "array"
+        },
+        "new_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "New Burned Cells",
+          "type": "integer"
+        },
+        "new_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "New Burned Area Km2",
+          "type": "number"
+        },
+        "cumulative_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Cumulative Burned Cells",
+          "type": "integer"
+        },
+        "cumulative_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Cumulative Burned Area Km2",
+          "type": "number"
+        },
+        "mean_uncertainty_bits": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Mean Uncertainty Bits",
+          "type": "number"
+        },
+        "max_uncertainty_bits": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Max Uncertainty Bits",
+          "type": "number"
+        },
+        "perimeter_geojson": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeoJsonFeatureCollection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "horizon_hours",
+        "equivalent_sim_steps_10min",
+        "target_time_utc",
+        "growth_probability",
+        "growth_gate_threshold",
+        "growth_gate_open",
+        "spatial_probability_threshold",
+        "new_burn_probability",
+        "new_burn_mask",
+        "cumulative_mask",
+        "uncertainty_entropy_bits",
+        "new_burned_cells",
+        "new_burned_area_km2",
+        "cumulative_burned_cells",
+        "cumulative_burned_area_km2",
+        "mean_uncertainty_bits",
+        "max_uncertainty_bits"
+      ],
+      "title": "ReactHorizonForecast",
+      "type": "object"
+    },
+    "ReactForecastResponse": {
+      "$defs": {
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "ForecastHorizonHours": {
+          "description": "Supported AI REACT forecast horizons (hours). Distinct from 10-min physics steps.",
+          "enum": [
+            12,
+            24,
+            36,
+            48
+          ],
+          "title": "ForecastHorizonHours",
+          "type": "integer"
+        },
+        "GeoJsonFeature": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Feature",
+              "default": "Feature",
+              "title": "Type",
+              "type": "string"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "geometry": {
+              "additionalProperties": true,
+              "title": "Geometry",
+              "type": "object"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Properties"
+            }
+          },
+          "required": [
+            "geometry"
+          ],
+          "title": "GeoJsonFeature",
+          "type": "object"
+        },
+        "GeoJsonFeatureCollection": {
+          "additionalProperties": false,
+          "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+          "properties": {
+            "type": {
+              "const": "FeatureCollection",
+              "default": "FeatureCollection",
+              "title": "Type",
+              "type": "string"
+            },
+            "crs_standard": {
+              "const": "EPSG:4326",
+              "default": "EPSG:4326",
+              "title": "Crs Standard",
+              "type": "string"
+            },
+            "source_crs": {
+              "default": "EPSG:5070",
+              "title": "Source Crs",
+              "type": "string"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/GeoJsonFeature"
+              },
+              "title": "Features",
+              "type": "array"
+            }
+          },
+          "required": [
+            "features"
+          ],
+          "title": "GeoJsonFeatureCollection",
+          "type": "object"
+        },
+        "ModelAvailability": {
+          "enum": [
+            "available",
+            "limited",
+            "unavailable",
+            "provisional"
+          ],
+          "title": "ModelAvailability",
+          "type": "string"
+        },
+        "ReactHorizonForecast": {
+          "additionalProperties": false,
+          "description": "Prediction slice at one supported AI forecast horizon (12, 24, 36, or 48 h).",
+          "properties": {
+            "horizon_hours": {
+              "$ref": "#/$defs/ForecastHorizonHours"
+            },
+            "equivalent_sim_steps_10min": {
+              "description": "horizon_hours * 6 (clarifies relation to 10-minute physics steps).",
+              "title": "Equivalent Sim Steps 10Min",
+              "type": "integer"
+            },
+            "target_time_utc": {
+              "title": "Target Time Utc",
+              "type": "string"
+            },
+            "growth_probability": {
+              "description": "Incident-level probability of new burn growth by horizon.",
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Growth Probability",
+              "type": "number"
+            },
+            "growth_gate_threshold": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Growth Gate Threshold",
+              "type": "number"
+            },
+            "growth_gate_open": {
+              "title": "Growth Gate Open",
+              "type": "boolean"
+            },
+            "spatial_probability_threshold": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Spatial Probability Threshold",
+              "type": "number"
+            },
+            "new_burn_probability": {
+              "description": "Per-cell calibrated probability of newly burned status [0,1]; 0 on initial fire.",
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "New Burn Probability",
+              "type": "array"
+            },
+            "new_burn_mask": {
+              "description": "History-safe binary newly burned mask gated by growth_gate_open.",
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "title": "New Burn Mask",
+              "type": "array"
+            },
+            "cumulative_mask": {
+              "description": "Cumulative fire mask = initial_fire_mask OR new_burn_mask (monotonically non-decreasing).",
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "title": "Cumulative Mask",
+              "type": "array"
+            },
+            "uncertainty_entropy_bits": {
+              "description": "Per-cell binary Shannon entropy H(p) in bits [0, 1].",
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Uncertainty Entropy Bits",
+              "type": "array"
+            },
+            "new_burned_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "New Burned Cells",
+              "type": "integer"
+            },
+            "new_burned_area_km2": {
+              "maximum": 40.96,
+              "minimum": 0.0,
+              "title": "New Burned Area Km2",
+              "type": "number"
+            },
+            "cumulative_burned_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Cumulative Burned Cells",
+              "type": "integer"
+            },
+            "cumulative_burned_area_km2": {
+              "maximum": 40.96,
+              "minimum": 0.0,
+              "title": "Cumulative Burned Area Km2",
+              "type": "number"
+            },
+            "mean_uncertainty_bits": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Mean Uncertainty Bits",
+              "type": "number"
+            },
+            "max_uncertainty_bits": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Max Uncertainty Bits",
+              "type": "number"
+            },
+            "perimeter_geojson": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/GeoJsonFeatureCollection"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "horizon_hours",
+            "equivalent_sim_steps_10min",
+            "target_time_utc",
+            "growth_probability",
+            "growth_gate_threshold",
+            "growth_gate_open",
+            "spatial_probability_threshold",
+            "new_burn_probability",
+            "new_burn_mask",
+            "cumulative_mask",
+            "uncertainty_entropy_bits",
+            "new_burned_cells",
+            "new_burned_area_km2",
+            "cumulative_burned_cells",
+            "cumulative_burned_area_km2",
+            "mean_uncertainty_bits",
+            "max_uncertainty_bits"
+          ],
+          "title": "ReactHorizonForecast",
+          "type": "object"
+        },
+        "SpatialMetadataModel": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Mirrors fireline.data.schema.SpatialMetadata.",
+          "properties": {
+            "crs": {
+              "default": "EPSG:5070",
+              "title": "Crs",
+              "type": "string"
+            },
+            "height": {
+              "default": 64,
+              "title": "Height",
+              "type": "integer"
+            },
+            "width": {
+              "default": 64,
+              "title": "Width",
+              "type": "integer"
+            },
+            "resolution_m": {
+              "default": 100.0,
+              "title": "Resolution M",
+              "type": "number"
+            },
+            "transform": {
+              "description": "Rasterio north-up affine coefficients (a, b, c, d, e, f). Row-major origin (c, f) is top-left corner; pixel center (r, c) = (x0 + (col + 0.5)*a, y0 + (row + 0.5)*e).",
+              "maxItems": 6,
+              "minItems": 6,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Transform",
+              "type": "array"
+            },
+            "bounds": {
+              "description": "Projected CRS bounds (left, bottom, right, top) in meters.",
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Bounds",
+              "type": "array"
+            },
+            "bounds_wgs84": {
+              "anyOf": [
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "[DERIVED] Approximate WGS84 bounding box (min_lon, min_lat, max_lon, max_lat).",
+              "title": "Bounds Wgs84"
+            },
+            "grid_north_offset_deg": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "[DERIVED] Clockwise rotation from projected +y axis to true north (deg).",
+              "title": "Grid North Offset Deg"
+            },
+            "window_anchor_strategy": {
+              "default": "initial_ignition",
+              "title": "Window Anchor Strategy",
+              "type": "string"
+            },
+            "anchor_x": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor X"
+            },
+            "anchor_y": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor Y"
+            }
+          },
+          "required": [
+            "transform",
+            "bounds"
+          ],
+          "title": "SpatialMetadataModel",
+          "type": "object"
+        },
+        "WeatherMode": {
+          "description": "How weather forcing is supplied over a forecast or simulation rollout.",
+          "enum": [
+            "issue_persistence",
+            "hourly_series",
+            "hourly_replay_oracle"
+          ],
+          "title": "WeatherMode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Complete REACT forecast response aligned with fireline.predictive.forecast.Prediction.",
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "model_id": {
+          "default": "logistic+guided_net",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "default": "phase3_v1",
+          "title": "Model Version",
+          "type": "string"
+        },
+        "model_availability": {
+          "$ref": "#/$defs/ModelAvailability",
+          "default": "available"
+        },
+        "weather_mode": {
+          "$ref": "#/$defs/WeatherMode",
+          "default": "issue_persistence"
+        },
+        "issue_time_utc": {
+          "title": "Issue Time Utc",
+          "type": "string"
+        },
+        "spatial": {
+          "$ref": "#/$defs/SpatialMetadataModel"
+        },
+        "supported_horizons_h": {
+          "items": {
+            "$ref": "#/$defs/ForecastHorizonHours"
+          },
+          "title": "Supported Horizons H",
+          "type": "array"
+        },
+        "physics_time_step_minutes": {
+          "default": 10,
+          "title": "Physics Time Step Minutes",
+          "type": "integer"
+        },
+        "initial_fire_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Initial Fire Mask",
+          "type": "array"
+        },
+        "initial_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Initial Burned Cells",
+          "type": "integer"
+        },
+        "initial_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Initial Burned Area Km2",
+          "type": "number"
+        },
+        "horizons": {
+          "items": {
+            "$ref": "#/$defs/ReactHorizonForecast"
+          },
+          "title": "Horizons",
+          "type": "array"
+        },
+        "physics_arrival_time_min": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "items": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional per-engine arrival time in minutes from issue time (null represents unreached / numpy +inf). Keys e.g. 'isotropic_ca', 'anisotropic_ca', 'rothermel_travel_time'.",
+          "title": "Physics Arrival Time Min"
+        },
+        "inference_latency_ms": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inference Latency Ms"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "data_origin",
+        "issue_time_utc",
+        "spatial",
+        "supported_horizons_h",
+        "initial_fire_mask",
+        "initial_burned_cells",
+        "initial_burned_area_km2",
+        "horizons"
+      ],
+      "title": "ReactForecastResponse",
+      "type": "object"
+    }
+  }
+}

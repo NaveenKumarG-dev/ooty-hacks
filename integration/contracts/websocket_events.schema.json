@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fireline.local/schemas/v1/websocket_events.schema.json",
+  "title": "WsEnvelope",
+  "contract_version": "1.0.0",
+  "$defs": {
+    "DataOrigin": {
+      "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+      "enum": [
+        "historical_observation",
+        "model_generated",
+        "simulation_generated",
+        "hybrid_forecast",
+        "synthetic_mock",
+        "provisional_synthetic"
+      ],
+      "title": "DataOrigin",
+      "type": "string"
+    },
+    "WsEventType": {
+      "description": "Real-time WebSocket simulation event types.",
+      "enum": [
+        "simulation.initialized",
+        "simulation.started",
+        "simulation.step_completed",
+        "fire.state_updated",
+        "weather.updated",
+        "agent.deployed",
+        "agent.moved",
+        "agent.task_assigned",
+        "intervention.applied",
+        "resource.depleted",
+        "simulation.paused",
+        "simulation.resumed",
+        "simulation.completed",
+        "simulation.failed",
+        "error",
+        "heartbeat"
+      ],
+      "title": "WsEventType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Standard envelope for every WebSocket message.",
+  "properties": {
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "$ref": "#/$defs/WsEventType"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "seq": {
+      "description": "Monotonically increasing sequence number per session.",
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "wall_clock_utc": {
+      "description": "Server wall-clock ISO-8601 UTC emit time.",
+      "title": "Wall Clock Utc",
+      "type": "string"
+    },
+    "simulation_time_min": {
+      "description": "Elapsed simulated minutes.",
+      "minimum": 0.0,
+      "title": "Simulation Time Min",
+      "type": "number"
+    },
+    "simulation_timestamp_utc": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Simulation Timestamp Utc"
+    },
+    "playback_speed": {
+      "default": 1.0,
+      "exclusiveMinimum": 0.0,
+      "maximum": 60.0,
+      "title": "Playback Speed",
+      "type": "number"
+    },
+    "data_origin": {
+      "$ref": "#/$defs/DataOrigin",
+      "default": "synthetic_mock"
+    },
+    "is_provisional": {
+      "default": false,
+      "title": "Is Provisional",
+      "type": "boolean"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "session_id",
+    "seq",
+    "wall_clock_utc",
+    "simulation_time_min"
+  ],
+  "type": "object"
+}

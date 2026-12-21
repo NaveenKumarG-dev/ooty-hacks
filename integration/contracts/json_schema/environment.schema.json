@@ -1,0 +1,1521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fireline.local/schemas/v1/environment.schema.json",
+  "title": "FIRELINE Contract v1.0.0 \u2014 environment",
+  "contract_version": "1.0.0",
+  "$defs": {
+    "SpatialMetadataModel": {
+      "additionalProperties": false,
+      "description": "[IMPLEMENTED] Mirrors fireline.data.schema.SpatialMetadata.",
+      "properties": {
+        "crs": {
+          "default": "EPSG:5070",
+          "title": "Crs",
+          "type": "string"
+        },
+        "height": {
+          "default": 64,
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "default": 64,
+          "title": "Width",
+          "type": "integer"
+        },
+        "resolution_m": {
+          "default": 100.0,
+          "title": "Resolution M",
+          "type": "number"
+        },
+        "transform": {
+          "description": "Rasterio north-up affine coefficients (a, b, c, d, e, f). Row-major origin (c, f) is top-left corner; pixel center (r, c) = (x0 + (col + 0.5)*a, y0 + (row + 0.5)*e).",
+          "maxItems": 6,
+          "minItems": 6,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Transform",
+          "type": "array"
+        },
+        "bounds": {
+          "description": "Projected CRS bounds (left, bottom, right, top) in meters.",
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bounds",
+          "type": "array"
+        },
+        "bounds_wgs84": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[DERIVED] Approximate WGS84 bounding box (min_lon, min_lat, max_lon, max_lat).",
+          "title": "Bounds Wgs84"
+        },
+        "grid_north_offset_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[DERIVED] Clockwise rotation from projected +y axis to true north (deg).",
+          "title": "Grid North Offset Deg"
+        },
+        "window_anchor_strategy": {
+          "default": "initial_ignition",
+          "title": "Window Anchor Strategy",
+          "type": "string"
+        },
+        "anchor_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor X"
+        },
+        "anchor_y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Y"
+        }
+      },
+      "required": [
+        "transform",
+        "bounds"
+      ],
+      "title": "SpatialMetadataModel",
+      "type": "object"
+    },
+    "EnvironmentWeatherStep": {
+      "$defs": {
+        "TemporalOrigin": {
+          "description": "Distinguishes native observations from interpolated or simulated steps.",
+          "enum": [
+            "observed_native",
+            "interpolated_non_ground_truth",
+            "simulated_step"
+          ],
+          "title": "TemporalOrigin",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "One hourly weather snapshot (native ERA5-Land 9km / RTMA 600m upsampled to 100m).",
+      "properties": {
+        "timestamp_utc": {
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "temporal_origin": {
+          "$ref": "#/$defs/TemporalOrigin",
+          "default": "observed_native"
+        },
+        "wind_convention": {
+          "const": "meteorological_from_true_north_deg",
+          "default": "meteorological_from_true_north_deg",
+          "title": "Wind Convention",
+          "type": "string"
+        },
+        "wind_speed_ms": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Wind Speed Ms",
+          "type": "array"
+        },
+        "wind_dir_from_deg": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Wind Dir From Deg",
+          "type": "array"
+        },
+        "dead_fm_1h_pct": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Dead Fm 1H Pct",
+          "type": "array"
+        },
+        "dead_fm_10h_pct": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Dead Fm 10H Pct",
+          "type": "array"
+        },
+        "dead_fm_100h_pct": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Dead Fm 100H Pct",
+          "type": "array"
+        },
+        "live_herb_fm_pct": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Live Herb Fm Pct",
+          "type": "array"
+        },
+        "live_woody_fm_pct": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Live Woody Fm Pct",
+          "type": "array"
+        },
+        "temperature_c": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Temperature C",
+          "type": "array"
+        },
+        "dewpoint_c": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dewpoint C"
+        },
+        "surface_pressure_hpa": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Pressure Hpa"
+        },
+        "precipitation_24h_mm": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "24h precipitation depth in mm (note: repo ERA5 tp is daily cum resetting 01:00 UTC).",
+          "title": "Precipitation 24H Mm"
+        },
+        "valid_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Valid Mask",
+          "type": "array"
+        }
+      },
+      "required": [
+        "timestamp_utc",
+        "wind_speed_ms",
+        "wind_dir_from_deg",
+        "dead_fm_1h_pct",
+        "dead_fm_10h_pct",
+        "dead_fm_100h_pct",
+        "live_herb_fm_pct",
+        "live_woody_fm_pct",
+        "temperature_c",
+        "valid_mask"
+      ],
+      "title": "EnvironmentWeatherStep",
+      "type": "object"
+    },
+    "EnvironmentResponse": {
+      "$defs": {
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "DomainIntegrityMetrics": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Mirrors fireline.data.schema.DomainIntegrityMetrics.",
+          "properties": {
+            "in_domain_final_burned_px_64x64": {
+              "minimum": 0,
+              "title": "In Domain Final Burned Px 64X64",
+              "type": "integer"
+            },
+            "in_domain_final_burned_area_km2": {
+              "minimum": 0.0,
+              "title": "In Domain Final Burned Area Km2",
+              "type": "number"
+            },
+            "total_incident_final_burned_px_native": {
+              "minimum": 0,
+              "title": "Total Incident Final Burned Px Native",
+              "type": "integer"
+            },
+            "total_incident_final_burned_area_km2": {
+              "minimum": 0.0,
+              "title": "Total Incident Final Burned Area Km2",
+              "type": "number"
+            },
+            "in_domain_area_fraction": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "In Domain Area Fraction",
+              "type": "number"
+            },
+            "lost_outside_domain_area_km2": {
+              "minimum": 0.0,
+              "title": "Lost Outside Domain Area Km2",
+              "type": "number"
+            },
+            "touches_domain_boundary": {
+              "default": false,
+              "title": "Touches Domain Boundary",
+              "type": "boolean"
+            },
+            "boundary_contact_steps": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Boundary Contact Steps",
+              "type": "integer"
+            },
+            "first_boundary_contact_step": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "First Boundary Contact Step"
+            },
+            "valid_domain_fraction": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Valid Domain Fraction",
+              "type": "number"
+            }
+          },
+          "required": [
+            "in_domain_final_burned_px_64x64",
+            "in_domain_final_burned_area_km2",
+            "total_incident_final_burned_px_native",
+            "total_incident_final_burned_area_km2",
+            "in_domain_area_fraction",
+            "lost_outside_domain_area_km2",
+            "valid_domain_fraction"
+          ],
+          "title": "DomainIntegrityMetrics",
+          "type": "object"
+        },
+        "EnvironmentWeatherStep": {
+          "additionalProperties": false,
+          "description": "One hourly weather snapshot (native ERA5-Land 9km / RTMA 600m upsampled to 100m).",
+          "properties": {
+            "timestamp_utc": {
+              "title": "Timestamp Utc",
+              "type": "string"
+            },
+            "temporal_origin": {
+              "$ref": "#/$defs/TemporalOrigin",
+              "default": "observed_native"
+            },
+            "wind_convention": {
+              "const": "meteorological_from_true_north_deg",
+              "default": "meteorological_from_true_north_deg",
+              "title": "Wind Convention",
+              "type": "string"
+            },
+            "wind_speed_ms": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Wind Speed Ms",
+              "type": "array"
+            },
+            "wind_dir_from_deg": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Wind Dir From Deg",
+              "type": "array"
+            },
+            "dead_fm_1h_pct": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Dead Fm 1H Pct",
+              "type": "array"
+            },
+            "dead_fm_10h_pct": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Dead Fm 10H Pct",
+              "type": "array"
+            },
+            "dead_fm_100h_pct": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Dead Fm 100H Pct",
+              "type": "array"
+            },
+            "live_herb_fm_pct": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Live Herb Fm Pct",
+              "type": "array"
+            },
+            "live_woody_fm_pct": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Live Woody Fm Pct",
+              "type": "array"
+            },
+            "temperature_c": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Temperature C",
+              "type": "array"
+            },
+            "dewpoint_c": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Dewpoint C"
+            },
+            "surface_pressure_hpa": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Surface Pressure Hpa"
+            },
+            "precipitation_24h_mm": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "24h precipitation depth in mm (note: repo ERA5 tp is daily cum resetting 01:00 UTC).",
+              "title": "Precipitation 24H Mm"
+            },
+            "valid_mask": {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "title": "Valid Mask",
+              "type": "array"
+            }
+          },
+          "required": [
+            "timestamp_utc",
+            "wind_speed_ms",
+            "wind_dir_from_deg",
+            "dead_fm_1h_pct",
+            "dead_fm_10h_pct",
+            "dead_fm_100h_pct",
+            "live_herb_fm_pct",
+            "live_woody_fm_pct",
+            "temperature_c",
+            "valid_mask"
+          ],
+          "title": "EnvironmentWeatherStep",
+          "type": "object"
+        },
+        "GeoJsonFeature": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Feature",
+              "default": "Feature",
+              "title": "Type",
+              "type": "string"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "geometry": {
+              "additionalProperties": true,
+              "title": "Geometry",
+              "type": "object"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Properties"
+            }
+          },
+          "required": [
+            "geometry"
+          ],
+          "title": "GeoJsonFeature",
+          "type": "object"
+        },
+        "GeoJsonFeatureCollection": {
+          "additionalProperties": false,
+          "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+          "properties": {
+            "type": {
+              "const": "FeatureCollection",
+              "default": "FeatureCollection",
+              "title": "Type",
+              "type": "string"
+            },
+            "crs_standard": {
+              "const": "EPSG:4326",
+              "default": "EPSG:4326",
+              "title": "Crs Standard",
+              "type": "string"
+            },
+            "source_crs": {
+              "default": "EPSG:5070",
+              "title": "Source Crs",
+              "type": "string"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/GeoJsonFeature"
+              },
+              "title": "Features",
+              "type": "array"
+            }
+          },
+          "required": [
+            "features"
+          ],
+          "title": "GeoJsonFeatureCollection",
+          "type": "object"
+        },
+        "InitializationMode": {
+          "description": "Mirrors fireline.data.schema.InitializationMode.",
+          "enum": [
+            "earliest_observation_centroid",
+            "earliest_observed_pixel",
+            "true_ignition_point",
+            "external_initial_point",
+            "raster_center_fallback"
+          ],
+          "title": "InitializationMode",
+          "type": "string"
+        },
+        "LayerProvenanceModel": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Mirrors fireline.data.schema.LayerProvenance.",
+          "properties": {
+            "canonical_name": {
+              "title": "Canonical Name",
+              "type": "string"
+            },
+            "source_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Name"
+            },
+            "source_dataset": {
+              "title": "Source Dataset",
+              "type": "string"
+            },
+            "units": {
+              "title": "Units",
+              "type": "string"
+            },
+            "native_spatial_res_m": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Native Spatial Res M"
+            },
+            "native_temporal_res_hours": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Native Temporal Res Hours"
+            },
+            "grid_res_m": {
+              "default": 100.0,
+              "title": "Grid Res M",
+              "type": "number"
+            },
+            "is_categorical": {
+              "default": false,
+              "title": "Is Categorical",
+              "type": "boolean"
+            },
+            "is_upsampled": {
+              "default": false,
+              "title": "Is Upsampled",
+              "type": "boolean"
+            },
+            "is_downsampled": {
+              "default": false,
+              "title": "Is Downsampled",
+              "type": "boolean"
+            },
+            "temporal_origin": {
+              "$ref": "#/$defs/TemporalOrigin",
+              "default": "observed_native"
+            },
+            "valid_fraction": {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Valid Fraction",
+              "type": "number"
+            },
+            "fill_policy": {
+              "default": "none",
+              "title": "Fill Policy",
+              "type": "string"
+            }
+          },
+          "required": [
+            "canonical_name",
+            "source_dataset",
+            "units",
+            "valid_fraction"
+          ],
+          "title": "LayerProvenanceModel",
+          "type": "object"
+        },
+        "ObservationMode": {
+          "description": "Mirrors fireline.data.schema.ObservationMode.",
+          "enum": [
+            "historical_hindcast",
+            "operational_forecast"
+          ],
+          "title": "ObservationMode",
+          "type": "string"
+        },
+        "SpatialMetadataModel": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Mirrors fireline.data.schema.SpatialMetadata.",
+          "properties": {
+            "crs": {
+              "default": "EPSG:5070",
+              "title": "Crs",
+              "type": "string"
+            },
+            "height": {
+              "default": 64,
+              "title": "Height",
+              "type": "integer"
+            },
+            "width": {
+              "default": 64,
+              "title": "Width",
+              "type": "integer"
+            },
+            "resolution_m": {
+              "default": 100.0,
+              "title": "Resolution M",
+              "type": "number"
+            },
+            "transform": {
+              "description": "Rasterio north-up affine coefficients (a, b, c, d, e, f). Row-major origin (c, f) is top-left corner; pixel center (r, c) = (x0 + (col + 0.5)*a, y0 + (row + 0.5)*e).",
+              "maxItems": 6,
+              "minItems": 6,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Transform",
+              "type": "array"
+            },
+            "bounds": {
+              "description": "Projected CRS bounds (left, bottom, right, top) in meters.",
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Bounds",
+              "type": "array"
+            },
+            "bounds_wgs84": {
+              "anyOf": [
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "[DERIVED] Approximate WGS84 bounding box (min_lon, min_lat, max_lon, max_lat).",
+              "title": "Bounds Wgs84"
+            },
+            "grid_north_offset_deg": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "[DERIVED] Clockwise rotation from projected +y axis to true north (deg).",
+              "title": "Grid North Offset Deg"
+            },
+            "window_anchor_strategy": {
+              "default": "initial_ignition",
+              "title": "Window Anchor Strategy",
+              "type": "string"
+            },
+            "anchor_x": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor X"
+            },
+            "anchor_y": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor Y"
+            }
+          },
+          "required": [
+            "transform",
+            "bounds"
+          ],
+          "title": "SpatialMetadataModel",
+          "type": "object"
+        },
+        "TemporalOrigin": {
+          "description": "Distinguishes native observations from interpolated or simulated steps.",
+          "enum": [
+            "observed_native",
+            "interpolated_non_ground_truth",
+            "simulated_step"
+          ],
+          "title": "TemporalOrigin",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Complete environment payload for one 64x64 @ 100m scenario.",
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "source_dataset": {
+          "title": "Source Dataset",
+          "type": "string"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "observation_mode": {
+          "$ref": "#/$defs/ObservationMode",
+          "default": "historical_hindcast"
+        },
+        "initialization_mode": {
+          "$ref": "#/$defs/InitializationMode",
+          "default": "earliest_observation_centroid"
+        },
+        "forecast_issue_time_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Forecast Issue Time Utc"
+        },
+        "year": {
+          "title": "Year",
+          "type": "integer"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        },
+        "split": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Split"
+        },
+        "spatial": {
+          "$ref": "#/$defs/SpatialMetadataModel"
+        },
+        "domain_integrity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DomainIntegrityMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "time_step_minutes": {
+          "default": 10,
+          "title": "Time Step Minutes",
+          "type": "integer"
+        },
+        "elevation_m": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Elevation M",
+          "type": "array"
+        },
+        "slope_deg": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Slope Deg",
+          "type": "array"
+        },
+        "aspect_deg": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Aspect Deg",
+          "type": "array"
+        },
+        "canopy_cover_pct": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canopy Cover Pct"
+        },
+        "fuel_model_40": {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Fuel Model 40",
+          "type": "array"
+        },
+        "fuel_model_13": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Model 13"
+        },
+        "existing_veg_type": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Existing Veg Type"
+        },
+        "burnable_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Burnable Mask",
+          "type": "array"
+        },
+        "valid_domain_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Valid Domain Mask",
+          "type": "array"
+        },
+        "roads_mask": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional roads raster class (unavailable in Alaska).",
+          "title": "Roads Mask"
+        },
+        "water_sources_mask": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[PROPOSED] Optional boolean water source mask derived from fuel NB8 (code 98) or GIS.",
+          "title": "Water Sources Mask"
+        },
+        "water_sources_geojson": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeoJsonFeatureCollection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[PROPOSED] Water source point/polygon features in EPSG:4326."
+        },
+        "initial_fire_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Initial Fire Mask",
+          "type": "array"
+        },
+        "initial_frp_w_m2": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Initial Frp W M2"
+        },
+        "weather_issue_index": {
+          "minimum": 0,
+          "title": "Weather Issue Index",
+          "type": "integer"
+        },
+        "weather_sequence": {
+          "items": {
+            "$ref": "#/$defs/EnvironmentWeatherStep"
+          },
+          "minItems": 1,
+          "title": "Weather Sequence",
+          "type": "array"
+        },
+        "layer_provenance": {
+          "additionalProperties": {
+            "$ref": "#/$defs/LayerProvenanceModel"
+          },
+          "title": "Layer Provenance",
+          "type": "object"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "incident_id",
+        "source_dataset",
+        "data_origin",
+        "year",
+        "spatial",
+        "elevation_m",
+        "slope_deg",
+        "aspect_deg",
+        "fuel_model_40",
+        "burnable_mask",
+        "valid_domain_mask",
+        "initial_fire_mask",
+        "weather_issue_index",
+        "weather_sequence"
+      ],
+      "title": "EnvironmentResponse",
+      "type": "object"
+    }
+  }
+}

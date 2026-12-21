@@ -1,0 +1,763 @@
+openapi: 3.1.0
+info:
+  title: FIRELINE Shared API
+  version: 1.0.0
+  summary: Shared REST API contract for PREVENT, REACT, Simulation, and provisional CONTAIN modules.
+  description: |
+    Versioned REST API specification (`v1.0.0`) derived directly from the FIRELINE AI pipeline
+    (`fireline/data/schema.py`, `fireline/react/`, `fireline/predictive/`).
+
+    **Key Scientific & Engineering Guardrails:**
+    - Official grid: **64 × 64** cells, **100 m** resolution, **40.96 km²** total area, row-major order.
+    - **AI forecast horizons** (`12, 24, 36, 48` hours) are distinct from **10-minute physics timesteps** (`dt = 10 min`).
+    - `PREVENT` `ignition_probability` MUST always be `null` under `within_grid_rank_v1` (never treat relative percentile as calibrated ignition probability).
+    - GeoJSON overlays are strictly WGS84 **`EPSG:4326` `[lon, lat]`** (never raw `EPSG:5070` meters).
+    - Phase 4 **CONTAIN** endpoints are **provisional / synthetic placeholders** in `v1.0.0`.
+    - Intervention `burnout` returns **501 Not Implemented** (unresolved ignition/fuel dynamics).
+    - Locked **2024 chronological holdout** (104 wildfire incidents) is strictly forbidden (**403 Forbidden**).
+    - Real-time streaming uses WebSocket `/api/v1/ws/simulations/{session_id}` (documented separately in `contracts/websocket.md`).
+  license:
+    name: MIT
+servers:
+  - url: http://localhost:8000
+    description: Local standalone mock server / development backend
+tags:
+  - name: System
+    description: Health check, capability discovery, and async job tracking.
+  - name: Scenarios & Environment
+    description: Scenario catalog, 64×64 terrain/fuel/weather environment grids, and WGS84 water sources.
+  - name: PREVENT
+    description: Within-grid relative environmental susceptibility (ignition_probability=null) and diagnostic UCI fire-day proxy.
+  - name: REACT
+    description: Offline issue-time wildfire growth gating and spatial progression forecasting (12/24/36/48 h).
+  - name: Simulation
+    description: Physics simulation session lifecycle (create, start, pause, resume, reset, stop, state, history, manual interventions).
+  - name: CONTAIN (Provisional)
+    description: Provisional Phase 4 multi-agent containment, agent tracking, and baseline-vs-intervention comparison (synthetic placeholders only).
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [System]
+      summary: Health check
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service health status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/v1/capabilities:
+    get:
+      tags: [System]
+      summary: Capability & model availability discovery
+      operationId: getCapabilities
+      responses:
+        "200":
+          description: Grid constants, supported horizons, intervention flags, and model availability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilitiesResponse"
+
+  /api/v1/jobs/{job_id}:
+    get:
+      tags: [System]
+      summary: Query status of an asynchronous job
+      operationId: getJobStatus
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Asynchronous job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatusResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/scenarios:
+    get:
+      tags: [Scenarios & Environment]
+      summary: List available scenarios
+      operationId: listScenarios
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema: { type: string }
+        - name: tag
+          in: query
+          required: false
+          schema: { type: string }
+        - name: include_synthetic
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Scenario catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioListResponse"
+
+  /api/v1/scenarios/{scenario_id}:
+    get:
+      tags: [Scenarios & Environment]
+      summary: Load metadata summary for one scenario
+      operationId: getScenario
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+      responses:
+        "200":
+          description: Scenario summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioSummary"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/scenarios/{scenario_id}/environment:
+    get:
+      tags: [Scenarios & Environment]
+      summary: Retrieve full 64×64 static & dynamic environment payload
+      operationId: getEnvironment
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+        - name: include_weather_sequence
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Complete environment grids and provenance metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnvironmentResponse"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/prevent/analyze:
+    post:
+      tags: [PREVENT]
+      summary: Compute within-grid relative environmental susceptibility
+      description: Always returns `ignition_probability = null` under `within_grid_rank_v1`.
+      operationId: analyzePrevent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreventAnalysisRequest"
+      responses:
+        "200":
+          description: Relative environmental susceptibility grid and factor breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreventAnalysisResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/prevent/scenarios/{scenario_id}:
+    get:
+      tags: [PREVENT]
+      summary: Retrieve PREVENT susceptibility analysis for a scenario
+      operationId: getPreventByScenario
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+        - name: include_factors
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+      responses:
+        "200":
+          description: Relative environmental susceptibility output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreventAnalysisResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/prevent/ignition-probability:
+    post:
+      tags: [PREVENT]
+      summary: Calibrated ignition probability (UNAVAILABLE in phase3_v1)
+      description: Always returns 501 because authoritative ignition data with negative weather days is blocked (Alberta HTTP 403).
+      operationId: requestIgnitionProbability
+      responses:
+        "501":
+          $ref: "#/components/responses/NotImplementedError"
+
+  /api/v1/prevent/proxy/fire-day:
+    post:
+      tags: [PREVENT]
+      summary: Diagnostic UCI #547 lagged next-day fire-day proxy score
+      description: NOT calibrated ignition probability. `calibrated=false` recommended to avoid XGBoost Platt reversal.
+      operationId: scoreFireDayProxy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreventProxyRequest"
+      responses:
+        "200":
+          description: Diagnostic next-day fire-day score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PreventProxyResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/react/forecast:
+    post:
+      tags: [REACT]
+      summary: Run issue-time REACT wildfire progression forecast
+      description: Supports only AI horizons `[12, 24, 36, 48]` hours.
+      operationId: createReactForecast
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactForecastRequest"
+      responses:
+        "200":
+          description: Completed REACT forecast response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReactForecastResponse"
+        "202":
+          description: Forecast accepted as asynchronous job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatusResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/react/forecasts/{scenario_id}:
+    get:
+      tags: [REACT]
+      summary: Retrieve cached/fixture REACT forecast for a scenario
+      operationId: getReactForecast
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+        - name: max_horizon_hours
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [12, 24, 36, 48]
+            default: 48
+        - name: source
+          in: query
+          required: false
+          description: Select `mock` (scenario fixtures) or `model_generated` (real phase3_v1 dev outputs).
+          schema:
+            type: string
+            enum: [mock, model_generated]
+            default: mock
+      responses:
+        "200":
+          description: REACT forecast payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReactForecastResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/simulations:
+    post:
+      tags: [Simulation]
+      summary: Create a new simulation session
+      operationId: createSimulation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationCreateRequest"
+      responses:
+        "201":
+          description: Created simulation session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationSession"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+    get:
+      tags: [Simulation]
+      summary: List active and mock simulation sessions
+      operationId: listSimulations
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SimulationSession"
+
+  /api/v1/simulations/{session_id}:
+    get:
+      tags: [Simulation]
+      summary: Get current simulation session & fire state snapshot
+      operationId: getSimulation
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Current simulation state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationSession"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/simulations/{session_id}/start:
+    post:
+      tags: [Simulation]
+      summary: Start simulation playback
+      operationId: startSimulation
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Transitioned to running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimActionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/v1/simulations/{session_id}/pause:
+    post:
+      tags: [Simulation]
+      summary: Pause running simulation
+      operationId: pauseSimulation
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Transitioned to paused
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimActionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/v1/simulations/{session_id}/resume:
+    post:
+      tags: [Simulation]
+      summary: Resume paused simulation
+      operationId: resumeSimulation
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Transitioned to running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimActionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+
+  /api/v1/simulations/{session_id}/reset:
+    post:
+      tags: [Simulation]
+      summary: Reset simulation back to step 0
+      operationId: resetSimulation
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Transitioned to initialized at step 0
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimActionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/simulations/{session_id}/stop:
+    post:
+      tags: [Simulation]
+      summary: Stop simulation session
+      operationId: stopSimulation
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Transitioned to stopped
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimActionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/simulations/{session_id}/state:
+    get:
+      tags: [Simulation]
+      summary: Get latest full FireStateSnapshot
+      operationId: getSimulationState
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Full 64×64 fire state snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FireStateSnapshot"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/simulations/{session_id}/history:
+    get:
+      tags: [Simulation]
+      summary: Retrieve historical playback timeline & optional cell deltas
+      operationId: getSimulationHistory
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: include_deltas
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+        - name: from_step
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0, default: 0 }
+        - name: to_step
+          in: query
+          required: false
+          schema: { type: integer, minimum: 0 }
+      responses:
+        "200":
+          description: Historical simulation steps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationStepHistoryResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/simulations/{session_id}/interventions:
+    post:
+      tags: [Simulation]
+      summary: Apply a manual suppression intervention
+      description: Supports `control_line`, `retardant`, `water`. Returns **501** for `burnout`.
+      operationId: applyIntervention
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterventionApplyRequest"
+      responses:
+        "200":
+          description: Intervention applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterventionApplyResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "501":
+          $ref: "#/components/responses/NotImplementedError"
+
+  /api/v1/simulations/{session_id}/resources:
+    get:
+      tags: [CONTAIN (Provisional)]
+      summary: Get provisional resource configuration for a session
+      operationId: getSessionResources
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Resource budget configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResourceConfig"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    put:
+      tags: [CONTAIN (Provisional)]
+      summary: Update provisional resource configuration
+      operationId: updateSessionResources
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResourceConfigUpdateRequest"
+      responses:
+        "200":
+          description: Updated resource budget configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResourceConfig"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/v1/simulations/{session_id}/agents:
+    get:
+      tags: [CONTAIN (Provisional)]
+      summary: Track provisional firefighting agents and routes
+      operationId: getSessionAgents
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Provisional list of agent states
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentState"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/contain/optimize:
+    post:
+      tags: [CONTAIN (Provisional)]
+      summary: Provisional Phase 4 containment optimization (synthetic mock response)
+      description: Live CONTAIN algorithms are NOT implemented in v1.0.0. Mock server returns provisional synthetic fixture.
+      operationId: optimizeContain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContainOptimizationRequest"
+      responses:
+        "200":
+          description: Provisional synthetic containment plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContainOptimizationResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "501":
+          $ref: "#/components/responses/NotImplementedError"
+
+  /api/v1/contain/plans/{scenario_id}:
+    get:
+      tags: [CONTAIN (Provisional)]
+      summary: Retrieve provisional synthetic CONTAIN fixture for a scenario
+      operationId: getContainPlan
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+      responses:
+        "200":
+          description: Provisional CONTAIN plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContainOptimizationResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/simulations/compare:
+    get:
+      tags: [CONTAIN (Provisional)]
+      summary: Compare unmitigated baseline vs intervention simulation metrics
+      operationId: compareSimulations
+      parameters:
+        - name: scenario_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: baseline_session_id
+          in: query
+          required: false
+          schema: { type: string }
+        - name: intervention_session_id
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Comparison metrics (burned area avoided, utilization, containment progress)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationComparisonResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+components:
+  parameters:
+    ScenarioId:
+      name: scenario_id
+      in: path
+      required: true
+      description: Scenario identifier (e.g., `active_slow_fire`, `firefighting_intervention`).
+      schema: { type: string }
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      description: Simulation session identifier (e.g., `sim-firefighting_intervention-001`).
+      schema: { type: string }
+
+  responses:
+    ValidationError:
+      description: Invalid input payload or unsupported constraint
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    ForbiddenError:
+      description: Access forbidden (e.g., locked 2024 chronological holdout)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    NotFoundError:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    ConflictError:
+      description: Invalid simulation lifecycle state transition
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+    NotImplementedError:
+      description: Capability unavailable or Phase 4 feature not yet implemented
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorResponse"
+
+  schemas:
+    ApiErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        field: { type: ["string", "null"] }
+        details: { type: object, additionalProperties: true }
+    ApiErrorResponse:
+      type: object
+      required: [error, request_id, timestamp_utc, contract_version]
+      properties:
+        error: { $ref: "#/components/schemas/ApiErrorDetail" }
+        request_id: { type: string }
+        timestamp_utc: { type: string }
+        contract_version: { type: string, const: "1.0.0" }
+    HealthResponse:
+      $ref: "./json_schema/common.schema.json#/$defs/HealthResponse"
+    CapabilitiesResponse:
+      $ref: "./json_schema/common.schema.json#/$defs/CapabilitiesResponse"
+    JobStatusResponse:
+      $ref: "./json_schema/common.schema.json#/$defs/JobStatusResponse"
+    ScenarioListResponse:
+      $ref: "./json_schema/common.schema.json#/$defs/ScenarioListResponse"
+    ScenarioSummary:
+      $ref: "./json_schema/common.schema.json#/$defs/ScenarioListResponse/properties/scenarios/items"
+    EnvironmentResponse:
+      $ref: "./json_schema/environment.schema.json#/$defs/EnvironmentResponse"
+    PreventAnalysisRequest:
+      $ref: "./json_schema/prevent.schema.json#/$defs/PreventAnalysisRequest"
+    PreventAnalysisResponse:
+      $ref: "./json_schema/prevent.schema.json#/$defs/PreventAnalysisResponse"
+    PreventProxyRequest:
+      $ref: "./json_schema/prevent.schema.json#/$defs/PreventProxyRequest"
+    PreventProxyResponse:
+      $ref: "./json_schema/prevent.schema.json#/$defs/PreventProxyResponse"
+    ReactForecastRequest:
+      $ref: "./json_schema/react.schema.json#/$defs/ReactForecastRequest"
+    ReactForecastResponse:
+      $ref: "./json_schema/react.schema.json#/$defs/ReactForecastResponse"
+    SimulationCreateRequest:
+      $ref: "./json_schema/simulation.schema.json#/$defs/SimulationCreateRequest"
+    SimulationSession:
+      $ref: "./json_schema/simulation.schema.json#/$defs/SimulationSession"
+    FireStateSnapshot:
+      $ref: "./json_schema/simulation.schema.json#/$defs/FireStateSnapshot"
+    SimActionResponse:
+      $ref: "./json_schema/simulation.schema.json#/$defs/SimActionResponse"
+    SimulationStepHistoryResponse:
+      $ref: "./json_schema/simulation.schema.json#/$defs/SimulationStepHistoryResponse"
+    InterventionApplyRequest:
+      $ref: "./json_schema/simulation.schema.json#/$defs/InterventionApplyRequest"
+    InterventionApplyResponse:
+      $ref: "./json_schema/simulation.schema.json#/$defs/InterventionApplyResponse"
+    ResourceConfig:
+      type: object
+      properties:
+        max_hand_crews: { type: integer, minimum: 0 }
+        max_engines: { type: integer, minimum: 0 }
+        max_air_tankers: { type: integer, minimum: 0 }
+        max_helicopters: { type: integer, minimum: 0 }
+        max_dozers: { type: integer, minimum: 0 }
+        total_water_liters: { type: number, minimum: 0 }
+        total_retardant_liters: { type: number, minimum: 0 }
+        max_control_line_cells: { type: integer, minimum: 0 }
+        is_provisional: { type: boolean }
+    ResourceConfigUpdateRequest:
+      $ref: "./json_schema/simulation.schema.json#/$defs/ResourceConfigUpdateRequest"
+    AgentState:
+      $ref: "./json_schema/contain.schema.json#/$defs/AgentState"
+    ContainOptimizationRequest:
+      $ref: "./json_schema/contain.schema.json#/$defs/ContainOptimizationRequest"
+    ContainOptimizationResponse:
+      $ref: "./json_schema/contain.schema.json#/$defs/ContainOptimizationResponse"
+    SimulationComparisonResponse:
+      $ref: "./json_schema/contain.schema.json#/$defs/SimulationComparisonResponse"

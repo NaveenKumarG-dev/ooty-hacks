@@ -1,0 +1,1947 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fireline.local/schemas/v1/simulation.schema.json",
+  "title": "FIRELINE Contract v1.0.0 \u2014 simulation",
+  "contract_version": "1.0.0",
+  "$defs": {
+    "SimulationCreateRequest": {
+      "$defs": {
+        "ReactModelId": {
+          "description": "Available physics engines and frozen Phase 3 predictive models.",
+          "enum": [
+            "logistic+guided_net",
+            "logistic+anisotropic_ca",
+            "guided_net",
+            "direct_net",
+            "guided_tree",
+            "direct_tree",
+            "anisotropic_ca",
+            "isotropic_ca",
+            "rothermel_travel_time",
+            "persistence"
+          ],
+          "title": "ReactModelId",
+          "type": "string"
+        },
+        "ResourceConfig": {
+          "additionalProperties": false,
+          "description": "[PROVISIONAL] Initial resource budgets for a simulation or CONTAIN run.",
+          "properties": {
+            "max_hand_crews": {
+              "default": 2,
+              "minimum": 0,
+              "title": "Max Hand Crews",
+              "type": "integer"
+            },
+            "max_engines": {
+              "default": 2,
+              "minimum": 0,
+              "title": "Max Engines",
+              "type": "integer"
+            },
+            "max_air_tankers": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Air Tankers",
+              "type": "integer"
+            },
+            "max_helicopters": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Helicopters",
+              "type": "integer"
+            },
+            "max_dozers": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Dozers",
+              "type": "integer"
+            },
+            "total_water_liters": {
+              "default": 40000.0,
+              "minimum": 0.0,
+              "title": "Total Water Liters",
+              "type": "number"
+            },
+            "total_retardant_liters": {
+              "default": 20000.0,
+              "minimum": 0.0,
+              "title": "Total Retardant Liters",
+              "type": "number"
+            },
+            "max_control_line_cells": {
+              "default": 120,
+              "minimum": 0,
+              "title": "Max Control Line Cells",
+              "type": "integer"
+            },
+            "is_provisional": {
+              "default": true,
+              "title": "Is Provisional",
+              "type": "boolean"
+            }
+          },
+          "title": "ResourceConfig",
+          "type": "object"
+        },
+        "SimulationMode": {
+          "enum": [
+            "physics_baseline",
+            "physics_with_intervention",
+            "contain_simulation"
+          ],
+          "title": "SimulationMode",
+          "type": "string"
+        },
+        "WeatherMode": {
+          "description": "How weather forcing is supplied over a forecast or simulation rollout.",
+          "enum": [
+            "issue_persistence",
+            "hourly_series",
+            "hourly_replay_oracle"
+          ],
+          "title": "WeatherMode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "model_id": {
+          "$ref": "#/$defs/ReactModelId",
+          "default": "anisotropic_ca"
+        },
+        "mode": {
+          "$ref": "#/$defs/SimulationMode",
+          "default": "physics_baseline"
+        },
+        "max_steps": {
+          "default": 72,
+          "description": "72 steps = 12 h at 10 min/step.",
+          "maximum": 1008,
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "playback_speed": {
+          "default": 1.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 60.0,
+          "title": "Playback Speed",
+          "type": "number"
+        },
+        "weather_mode": {
+          "$ref": "#/$defs/WeatherMode",
+          "default": "issue_persistence"
+        },
+        "seed": {
+          "default": 2026,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "stochastic_sigma": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Stochastic Sigma",
+          "type": "number"
+        },
+        "n_substeps": {
+          "default": 1,
+          "maximum": 10,
+          "minimum": 1,
+          "title": "N Substeps",
+          "type": "integer"
+        },
+        "burn_duration_min": {
+          "default": 120.0,
+          "exclusiveMinimum": 0.0,
+          "title": "Burn Duration Min",
+          "type": "number"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "scenario_id"
+      ],
+      "title": "SimulationCreateRequest",
+      "type": "object"
+    },
+    "SimulationSession": {
+      "$defs": {
+        "ApiErrorDetail": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Field"
+            },
+            "details": {
+              "additionalProperties": true,
+              "title": "Details",
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "title": "ApiErrorDetail",
+          "type": "object"
+        },
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "FireStateSnapshot": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Serialized observation from WildfireSimEnv.get_observation().",
+          "properties": {
+            "step_index": {
+              "minimum": 0,
+              "title": "Step Index",
+              "type": "integer"
+            },
+            "simulation_time_min": {
+              "minimum": 0.0,
+              "title": "Simulation Time Min",
+              "type": "number"
+            },
+            "simulation_timestamp_utc": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Simulation Timestamp Utc"
+            },
+            "state_grid": {
+              "description": "Discrete cell codes: 0=UNBURNED, 1=BURNING, 2=BURNED, 3=NON_BURNABLE, 4=INVALID.",
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "State Grid",
+              "type": "array"
+            },
+            "arrival_time_min": {
+              "description": "Continuous arrival time in minutes from t=0 (null = unreached / +inf).",
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "title": "Arrival Time Min",
+              "type": "array"
+            },
+            "burned_mask": {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "title": "Burned Mask",
+              "type": "array"
+            },
+            "active_front_mask": {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "title": "Active Front Mask",
+              "type": "array"
+            },
+            "firebreak_mask": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "type": "boolean"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Firebreak Mask"
+            },
+            "retardant_damping": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Retardant Damping"
+            },
+            "water_moisture_bonus_pct": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Water Moisture Bonus Pct"
+            },
+            "burned_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Burned Cells",
+              "type": "integer"
+            },
+            "burning_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Burning Cells",
+              "type": "integer"
+            },
+            "active_front_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Active Front Cells",
+              "type": "integer"
+            },
+            "burned_area_km2": {
+              "maximum": 40.96,
+              "minimum": 0.0,
+              "title": "Burned Area Km2",
+              "type": "number"
+            },
+            "boundary_crossed": {
+              "default": false,
+              "title": "Boundary Crossed",
+              "type": "boolean"
+            },
+            "boundary_contact_steps": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Boundary Contact Steps",
+              "type": "integer"
+            },
+            "perimeter_geojson": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/GeoJsonFeatureCollection"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "step_index",
+            "simulation_time_min",
+            "state_grid",
+            "arrival_time_min",
+            "burned_mask",
+            "active_front_mask",
+            "burned_cells",
+            "burning_cells",
+            "active_front_cells",
+            "burned_area_km2"
+          ],
+          "title": "FireStateSnapshot",
+          "type": "object"
+        },
+        "GeoJsonFeature": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Feature",
+              "default": "Feature",
+              "title": "Type",
+              "type": "string"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "geometry": {
+              "additionalProperties": true,
+              "title": "Geometry",
+              "type": "object"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Properties"
+            }
+          },
+          "required": [
+            "geometry"
+          ],
+          "title": "GeoJsonFeature",
+          "type": "object"
+        },
+        "GeoJsonFeatureCollection": {
+          "additionalProperties": false,
+          "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+          "properties": {
+            "type": {
+              "const": "FeatureCollection",
+              "default": "FeatureCollection",
+              "title": "Type",
+              "type": "string"
+            },
+            "crs_standard": {
+              "const": "EPSG:4326",
+              "default": "EPSG:4326",
+              "title": "Crs Standard",
+              "type": "string"
+            },
+            "source_crs": {
+              "default": "EPSG:5070",
+              "title": "Source Crs",
+              "type": "string"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/GeoJsonFeature"
+              },
+              "title": "Features",
+              "type": "array"
+            }
+          },
+          "required": [
+            "features"
+          ],
+          "title": "GeoJsonFeatureCollection",
+          "type": "object"
+        },
+        "InterventionActionType": {
+          "description": "Mirrors fireline.react.interventions.InterventionActionType.\n\nNOTE: 'burnout' currently raises NotImplementedError in WildfireSimEnv.",
+          "enum": [
+            "control_line",
+            "retardant",
+            "water",
+            "burnout"
+          ],
+          "title": "InterventionActionType",
+          "type": "string"
+        },
+        "InterventionRecordModel": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Mirrors fireline.react.interventions.InterventionRecord.",
+          "properties": {
+            "step_index": {
+              "minimum": 0,
+              "title": "Step Index",
+              "type": "integer"
+            },
+            "timestamp_utc": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Timestamp Utc"
+            },
+            "agent_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Agent Id"
+            },
+            "action_type": {
+              "$ref": "#/$defs/InterventionActionType"
+            },
+            "rows": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Rows",
+              "type": "array"
+            },
+            "cols": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Cols",
+              "type": "array"
+            },
+            "strength": {
+              "minimum": 0.0,
+              "title": "Strength",
+              "type": "number"
+            },
+            "cells_modified": {
+              "minimum": 0,
+              "title": "Cells Modified",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "step_index",
+            "action_type",
+            "rows",
+            "cols",
+            "strength",
+            "cells_modified"
+          ],
+          "title": "InterventionRecordModel",
+          "type": "object"
+        },
+        "ResourceConfig": {
+          "additionalProperties": false,
+          "description": "[PROVISIONAL] Initial resource budgets for a simulation or CONTAIN run.",
+          "properties": {
+            "max_hand_crews": {
+              "default": 2,
+              "minimum": 0,
+              "title": "Max Hand Crews",
+              "type": "integer"
+            },
+            "max_engines": {
+              "default": 2,
+              "minimum": 0,
+              "title": "Max Engines",
+              "type": "integer"
+            },
+            "max_air_tankers": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Air Tankers",
+              "type": "integer"
+            },
+            "max_helicopters": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Helicopters",
+              "type": "integer"
+            },
+            "max_dozers": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Dozers",
+              "type": "integer"
+            },
+            "total_water_liters": {
+              "default": 40000.0,
+              "minimum": 0.0,
+              "title": "Total Water Liters",
+              "type": "number"
+            },
+            "total_retardant_liters": {
+              "default": 20000.0,
+              "minimum": 0.0,
+              "title": "Total Retardant Liters",
+              "type": "number"
+            },
+            "max_control_line_cells": {
+              "default": 120,
+              "minimum": 0,
+              "title": "Max Control Line Cells",
+              "type": "integer"
+            },
+            "is_provisional": {
+              "default": true,
+              "title": "Is Provisional",
+              "type": "boolean"
+            }
+          },
+          "title": "ResourceConfig",
+          "type": "object"
+        },
+        "SimulationMode": {
+          "enum": [
+            "physics_baseline",
+            "physics_with_intervention",
+            "contain_simulation"
+          ],
+          "title": "SimulationMode",
+          "type": "string"
+        },
+        "SimulationStatus": {
+          "enum": [
+            "created",
+            "initialized",
+            "running",
+            "paused",
+            "completed",
+            "stopped",
+            "failed"
+          ],
+          "title": "SimulationStatus",
+          "type": "string"
+        },
+        "SpatialMetadataModel": {
+          "additionalProperties": false,
+          "description": "[IMPLEMENTED] Mirrors fireline.data.schema.SpatialMetadata.",
+          "properties": {
+            "crs": {
+              "default": "EPSG:5070",
+              "title": "Crs",
+              "type": "string"
+            },
+            "height": {
+              "default": 64,
+              "title": "Height",
+              "type": "integer"
+            },
+            "width": {
+              "default": 64,
+              "title": "Width",
+              "type": "integer"
+            },
+            "resolution_m": {
+              "default": 100.0,
+              "title": "Resolution M",
+              "type": "number"
+            },
+            "transform": {
+              "description": "Rasterio north-up affine coefficients (a, b, c, d, e, f). Row-major origin (c, f) is top-left corner; pixel center (r, c) = (x0 + (col + 0.5)*a, y0 + (row + 0.5)*e).",
+              "maxItems": 6,
+              "minItems": 6,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Transform",
+              "type": "array"
+            },
+            "bounds": {
+              "description": "Projected CRS bounds (left, bottom, right, top) in meters.",
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "Bounds",
+              "type": "array"
+            },
+            "bounds_wgs84": {
+              "anyOf": [
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "[DERIVED] Approximate WGS84 bounding box (min_lon, min_lat, max_lon, max_lat).",
+              "title": "Bounds Wgs84"
+            },
+            "grid_north_offset_deg": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "[DERIVED] Clockwise rotation from projected +y axis to true north (deg).",
+              "title": "Grid North Offset Deg"
+            },
+            "window_anchor_strategy": {
+              "default": "initial_ignition",
+              "title": "Window Anchor Strategy",
+              "type": "string"
+            },
+            "anchor_x": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor X"
+            },
+            "anchor_y": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor Y"
+            }
+          },
+          "required": [
+            "transform",
+            "bounds"
+          ],
+          "title": "SpatialMetadataModel",
+          "type": "object"
+        },
+        "WeatherMode": {
+          "description": "How weather forcing is supplied over a forecast or simulation rollout.",
+          "enum": [
+            "issue_persistence",
+            "hourly_series",
+            "hourly_replay_oracle"
+          ],
+          "title": "WeatherMode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/SimulationMode"
+        },
+        "status": {
+          "$ref": "#/$defs/SimulationStatus"
+        },
+        "weather_mode": {
+          "$ref": "#/$defs/WeatherMode"
+        },
+        "created_at_utc": {
+          "title": "Created At Utc",
+          "type": "string"
+        },
+        "updated_at_utc": {
+          "title": "Updated At Utc",
+          "type": "string"
+        },
+        "wall_clock_elapsed_s": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Wall Clock Elapsed S",
+          "type": "number"
+        },
+        "playback_speed": {
+          "default": 1.0,
+          "exclusiveMinimum": 0.0,
+          "maximum": 60.0,
+          "title": "Playback Speed",
+          "type": "number"
+        },
+        "time_step_minutes": {
+          "default": 10,
+          "title": "Time Step Minutes",
+          "type": "integer"
+        },
+        "current_step": {
+          "minimum": 0,
+          "title": "Current Step",
+          "type": "integer"
+        },
+        "max_steps": {
+          "minimum": 1,
+          "title": "Max Steps",
+          "type": "integer"
+        },
+        "simulation_time_min": {
+          "minimum": 0.0,
+          "title": "Simulation Time Min",
+          "type": "number"
+        },
+        "simulation_timestamp_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simulation Timestamp Utc"
+        },
+        "seed": {
+          "title": "Seed",
+          "type": "integer"
+        },
+        "latest_seq": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Latest Seq",
+          "type": "integer"
+        },
+        "spatial": {
+          "$ref": "#/$defs/SpatialMetadataModel"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FireStateSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "interventions_applied": {
+          "items": {
+            "$ref": "#/$defs/InterventionRecordModel"
+          },
+          "title": "Interventions Applied",
+          "type": "array"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApiErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "session_id",
+        "scenario_id",
+        "data_origin",
+        "model_id",
+        "mode",
+        "status",
+        "weather_mode",
+        "created_at_utc",
+        "updated_at_utc",
+        "current_step",
+        "max_steps",
+        "simulation_time_min",
+        "seed",
+        "spatial"
+      ],
+      "title": "SimulationSession",
+      "type": "object"
+    },
+    "FireStateSnapshot": {
+      "$defs": {
+        "GeoJsonFeature": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Feature",
+              "default": "Feature",
+              "title": "Type",
+              "type": "string"
+            },
+            "id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Id"
+            },
+            "geometry": {
+              "additionalProperties": true,
+              "title": "Geometry",
+              "type": "object"
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": true,
+              "title": "Properties"
+            }
+          },
+          "required": [
+            "geometry"
+          ],
+          "title": "GeoJsonFeature",
+          "type": "object"
+        },
+        "GeoJsonFeatureCollection": {
+          "additionalProperties": false,
+          "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+          "properties": {
+            "type": {
+              "const": "FeatureCollection",
+              "default": "FeatureCollection",
+              "title": "Type",
+              "type": "string"
+            },
+            "crs_standard": {
+              "const": "EPSG:4326",
+              "default": "EPSG:4326",
+              "title": "Crs Standard",
+              "type": "string"
+            },
+            "source_crs": {
+              "default": "EPSG:5070",
+              "title": "Source Crs",
+              "type": "string"
+            },
+            "features": {
+              "items": {
+                "$ref": "#/$defs/GeoJsonFeature"
+              },
+              "title": "Features",
+              "type": "array"
+            }
+          },
+          "required": [
+            "features"
+          ],
+          "title": "GeoJsonFeatureCollection",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "[IMPLEMENTED] Serialized observation from WildfireSimEnv.get_observation().",
+      "properties": {
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "simulation_time_min": {
+          "minimum": 0.0,
+          "title": "Simulation Time Min",
+          "type": "number"
+        },
+        "simulation_timestamp_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simulation Timestamp Utc"
+        },
+        "state_grid": {
+          "description": "Discrete cell codes: 0=UNBURNED, 1=BURNING, 2=BURNED, 3=NON_BURNABLE, 4=INVALID.",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "State Grid",
+          "type": "array"
+        },
+        "arrival_time_min": {
+          "description": "Continuous arrival time in minutes from t=0 (null = unreached / +inf).",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Arrival Time Min",
+          "type": "array"
+        },
+        "burned_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Burned Mask",
+          "type": "array"
+        },
+        "active_front_mask": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array"
+          },
+          "title": "Active Front Mask",
+          "type": "array"
+        },
+        "firebreak_mask": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Firebreak Mask"
+        },
+        "retardant_damping": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retardant Damping"
+        },
+        "water_moisture_bonus_pct": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Water Moisture Bonus Pct"
+        },
+        "burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Burned Cells",
+          "type": "integer"
+        },
+        "burning_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Burning Cells",
+          "type": "integer"
+        },
+        "active_front_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Active Front Cells",
+          "type": "integer"
+        },
+        "burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Burned Area Km2",
+          "type": "number"
+        },
+        "boundary_crossed": {
+          "default": false,
+          "title": "Boundary Crossed",
+          "type": "boolean"
+        },
+        "boundary_contact_steps": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Boundary Contact Steps",
+          "type": "integer"
+        },
+        "perimeter_geojson": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GeoJsonFeatureCollection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "step_index",
+        "simulation_time_min",
+        "state_grid",
+        "arrival_time_min",
+        "burned_mask",
+        "active_front_mask",
+        "burned_cells",
+        "burning_cells",
+        "active_front_cells",
+        "burned_area_km2"
+      ],
+      "title": "FireStateSnapshot",
+      "type": "object"
+    },
+    "SimulationDeltaUpdate": {
+      "additionalProperties": false,
+      "description": "[PROPOSED] Bandwidth-efficient sparse delta update (never resends static terrain).",
+      "properties": {
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "simulation_time_min": {
+          "minimum": 0.0,
+          "title": "Simulation Time Min",
+          "type": "number"
+        },
+        "simulation_timestamp_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simulation Timestamp Utc"
+        },
+        "changed_cells": {
+          "description": "Tuples of (row, col, new_state_code, arrival_time_min_or_null).",
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Changed Cells",
+          "type": "array"
+        },
+        "active_front_cells_rc": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Active Front Cells Rc",
+          "type": "array"
+        },
+        "burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Burned Cells",
+          "type": "integer"
+        },
+        "burning_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Burning Cells",
+          "type": "integer"
+        },
+        "burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Burned Area Km2",
+          "type": "number"
+        },
+        "boundary_crossed": {
+          "default": false,
+          "title": "Boundary Crossed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "step_index",
+        "simulation_time_min",
+        "changed_cells",
+        "burned_cells",
+        "burning_cells",
+        "burned_area_km2"
+      ],
+      "title": "SimulationDeltaUpdate",
+      "type": "object"
+    },
+    "SimActionResponse": {
+      "$defs": {
+        "SimulationStatus": {
+          "enum": [
+            "created",
+            "initialized",
+            "running",
+            "paused",
+            "completed",
+            "stopped",
+            "failed"
+          ],
+          "title": "SimulationStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "start",
+            "pause",
+            "resume",
+            "reset",
+            "stop"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "previous_status": {
+          "$ref": "#/$defs/SimulationStatus"
+        },
+        "status": {
+          "$ref": "#/$defs/SimulationStatus"
+        },
+        "current_step": {
+          "minimum": 0,
+          "title": "Current Step",
+          "type": "integer"
+        },
+        "simulation_time_min": {
+          "minimum": 0.0,
+          "title": "Simulation Time Min",
+          "type": "number"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "updated_at_utc": {
+          "title": "Updated At Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "action",
+        "previous_status",
+        "status",
+        "current_step",
+        "simulation_time_min",
+        "message",
+        "updated_at_utc"
+      ],
+      "title": "SimActionResponse",
+      "type": "object"
+    },
+    "SimulationStepHistoryResponse": {
+      "$defs": {
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "FireHistoryPoint": {
+          "additionalProperties": false,
+          "description": "Lightweight summary entry for historical playback timeline scrubbing.",
+          "properties": {
+            "step_index": {
+              "minimum": 0,
+              "title": "Step Index",
+              "type": "integer"
+            },
+            "simulation_time_min": {
+              "minimum": 0.0,
+              "title": "Simulation Time Min",
+              "type": "number"
+            },
+            "simulation_timestamp_utc": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Simulation Timestamp Utc"
+            },
+            "burned_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Burned Cells",
+              "type": "integer"
+            },
+            "burning_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Burning Cells",
+              "type": "integer"
+            },
+            "active_front_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Active Front Cells",
+              "type": "integer"
+            },
+            "burned_area_km2": {
+              "maximum": 40.96,
+              "minimum": 0.0,
+              "title": "Burned Area Km2",
+              "type": "number"
+            },
+            "interventions_at_step": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Interventions At Step",
+              "type": "integer"
+            },
+            "delta": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SimulationDeltaUpdate"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "step_index",
+            "simulation_time_min",
+            "burned_cells",
+            "burning_cells",
+            "active_front_cells",
+            "burned_area_km2"
+          ],
+          "title": "FireHistoryPoint",
+          "type": "object"
+        },
+        "SimulationDeltaUpdate": {
+          "additionalProperties": false,
+          "description": "[PROPOSED] Bandwidth-efficient sparse delta update (never resends static terrain).",
+          "properties": {
+            "step_index": {
+              "minimum": 0,
+              "title": "Step Index",
+              "type": "integer"
+            },
+            "simulation_time_min": {
+              "minimum": 0.0,
+              "title": "Simulation Time Min",
+              "type": "number"
+            },
+            "simulation_timestamp_utc": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Simulation Timestamp Utc"
+            },
+            "changed_cells": {
+              "description": "Tuples of (row, col, new_state_code, arrival_time_min_or_null).",
+              "items": {
+                "maxItems": 4,
+                "minItems": 4,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                ],
+                "type": "array"
+              },
+              "title": "Changed Cells",
+              "type": "array"
+            },
+            "active_front_cells_rc": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              "title": "Active Front Cells Rc",
+              "type": "array"
+            },
+            "burned_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Burned Cells",
+              "type": "integer"
+            },
+            "burning_cells": {
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Burning Cells",
+              "type": "integer"
+            },
+            "burned_area_km2": {
+              "maximum": 40.96,
+              "minimum": 0.0,
+              "title": "Burned Area Km2",
+              "type": "number"
+            },
+            "boundary_crossed": {
+              "default": false,
+              "title": "Boundary Crossed",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "step_index",
+            "simulation_time_min",
+            "changed_cells",
+            "burned_cells",
+            "burning_cells",
+            "burned_area_km2"
+          ],
+          "title": "SimulationDeltaUpdate",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "time_step_minutes": {
+          "default": 10,
+          "title": "Time Step Minutes",
+          "type": "integer"
+        },
+        "total_steps": {
+          "minimum": 0,
+          "title": "Total Steps",
+          "type": "integer"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/FireHistoryPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "scenario_id",
+        "data_origin",
+        "total_steps",
+        "points"
+      ],
+      "title": "SimulationStepHistoryResponse",
+      "type": "object"
+    },
+    "InterventionApplyRequest": {
+      "$defs": {
+        "InterventionActionType": {
+          "description": "Mirrors fireline.react.interventions.InterventionActionType.\n\nNOTE: 'burnout' currently raises NotImplementedError in WildfireSimEnv.",
+          "enum": [
+            "control_line",
+            "retardant",
+            "water",
+            "burnout"
+          ],
+          "title": "InterventionActionType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "$ref": "#/$defs/InterventionActionType"
+        },
+        "rows": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "cols": {
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Cols",
+          "type": "array"
+        },
+        "strength": {
+          "default": 1.0,
+          "minimum": 0.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Id"
+        }
+      },
+      "required": [
+        "action_type",
+        "rows",
+        "cols"
+      ],
+      "title": "InterventionApplyRequest",
+      "type": "object"
+    },
+    "InterventionApplyResponse": {
+      "$defs": {
+        "DataOrigin": {
+          "description": "Explicit provenance tag separating real model outputs from synthetic mock data.",
+          "enum": [
+            "historical_observation",
+            "model_generated",
+            "simulation_generated",
+            "hybrid_forecast",
+            "synthetic_mock",
+            "provisional_synthetic"
+          ],
+          "title": "DataOrigin",
+          "type": "string"
+        },
+        "InterventionActionType": {
+          "description": "Mirrors fireline.react.interventions.InterventionActionType.\n\nNOTE: 'burnout' currently raises NotImplementedError in WildfireSimEnv.",
+          "enum": [
+            "control_line",
+            "retardant",
+            "water",
+            "burnout"
+          ],
+          "title": "InterventionActionType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "default": "1.0.0",
+          "title": "Contract Version",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "action_type": {
+          "$ref": "#/$defs/InterventionActionType"
+        },
+        "cells_requested": {
+          "minimum": 0,
+          "title": "Cells Requested",
+          "type": "integer"
+        },
+        "cells_modified": {
+          "minimum": 0,
+          "title": "Cells Modified",
+          "type": "integer"
+        },
+        "effective_strength": {
+          "minimum": 0.0,
+          "title": "Effective Strength",
+          "type": "number"
+        },
+        "data_origin": {
+          "$ref": "#/$defs/DataOrigin"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "step_index",
+        "action_type",
+        "cells_requested",
+        "cells_modified",
+        "effective_strength",
+        "data_origin",
+        "message"
+      ],
+      "title": "InterventionApplyResponse",
+      "type": "object"
+    },
+    "ResourceConfigUpdateRequest": {
+      "$defs": {
+        "ResourceConfig": {
+          "additionalProperties": false,
+          "description": "[PROVISIONAL] Initial resource budgets for a simulation or CONTAIN run.",
+          "properties": {
+            "max_hand_crews": {
+              "default": 2,
+              "minimum": 0,
+              "title": "Max Hand Crews",
+              "type": "integer"
+            },
+            "max_engines": {
+              "default": 2,
+              "minimum": 0,
+              "title": "Max Engines",
+              "type": "integer"
+            },
+            "max_air_tankers": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Air Tankers",
+              "type": "integer"
+            },
+            "max_helicopters": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Helicopters",
+              "type": "integer"
+            },
+            "max_dozers": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Max Dozers",
+              "type": "integer"
+            },
+            "total_water_liters": {
+              "default": 40000.0,
+              "minimum": 0.0,
+              "title": "Total Water Liters",
+              "type": "number"
+            },
+            "total_retardant_liters": {
+              "default": 20000.0,
+              "minimum": 0.0,
+              "title": "Total Retardant Liters",
+              "type": "number"
+            },
+            "max_control_line_cells": {
+              "default": 120,
+              "minimum": 0,
+              "title": "Max Control Line Cells",
+              "type": "integer"
+            },
+            "is_provisional": {
+              "default": true,
+              "title": "Is Provisional",
+              "type": "boolean"
+            }
+          },
+          "title": "ResourceConfig",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "resources": {
+          "$ref": "#/$defs/ResourceConfig"
+        }
+      },
+      "required": [
+        "resources"
+      ],
+      "title": "ResourceConfigUpdateRequest",
+      "type": "object"
+    }
+  }
+}
