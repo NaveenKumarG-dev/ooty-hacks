@@ -34,7 +34,7 @@
   },
   "in_manifest_count": 1184,
   "has_fire_times_count": 1184,
-  "complete_22_layers_count": 1060,
+  "complete_22_layers_count": 1064,
   "missing_layer_counts": {
     "farea": 0,
     "fline": 0,
@@ -59,8 +59,8 @@
     "elev": 0,
     "slpd": 0,
     "evt": 0,
-    "fbfm13": 5,
-    "fbfm40": 5,
+    "fbfm13": 0,
+    "fbfm40": 0,
     "roads": 119
   },
   "temporal_aligned_count": 1184,
@@ -76,14 +76,12 @@
   "corrupt_files_count": 0,
   "corrupt_files_sample": [],
   "unmatched_files": {
-    "220f13_22.tif": 5,
-    "220f40_22.tif": 5,
     "240evt.tif": 2,
     "240fbfm13.tif": 2,
     "240fbfm40.tif": 2,
-    "ak_220f13_22.tif": 1,
-    "ak_220f40_22.tif": 1,
-    "230evt.tif": 1
+    "230evt.tif": 1,
+    "230fbfm13.tif": 1,
+    "230fbfm40.tif": 1
   },
   "farea_global_class_balance": {
     "total_valid_pixels_all_steps": 52034640,
@@ -590,8 +588,8 @@
         "nonzero_fraction": 0.9955440265167892,
         "min": 0.0,
         "max": 41.12100601196289,
-        "mean": 8.438013430863545,
-        "std": 5.3631382351512205,
+        "mean": 8.438013430863547,
+        "std": 5.363138235151215,
         "p05": 0.31852972507476807,
         "p50": 5.170789957046509,
         "p95": 14.463781738281241
@@ -851,66 +849,66 @@
       }
     },
     "fbfm13": {
-      "incidents_present": 1179,
-      "presence_fraction": 0.995777027027027,
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
       "crs_counts": {
-        "EPSG:5070": 1179
+        "EPSG:5070": 1184
       },
       "resolution_counts": {
-        "30.0x30.0": 1179
+        "30.0x30.0": 1184
       },
       "dtype_counts": {
         "int16": 501,
-        "float32": 678
+        "float32": 683
       },
       "nodata_counts": {
         "32767.0": 95,
         "-32768.0": 406,
-        "nan": 678
+        "nan": 683
       },
       "sample_stats": {
-        "total_pixels": 31410000,
-        "valid_pixels": 31409998,
-        "nan_fraction": 6.367398917542184e-08,
+        "total_pixels": 31770000,
+        "valid_pixels": 31769998,
+        "nan_fraction": 6.295247088448221e-08,
         "nodata_fraction": 0.0,
         "nonzero_fraction": 1.0,
         "min": 1.0,
         "max": 99.0,
-        "mean": 10.910974970453676,
-        "std": 21.429926626914913,
+        "mean": 10.892867572733243,
+        "std": 21.325114471833317,
         "p05": 2.0,
         "p50": 8.0,
-        "p95": 91.0
+        "p95": 10.0
       }
     },
     "fbfm40": {
-      "incidents_present": 1179,
-      "presence_fraction": 0.995777027027027,
+      "incidents_present": 1184,
+      "presence_fraction": 1.0,
       "crs_counts": {
-        "EPSG:5070": 1179
+        "EPSG:5070": 1184
       },
       "resolution_counts": {
-        "30.0x30.0": 1179
+        "30.0x30.0": 1184
       },
       "dtype_counts": {
         "int16": 501,
-        "float32": 678
+        "float32": 683
       },
       "nodata_counts": {
         "32767.0": 501,
-        "nan": 678
+        "nan": 683
       },
       "sample_stats": {
-        "total_pixels": 31410000,
-        "valid_pixels": 31409998,
-        "nan_fraction": 6.367398917542184e-08,
+        "total_pixels": 31770000,
+        "valid_pixels": 31769998,
+        "nan_fraction": 6.295247088448221e-08,
         "nodata_fraction": 0.0,
         "nonzero_fraction": 1.0,
         "min": 91.0,
         "max": 203.0,
-        "mean": 131.941566567435,
-        "std": 32.32178686842935,
-        "p05": 99.0,
+        "mean": 132.2505516682752,
+        "std": 32.293303804816745,
+        "p05": 101.0,
         "p50": 144.0,
         "p95": 188.0
       }

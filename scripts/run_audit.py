@@ -41,7 +41,7 @@ def main() -> None:
             "local_dir": cfg.paths.pyrostack_dir,
             "local_incidents_total": ps_summary["local_incidents_total"],
             "year_counts": ps_summary["year_counts"],
-            "complete_22_layers_count": ps_summary["complete_22_layers_count"],
+            "complete_26_layers_count": ps_summary["complete_26_layers_count"],
             "corrupt_files_count": ps_summary["corrupt_files_count"],
             "manifest_total_rows": ps_summary["manifest_summary"]["total_rows"],
         },

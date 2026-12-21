@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-21T05:07:48.068335+00:00",
+  "generated_at_utc": "2026-12-21T05:31:39.578685+00:00",
   "pyrostack": {
     "local_dir": "datasets/PyroStack",
     "local_incidents_total": 1184,
@@ -8,7 +8,7 @@
       "2023": 349,
       "2024": 334
     },
-    "complete_22_layers_count": 1060,
+    "complete_22_layers_count": 1064,
     "corrupt_files_count": 0,
     "manifest_total_rows": 6994
   },

@@ -1,0 +1,601 @@
+{
+  "dataset": "BurnMD",
+  "total_shapefiles": 616,
+  "state_summary_shapefiles": 105,
+  "incident_shapefiles": 511,
+  "unique_incidents": 243,
+  "incidents_by_year": {
+    "2018": 51,
+    "2019": 38,
+    "2020": 86,
+    "2021": 68
+  },
+  "incidents_by_state": {
+    "Arizona": 39,
+    "California": 49,
+    "Colorado": 14,
+    "Idaho": 35,
+    "Montana": 21,
+    "Nevada": 19,
+    "New Mexico": 8,
+    "Oregon": 20,
+    "Utah": 11,
+    "Washington": 22,
+    "Wyoming": 5
+  },
+  "layer_kind_counts": {
+    "polygons": 265,
+    "points": 199,
+    "lines": 152
+  },
+  "missing_prj_count": 125,
+  "missing_dbf_count": 0,
+  "missing_shx_count": 0,
+  "missing_cpg_count": 0,
+  "read_failures_count": 0,
+  "read_failures_sample": [],
+  "crs_counts": {
+    "EPSG:4326": 395,
+    "MISSING": 125,
+    "EPSG:3857": 96
+  },
+  "total_invalid_geometries": 270,
+  "total_empty_geometries": 0,
+  "geom_types_by_kind": {
+    "lines": {
+      "LineString": 76268
+    },
+    "points": {
+      "Point": 158170,
+      "Polygon": 16
+    },
+    "polygons": {
+      "Polygon": 35926
+    }
+  },
+  "top_columns_by_kind": {
+    "lines": {
+      "IncidentNa": 152,
+      "FeatureCat": 152,
+      "MapMethod": 152,
+      "RepairStat": 152,
+      "DeleteThis": 152,
+      "FeatureAcc": 152,
+      "FeatureSta": 152,
+      "IsVisible": 152,
+      "Label": 152,
+      "LineDateTi": 152,
+      "CreateDate": 152,
+      "DateCurren": 152,
+      "LengthFeet": 152,
+      "IRWINID": 152,
+      "GlobalID": 152,
+      "GDB_FROM_D": 152,
+      "GDB_TO_DAT": 152,
+      "OBJECTID": 152,
+      "Mitigation": 152,
+      "Comments": 143,
+      "RepairComm": 143,
+      "ComplexNam": 143,
+      "ComplexID": 143,
+      "GACC": 143,
+      "IMTName": 143
+    },
+    "points": {
+      "IncidentNa": 199,
+      "FeatureCat": 199,
+      "Label": 199,
+      "MapMethod": 199,
+      "DeleteThis": 199,
+      "FeatureAcc": 199,
+      "FeatureSta": 199,
+      "IsVisible": 199,
+      "CreateDate": 199,
+      "DateCurren": 199,
+      "IRWINID": 199,
+      "GlobalID": 199,
+      "GDB_FROM_D": 199,
+      "GDB_TO_DAT": 199,
+      "OBJECTID": 199,
+      "Angle": 196,
+      "LatWGS84_D": 196,
+      "LongWGS84_": 196,
+      "RepairStat": 196,
+      "PointName": 196,
+      "PointDateT": 196,
+      "ArchCleara": 159,
+      "ComplexNam": 149,
+      "Comments": 135,
+      "ComplexID": 135
+    },
+    "polygons": {
+      "IncidentNa": 265,
+      "FeatureCat": 265,
+      "MapMethod": 265,
+      "GISAcres": 265,
+      "DeleteThis": 265,
+      "Label": 265,
+      "FeatureAcc": 265,
+      "FeatureSta": 265,
+      "IsVisible": 265,
+      "CreateDate": 265,
+      "DateCurren": 265,
+      "PolygonDat": 265,
+      "IRWINID": 265,
+      "GlobalID": 265,
+      "GDB_FROM_D": 265,
+      "GDB_TO_DAT": 265,
+      "OBJECTID": 265,
+      "FireInitPo": 253,
+      "DateStart": 253,
+      "DateContai": 253,
+      "ComplexNam": 212,
+      "Comments": 190,
+      "ComplexID": 190,
+      "GACC": 190,
+      "IMTName": 190
+    }
+  },
+  "operational_columns_detected": [
+    "DeleteThis",
+    "FeatureCat",
+    "LineDateTi",
+    "LineWidthF",
+    "MapMethod"
+  ],
+  "feature_cat_top_values": {
+    "lines.FeatureCat": {
+      "Uncontrolled Fire Edge": 32235,
+      "Completed Dozer Line": 18278,
+      "Contained Line": 6358,
+      "Completed Line": 4395,
+      "Completed Hand Line": 3976,
+      "Road as Completed Line": 2911,
+      "Access or Improved Road": 1691,
+      "Proposed Dozer Line": 827,
+      "Aerial Hazard": 718,
+      "Planned Fire Line": 714,
+      "Other": 690,
+      "Aerial Retardant Drop": 690,
+      "Completed Burnout": 348,
+      "Fence": 228,
+      "Planned Secondary Line": 216,
+      "Road Repair": 196,
+      "Management Action Point": 185,
+      "Line Break Completed": 176,
+      "Fire Edge": 172,
+      "Completed Plow Line": 142,
+      "Wildfire Daily Fire Perimeter": 128,
+      "Fire Break Planned or Incomplete": 119,
+      "Air Tanker Retardant": 116,
+      "Planned Mixed Construction Line": 98,
+      "Retardant Drop": 94
+    },
+    "lines.MapMethod": {
+      "Mixed Methods": 61886,
+      "Infrared Image": 4064,
+      "GPS-Walked": 1727,
+      "Image Interpretation": 1591,
+      "Vector": 686,
+      "Phone/Tablet": 570,
+      "Digitized-Image": 534,
+      "GPS-Walked/Driven": 497,
+      "Hand Sketch": 495,
+      "GPS-Driven": 327,
+      "GPS-Flight": 249,
+      "Backbone": 172,
+      "Digitized-Topo": 121,
+      "Remote Sensing Derived": 95,
+      "GPS-Unknown Travel Method": 86,
+      "Auto-generated": 56,
+      "Infrared": 52,
+      "IR": 50,
+      "Digitized-Other": 28,
+      "Other": 16,
+      "Modeled": 2
+    },
+    "points.FeatureCat": {
+      "IR Isolated Heat Source": 41337,
+      "Drop Point": 20972,
+      "Dozer Push": 11737,
+      "Helispot": 11093,
+      "Hot Spot": 8115,
+      "Division Break": 8108,
+      "Fence - Cut/Damaged": 5777,
+      "Dip Site": 5500,
+      "Water Source": 4786,
+      "Other": 3323,
+      "Hot Spot - Spot Fire": 2804,
+      "Gate": 2669,
+      "Stream Crossing": 2377,
+      "Culvert": 2316,
+      "Spot Fire": 2141,
+      "Staging Area": 2074,
+      "Bridge": 2051,
+      "Pump": 1798,
+      "Road Repair": 1701,
+      "Camp": 1565,
+      "Safety Zone": 1518,
+      "Internet Access": 1426,
+      "Branch Break": 1361,
+      "Sling Site": 1200,
+      "Hazard Tree": 1122
+    },
+    "points.MapMethod": {
+      "Mixed Methods": 102459,
+      "Infrared Image": 38684,
+      "GPS-Walked": 3922,
+      "Phone/Tablet": 1853,
+      "GPS-Flight": 1054,
+      "Hand Sketch": 828,
+      "GPS-Unknown Travel Method": 826,
+      "GPS-Walked/Driven": 534,
+      "Digitized-Image": 302,
+      "GPS-Driven": 291,
+      "Digitized-Topo": 248,
+      "Image Interpretation": 160,
+      "Vector": 158,
+      "Other": 100,
+      "Digitized-Other": 90,
+      "Auto-generated": 14
+    },
+    "polygons.FeatureCat": {
+      "Wildfire Daily Fire Perimeter": 32623,
+      "IR Intense Heat": 1513,
+      "IR Scattered Heat": 1012,
+      "Completed Burnout": 176,
+      "Unknown": 144,
+      "IR Heat Perimeter": 129,
+      "Proposed Burnout": 117,
+      "Wildfire Final Fire Perimeter": 100,
+      "Other": 42,
+      "Closure Area": 32,
+      "Unburned Island": 20,
+      "Prescribed Fire": 18
+    },
+    "polygons.MapMethod": {
+      "Mixed Methods": 17238,
+      "Infrared Image": 12770,
+      "Image Interpretation": 2652,
+      "Auto-generated": 713,
+      "Digitized-Image": 601,
+      "GPS-Flight": 403,
+      "Hand Sketch": 251,
+      "Remote Sensing Derived": 136,
+      "IR Image Interpretation": 70,
+      "IR": 68,
+      "Infrared": 46,
+      "Digitized-Other": 45,
+      "Infrared Imagery": 44,
+      "Unknown": 43,
+      "Vector": 16,
+      "Other": 10,
+      "GPS-Walked": 10,
+      "Digitized-Topo": 9,
+      "Phone/Tablet": 6,
+      "GPS-Walked/Driven": 4,
+      "GPS-Unknown Travel Method": 2
+    }
+  },
+  "control_line_keyword_hits": {
+    "line": 38195,
+    "perimeter": 33012,
+    "dozer": 30864,
+    "spot": 24153,
+    "drop": 21794,
+    "hand": 5562,
+    "retard": 1084,
+    "burnout": 796,
+    "escape": 10
+  },
+  "date_coverage": {
+    "min": "2018-04-02T00:00:00",
+    "max": "2022-08-30T07:23:07"
+  },
+  "pyrostack_2019_overlap_matches": [
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Bronco_Gulch",
+      "pyrostack_event_id": "AZ3338911013820190715",
+      "pyrostack_name": "BRONCO GULCH"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Castle",
+      "pyrostack_event_id": "AZ3653111222820190712",
+      "pyrostack_name": "CASTLE"
+    },
+    {
+      "match_type": "spatial_bbox_overlap_2019",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Castle",
+      "pyrostack_event_id": "AZ3661211224420190612",
+      "pyrostack_name": "MOQUITCH RX 2019"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Coldwater",
+      "pyrostack_event_id": "AZ3449211130220190530",
+      "pyrostack_name": "COLDWATER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Gap",
+      "pyrostack_event_id": "AZ3326110999720190625",
+      "pyrostack_name": "GAP"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Huck",
+      "pyrostack_event_id": "AZ3337311029920190723",
+      "pyrostack_name": "HUCK"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Ikes",
+      "pyrostack_event_id": "AZ3634811228620190725",
+      "pyrostack_name": "IKES"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Maroon",
+      "pyrostack_event_id": "AZ3530911140720190516",
+      "pyrostack_name": "MAROON"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Mountain",
+      "pyrostack_event_id": "AZ3387111175420190607",
+      "pyrostack_name": "MOUNTAIN"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Arizona",
+      "burnmd_year": 2019,
+      "burnmd_fire": "River",
+      "pyrostack_event_id": "AZ3395311201220190903",
+      "pyrostack_name": "RIVER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Maria",
+      "pyrostack_event_id": "CA3433711905320191031",
+      "pyrostack_name": "MARIA"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Red_Bank",
+      "pyrostack_event_id": "CA4012012264020190905",
+      "pyrostack_name": "RED BANK"
+    },
+    {
+      "match_type": "spatial_bbox_overlap_2019",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Red_Bank",
+      "pyrostack_event_id": "CA4004012260920191103",
+      "pyrostack_name": "RANCH"
+    },
+    {
+      "match_type": "spatial_bbox_overlap_2019",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Saddle_Ridge",
+      "pyrostack_event_id": "CA3432611848120191010",
+      "pyrostack_name": "SADDLERIDGE"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Springs",
+      "pyrostack_event_id": "CA3782611887220190726",
+      "pyrostack_name": "SPRINGS"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Taboose",
+      "pyrostack_event_id": "CA3703411834520190904",
+      "pyrostack_name": "TABOOSE"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Tucker",
+      "pyrostack_event_id": "CA4172612124320190728",
+      "pyrostack_name": "TUCKER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "California",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Walker",
+      "pyrostack_event_id": "CA4005312066920190904",
+      "pyrostack_name": "WALKER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Colorado",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Decker",
+      "pyrostack_event_id": "CO3840910600420190908",
+      "pyrostack_name": "DECKER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Idaho",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Horse_Butte",
+      "pyrostack_event_id": "ID4304011319020190706",
+      "pyrostack_name": "HORSE BUTTE"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Idaho",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Lookout_Point",
+      "pyrostack_event_id": "ID4229111562520190723",
+      "pyrostack_name": "LOOKOUT POINT"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Idaho",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Shady",
+      "pyrostack_event_id": "ID4451711501920190710",
+      "pyrostack_name": "SHADY"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Montana",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Ridgetop",
+      "pyrostack_event_id": "MT4750210822520190801",
+      "pyrostack_name": "RIDGETOP"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Nevada",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Corta",
+      "pyrostack_event_id": "NV4031211561920190804",
+      "pyrostack_name": "CORTA"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Nevada",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Goose",
+      "pyrostack_event_id": "NV4193711416620190804",
+      "pyrostack_name": "GOOSE"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Nevada",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Shafter",
+      "pyrostack_event_id": "NV4073111456120190804",
+      "pyrostack_name": "SHAFTER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "New Mexico",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Pine_Lodge",
+      "pyrostack_event_id": "NM3362410524420190619",
+      "pyrostack_name": "PINE LODGE"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "New Mexico",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Rawhide",
+      "pyrostack_event_id": "NM3232110478620190808",
+      "pyrostack_name": "RAWHIDE"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Oregon",
+      "burnmd_year": 2019,
+      "burnmd_fire": "204_Cow",
+      "pyrostack_event_id": "OR4428511846020190809",
+      "pyrostack_name": "204 COW"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Oregon",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Poker",
+      "pyrostack_event_id": "OR4261011964820190915",
+      "pyrostack_name": "POKER"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Utah",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Goose_Point",
+      "pyrostack_event_id": "UT4008611185120190821",
+      "pyrostack_name": "GOOSE POINT"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Utah",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Neck",
+      "pyrostack_event_id": "UT3800311315120190905",
+      "pyrostack_name": "NECK"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Utah",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Shelter_Pass",
+      "pyrostack_event_id": "UT4145111317520190806",
+      "pyrostack_name": "SHELTER PASS"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Washington",
+      "burnmd_year": 2019,
+      "burnmd_fire": "243_Command",
+      "pyrostack_event_id": "WA4686911989820190604",
+      "pyrostack_name": "243 COMMAND"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Washington",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Williams_Flats",
+      "pyrostack_event_id": "WA4793911861820190802",
+      "pyrostack_name": "WILLIAMS FLATS"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Wyoming",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Fishhawk",
+      "pyrostack_event_id": "WY4437710988020190902",
+      "pyrostack_name": "FISHHAWK"
+    },
+    {
+      "match_type": "state_year_name",
+      "burnmd_state": "Wyoming",
+      "burnmd_year": 2019,
+      "burnmd_fire": "Pedro_Mountain",
+      "pyrostack_event_id": "WY4234910689720190824",
+      "pyrostack_name": "PEDRO MOUNTAIN"
+    }
+  ],
+  "pyrostack_2019_overlap_count": 37,
+  "operational_completeness_assessment": {
+    "has_fire_perimeters": true,
+    "has_containment_or_control_lines": true,
+    "has_agent_trajectories": false,
+    "has_resource_capacities_or_cooldowns": false,
+    "note": "BurnMD contains NIFC/wildland-fire GIS incident polygons, lines, and points (e.g., FeatureCat categories). It does NOT provide per-agent firefighting trajectories, fleet counts, water/retardant capacities, or cooldown histories."
+  }
+}

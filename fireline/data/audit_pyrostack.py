@@ -447,7 +447,7 @@ def audit_pyrostack(
         },
         "in_manifest_count": int(df["in_manifest"].sum()),
         "has_fire_times_count": int(df["has_fire_times"].sum()),
-        "complete_22_layers_count": int((df["n_layers_present"] == len(ALL_PYROSTACK_LAYERS)).sum()),
+        "complete_26_layers_count": int((df["n_layers_present"] == len(ALL_PYROSTACK_LAYERS)).sum()),
         "missing_layer_counts": {
             layer: int(len(df) - layer_presence_counts[layer]) for layer in ALL_PYROSTACK_LAYERS
         },
@@ -499,9 +499,9 @@ def audit_pyrostack(
         },
     }
     logger.info(
-        "PyroStack audit done: %d incidents, %d complete (22/22), %d corrupt files, %d temporally aligned",
+        "PyroStack audit done: %d incidents, %d complete (26/26), %d corrupt files, %d temporally aligned",
         summary["local_incidents_total"],
-        summary["complete_22_layers_count"],
+        summary["complete_26_layers_count"],
         summary["corrupt_files_count"],
         summary["temporal_aligned_count"],
     )
