@@ -6,7 +6,7 @@ Ooty Hacks 2026 | Offline-capable geospatial wildfire intelligence platform buil
 - **REACT:** Physics-based wildfire propagation (`64 × 64`, `100 m`, `Δt = 10 min`) and predictive AI.
 - **CONTAIN:** Multi-agent firefighting coordination, resource optimization, and adaptive containment.
 
-> **Status:** **Phase 1 Complete** (repository foundation, full PyroStack & BurnMD dataset audits, EDA & visualisations, versioned canonical schema, hidden-dataset-ready adapter architecture, leakage-safe splits, representative processed subset, tests, and engineering report). Backend (`backend/`), frontend (`frontend/`), propagation engine, and model training are scheduled for Phase 2+.
+> **Status:** **Phase 3 Complete (2024 Holdout Locked)** — Offline issue-time `REACT` predictive suite (`logistic` growth gate + `guided_net` residual U-Net), `PREVENT` within-grid relative susceptibility fallback (ignition probability remains blocked by HTTP 403 / data limitations), native 300 m evaluation & audit, verified `releases/phase3_v1.zip` offline bundle, **67/67** passing tests, and consolidated report. Backend (`backend/`), frontend (`frontend/`), and multi-agent `CONTAIN` remain untouched pending Phase 4.
 
 ---
 
@@ -95,3 +95,11 @@ $PY = "C:\Users\navee\AppData\Local\Programs\Python\Python311\python.exe"
 - **[Canonical Schema (`v1.0.0`)](docs/canonical_schema.md)** — array layouts, provenance flags, resolution/temporal honesty, and `CONTAIN` intervention slots.
 - **[Hidden Organizer Dataset Guide](docs/hidden_dataset_ingestion.md)** — onboarding unseen datasets via declarative YAML adapter configs.
 - **[PyroStack Dataset Card](docs/dataset_card_pyrostack.md)** & **[BurnMD Dataset Card](docs/dataset_card_burnmd.md)**.
+
+## Phase 3 Deliverables & Reports
+
+- **[Phase 3 Consolidated Report](reports/phase_3/PHASE_3_CONSOLIDATED_REPORT.md)** — complete self-contained review of Phase 3 (`REACT`, `PREVENT`, native-grid audit, trade-offs, release verification, and Phase 4 readiness).
+- **[Phase 3 Dataset Card](docs/dataset_card_phase3.md)** — issue-time multi-cluster windows, native 300 m overlap geometry, UCI #547 proxy dataset, and Alberta HTTP 403 ignition blocker.
+- **[REACT Model Card](docs/model_card_react.md)** — frozen `logistic` + `guided_net` suite, 2019 cross-fitted selection, 2023 metrics, and false-growth vs. growth-IoU trade-off.
+- **[PREVENT Model Card](docs/model_card_prevent.md)** — `within_grid_rank_v1` relative susceptibility (`ignition_probability=None`) and lagged UCI fire-day calibration failure study.
+- **[Release & Offline Inference Guide (`phase3_v1`)](docs/release_phase3_v1.md)** — archive SHA-256 verification, extraction, Python API, and CLI usage.
