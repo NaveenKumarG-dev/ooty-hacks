@@ -1,0 +1,335 @@
+version: "1.0.0"
+
+features:
+  # --- Static terrain, vegetation, and fuel structure ---
+  elevation_m:
+    canonical_name: elevation_m
+    group: static
+    canonical_units: "m"
+    description: "Topographic elevation above sea level"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: true
+    valid_min: -500.0
+    valid_max: 9000.0
+    native_spatial_res_m: 30.0
+    notes: "Downsampled from 30 m LANDFIRE to 100 m canonical grid."
+
+  slope_deg:
+    canonical_name: slope_deg
+    group: static
+    canonical_units: "deg"
+    description: "Topographic slope angle"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: true
+    valid_min: 0.0
+    valid_max: 90.0
+    native_spatial_res_m: 30.0
+
+  aspect_deg:
+    canonical_name: aspect_deg
+    group: static
+    canonical_units: "deg"
+    description: "Topographic aspect azimuth (clockwise from North)"
+    is_categorical: false
+    resampling: nearest
+    required_for_simulation: true
+    valid_min: -1.0
+    valid_max: 360.0
+    native_spatial_res_m: 30.0
+    notes: "Nearest resampling preserves circular azimuth semantics; convert to sin/cos in models."
+
+  canopy_cover_pct:
+    canonical_name: canopy_cover_pct
+    group: static
+    canonical_units: "%"
+    description: "Canopy cover percentage"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 100.0
+    native_spatial_res_m: 30.0
+
+  canopy_height_m:
+    canonical_name: canopy_height_m
+    group: static
+    canonical_units: "m"
+    description: "Canopy top height"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 150.0
+    native_spatial_res_m: 30.0
+    notes: "Converted from LANDFIRE m * 10 integer scaling."
+
+  canopy_base_height_m:
+    canonical_name: canopy_base_height_m
+    group: static
+    canonical_units: "m"
+    description: "Canopy base height"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 100.0
+    native_spatial_res_m: 30.0
+    notes: "Converted from LANDFIRE m * 10 integer scaling."
+
+  canopy_bulk_density_kg_m3:
+    canonical_name: canopy_bulk_density_kg_m3
+    group: static
+    canonical_units: "kg/m^3"
+    description: "Canopy bulk density"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 5.0
+    native_spatial_res_m: 30.0
+    notes: "Converted from LANDFIRE 100 * kg/m^3 integer scaling (verify against audit stats)."
+
+  fuel_model_13:
+    canonical_name: fuel_model_13
+    group: static
+    canonical_units: "class_id"
+    description: "Anderson 13 Fire Behavior Fuel Model class"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: false
+    native_spatial_res_m: 30.0
+
+  fuel_model_40:
+    canonical_name: fuel_model_40
+    group: static
+    canonical_units: "class_id"
+    description: "Scott & Burgan 40 Fire Behavior Fuel Model class"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: false
+    native_spatial_res_m: 30.0
+
+  existing_veg_type:
+    canonical_name: existing_veg_type
+    group: static
+    canonical_units: "class_id"
+    description: "LANDFIRE Existing Vegetation Type (EVT) class"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: false
+    native_spatial_res_m: 30.0
+
+  roads_mask:
+    canonical_name: roads_mask
+    group: static
+    canonical_units: "class_id"
+    description: "Operational roads raster class (optional; unavailable in Alaska)"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: false
+    native_spatial_res_m: 30.0
+
+  # --- Dynamic weather and fuel moisture ---
+  temperature_c:
+    canonical_name: temperature_c
+    group: weather
+    canonical_units: "degC"
+    description: "2-meter air temperature"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: -60.0
+    valid_max: 65.0
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+    notes: "Converted from Kelvin; WARNING: native 9 km resolution upsampled to 100 m."
+
+  dewpoint_c:
+    canonical_name: dewpoint_c
+    group: weather
+    canonical_units: "degC"
+    description: "2-meter dewpoint temperature"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: -70.0
+    valid_max: 45.0
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+    notes: "Converted from Kelvin; WARNING: native 9 km resolution upsampled to 100 m."
+
+  surface_pressure_hpa:
+    canonical_name: surface_pressure_hpa
+    group: weather
+    canonical_units: "hPa"
+    description: "Surface atmospheric pressure"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 500.0
+    valid_max: 1100.0
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+    notes: "Converted from Pa to hPa; native 9 km resolution."
+
+  precip_mm_hr:
+    canonical_name: precip_mm_hr
+    group: weather
+    canonical_units: "mm/hr"
+    description: "Total hourly precipitation"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 500.0
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+    notes: "Converted from m/hr to mm/hr; native 9 km resolution."
+
+  wind_speed_ms:
+    canonical_name: wind_speed_ms
+    group: weather
+    canonical_units: "m/s"
+    description: "20-foot wind speed"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: true
+    valid_min: 0.0
+    valid_max: 80.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+    notes: "Converted from mph to m/s; native 600 m upsampled to 100 m."
+
+  wind_dir_deg:
+    canonical_name: wind_dir_deg
+    group: weather
+    canonical_units: "deg"
+    description: "20-foot wind direction (meteorological degrees)"
+    is_categorical: false
+    resampling: nearest
+    required_for_simulation: true
+    valid_min: 0.0
+    valid_max: 360.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+    notes: "Nearest resampling preserves circular wind direction semantics."
+
+  dead_fm_1h_pct:
+    canonical_name: dead_fm_1h_pct
+    group: weather
+    canonical_units: "%"
+    description: "1-hour dead fuel moisture"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 100.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+
+  dead_fm_10h_pct:
+    canonical_name: dead_fm_10h_pct
+    group: weather
+    canonical_units: "%"
+    description: "10-hour dead fuel moisture"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 100.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+
+  dead_fm_100h_pct:
+    canonical_name: dead_fm_100h_pct
+    group: weather
+    canonical_units: "%"
+    description: "100-hour dead fuel moisture"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 100.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+
+  live_herb_fm_pct:
+    canonical_name: live_herb_fm_pct
+    group: weather
+    canonical_units: "%"
+    description: "Live herbaceous fuel moisture"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 400.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+
+  live_woody_fm_pct:
+    canonical_name: live_woody_fm_pct
+    group: weather
+    canonical_units: "%"
+    description: "Live woody fuel moisture"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 400.0
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+
+  # --- Dynamic fire state observations ---
+  fire_area:
+    canonical_name: fire_area
+    group: fire
+    canonical_units: "binary"
+    description: "Cumulative burned / fire area mask"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: true
+    valid_min: 0.0
+    valid_max: 1.0
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+    notes: "Native 300 m, 12-hour FEDS observation; NOT 10-minute ground truth."
+
+  fire_line:
+    canonical_name: fire_line
+    group: fire
+    canonical_units: "binary"
+    description: "Active fire line mask"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 1.0
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+
+  new_fire_pixels:
+    canonical_name: new_fire_pixels
+    group: fire
+    canonical_units: "binary"
+    description: "Newly burned pixels since previous FEDS observation"
+    is_categorical: true
+    resampling: nearest
+    required_for_simulation: false
+    valid_min: 0.0
+    valid_max: 1.0
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+
+  frp_w_m2:
+    canonical_name: frp_w_m2
+    group: fire
+    canonical_units: "W/m^2"
+    description: "Fire radiative power"
+    is_categorical: false
+    resampling: bilinear
+    required_for_simulation: false
+    valid_min: 0.0
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0

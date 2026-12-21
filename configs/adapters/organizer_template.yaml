@@ -1,0 +1,58 @@
+# Template adapter configuration for unseen organizer datasets.
+# Copy and customize file names, unit conversions, CRS, and timestamps WITHOUT
+# modifying FIRELINE's canonical schema or downstream models.
+
+adapter_name: organizer_template
+dataset_name: organizer_hidden_dataset
+schema_version: "1.0.0"
+
+# Override target grid if organizer specifies a different CRS or resolution
+grid:
+  target_crs: "EPSG:5070"
+  height: 64
+  width: 64
+  resolution_m: 100.0
+  time_step_minutes: 10
+
+# Map organizer raster keys -> canonical feature names + unit conversion.
+# Supported conversions: identity, kelvin_to_celsius, mph_to_ms, m_to_mm,
+#                        pa_to_hpa, tenths_m_to_m, landfire_cbd_to_kg_m3, binary_gt_zero
+static_mapping:
+  dem:
+    canonical: elevation_m
+    conversion: identity
+    native_spatial_res_m: null
+  slope:
+    canonical: slope_deg
+    conversion: identity
+    native_spatial_res_m: null
+  aspect:
+    canonical: aspect_deg
+    conversion: identity
+    native_spatial_res_m: null
+
+weather_mapping:
+  wind_speed:
+    canonical: wind_speed_ms
+    conversion: identity
+    native_spatial_res_m: null
+    native_temporal_res_hours: null
+  wind_direction:
+    canonical: wind_dir_deg
+    conversion: identity
+    native_spatial_res_m: null
+    native_temporal_res_hours: null
+
+fire_mapping:
+  active_fire:
+    canonical: fire_area
+    conversion: binary_gt_zero
+    native_spatial_res_m: null
+    native_temporal_res_hours: null
+
+# Missing any required canonical field triggers a clear SchemaValidationError.
+# FIRELINE never silently invents missing scientific variables.
+required_fields:
+  static: ["elevation_m", "slope_deg", "aspect_deg"]
+  weather: ["wind_speed_ms", "wind_dir_deg"]
+  fire: ["fire_area"]

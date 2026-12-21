@@ -1,0 +1,134 @@
+# Dataset adapter mapping: PyroStack -> FIRELINE Canonical Schema v1.0.0
+adapter_name: pyrostack
+dataset_name: PyroStack
+schema_version: "1.0.0"
+
+static_mapping:
+  elev:
+    canonical: elevation_m
+    conversion: identity
+    native_spatial_res_m: 30.0
+  slpd:
+    canonical: slope_deg
+    conversion: identity
+    native_spatial_res_m: 30.0
+  asp:
+    canonical: aspect_deg
+    conversion: identity
+    native_spatial_res_m: 30.0
+  cc:
+    canonical: canopy_cover_pct
+    conversion: identity
+    native_spatial_res_m: 30.0
+  ch:
+    canonical: canopy_height_m
+    conversion: tenths_m_to_m
+    native_spatial_res_m: 30.0
+  cbh:
+    canonical: canopy_base_height_m
+    conversion: tenths_m_to_m
+    native_spatial_res_m: 30.0
+  cbd:
+    canonical: canopy_bulk_density_kg_m3
+    conversion: landfire_cbd_to_kg_m3
+    native_spatial_res_m: 30.0
+  fbfm13:
+    canonical: fuel_model_13
+    conversion: identity
+    native_spatial_res_m: 30.0
+  fbfm40:
+    canonical: fuel_model_40
+    conversion: identity
+    native_spatial_res_m: 30.0
+  evt:
+    canonical: existing_veg_type
+    conversion: identity
+    native_spatial_res_m: 30.0
+  roads:
+    canonical: roads_mask
+    conversion: identity
+    native_spatial_res_m: 30.0
+
+weather_mapping:
+  t2m:
+    canonical: temperature_c
+    conversion: kelvin_to_celsius
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+  d2m:
+    canonical: dewpoint_c
+    conversion: kelvin_to_celsius
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+  sp:
+    canonical: surface_pressure_hpa
+    conversion: pa_to_hpa
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+  tp:
+    canonical: precip_mm_hr
+    conversion: m_to_mm
+    native_spatial_res_m: 9000.0
+    native_temporal_res_hours: 1.0
+  ws:
+    canonical: wind_speed_ms
+    conversion: mph_to_ms
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+  wd:
+    canonical: wind_dir_deg
+    conversion: identity
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+  m1:
+    canonical: dead_fm_1h_pct
+    conversion: identity
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+  m10:
+    canonical: dead_fm_10h_pct
+    conversion: identity
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+  m100:
+    canonical: dead_fm_100h_pct
+    conversion: identity
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+  lh:
+    canonical: live_herb_fm_pct
+    conversion: identity
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+  lw:
+    canonical: live_woody_fm_pct
+    conversion: identity
+    native_spatial_res_m: 600.0
+    native_temporal_res_hours: 1.0
+
+fire_mapping:
+  farea:
+    canonical: fire_area
+    conversion: binary_gt_zero
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+  fline:
+    canonical: fire_line
+    conversion: binary_gt_zero
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+  nfp:
+    canonical: new_fire_pixels
+    conversion: binary_gt_zero
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+  frp:
+    canonical: frp_w_m2
+    conversion: identity
+    native_spatial_res_m: 300.0
+    native_temporal_res_hours: 12.0
+
+required_fields:
+  static: ["elevation_m", "slope_deg", "aspect_deg"]
+  weather: ["wind_speed_ms", "wind_dir_deg"]
+  fire: ["fire_area"]
