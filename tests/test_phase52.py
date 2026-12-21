@@ -156,3 +156,52 @@ def test_portfolio_original_endpoints_and_reserves():
 def test_shift_replanning():
     d = pd.read_csv(OUT / "stress.csv").query("model=='portfolio' and h==12")
     assert len(d) == 24 and d.choice.str.contains("36-").all()
+
+
+def test_calendar_cutoff_and_unseen():
+    from scripts.p52_calendar import fit
+    from fireline.research.calendar import probability
+
+    t = pd.date_range("2019-12-01", periods=33)
+    d = pd.DataFrame(
+        dict(
+            date=t,
+            last_weather=t - pd.Timedelta(days=2),
+            site=np.where(t.day % 2, "medford", "pendleton"),
+            y=(t.day % 3 == 0).astype(int),
+            sin=np.sin(t.day),
+            cos=np.cos(t.day),
+            weekend=t.weekday > 4,
+            T2M_MAX=22.0,
+            RH2M=70.0,
+            WS10M=2.0,
+            PRECTOTCORR=0.0,
+            heat7=22.0,
+            rh7=70.0,
+            rain7=0.0,
+            rain30=2.0,
+        )
+    )
+    with pytest.raises(ValueError):
+        fit(d, True, True)
+    section = d[(d.date.dt.year == 2019) & d.site.isin(["medford", "pendleton"])]
+    cfg = fit(section, True, True)
+    assert cfg["sites"] == ["medford", "pendleton"]
+    # A change to outcome labels must never change the prediction.
+    np.testing.assert_array_equal(probability(section, cfg), probability(section.assign(y=1), cfg))
+
+
+def test_calendar_known_study_effect():
+    d = pd.read_csv(OUT / "occurrence_pairs.csv")
+    result = d.query("group=='all' and model=='site_weather' and ref=='adapted'").iloc[0]
+    assert result.hi < 0
+    assert d.query("group=='all' and model=='leave_one'").iloc[0].lo > 0
+
+
+def test_cluster_case_weighting():
+    from scripts.p52_stats import cluster_interval
+
+    d = pd.DataFrame(dict(cluster=[0, 0, 1], event_id=list("abc"), tile=list("abc"), h=12))
+    x = pd.concat([d.assign(model="a", q=[1, 1, 4]), d.assign(model="b", q=0)])
+    r = cluster_interval(x, "a", "b", "q")
+    assert (r["n"], r["groups"], r["delta"], r["lo"], r["hi"]) == (3, 2, 2, 1, 4)
