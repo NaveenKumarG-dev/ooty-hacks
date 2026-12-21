@@ -1,0 +1,17 @@
+Verified archive and calendar source
+Verified daily weather feature reconstruction
+CPU archive vs GPU, rows / native count or IoU discrepancies / max Brier drift 1268 0 1.0546066593619674e-06
+Verified paired estimates and intervals 180
+Repeated runs, 24 confirmation tiles x 3 policies x 2 endpoints 144 matched metrics 14
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Verified paired estimates and intervals 16
+Spatial groups, additional avoided area 12 {'n': 79, 'groups': 78, 'delta': np.float64(0.0040506329113923455), 'lo': np.float64(0.0019230769230768369), 'hi': np.float64(0.006538461538461477)}
+Spatial groups, additional avoided area 24 {'n': 79, 'groups': 78, 'delta': np.float64(0.009113924050632953), 'lo': np.float64(0.004177215189873448), 'hi': np.float64(0.01474358974358976)}

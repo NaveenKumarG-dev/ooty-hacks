@@ -1,0 +1,18 @@
+## Model card and selection
+
+| Component | Integration choice | Phase 5.2 option and boundary |
+|---|---|---|
+| PREVENT | within_grid_rank_v1, relative environmental vulnerability, ignition_probability null | site_weather only for recorded starts in the ten known Oregon study circles. Keep the Phase 5.1 odds adjustment available. |
+| REACT | phase3_v1 logistic + guided_net, issue persistence | native_rank is the training-selected comparator. context_rank is useful for studying spatial ranking. Neither meets the acceptance rule for masks. Keep adaptive, fusion, direct and second-issue heads opt-in. |
+| Physics | Frozen empirical anisotropic wavefront for dispatch, retain all three arrival priors in the guided forecast | No new fit. Keep isotropic and grouped surface spread as comparators. |
+| CONTAIN | both, the rolling controller using PREVENT and REACT without an entropy penalty | Prefer constrained for offline, deterministic 12 h policy studies at constant weather when extra planning time is acceptable. Keep portfolio, line, timed, wide and sequence experimental. |
+
+**Use.** Research, contest demonstrations and software integration testing on compatible inputs. The system supplies no authorization for real dispatch, route safety, evacuation, tactical use or unsupervised operational deployment. All improvements are development evidence. Only the Phase 3 primary already designated by the frozen evaluation protocol can be considered for a separately authorized locked evaluation.
+
+**Inputs.** First issue only for new spread heads. Demand a valid grid, masks, projections, units, time stamps, fire radiative power and observed weather. For optional context, use Boolean fields in grid coordinates, longitude in degrees and seven ordered UTC rows from issue minus six hours through issue with temperature_c and dewpoint_c columns. No future perimeter or weather sequence belongs in this interface. Actual feeds must independently demonstrate publication time. Default weather persists the issue field.
+
+**Calibration.** The stable logistic gate applies sigmoid(0.4222799 z + 0.5779863) with cutoff 0.67. The guided spatial model uses sigmoid(0.8453572 z − 0.1756274) with cutoff 0.20. Earlier accepted growth persists. The selected research model uses sigmoid(0.7318858 z − 0.5869706), a forecast-specific ranked pixel cutoff and event gate 0.65. The JSON manifest gives full precision for each network. A ranked cutoff value of zero in the training search table denotes a dynamic rule. Read the actual cut from each forecast horizon. Binary entropy measures conditional pixel ambiguity in bits and omits parameter, forcing, detection and simulator uncertainty.
+
+**Compatibility.** The release is additive. Existing loaders keep their defaults. Versioned examples in integration/mocks/phase52 include stable and candidate forecasts and a simulation response validated against the v1 schemas. The recorded-start and capabilities files are separate research metadata. Never put local record incidence into the ignition field. If context is unavailable, the adapter identifies the native model and records the fallback. A failed archive check, invalid inputs or unsupported horizons must stop the affected request.
+
+**Accountability.** Constant-weather previews reuse the evaluation solver. This gives an advantage to selectors in a known deterministic world. Conservative comparisons of projected quantities can fail when conditions change. Simulated contacts are exposure proxies. A single confirmed endpoint gives insufficient evidence for a reliable containment-rate improvement. Unknown incident types, geography, weather extremes, changes in agency reporting or stale observations require new evaluation.
