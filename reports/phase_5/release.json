@@ -1,0 +1,20 @@
+{
+  "sha256": "031a19294d27e0e76c1c5841c8dacd3d7087f2143ef141502510d52d076a13b8",
+  "files": {
+    "current_bce.pt": "43f8cd4a46e938d4d018025417ba6152f1230cf864cdfc43aeffdad85dfd661c",
+    "current_fusion.pt": "ed9e5b15eaab4892aae6c8f4cfa293b936774226a3a744726b96d4f4c2aae389",
+    "expanded_bce.pt": "ac7fb3ab893b374636589fd6b992fe73131b177b2e2cfebf4c3a82ee2070fb01",
+    "expanded_boundary.pt": "a3e3d21ef0f955c2c89fa40567a154109d9bde86823929af55dd4fd7892aef41",
+    "expanded_dice.pt": "7efe5e053c3e423d2adea3e866408983a9797121c9839b3cf9185766fcf25bf4",
+    "expanded_fixed.pt": "33ffbeb5f3b956c0729c866dc0806847fe4adc8667fc6ae379cc49ce3878069f",
+    "expanded_focal.pt": "0654a24922aef8196f89b5edd9d8054caa0c8728ff9a9ed0039df11213d33b53",
+    "expanded_fusion.pt": "b4e448befdcd432ea2110ad3bee625ea9aa22f3bc66492280d761c0d00a2323b",
+    "expanded_hard.pt": "2722d8f679df681cd53804f3e40f8150f1bdd64e0d5d34bcee969b14aef1ca50",
+    "hazard.json": "6bfbcccc659087ba6a8eae6db47359152740a023af4500addd7de98c6c95395d",
+    "hazard.pt": "2b1b355ced95efefb61de14e92b5de554a861e048b8c0582d569060564f65bbb",
+    "odf.json": "c68484c2cf40e3fe40bd240a8c2f2209cb2a68cf760ad62165d1cd5af2a7a44a",
+    "odf.txt": "46e3635cc4a19731ed823d029d0f4adefc7bbf85bcfbb8b32e0a903c8aaa63cf",
+    "odf.ubj": "12fbe3f510d48a95f6f25d323d3c4a332260e5b5e613faa164e262df6ce0c159",
+    "spatial.json": "160d3fcda3633a4ffdfe314115e026118a228d46e1b95feeeb9b0cd4550588f2"
+  }
+}

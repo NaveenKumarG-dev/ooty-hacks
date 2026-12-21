@@ -13,7 +13,7 @@ from fireline.predictive.inputs import features, simulate, overlap
 from scripts.build_phase3 import anchors
 
 ROOT = Path("artifacts/phase5")
-RAW = ROOT / "2014.zip"
+RAW = ROOT / "2014.prefix"
 DATA = ROOT / "windows"
 OUT = Path("reports/phase_5")
 URL = "https://zenodo.org/records/20434804/files/fires_2014.zip?download=1"

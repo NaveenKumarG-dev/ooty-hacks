@@ -12,3 +12,7 @@
 - Added an opt-in [simulation response schema](../contracts/contain_v1_1.schema.json) accepting v1.0.0 and v1.1.0. New responses use `data_origin="simulated"`. Both retain the provisional flag for unvalidated effectiveness.
 - Original JSON and ZIP remain unchanged. [Generated synthetic cases](../mocks/phase4/) use the original v1.0.0 envelope and pass its archived schema. See [the adapter guide](CONTAIN.md) for status, timing, metric and field semantics.
 - No change to production endpoints or WebSocket events. The v1.0.0 server placeholder status does not describe the new offline Python implementation.
+
+## Phase 5 · 21 December 2026 · additive offline selection
+
+The original REACT 1.0.0 envelope accepts model_version=phase5_v2 and the model_id supplied by the checkpoint. In the [development example](../mocks/phase5/react.json), soft gating acts inside the supplied scores. The binary gate is always open with threshold 0. Consumers should render the provided masks. The default remains phase3_v1. An optional [ODF study record](../mocks/phase5/odf.json) exposes recorded_start_probability separately. It does not populate the general ignition_probability field. See the [offline guide](PHASE5.md). No routes or frontend behavior changed.

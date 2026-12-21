@@ -107,3 +107,43 @@ def test_issue_aware_and_monotone():
     assert (np.diff(a.new_burn_probability, axis=0) >= 0).all()
     assert np.isfinite(a.uncertainty).all()
     assert a.cumulative_mask[:, sc.initial_fire_mask].all()
+
+
+def test_release_and_contract(tmp_path):
+    import hashlib, zipfile, jsonschema
+    from fireline.refinement.spatial import Refined
+    from fireline.refinement.ignition import recorded_start
+    from scripts.p5_release import EX
+
+    schema = json.loads(Path("tests/contracts/react_v1.json").read_text())
+    j = json.loads((EX / "react.json").read_text())
+    jsonschema.validate(j, schema)
+    assert j["model_version"] == "phase5_v2"
+    info = json.loads(Path("reports/phase_5/release.json").read_text())
+    bundle = Path("releases/phase5_v2.zip")
+    assert hashlib.sha256(bundle.read_bytes()).hexdigest() == info["sha256"]
+    with zipfile.ZipFile(bundle) as z:
+        for name, digest in info["files"].items():
+            data = z.read("phase5_v2/" + name)
+            assert hashlib.sha256(data).hexdigest() == digest
+            (tmp_path / name).write_bytes(data)
+    assert Refined(tmp_path).name == "expanded_fusion"
+    assert Refined(tmp_path, "hazard").cfg["kind"] == "hazard"
+    weather = pd.DataFrame(
+        dict(T2M_MAX=30.0, RH2M=60.0, WS10M=2.0, PRECTOTCORR=0.0),
+        index=pd.date_range("2020-01-01", periods=30),
+    )
+    p = recorded_start("bend", "2020-02-01", weather, tmp_path)
+    assert 0 < p["recorded_start_probability"] < 1 and p["ignition_probability"] is None
+    with pytest.raises(ValueError):
+        recorded_start("bend", "2020-01-31", weather, tmp_path)
+
+
+def test_native_2014_index():
+    from scripts.p5_expand import RAW, selected
+
+    if not RAW.exists():
+        pytest.skip("Optional prefix")
+    entries = selected()
+    assert len(entries) == 80 and all(eid[-8:-4] == "2014" for eid, _ in entries)
+    assert max(m._end_offset for _, lst in entries for m in lst) == RAW.stat().st_size

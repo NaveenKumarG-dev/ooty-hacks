@@ -125,7 +125,6 @@ def train(name, kind, tensors, tr, ca):
 
 
 def gate(frame, df, tr):
-    from sklearn.utils.class_weight import compute_sample_weight
 
     w = 1 / df.iloc[tr].groupby("event_id").tile.transform("size").to_numpy()
     w /= w.mean()
@@ -147,7 +146,7 @@ def probabilities(x, z, frame, native, cfg):
     return p, g
 
 
-def metrics(df, native, p, threshold, details=False):
+def metrics(df, native, p, threshold, initial, details=False):
     scores = []
     for idx, truth, valid, wy, wx in native:
         prob = project(p[idx], wy, wx)
@@ -231,7 +230,7 @@ if __name__ == "__main__":
         for power in (0.0, 1.5):
             p, _ = probabilities(x, z, frame.iloc[ca], nc, dict(**cfg, power=power))
             for threshold in (0.08, 0.12, 0.16, 0.20, 0.24, 0.28, 0.32):
-                m = group(metrics(dc, nc, p, threshold))
+                m = group(metrics(dc, nc, p, threshold, initial))
                 J = 0.65 * m["growth"] + 0.35 * m["iou"] - 0.06 * m["false_growth"] - 0.25 * m["brier"]
                 trials.append(dict(name=name, power=power, threshold=threshold, J=J, **m))
         best = max([r for r in trials if r["name"] == name], key=lambda r: r["J"])
@@ -282,7 +281,7 @@ if __name__ == "__main__":
             threshold = max(
                 [r for r in trials if r["name"] == name and r["power"] == power], key=lambda r: r["J"]
             )["threshold"]
-            result = metrics(d, native, p, threshold, True).assign(
+            result = metrics(d, native, p, threshold, initial, True).assign(
                 name=name, power=power, gate=g, threshold=threshold, chosen=power == cfg["power"]
             )
             scores.append(result)

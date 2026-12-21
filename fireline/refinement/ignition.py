@@ -45,3 +45,48 @@ def estimate(calendar, model=None, root=ROOT, raw=False):
     if a <= 0:
         raise ValueError("Ranking reversal")
     return expit(z if raw else a * z + b)
+
+
+def recorded_start(site, day, weather, root=ROOT):
+    """Estimate one circle-day. Daily inputs must be issue-available and end on D-2."""
+    import pandas as pd
+
+    if site not in CENTERS:
+        raise ValueError("Unsupported circle")
+    day = pd.Timestamp(day)
+    if day.tzinfo is not None or day != day.normalize():
+        raise ValueError("Expected a local calendar date")
+    expected = pd.date_range(end=day - pd.Timedelta(days=2), periods=30)
+    if not weather.index.equals(expected):
+        raise ValueError("Need the 30 local days ending D-2")
+    w = weather[["T2M_MAX", "RH2M", "WS10M", "PRECTOTCORR"]]
+    if (
+        not np.isfinite(w.to_numpy()).all()
+        or (w == -999).any().any()
+        or not w.RH2M.between(0, 100).all()
+        or (w[["WS10M", "PRECTOTCORR"]] < 0).any().any()
+    ):
+        raise ValueError("Missing or invalid weather")
+    row = w.iloc[-1].to_dict()
+    row.update(
+        heat7=w.T2M_MAX.tail(7).mean(),
+        rh7=w.RH2M.tail(7).mean(),
+        rain7=w.PRECTOTCORR.tail(7).sum(),
+        rain30=w.PRECTOTCORR.sum(),
+        weekend=int(day.weekday() >= 5),
+        sin=np.sin(day.dayofyear * 2 * np.pi / 365.25),
+        cos=np.cos(day.dayofyear * 2 * np.pi / 365.25),
+    )
+    score = estimate(pd.DataFrame([row]), root=root)
+    return dict(
+        model_version="phase5_v2",
+        data_origin="model_generated",
+        target="odf_recorded_estimated_start",
+        center_lat_lon=CENTERS[site],
+        radius_km=40,
+        site=site,
+        day=str(day.date()),
+        last_weather=str(expected[-1].date()),
+        recorded_start_probability=float(score[0]),
+        ignition_probability=None,
+    )

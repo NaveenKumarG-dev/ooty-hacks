@@ -22,7 +22,9 @@ def architecture(kind):
 
 def assemble(raw, growth, initial, cfg):
     a, b = cfg["cal"]
-    return cumulative(expit(a * raw + b)) * growth[:, None, None] ** cfg["power"] * (~initial)
+    q = expit(a * raw + b)
+    pooled = 1 - np.cumprod(1 - q, axis=0) if cfg["kind"] == "hazard" else cumulative(q)
+    return pooled * growth[:, None, None] ** cfg["power"] * (~initial)
 
 
 class Refined:
@@ -30,7 +32,11 @@ class Refined:
         root = Path(root)
         config = json.loads((root / "spatial.json").read_text())
         self.name = variant or config["selected"]
-        self.cfg = config["variants"][self.name]
+        self.cfg = (
+            json.loads((root / "hazard.json").read_text())
+            if self.name == "hazard"
+            else config["variants"][self.name]
+        )
         self.physics = config["physics"]
         self.net = architecture(self.cfg["kind"])
         self.net.load_state_dict(

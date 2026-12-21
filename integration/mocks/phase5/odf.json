@@ -1,0 +1,15 @@
+{
+  "model_version": "phase5_v2",
+  "data_origin": "model_generated",
+  "target": "odf_recorded_estimated_start",
+  "center_lat_lon": [
+    43.22,
+    -123.35
+  ],
+  "radius_km": 40,
+  "site": "roseburg",
+  "day": "2023-07-15",
+  "last_weather": "2023-07-13",
+  "recorded_start_probability": 0.35905254599604375,
+  "ignition_probability": null
+}
