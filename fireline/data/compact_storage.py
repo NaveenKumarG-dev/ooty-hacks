@@ -37,6 +37,45 @@ LOW_RES_KEYS = ("t2m", "d2m", "sp", "tp")
 HIGH_RES_KEYS = ("ws", "wd", "m1", "m10", "m100", "lh", "lw")
 
 
+def _crop_native_stack_to_bounds(
+    src: rasterio.DatasetReader,
+    dst_bounds: tuple[float, float, float, float],
+    band_indices: list[int],
+    halo_pixels: int = 1,
+) -> tuple[np.ndarray, tuple[float, float, float, float, float, float], tuple[int, int]]:
+    """Read only the native window covering `dst_bounds` plus `halo_pixels` border.
+
+    Prevents oversized megafire weather cubes (e.g., TX Smokehouse Creek >150 km)
+    from bloating compact archives for a 6.4 x 6.4 km simulation domain while
+    retaining exact affine transform alignment for bilinear edge interpolation.
+    """
+    from rasterio.windows import from_bounds, Window
+
+    left, bottom, right, top = dst_bounds
+    win = from_bounds(left, bottom, right, top, transform=src.transform)
+    col_off = max(0, int(math.floor(win.col_off)) - halo_pixels)
+    row_off = max(0, int(math.floor(win.row_off)) - halo_pixels)
+    col_end = min(src.width, int(math.ceil(win.col_off + win.width)) + halo_pixels)
+    row_end = min(src.height, int(math.ceil(win.row_off + win.height)) + halo_pixels)
+
+    # Guarantee at least a 1x1 window if coarse 9km cell straddles edge
+    if col_end <= col_off:
+        col_off = min(max(0, col_off), src.width - 1)
+        col_end = min(src.width, col_off + 1)
+    if row_end <= row_off:
+        row_off = min(max(0, row_off), src.height - 1)
+        row_end = min(src.height, row_off + 1)
+
+    clipped = Window(col_off, row_off, col_end - col_off, row_end - row_off)
+    arr = src.read(band_indices, window=clipped).astype(np.float32)
+    tr = src.window_transform(clipped)
+    tr_tuple = (
+        float(tr.a), float(tr.b), float(tr.c),
+        float(tr.d), float(tr.e), float(tr.f),
+    )
+    return arr, tr_tuple, (int(clipped.height), int(clipped.width))
+
+
 def _load_native_weather_group(
     layers: dict[str, Path],
     mapping: dict[str, Any],
@@ -46,6 +85,8 @@ def _load_native_weather_group(
     dtype: np.dtype[Any],
     known_local_cs_substring: str | None = None,
     known_local_cs_crs_override: str | None = None,
+    crop_bounds: tuple[float, float, float, float] | None = None,
+    halo_pixels: int = 1,
 ) -> dict[str, Any]:
     """Read a weather subgroup at its native spatial resolution with pre-masked sentinels."""
     names: list[str] = []
@@ -66,7 +107,18 @@ def _load_native_weather_group(
                 eff_crs, _ = _resolve_src_crs(
                     src.crs, layers[src_key], known_local_cs_substring, known_local_cs_crs_override
                 )
-                raw = src.read(band_indices).astype(np.float32)  # (T, Hn, Wn)
+                if crop_bounds is not None:
+                    raw, win_tr, win_hw = _crop_native_stack_to_bounds(
+                        src, crop_bounds, band_indices, halo_pixels=halo_pixels
+                    )
+                else:
+                    raw = src.read(band_indices).astype(np.float32)  # (T, Hn, Wn)
+                    tr = src.transform
+                    win_tr = (
+                        float(tr.a), float(tr.b), float(tr.c),
+                        float(tr.d), float(tr.e), float(tr.f),
+                    )
+                    win_hw = (int(src.height), int(src.width))
                 valid = np.isfinite(raw)
                 nd = src.nodata
                 if nd is not None and not (isinstance(nd, float) and math.isnan(nd)):
@@ -81,14 +133,10 @@ def _load_native_weather_group(
                     )
                 conv[~valid] = np.nan
                 if transform_tuple is None:
-                    tr = src.transform
-                    transform_tuple = (
-                        float(tr.a), float(tr.b), float(tr.c),
-                        float(tr.d), float(tr.e), float(tr.f),
-                    )
+                    transform_tuple = win_tr
                     crs_str = str(eff_crs)
                     res_m = float(0.5 * (abs(src.res[0]) + abs(src.res[1])))
-                    shape_hw = (int(src.height), int(src.width))
+                    shape_hw = win_hw
                 names.append(rule.canonical)
                 data_list.append(conv.astype(dtype))
                 mask_list.append(valid)
@@ -117,24 +165,50 @@ def save_compact_sample(
     registry: FeatureRegistry,
     out_dir: Path,
     weather_dtype: str = "float32",
+    crop_to_domain: bool = True,
+    halo_pixels: int = 1,
 ) -> tuple[Path, Path]:
-    """Persist one sample using compact native-resolution weather arrays (`compact_v1`)."""
+    """Persist one sample using cropped compact native-resolution weather arrays (`compact_v1`).
+
+    Explicitly separates:
+    - `operational_domain_mask`: static terrain validity ONLY (available at issue time,
+      zero future fire observation dependency).
+    - `eval_fire_valid_mask`: future observation/evaluation mask `(T_f, H, W)`.
+    - Timestamp roles: `forecast_issue_time_utc`, `availability_time_utc`, `validity_time_utc`.
+    """
     np_dtype = np.dtype(weather_dtype)
     layers = resolve_pyrostack_layers(incident_dir)
     n_w = len(sample.metadata.weather_timestamps_utc)
     band_idx = list(range(1, n_w + 1))
+    bounds = sample.metadata.spatial.bounds if crop_to_domain else None
 
     hr = _load_native_weather_group(
         layers, adapter_cfg.weather_mapping, HIGH_RES_KEYS, registry, band_idx, np_dtype,
         adapter_cfg.known_local_cs_substring, adapter_cfg.known_local_cs_crs_override,
+        crop_bounds=bounds, halo_pixels=halo_pixels,
     )
     lr = _load_native_weather_group(
         layers, adapter_cfg.weather_mapping, LOW_RES_KEYS, registry, band_idx, np_dtype,
         adapter_cfg.known_local_cs_substring, adapter_cfg.known_local_cs_crs_override,
+        crop_bounds=bounds, halo_pixels=halo_pixels,
     )
 
+    # Operational static domain mask (NEVER depends on future fire observations)
+    h, w = sample.metadata.spatial.height, sample.metadata.spatial.width
+    operational_mask = np.ones((h, w), dtype=bool)
+    for req_s in ("elevation_m", "slope_deg"):
+        if req_s in sample.metadata.static_channels:
+            operational_mask &= sample.static_valid_mask[sample.metadata.static_channels.index(req_s)]
+
+    # Separate evaluation mask (fire_area observation validity across time)
+    if "fire_area" in sample.metadata.fire_channels:
+        fi = sample.metadata.fire_channels.index("fire_area")
+        eval_fire_mask = sample.fire_valid_mask[:, fi]
+    else:
+        eval_fire_mask = np.zeros((len(sample.metadata.fire_timestamps_utc), h, w), dtype=bool)
+
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"{sample.metadata.sample_id}_compact_{weather_dtype}"
+    stem = f"{sample.metadata.sample_id}"
     npz_path = out_dir / f"{stem}.npz"
     meta_path = out_dir / f"{stem}.json"
 
@@ -143,6 +217,8 @@ def save_compact_sample(
         "static_valid_mask": sample.static_valid_mask,
         "fire_data": sample.fire_data,
         "fire_valid_mask": sample.fire_valid_mask,
+        "operational_domain_mask": operational_mask,
+        "eval_fire_valid_mask": eval_fire_mask,
         "hr_weather_data": hr["data"],
         "hr_weather_valid_mask": hr["valid_mask"],
         "lr_weather_data": lr["data"],
@@ -153,12 +229,21 @@ def save_compact_sample(
     np.savez_compressed(npz_path, **payload)
 
     meta = sample.metadata.model_dump(mode="json")
-    meta["storage_format"] = "compact_v1"
+    meta["storage_format"] = "compact_v1_cropped" if crop_to_domain else "compact_v1"
     meta["weather_dtype"] = weather_dtype
+    meta["weather_crop_halo_pixels"] = halo_pixels if crop_to_domain else 0
     meta["hr_weather_channels"] = hr["channels"]
     meta["hr_weather_grid"] = hr["meta"]
     meta["lr_weather_channels"] = lr["channels"]
     meta["lr_weather_grid"] = lr["meta"]
+    # Explicit temporal role metadata (hindcast vs operational forecast clarity)
+    meta["timestamp_roles"] = {
+        "forecast_issue_time_utc": sample.metadata.forecast_issue_time_utc,
+        "availability_time_utc": sample.metadata.fire_timestamps_utc[0] if sample.metadata.fire_timestamps_utc else None,
+        "validity_time_start_utc": sample.metadata.weather_timestamps_utc[0] if sample.metadata.weather_timestamps_utc else None,
+        "validity_time_end_utc": sample.metadata.weather_timestamps_utc[-1] if sample.metadata.weather_timestamps_utc else None,
+        "weather_source_mode": "historical_reanalysis_hindcast",
+    }
     meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return npz_path, meta_path
 

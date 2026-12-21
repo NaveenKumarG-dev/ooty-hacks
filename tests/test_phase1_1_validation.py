@@ -242,7 +242,9 @@ def test_real_pyrostack_integration_forecast_guard_and_compact_roundtrip(tmp_pat
     # 4. Compact native-res weather roundtrip (float32) preserves domain mask & valid weather
     p32, m32 = save_compact_sample(sample, real_inc, adapter_cfg, registry, tmp_path, "float32")
     loaded = load_compact_sample(p32, m32, resample_weather=True, registry=registry)
-    assert loaded["metadata"]["storage_format"] == "compact_v1"
+    assert loaded["metadata"]["storage_format"] in ("compact_v1", "compact_v1_cropped")
+    assert "operational_domain_mask" in loaded["arrays"]
+    assert "eval_fire_valid_mask" in loaded["arrays"]
     assert "valid_domain_mask" in loaded["arrays"]
     assert loaded["arrays"]["weather_data_resampled"].shape[2:] == (64, 64)
     assert loaded["arrays"]["weather_valid_mask_resampled"].any()
