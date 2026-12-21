@@ -1,0 +1,14 @@
+cuda
+direct_net 0 10 6
+guided_net 0 6 2
+fold 0 18.27
+direct_net 1 15 11
+guided_net 1 9 5
+fold 1 29.54
+direct_net 2 9 5
+guided_net 2 5 1
+fold 2 36.57
+direct_net -1 6 0
+guided_net -1 2 0
+fold -1 41.21
+logistic guided_net {'logistic': {'cal': [0.42227990250726755, 0.5779862840199086], 'threshold': np.float64(0.6700000000000004), 'oof_logloss': 0.5840868116698298}, 'lightgbm': {'cal': [0.33299334508263534, 0.49234701917099066], 'threshold': np.float64(0.6800000000000004), 'oof_logloss': 0.6042082209171482}, 'xgboost': {'cal': [0.2627497601939938, 0.5586957412143059], 'threshold': np.float64(0.6800000000000004), 'oof_logloss': 0.6089298639940965}, 'direct_tree': {'cal': [0.8334044062981223, -0.19072122971352107], 'threshold': np.float64(0.2), 'oof_J': np.float64(0.29020401666470064)}, 'guided_tree': {'cal': [0.746781233543324, -0.34449113705932394], 'threshold': np.float64(0.16999999999999998), 'oof_J': np.float64(0.29115430109363094)}, 'direct_net': {'cal': [0.8790248941611496, -0.27797828752442766], 'threshold': np.float64(0.2), 'oof_J': np.float64(0.2843791652233556)}, 'guided_net': {'cal': [0.8453571911399906, -0.17562737881307502], 'threshold': np.float64(0.2), 'oof_J': np.float64(0.2920504769487195)}}

@@ -1,0 +1,305 @@
+{
+  "config": {
+    "version": "phase3_v1",
+    "seed": 2026,
+    "channels": [
+      "initial",
+      "distance",
+      "density",
+      "slope",
+      "up_e",
+      "up_n",
+      "elevation",
+      "canopy",
+      "grass",
+      "shrub",
+      "timber",
+      "burnable",
+      "east",
+      "north",
+      "downwind",
+      "m1",
+      "m10",
+      "m100",
+      "herb",
+      "woody",
+      "hour",
+      "area",
+      "frp",
+      "iso",
+      "aniso",
+      "roth",
+      "eta_aniso",
+      "eta_roth"
+    ],
+    "summary": [
+      "hours",
+      "area",
+      "perimeter",
+      "clusters_density",
+      "frp_max",
+      "frp_mean",
+      "relief",
+      "speed",
+      "slope",
+      "elevation",
+      "canopy",
+      "grass",
+      "shrub",
+      "timber",
+      "burnable",
+      "m1",
+      "m10",
+      "m100",
+      "herb",
+      "woody",
+      "iso",
+      "aniso",
+      "roth"
+    ],
+    "parameters": {
+      "logistic": {
+        "cal": [
+          0.42227990250726755,
+          0.5779862840199086
+        ],
+        "threshold": 0.6700000000000004,
+        "oof_logloss": 0.5840868116698298
+      },
+      "lightgbm": {
+        "cal": [
+          0.33299334508263534,
+          0.49234701917099066
+        ],
+        "threshold": 0.6800000000000004,
+        "oof_logloss": 0.6042082209171482
+      },
+      "xgboost": {
+        "cal": [
+          0.2627497601939938,
+          0.5586957412143059
+        ],
+        "threshold": 0.6800000000000004,
+        "oof_logloss": 0.6089298639940965
+      },
+      "direct_tree": {
+        "cal": [
+          0.8334044062981223,
+          -0.19072122971352107
+        ],
+        "threshold": 0.2,
+        "oof_J": 0.29020401666470064
+      },
+      "guided_tree": {
+        "cal": [
+          0.746781233543324,
+          -0.34449113705932394
+        ],
+        "threshold": 0.16999999999999998,
+        "oof_J": 0.29115430109363094
+      },
+      "direct_net": {
+        "cal": [
+          0.8790248941611496,
+          -0.27797828752442766
+        ],
+        "threshold": 0.2,
+        "oof_J": 0.2843791652233556
+      },
+      "guided_net": {
+        "cal": [
+          0.8453571911399906,
+          -0.17562737881307502
+        ],
+        "threshold": 0.2,
+        "oof_J": 0.2920504769487195
+      }
+    },
+    "growth": "logistic",
+    "spatial": "guided_net",
+    "physics": {
+      "aniso": {
+        "rate": 0.005,
+        "wind": 0.08,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.4386218017,
+        "new_burn_iou": 0.2294262128,
+        "area_mae_km2": 3.103908046,
+        "area_bias_km2": 0.1705747126,
+        "direction_err_deg": 67.9603862451,
+        "score": 0.3340240072
+      },
+      "iso": {
+        "rate": 0.004,
+        "wind": null,
+        "waf": null,
+        "grass": null,
+        "woody": null,
+        "iou": 0.4368301003,
+        "new_burn_iou": 0.2205052628,
+        "area_mae_km2": 3.1252873563,
+        "area_bias_km2": -0.2287356322,
+        "direction_err_deg": 77.6030986119,
+        "score": 0.3286676816
+      },
+      "global": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 0.35,
+        "grass": 1.0,
+        "woody": 1.0,
+        "iou": 0.4667000124,
+        "new_burn_iou": 0.1751695054,
+        "area_mae_km2": 3.2505172414,
+        "area_bias_km2": -0.3609770115,
+        "direction_err_deg": 77.5950396319,
+        "score": 0.3209347589
+      },
+      "grouped": {
+        "rate": 0.2,
+        "wind": null,
+        "waf": 0.7,
+        "grass": 0.25,
+        "woody": 2.0,
+        "iou": 0.4440281768,
+        "new_burn_iou": 0.1966448707,
+        "area_mae_km2": 4.4287356322,
+        "area_bias_km2": 1.4273563218,
+        "direction_err_deg": 64.722578467,
+        "score": 0.3203365238
+      }
+    }
+  },
+  "history": [
+    {
+      "model": "direct_net",
+      "fold": 0,
+      "epochs": 10,
+      "chosen": 6,
+      "parameters": 69073,
+      "validation_loss": [
+        0.2966805696487427,
+        0.2600935101509094,
+        0.24059796333312988,
+        0.2563208341598511,
+        0.24029430747032166,
+        0.22595256567001343,
+        0.2285172939300537,
+        0.2317015379667282,
+        0.23083707690238953,
+        0.2298337072134018
+      ]
+    },
+    {
+      "model": "guided_net",
+      "fold": 0,
+      "epochs": 6,
+      "chosen": 2,
+      "parameters": 69613,
+      "validation_loss": [
+        0.23622478544712067,
+        0.22657862305641174,
+        0.23153994977474213,
+        0.230003222823143,
+        0.23479394614696503,
+        0.2319743037223816
+      ]
+    },
+    {
+      "model": "direct_net",
+      "fold": 1,
+      "epochs": 15,
+      "chosen": 11,
+      "parameters": 69073,
+      "validation_loss": [
+        0.2778031527996063,
+        0.25809967517852783,
+        0.22209060192108154,
+        0.23054926097393036,
+        0.21794012188911438,
+        0.2122795730829239,
+        0.20962242782115936,
+        0.21831060945987701,
+        0.21802444756031036,
+        0.21732097864151,
+        0.20824982225894928,
+        0.2137376368045807,
+        0.2121039777994156,
+        0.2214728146791458,
+        0.2382524609565735
+      ]
+    },
+    {
+      "model": "guided_net",
+      "fold": 1,
+      "epochs": 9,
+      "chosen": 5,
+      "parameters": 69613,
+      "validation_loss": [
+        0.21620169281959534,
+        0.21499711275100708,
+        0.2134304791688919,
+        0.23752401769161224,
+        0.2102392613887787,
+        0.2142907977104187,
+        0.22003671526908875,
+        0.21799664199352264,
+        0.23856914043426514
+      ]
+    },
+    {
+      "model": "direct_net",
+      "fold": 2,
+      "epochs": 9,
+      "chosen": 5,
+      "parameters": 69073,
+      "validation_loss": [
+        0.34664562344551086,
+        0.3191708028316498,
+        0.32277604937553406,
+        0.3171568512916565,
+        0.3021050989627838,
+        0.31423795223236084,
+        0.31258371472358704,
+        0.311710923910141,
+        0.3222731053829193
+      ]
+    },
+    {
+      "model": "guided_net",
+      "fold": 2,
+      "epochs": 5,
+      "chosen": 1,
+      "parameters": 69613,
+      "validation_loss": [
+        0.3013041317462921,
+        0.30336350202560425,
+        0.3177265226840973,
+        0.31543081998825073,
+        0.3198912441730499
+      ]
+    },
+    {
+      "model": "direct_net",
+      "fold": -1,
+      "epochs": 6,
+      "chosen": 6,
+      "parameters": 69073,
+      "validation_loss": []
+    },
+    {
+      "model": "guided_net",
+      "fold": -1,
+      "epochs": 2,
+      "chosen": 2,
+      "parameters": 69613,
+      "validation_loss": []
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "seconds": 46.8578832000203,
+  "peak_mb": 1848.09472,
+  "peak_gpu_mb": 378.52416
+}

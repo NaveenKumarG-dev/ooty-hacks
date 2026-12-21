@@ -39,3 +39,42 @@ def test_prior_right_censoring():
     np.testing.assert_array_equal(a,b)
     assert a.shape==(len(CHANNELS),64,64)
     assert np.isfinite(a).all()
+
+def test_temporal_gate():
+    from fireline.predictive.forecast import history_safe
+    init=np.array([[True,False]])
+    p=np.array([[[0,.6]],[[0,.2]],[[0,.1]]])
+    new,total=history_safe(init,p,.5,[False,True,True])
+    assert total[:,0,0].all() and not new[:,0,0].any()
+    assert new[:,0,1].tolist()==[False,True,True]
+
+
+def test_offline_react_checkpoint(tmp_path):
+    from pathlib import Path
+    import torch
+    from fireline.predictive.forecast import Predictor
+    torch.set_num_threads(2)
+    with pytest.raises(FileNotFoundError):
+        Predictor(tmp_path)
+    root=Path("artifacts/models/phase3_v1")
+    if not (root/"config.json").exists():pytest.skip("Install the release archive")
+    p=Predictor(root,all_models=True)
+    a=p.predict(_make_uniform_scenario(),_make_uniform_weather(),hours=24)
+    b=Predictor(root).predict(_make_uniform_scenario(),_make_uniform_weather(),hours=12)
+    assert a.hours==(12,24)
+    assert (a.cumulative_mask[1]>=a.cumulative_mask[0]).all()
+    assert (a.new_burn_probability[1]>=a.new_burn_probability[0]).all()
+    assert np.allclose(a.new_burn_probability[0],b.new_burn_probability[0],atol=1e-5)
+    assert np.allclose(a.growth_probability[0],b.growth_probability[0])
+    assert (a.uncertainty<=1).all() and (a.uncertainty>=0).all()
+
+
+def test_no_incident_leakage():
+    import pandas as pd
+    df=pd.read_csv("reports/phase_3/samples.csv")
+    assert df.groupby("event_id").split.nunique().max()==1
+    assert df.groupby("event_id").fold.nunique().max()==1
+    assert set(df.year)=={2019,2023}
+    assert (pd.to_datetime(df.issue)==pd.to_datetime(df.weather)).all()
+    assert (pd.to_datetime(df.target)-pd.to_datetime(df.issue)==pd.to_timedelta(df.h,unit="h")).all()
+    assert df.groupby(["split","cohort"]).event_id.nunique().tolist()==[174,85,178]
