@@ -1,0 +1,160 @@
+{
+  "phase": "8.3",
+  "branch": "research/phase-8-3-predictive-contain",
+  "verdict": "CONDITIONAL GO",
+  "production_default_unchanged": "both",
+  "locked_2024_accessed": false,
+  "phase_8_1_d20_used_for_tuning": false,
+  "frozen_archives": {
+    "releases/phase52_v4.zip": "5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346",
+    "releases/fireline_phase6_integration.zip": "50d53f0f25c70fc92a735cf900d5fd68565d44be6d38cce6cd15c07c2b1be0c8",
+    "releases/phase3_v1.zip": "5ef7eb4b232168fa0734205ec364bc889f081111a33619c6c120bbcdb06b2dcf"
+  },
+  "artifact_count": 36,
+  "artifacts": {
+    "BASELINE_FAILURE_ANALYSIS.md": {
+      "bytes": 5784,
+      "sha256": "f4aae7fa86d7be1bd50b00cdee7a9f533922b849c6619ed5a77e1398fd4675c0"
+    },
+    "BENCHMARK_RESULTS.csv": {
+      "bytes": 195926,
+      "sha256": "c0c895732729d13d1e32db85eee58a8a5404f9a96314109cd89b53afc8deeba3"
+    },
+    "burnmd_effectiveness.csv": {
+      "bytes": 5318,
+      "sha256": "42143cde13b494a3a4bce1feac2709116b07c01cb003a0b9f8cf2a4c1d9da851"
+    },
+    "burnmd_effectiveness.json": {
+      "bytes": 2028,
+      "sha256": "a5ffb5f808302bdacda1d27ef3dabe2c6d319e8272c14156a5874375e9a4236f"
+    },
+    "CONTAINMENT_FEASIBILITY_REPORT.md": {
+      "bytes": 3363,
+      "sha256": "bad08a53899446e2a77b0ddb193135ab9cb7eb905b6caba07fe67382dbc9e41b"
+    },
+    "DATASET_AND_COHORT_MANIFEST.json": {
+      "bytes": 3101,
+      "sha256": "89056ec5f1949375702094ca3e7d98c12c3feeb472e2acb57a1fe36662e79549"
+    },
+    "EXPERIMENT_PROTOCOL.md": {
+      "bytes": 5851,
+      "sha256": "cbe280f59da5825d82855d1675f670500b33479ee6cd7670b781db5c64ee7e04"
+    },
+    "figure_data\\fig01_baseline_failure_causes.csv": {
+      "bytes": 321,
+      "sha256": "d5ff66ed1dd4f524a83d57bf50ad811cc567a729c0c741e559b3e4e0d22732c9"
+    },
+    "figure_data\\fig02_matched_policy_outcomes.csv": {
+      "bytes": 998,
+      "sha256": "8ea764d2429e09407ff09331ddef7e1c37e25bfda452fdd0bb27e9e640d9ea71"
+    },
+    "figure_data\\fig06_logistics_ablation.csv": {
+      "bytes": 773,
+      "sha256": "e8040a9aa8136d36d700893cfd80234d7432e1049e3e0cbd2d48c90de61fef0a"
+    },
+    "figures\\fig01_baseline_failure_causes.png": {
+      "bytes": 60364,
+      "sha256": "acc48a70b2f6ef86fd90f2a503b58651af355bcca7ee850428d8f5658aafd606"
+    },
+    "figures\\fig02_matched_policy_outcomes.png": {
+      "bytes": 70878,
+      "sha256": "8da69f8619eb0cd8b8e631a0cbcc14ab9c5bd97dcd07f25c90ec6ec7de8b6b2a"
+    },
+    "figures\\fig03_paired_delta_vs_rolling.png": {
+      "bytes": 49238,
+      "sha256": "07b34738bbe43765e4d6981c834faf7e40d2262138eed32896dfc3f4034ef63a"
+    },
+    "figures\\fig04_burned_area_trajectories.png": {
+      "bytes": 112379,
+      "sha256": "71e86a42cd308eb78dd7905a51bb28741d6a2cdcb1a233c7849e4bf1b102ce14"
+    },
+    "figures\\fig05_candidate_selection_and_react_ablation.png": {
+      "bytes": 102119,
+      "sha256": "b1d1c4a525a80a6aee66863e48cbdab44dd38419243825c09dad3e8b59265acd"
+    },
+    "figures\\fig06_logistics_and_fleet_ablation.png": {
+      "bytes": 73516,
+      "sha256": "f1409f606683da06d398e96bae8871d013e478edfa4d15688c43a817dd14a173"
+    },
+    "figures\\fig07_robustness_and_sensitivity.png": {
+      "bytes": 83226,
+      "sha256": "54ada8b820c60ea63b8a180568991e11bdc59db243414f6f3692adbd40c0d97d"
+    },
+    "figures\\fig08_runtime_and_feasibility.png": {
+      "bytes": 70577,
+      "sha256": "4d5a585e2c8be7d269a5fd8a507c078a976dc549068a3ed3b56e394286879264"
+    },
+    "figures\\fig09_burnmd_fireline_effectiveness.png": {
+      "bytes": 46108,
+      "sha256": "20f83a6af7eb1a166ae893284a390e217c88d8b4344187601ccf5ed05dae9607"
+    },
+    "FRONTEND_HANDOVER.md": {
+      "bytes": 5320,
+      "sha256": "d63d7c459b38affe97e15aed2f0550a49244d14c0f6ec3166ac38fe088bd57bb"
+    },
+    "independent_verification.json": {
+      "bytes": 842,
+      "sha256": "8ce5e77d4a636accc644f12763cc361cd10dff605c91ac3eb2b9a6233ac1366e"
+    },
+    "INDEPENDENT_VERIFICATION.md": {
+      "bytes": 1807,
+      "sha256": "a24b0c32f2a15d1db09fe9ccf6678a2c753fb306b6f97b106edcf2dfe0f08a89"
+    },
+    "INTERVENTION_MODEL_ASSUMPTIONS.md": {
+      "bytes": 3048,
+      "sha256": "ec9a4de50e597d80902f34c9443706f49cb12d3405d9ab38b05bc8f5fe99592b"
+    },
+    "LIMITATIONS.md": {
+      "bytes": 2982,
+      "sha256": "79259db122ed0f17d3aecd555a5df00aac321f982ab3ecc0fb8a786359bdd235"
+    },
+    "LITERATURE_EVIDENCE.md": {
+      "bytes": 14469,
+      "sha256": "e9846422942e8767a2bd504ccfcb47f965d6c2e0b01d0489f95bcf798dbbf207"
+    },
+    "PAIRED_COMPARISONS.json": {
+      "bytes": 12894,
+      "sha256": "b1c49f2f214d246e47c198587e2e790535599374ec3fa69ac74cb9c3b12bd675"
+    },
+    "PHASE_8_3_CONSOLIDATED_REPORT.md": {
+      "bytes": 21596,
+      "sha256": "191a65d43ab35e3dbf48d99456662a153d05a22adf3be1d3ea8a975bba78511a"
+    },
+    "PLANNER_IMPLEMENTATION_REPORT.md": {
+      "bytes": 4267,
+      "sha256": "a8c6e786ba1091fab8e379d1146353c8df107910412903725768d2a9e76d095c"
+    },
+    "PREDICTIVE_OPTIMIZER_MATHEMATICS.md": {
+      "bytes": 7528,
+      "sha256": "19fd7037e0e7d7bd0954dab35b6dbc9d87cd6e585760b3e6f9f6f425d14c558e"
+    },
+    "REACT_ABLATION_REPORT.md": {
+      "bytes": 2488,
+      "sha256": "a91f0072b729be89a78c2a00f8337d26c842f5a266445d9e250a79529f9e2679"
+    },
+    "RESOURCE_CAPABILITY_AND_PROVENANCE.md": {
+      "bytes": 3959,
+      "sha256": "3d713c110bb83fa2119bc8b6bb0be7f8dcad8e55f9bdf59f1480208bff91cd32"
+    },
+    "RESOURCE_LOGISTICS_VERIFICATION.md": {
+      "bytes": 4793,
+      "sha256": "f499220515eb458f772730fdd7ab4c8d87d5bbfa4e41c513c7a34c662ee5665d"
+    },
+    "ROBUSTNESS_REPORT.md": {
+      "bytes": 3129,
+      "sha256": "b22e985fee392627a1d0865ebe1c96db13b24b0e58db7375671896288445bae1"
+    },
+    "RUNTIME_BENCHMARKS.md": {
+      "bytes": 2123,
+      "sha256": "de3ea167e9cad1600568e62f020b043aa672d3c25dfb24fba00b59f6089c2e56"
+    },
+    "TEST_RESULTS.md": {
+      "bytes": 3010,
+      "sha256": "3210eb8f579deccbc0548a2d6f90d1162b1fbe834a8eb64beeefdc66fb51d4f1"
+    },
+    "trajectories.json": {
+      "bytes": 59396,
+      "sha256": "f64edb1bdb6cdbfdad851e433cc614477f6c9509b75d37263cc2564f423a6523"
+    }
+  }
+}

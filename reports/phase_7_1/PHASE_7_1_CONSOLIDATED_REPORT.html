@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><title>FIRELINE Phase 7.1 Consolidated Report</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:1040px;margin:2rem auto;padding:0 1.2rem;line-height:1.5;color:#1e293b}h1,h2,h3{color:#0f172a}pre{background:#f1f5f9;padding:1rem;border-radius:6px;overflow-x:auto;font-size:13px}</style>
+</head><body>
+<h1>FIRELINE — Phase 7.1 Consolidated Backend &amp; AI Pipeline Integration Report</h1>
+<p><strong>Branch:</strong> <code>feat/phase-7.1-backend-integration</code> | <strong>Tests:</strong> <code>218 / 218 passed</code> | <strong>Verdict:</strong> <strong>GO</strong></p>
+<p>See full Markdown report at <code>reports/phase_7_1/PHASE_7_1_CONSOLIDATED_REPORT.md</code> and frontend handover at <code>integration/phase7_1/FRONTEND_HANDOVER.md</code>.</p>
+<h2>Benchmarks (CPU, real releases/phase52_v4.zip)</h2>
+<pre>{
+  "GET /api/v1/health": "3.40 ms median",
+  "GET /api/v1/capabilities": "9.98 ms median",
+  "POST /api/v1/prevent/analyze": "478.78 ms median",
+  "POST /api/v1/react/forecast (48h+geojson)": "1668.58 ms median",
+  "POST /api/v1/simulations/{sid}/step (1 tick)": "296.93 ms median",
+  "GET /api/v1/simulations/compare": "8.91 ms median",
+  "peak_python_mb": 21.45
+}</pre>
+<h2>Critical Defect Fixed</h2>
+<p>Moved <code>POST /api/v1/simulations/{session_id}/{action}</code> below <code>/interventions</code>, <code>/outages</code>, <code>/checkpoints</code>, and <code>/restore</code> in <code>backend/app.py</code> so FastAPI no longer intercepts those static sub-routes with <code>422</code>.</p>
+</body></html>

@@ -1,0 +1,106 @@
+{
+  "manifest_id": "fireline_phase_8_3_dev_cohort_v1",
+  "created_before_final_evaluation": true,
+  "selection_seed": 2026,
+  "synthetic_panel": [
+    "slow",
+    "wind",
+    "veer",
+    "clusters",
+    "limited",
+    "exhaustion",
+    "inaccessible",
+    "breach",
+    "assets",
+    "boundary",
+    "outage",
+    "infeasible",
+    "pocket",
+    "corridor"
+  ],
+  "historical_panel_2019_2023": [
+    "AZ3326110999720190625",
+    "AZ3525811164320190721",
+    "CA4186612267020190905",
+    "NM3361010740620190713",
+    "AZ3313410976320190716",
+    "AZ3378211242020190524",
+    "AZ3469511119520190713",
+    "CO3806310318920190404",
+    "CO3936910778720190728",
+    "ID4532811445320190804",
+    "NM3399910825120190606",
+    "NM3632010680120190806",
+    "TX3095710045720190723",
+    "WY4437710988020190902",
+    "AZ3457211096920230521",
+    "AZ3597511192820230604",
+    "CA4155812376120230815",
+    "CA4159512351220230815",
+    "NM3340610828920230519",
+    "NM3369910755620230723",
+    "OK3667209668820230331",
+    "OR4274612434420230825",
+    "TX3391609926420230811",
+    "UT3942811016020230816"
+  ],
+  "historical_breakdown": {
+    "phase4_named_2019": [
+      "AZ3326110999720190625",
+      "AZ3525811164320190721",
+      "CA4186612267020190905",
+      "NM3361010740620190713"
+    ],
+    "random_stratified_2019_train": [
+      "AZ3313410976320190716",
+      "AZ3378211242020190524",
+      "AZ3469511119520190713",
+      "CO3806310318920190404",
+      "CO3936910778720190728",
+      "ID4532811445320190804",
+      "NM3399910825120190606",
+      "NM3632010680120190806",
+      "TX3095710045720190723",
+      "WY4437710988020190902"
+    ],
+    "random_stratified_2023_val": [
+      "AZ3457211096920230521",
+      "AZ3597511192820230604",
+      "CA4155812376120230815",
+      "CA4159512351220230815",
+      "NM3340610828920230519",
+      "NM3369910755620230723",
+      "OK3667209668820230331",
+      "OR4274612434420230825",
+      "TX3391609926420230811",
+      "UT3942811016020230816"
+    ]
+  },
+  "prior_exposure_audit": {
+    "2019_train_wildfire_only_used_in_phase21_3": true,
+    "2023_val_wildfire_only_used_in_phase3_5": true,
+    "burnmd_2019_used_retrospectively_only": true,
+    "phase_8_1_d20_overlap_count": 0,
+    "phase_8_1_d20_used_for_tuning_or_selection": false,
+    "locked_2024_overlap_count": 0,
+    "locked_2024_accessed": false
+  },
+  "evaluation_status": "Controlled development and matched benchmark cohort (NOT independent 2024 holdout evaluation)",
+  "verified_sha256_count": 24,
+  "objective_weights_locked": {
+    "wb_new_burned": 0.79,
+    "wa_remaining_active": 0.2,
+    "wc_dispatch_budget": 0.005,
+    "wr_travel_consumption": 0.005,
+    "penalty_fire_contact": 5.0,
+    "penalty_boundary_escape": 0.5,
+    "robust_worst_weight": 0.25
+  },
+  "promotion_gate": {
+    "min_mean_burned_reduction_vs_rolling_km2": 0.015,
+    "max_fire_contact_increase": 0.0,
+    "max_mean_replan_latency_s": 2.0,
+    "require_conservation_pass": true,
+    "require_zero_leakage": true
+  }
+}

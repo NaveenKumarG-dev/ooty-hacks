@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "frozen_archives": {
+    "releases\\phase52_v4.zip": "sha256_verified",
+    "releases\\fireline_phase6_integration.zip": "sha256_verified",
+    "releases\\phase3_v1.zip": "sha256_verified"
+  },
+  "manifest_and_holdout": {
+    "synthetic_n": 14,
+    "historical_n": 24,
+    "d20_overlap": 0,
+    "holdout_2024_overlap": 0
+  },
+  "clone_and_immutability": "pass_exact_deepcopy_equiv_and_immutable",
+  "nonanticipativity": "pass_identical_first_stage_under_future_weather_change",
+  "logistics_conservation_and_fsm": "pass_36_ticks_conserved_transfers=0_qwait=0",
+  "optimizer_selection_check": "pass_min_obj_selected_from_7_candidates",
+  "benchmark_csv_audit": {
+    "status": "pass",
+    "total_rows": 482,
+    "track_a_rows": 266,
+    "track_b_rows": 122,
+    "conservation_all_ok": true
+  }
+}

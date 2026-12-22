@@ -1,0 +1,123 @@
+{
+  "checks": {
+    "frozen_hashes": {
+      "passed": true,
+      "files": {
+        "releases/phase52_v4.zip": {
+          "ok": true,
+          "sha256": "5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346"
+        },
+        "releases/phase3_v1.zip": {
+          "ok": true,
+          "sha256": "5ef7eb4b232168fa0734205ec364bc889f081111a33619c6c120bbcdb06b2dcf"
+        },
+        "releases/phase51_v3.zip": {
+          "ok": true,
+          "sha256": "a3cd51df0bb249f09b41cfbd704add20911078d90c9b4de44b02315441ceea88"
+        },
+        "releases/fireline_phase6_integration.zip": {
+          "ok": true,
+          "sha256": "50d53f0f25c70fc92a735cf900d5fd68565d44be6d38cce6cd15c07c2b1be0c8"
+        },
+        "releases/phase61_prevent_v1.zip": {
+          "ok": true,
+          "sha256": "d34ed9740b7d7cdcfee48b750461e727575c9c10ec966a0166167e926217088d"
+        },
+        "artifacts/phase5/2014.zip": {
+          "ok": true,
+          "sha256": "484cffd1d1a9585f4b9e3104bd758505ee90026e4b963c3e5a28ee7885826711"
+        },
+        "datasets/PyroStack/manifest.csv": {
+          "ok": true,
+          "sha256": "f981915521cf9f6114248fff2f2a855d113bad9b9ea43a86e35e9570a3c2a5d8"
+        }
+      }
+    },
+    "leakage_and_overlap": {
+      "n_eval_ids": 270,
+      "n_d20_eval_ids": 74,
+      "any_2024_id": false,
+      "bad_2024_filenames": [],
+      "overlap_p21": 0,
+      "overlap_p3": 0,
+      "overlap_p52": 0,
+      "overlap_burnmd": 0,
+      "d20_overlap_p5_expanded": 0,
+      "d20_overlap_p5_cubes": 0,
+      "passed": true
+    },
+    "d20_geo_separation_recomputed": {
+      "n_checked": 74,
+      "min_gap_m": 20494.46088246093,
+      "min_gap_km": 20.49446088246093,
+      "passed": true
+    },
+    "metrics_recomputed_from_saved_predictions": {
+      "rows_checked": 2823,
+      "max_iou_abs_err": 1.1102230246251565e-16,
+      "max_growth_iou_abs_err": 9.71445146547012e-17,
+      "max_mae_abs_err": 3.552713678800501e-15,
+      "passed": true
+    },
+    "bootstrap_ci_recomputed": {
+      "passed": true,
+      "details": {
+        "gated-aniso:iou": {
+          "max_err": 5.551115123125783e-17,
+          "ok": true
+        },
+        "gated_ca-aniso:iou": {
+          "max_err": 8.326672684688674e-17,
+          "ok": true
+        },
+        "gated-aniso:pixel_ap": {
+          "max_err": 8.326672684688674e-17,
+          "ok": true
+        },
+        "contain:both-none:burned_km2": {
+          "max_err": 5.551115123125783e-17,
+          "ok": true
+        }
+      }
+    },
+    "issue_time_causality": {
+      "rows_checked": 941,
+      "max_wx_lag_s": 0.0,
+      "min_wx_lag_s": 0.0,
+      "horizon_exact_match": true,
+      "passed": true
+    },
+    "physics_sentinel_and_rotation_clarified": {
+      "cell_progress_completed_sentinel": -1.0,
+      "non_sentinel_oob_count": 0,
+      "aniso_wd270_dx": 0.5,
+      "aniso_wd0_dy": 0.5,
+      "exact_90deg_rotation": true,
+      "barrier_breached": false,
+      "passed": true
+    },
+    "prevent_semantics": {
+      "no_calibration_cols_in_prevent_summary": true,
+      "passed": true
+    },
+    "figures_and_data": {
+      "n_figures_present": 10,
+      "missing_figures": [],
+      "figure_data_csvs": [
+        "fig01_geographic_coverage.csv",
+        "fig02_react_model_comparison.csv",
+        "fig03_horizon_curves.csv",
+        "fig04_paired_forest_ci.csv",
+        "fig05_growth_calibration_bins.csv",
+        "fig06_prevent_controls_100m.csv",
+        "fig06_prevent_controls_300m.csv",
+        "fig08_contain_sensitivity.csv",
+        "fig08_contain_summary.csv",
+        "fig09_subgroups_heatmap.csv",
+        "fig10_cohort_shift.csv"
+      ],
+      "passed": true
+    }
+  },
+  "all_passed": true
+}

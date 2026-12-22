@@ -1,0 +1,63 @@
+{
+  "total_timesteps_per_condition": 1024,
+  "seed": 2026,
+  "device": "cpu",
+  "policy": "MaskablePPO/MlpPolicy",
+  "network": {
+    "pi": [
+      64,
+      64
+    ],
+    "vf": [
+      64,
+      64
+    ]
+  },
+  "n_steps": 64,
+  "batch_size": 32,
+  "n_epochs": 4,
+  "learning_rate": 0.0003,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.01,
+  "actions": [
+    "physics_only",
+    "greedy",
+    "rolling",
+    "nearest"
+  ],
+  "reward": "-new_cells/valid_cells - 2*new_simulated_fire_contacts - 0.01*invalid_action_fallback",
+  "training_scenarios": [
+    "slow",
+    "wind",
+    "veer",
+    "clusters",
+    "limited",
+    "exhaustion",
+    "assets"
+  ],
+  "validation_scenarios": [
+    "inaccessible",
+    "breach",
+    "boundary",
+    "outage",
+    "infeasible",
+    "pocket",
+    "corridor"
+  ],
+  "validation_reset_seeds": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033
+  ],
+  "simulation_seed": 2026,
+  "scenario_provenance": "predefined synthetic development fixtures only",
+  "react_model": "frozen phase3_v1 logistic+guided_net; no retraining",
+  "resource_configuration": "same existing five-type synthetic fleet per matched case",
+  "forecast_refresh": "frozen issue-time probability maps; no post-intervention REACT refresh"
+}

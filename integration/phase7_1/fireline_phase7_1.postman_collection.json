@@ -1,0 +1,396 @@
+{
+  "info": {
+    "name": "FIRELINE Backend API (Phase 7.1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "session_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Capabilities",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/capabilities",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "capabilities"
+          ]
+        }
+      }
+    },
+    {
+      "name": "List Scenarios",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/scenarios",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "scenarios"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PREVENT Analyze",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/prevent/analyze",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "prevent",
+            "analyze"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario_id\": \"firefighting_intervention\",\n  \"include_factors\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "PREVENT Ignition Probability (501)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/prevent/ignition-probability",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "prevent",
+            "ignition-probability"
+          ]
+        }
+      }
+    },
+    {
+      "name": "REACT Forecast (48h)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/react/forecast",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "react",
+            "forecast"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario_id\": \"model_ar35846_2019\",\n  \"max_horizon_hours\": 48,\n  \"include_geojson_perimeters\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Simulation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"scenario_id\": \"firefighting_intervention\",\n  \"max_steps\": 72\n}"
+        }
+      }
+    },
+    {
+      "name": "Start Simulation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}/start",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}",
+            "start"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Step Simulation (+1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}/step",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}",
+            "step"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"steps\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Pause Simulation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}/pause",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}",
+            "pause"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Resume Simulation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}/resume",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}",
+            "resume"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Simulation Layers",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}/layers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}",
+            "layers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Simulation Resources",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}/resources",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}",
+            "resources"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Simulation Compare",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/compare?session_id={{session_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "compare?session_id={{session_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Simulation",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/simulations/{{session_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "simulations",
+            "{{session_id}}"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "loaded_from_extracted_archive": true,
+  "valid_baseline": 227,
+  "deterministic_exact": true,
+  "missing_input_completed": true,
+  "valid_after_missing": 114,
+  "missing_rows_invalid": true,
+  "ood_baseline_fraction_mean": 0.07195300608873367,
+  "ood_extreme_fraction_mean": 0.198421448469162,
+  "ood_extreme_flag_count": 226,
+  "ood_threshold_flagged": true
+}

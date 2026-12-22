@@ -95,6 +95,7 @@ class Simulation:
         self.initial_cells = int(env.burned_or_burning_mask.sum())
         self.jobs: list[Task] = []
         self.events = []
+        self.trace = []
         self.history = []
         self.record = record
         self.eta = np.full((64, 64), np.inf)
@@ -112,6 +113,28 @@ class Simulation:
     @property
     def now(self):
         return self.env.step_index
+
+    def log_event(
+        self,
+        event_type: str,
+        agent: Agent | None = None,
+        task: Task | None = None,
+        reason: str | None = None,
+        **details,
+    ):
+        self.trace.append(
+            {
+                "step_index": self.now,
+                "event_type": event_type,
+                "agent_id": None if agent is None else agent.id,
+                "resource_kind": None if agent is None else agent.kind,
+                "task_id": None if task is None else task.id,
+                "action_type": None if task is None else task.action,
+                "target": None if task is None else list(task.target),
+                "reason": reason,
+                **details,
+            }
+        )
 
     def cost(self, a: Agent):
         return self.map.cost(a.spec, self.env.state == 1)
@@ -191,6 +214,18 @@ class Simulation:
         t.id = f"job-{self.serial:05d}"
         a.assign(t, o.path)
         self.jobs.append(t)
+        self.log_event(
+            "task_dispatched",
+            a,
+            t,
+            origin=list(a.pos),
+            route_cells=len(o.path),
+            route=[list(p) for p in o.path],
+            estimated_travel_ticks=t.travel,
+            service_ticks=t.duration,
+            reserved_ticks=o.cost,
+            quantity=t.quantity,
+        )
         if t.purpose == "withdrawal":
             self.escape_left[a.id] -= o.cost
         else:
@@ -256,6 +291,15 @@ class Simulation:
         self.refresh(wx)
         self.withdraw()
         if not self.left:
+            self.log_event(
+                "planning_cycle",
+                reason="dispatch_budget_exhausted",
+                policy=self.policy,
+                candidate_count=0,
+                feasible_option_count=0,
+                selected_count=0,
+                budget_remaining=self.left,
+            )
             return
         ranking = self.fixed if self.policy == "static" else self.score
         order = np.argsort(-np.where(self.score > 0, ranking, 0).ravel(), kind="stable")[: self.cfg.top]
@@ -279,20 +323,38 @@ class Simulation:
             candidates.extend(opts)
         chosen, fail = choose(candidates, self.policy, self.left, self.cfg.timeout)
         self.fallbacks += int(fail)
+        accepted = 0
         for o in chosen:
-            if not self.dispatch(o):
+            if self.dispatch(o):
+                accepted += 1
+            else:
                 self.failures += 1
+        self.log_event(
+            "planning_cycle",
+            reason="receding_horizon",
+            policy=self.policy,
+            candidate_count=len(points),
+            feasible_option_count=len(candidates),
+            selected_count=accepted,
+            optimizer_fallback=bool(fail),
+            budget_remaining=self.left,
+        )
 
-    def abort(self, a: Agent):
-        if a.task.action == "refill":
-            self.depot[a.spec.action] += a.task.quantity
+    def abort(self, a: Agent, reason: str):
+        t = a.task
+        if t is None:
+            raise RuntimeError("Cannot abort a unit without an active task")
+        if t.action == "refill":
+            self.depot[a.spec.action] += t.quantity
+        self.log_event("task_aborted", a, t, reason=reason)
         a.release(False)
 
-    def unavailable(self, agent_id: str):
+    def unavailable(self, agent_id: str, reason: str = "external_outage"):
         a = self.units[agent_id]
         if a.task:
-            self.abort(a)
+            self.abort(a, "resource_unavailable")
         a.state = State.OUT
+        self.log_event("unit_unavailable", a, reason=reason, position=list(a.pos))
 
     def advance(self, a: Agent) -> bool:
         if a.state == State.COOL:
@@ -304,12 +366,14 @@ class Simulation:
         if not t:
             return False
         a.busy += 1
-        if (
-            self.now >= t.deadline
-            or (t.action not in SUPPORT and self.env.state[t.target] != 0)
-            or self.eta[t.target] <= self.now + 1 + self.cfg.margin
-        ):
-            self.abort(a)
+        if self.now >= t.deadline:
+            self.abort(a, "deadline_expired")
+            return False
+        if t.action not in SUPPORT and self.env.state[t.target] != 0:
+            self.abort(a, "target_no_longer_unburned")
+            return False
+        if self.eta[t.target] <= self.now + 1 + self.cfg.margin:
+            self.abort(a, "fire_arrival_margin")
             return False
         if a.route:
             cost = self.cost(a)
@@ -318,25 +382,52 @@ class Simulation:
             ):
                 alternate = routes(a, {t.target}, cost, self.eta, self.now, self.cfg.margin).get(t.target)
                 if not alternate or self.now + alternate[1] + t.duration > t.deadline:
-                    self.abort(a)
+                    self.abort(a, "no_safe_reroute")
                     return False
                 path, ticks = alternate
                 extra = max(0, self.now - t.assigned + ticks - t.travel)
                 if extra > self.left or (extra and t.purpose == "withdrawal"):
-                    self.abort(a)
+                    self.abort(a, "reroute_exceeds_budget")
                     return False
                 self.left -= extra
                 t.travel += extra
                 a.route = path
                 a.credit = 0.0
                 self.reroutes += 1
-            if not move(a, cost, self.eta, self.now, self.cfg.margin):
-                self.abort(a)
+                self.log_event(
+                    "route_replanned",
+                    a,
+                    t,
+                    route_cells=len(path),
+                    additional_ticks=extra,
+                )
+            origin = a.pos
+            moved = move(a, cost, self.eta, self.now, self.cfg.margin)
+            if a.pos != origin:
+                self.log_event(
+                    "unit_moved",
+                    a,
+                    t,
+                    origin=list(origin),
+                    destination=list(a.pos),
+                    remaining_route_cells=len(a.route),
+                )
+            if not moved:
+                self.abort(a, "movement_invalidated")
             return False
         if a.pos != t.target or not np.isfinite(self.cost(a)[a.pos]):
-            self.abort(a)
+            self.abort(a, "invalid_work_location")
             return False
-        a.state = State.REFILL if t.action == "refill" else State.WORK
+        service_state = State.REFILL if t.action == "refill" else State.WORK
+        if a.state != service_state:
+            a.state = service_state
+            self.log_event(
+                "service_started",
+                a,
+                t,
+                position=list(a.pos),
+                service_ticks=t.duration,
+            )
         t.progress += 1
         return t.progress == t.duration
 
@@ -347,11 +438,16 @@ class Simulation:
             a.supplied += t.quantity
         elif t.action != "reposition":
             if self.env.state[t.target] != 0 or a.stock < t.quantity:
-                self.abort(a)
+                reason = (
+                    "target_no_longer_unburned"
+                    if self.env.state[t.target] != 0
+                    else "insufficient_resource_at_completion"
+                )
+                self.abort(a, reason)
                 return
             r, c = t.target
             if not self.env.apply_intervention(t.action, [r], [c], a.spec.strength):
-                self.abort(a)
+                self.abort(a, "intervention_rejected")
                 return
             a.stock -= t.quantity
             a.consumed += t.quantity
@@ -367,6 +463,14 @@ class Simulation:
                     timestamp_utc=None,
                 )
             )
+        self.log_event(
+            "task_completed",
+            a,
+            t,
+            position=list(a.pos),
+            quantity=t.quantity,
+            stock_remaining=a.stock,
+        )
         a.release(True)
 
     def step(self, weather: WeatherState):
@@ -384,7 +488,14 @@ class Simulation:
             raise RuntimeError("Burn reversal")
         for a in self.units.values():
             if a.state != State.OUT and self.env.state[a.pos] == 1:
-                self.unavailable(a.id)
+                self.log_event(
+                    "fire_contact",
+                    a,
+                    a.task,
+                    reason="simulated_fire_reached_agent",
+                    position=list(a.pos),
+                )
+                self.unavailable(a.id, reason="simulated_fire_contact")
                 self.violations += 1
             elif a in done:
                 self.complete(a)
@@ -401,9 +512,14 @@ class Simulation:
         self.streak = self.streak + 1 if settled(self.env) else 0
         if self.streak >= self.cfg.confirm and self.contained is None:
             self.contained = self.now
+            self.log_event(
+                "containment_confirmed",
+                reason="strict_settled_condition",
+                confirmation_ticks=self.cfg.confirm,
+            )
             for a in self.units.values():
                 if a.task:
-                    self.abort(a)
+                    self.abort(a, "episode_contained")
         if self.record:
             self.history.append(self.snapshot())
         self.start_s += perf_counter() - start

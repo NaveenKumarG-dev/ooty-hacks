@@ -1,0 +1,20 @@
+{
+  "status": "pass",
+  "frozen_archives": {
+    "releases\\phase52_v4.zip": "sha256 verified",
+    "releases\\phase3_v1.zip": "sha256 verified"
+  },
+  "training_validation_scenarios": "synthetic-only and label-disjoint",
+  "matched_episode_rows": 98,
+  "matched_area_avoidance": "recomputed from saved per-scenario burned areas",
+  "no_intervention_react_match": "verified",
+  "event_trace_rows": 11961,
+  "saved_policy_action_replay": [
+    "no_react",
+    "with_react"
+  ],
+  "resource_conservation_and_reward": "independently recomputed on synthetic episode",
+  "dataset_access": "no dataset path is opened by this verifier",
+  "2024_holdout": "not accessed",
+  "independent_evaluation_claim": false
+}

@@ -1,0 +1,7 @@
+fleet_config,policy,burned_km2,avoided_km2,queue_wait_ticks,wind_hold_ticks,endurance_rest_ticks,transfers_completed,conservation_ok
+L1_ext_constraints_5unit,predictive_rollout_v1,0.8236363636363637,0.1886363636363636,0.0,0.0,6.136363636363637,0.0,1.0
+L1_ext_constraints_5unit,rolling,0.8463636363636364,0.1659090909090909,0.0,0.0,8.954545454545455,0.0,1.0
+L2_ext_tender_budget_neutral,predictive_rollout_v1,0.938421052631579,0.20052631578947366,0.0,0.0,5.473684210526316,0.6842105263157895,1.0
+L2_ext_tender_budget_neutral,rolling,0.9589473684210525,0.18,0.0,0.0,8.526315789473685,1.4210526315789473,1.0
+L3_ext_tender_plus_12kL,predictive_rollout_v1,0.8975,0.19499999999999998,0.0,0.0,6.1,0.4,1.0
+L3_ext_tender_plus_12kL,rolling,0.916,0.1765,0.0,0.0,11.15,0.65,1.0
