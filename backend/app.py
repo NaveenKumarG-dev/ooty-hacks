@@ -86,6 +86,8 @@ def create_app(
     inputs_dir: str | Path | None = None,
     api_token: str | None = None,
     max_workers: int = 2,
+    max_sessions: int | None = None,
+    max_jobs: int | None = None,
 ) -> FastAPI:
     """Create the service; load models and register scenarios in lifespan startup."""
     archive_path = Path(archive or os.getenv("FIRELINE_ARCHIVE", ROOT / "releases/phase52_v4.zip"))
@@ -95,6 +97,8 @@ def create_app(
     if not scenario_dir.is_absolute():
         scenario_dir = ROOT / scenario_dir
     configured_token = api_token if api_token is not None else os.getenv("FIRELINE_API_TOKEN")
+    session_limit = max(1, max_sessions if max_sessions is not None else int(os.getenv("FIRELINE_MAX_SESSIONS", "64")))
+    job_limit = max(1, max_jobs if max_jobs is not None else int(os.getenv("FIRELINE_MAX_JOBS", "128")))
     origins = [
         origin.strip()
         for origin in os.getenv(
@@ -120,6 +124,9 @@ def create_app(
         service = None
         try:
             def initialize_pipeline():
+                if not archive_path.is_file():
+                    logger.error("Model archive not found: %s (set FIRELINE_ARCHIVE)", archive_path)
+                    raise FileNotFoundError(f"Model archive not found: {archive_path}")
                 pipeline = factory(archive=archive_path)
                 try:
                     for path in sorted(scenario_dir.glob("*.json")):
@@ -134,6 +141,7 @@ def create_app(
             service = await loop.run_in_executor(executor, initialize_pipeline)
             app.state.pipeline = service
             app.state.executor = executor
+            app.state.state_lock = Lock()
             app.state.sessions = {}
             app.state.session_owners = {}
             app.state.jobs = {}
@@ -143,6 +151,13 @@ def create_app(
             app.state.forecast_lock = Lock()
             yield
         finally:
+            if hasattr(app.state, "sockets"):
+                with app.state.state_lock:
+                    app.state.sockets.clear()
+                    app.state.sessions.clear()
+                    app.state.session_owners.clear()
+                    app.state.jobs.clear()
+                    app.state.job_owners.clear()
             executor.shutdown(wait=True)
             if service is not None:
                 service.close()
@@ -238,8 +253,20 @@ def create_app(
             "result": None,
             "error": None,
         }
-        app.state.jobs[job_id] = entry
-        app.state.job_owners[job_id] = owner
+        with app.state.state_lock:
+            if len(app.state.jobs) >= job_limit:
+                finished = [
+                    jid
+                    for jid, meta in app.state.jobs.items()
+                    if meta["status"] in ("succeeded", "failed")
+                ]
+                for jid in finished[: max(1, len(app.state.jobs) - job_limit + 1)]:
+                    app.state.jobs.pop(jid, None)
+                    app.state.job_owners.pop(jid, None)
+                if len(app.state.jobs) >= job_limit:
+                    raise BackendError(429, "TOO_MANY_JOBS", "Background job queue is full.")
+            app.state.jobs[job_id] = entry
+            app.state.job_owners[job_id] = owner
 
         def execute():
             entry["status"] = "running"
@@ -260,25 +287,38 @@ def create_app(
         return {key: value for key, value in entry.items() if key not in ("result", "error")}
 
     def get_session(session_id: str, owner: str):
-        session = app.state.sessions.get(session_id)
-        if session is None or app.state.session_owners.get(session_id) != owner:
-            raise BackendError(404, "NOT_FOUND", "Unknown simulation session.", "session_id")
-        return session
+        with app.state.state_lock:
+            session = app.state.sessions.get(session_id)
+            if session is None or app.state.session_owners.get(session_id) != owner:
+                raise BackendError(404, "NOT_FOUND", "Unknown simulation session.", "session_id")
+            return session
 
     async def publish(session_id: str):
-        session = app.state.sessions.get(session_id)
-        if session is None:
+        with app.state.state_lock:
+            session = app.state.sessions.get(session_id)
+            targets = tuple(app.state.sockets.get(session_id, ()))
+        if session is None or not targets:
             return
-        for socket in tuple(app.state.sockets.get(session_id, ())):
+        frame = await in_worker(session.frame)
+        dead = []
+        for socket in targets:
             try:
-                frame = await in_worker(session.frame)
                 await socket.send_json(frame)
             except Exception:
-                app.state.sockets.get(session_id, set()).discard(socket)
+                dead.append(socket)
+        if dead:
+            with app.state.state_lock:
+                sock_set = app.state.sockets.get(session_id)
+                if sock_set is not None:
+                    for socket in dead:
+                        sock_set.discard(socket)
 
     @app.get("/api/v1/health")
     async def health():
-        return await in_worker(app.state.pipeline.health)
+        pipeline = getattr(app.state, "pipeline", None)
+        if pipeline is None:
+            return _error(503, "MODEL_UNAVAILABLE", "Pipeline is not initialized.", "health")
+        return await in_worker(pipeline.health)
 
     @app.get("/api/v1/capabilities")
     async def capabilities(owner: str = Depends(authenticated_owner)):
@@ -361,10 +401,28 @@ def create_app(
 
     @app.post("/api/v1/simulations", status_code=201)
     async def create_simulation(body: dict[str, Any], owner: str = Depends(authenticated_owner)):
+        with app.state.state_lock:
+            if len(app.state.sessions) >= session_limit:
+                raise BackendError(
+                    429,
+                    "TOO_MANY_SESSIONS",
+                    f"Maximum active simulation sessions ({session_limit}) reached. Delete an old session.",
+                )
         session = await in_worker(app.state.pipeline.simulation, body)
-        app.state.sessions[session.id] = session
-        app.state.session_owners[session.id] = owner
+        with app.state.state_lock:
+            app.state.sessions[session.id] = session
+            app.state.session_owners[session.id] = owner
         return await in_worker(session.snapshot)
+
+    @app.delete("/api/v1/simulations/{session_id}")
+    async def delete_simulation(session_id: str, owner: str = Depends(authenticated_owner)):
+        with app.state.state_lock:
+            if session_id not in app.state.sessions or app.state.session_owners.get(session_id) != owner:
+                raise BackendError(404, "NOT_FOUND", "Unknown simulation session.", "session_id")
+            app.state.sessions.pop(session_id, None)
+            app.state.session_owners.pop(session_id, None)
+            app.state.sockets.pop(session_id, None)
+        return {"deleted": True, "session_id": session_id}
 
     @app.get("/api/v1/simulations/compare")
     async def compare_simulations(
@@ -389,20 +447,6 @@ def create_app(
         owner: str = Depends(authenticated_owner),
     ):
         result = await in_worker(get_session(session_id, owner).step, body)
-        await publish(session_id)
-        return result
-
-    @app.post("/api/v1/simulations/{session_id}/{action}")
-    async def simulation_transition(
-        session_id: str,
-        action: Literal["start", "pause", "resume", "reset", "stop"],
-        body: dict[str, Any] | None = None,
-        owner: str = Depends(authenticated_owner),
-    ):
-        transition = {"action": action} if body is None else body
-        if transition.get("action") != action:
-            raise BackendError(422, "INVALID_INPUT", "Transition body must match the action path.", "action")
-        result = await in_worker(get_session(session_id, owner).transition, transition)
         await publish(session_id)
         return result
 
@@ -483,6 +527,20 @@ def create_app(
             get_session(session_id, owner).discard, {"checkpoint_id": checkpoint_id}
         )
 
+    @app.post("/api/v1/simulations/{session_id}/{action}")
+    async def simulation_transition(
+        session_id: str,
+        action: Literal["start", "pause", "resume", "reset", "stop"],
+        body: dict[str, Any] | None = None,
+        owner: str = Depends(authenticated_owner),
+    ):
+        transition = {"action": action} if body is None else body
+        if transition.get("action") != action:
+            raise BackendError(422, "INVALID_INPUT", "Transition body must match the action path.", "action")
+        result = await in_worker(get_session(session_id, owner).transition, transition)
+        await publish(session_id)
+        return result
+
     @app.post("/api/v1/contain/optimize")
     async def optimize_containment(
         body: dict[str, Any],
@@ -533,16 +591,29 @@ def create_app(
             await websocket.close(code=4404)
             return
         await websocket.accept()
-        app.state.sockets.setdefault(session_id, set()).add(websocket)
+        with app.state.state_lock:
+            app.state.sockets.setdefault(session_id, set()).add(websocket)
         try:
-            latest_seq = session.snapshot()["latest_seq"]
+            snap = await in_worker(session.snapshot)
+            latest_seq = snap["latest_seq"]
             force_full = update_mode == "full" or last_seq == 0 or last_seq != latest_seq
             frame = await in_worker(session.frame, force_full)
             frame["playback_speed"] = playback_speed
             await websocket.send_json(frame)
             while True:
-                message = await websocket.receive_json()
-                command = message.get("type") if isinstance(message, dict) else None
+                try:
+                    message = await websocket.receive_json()
+                except (ValueError, json.JSONDecodeError):
+                    await websocket.send_json(
+                        {"event_type": "error", "error": {"code": "INVALID_JSON", "message": "Expected a valid JSON object."}}
+                    )
+                    continue
+                if not isinstance(message, dict):
+                    await websocket.send_json(
+                        {"event_type": "error", "error": {"code": "INVALID_COMMAND", "message": "Expected a JSON object."}}
+                    )
+                    continue
+                command = message.get("type")
                 if command == "ping":
                     await websocket.send_json(
                         {
@@ -557,22 +628,29 @@ def create_app(
                     await websocket.send_json(frame)
                 elif command == "set_playback_speed":
                     speed = message.get("playback_speed")
-                    if not isinstance(speed, (int, float)) or not 0.25 <= speed <= 60:
+                    if not isinstance(speed, (int, float)) or isinstance(speed, bool) or not 0.25 <= speed <= 60:
                         await websocket.send_json({"event_type": "error", "error": {"code": "INVALID_PLAYBACK_SPEED"}})
                         continue
                     playback_speed = float(speed)
                     frame = await in_worker(session.frame, True)
                     frame["playback_speed"] = playback_speed
                     await websocket.send_json(frame)
-                elif command in ("pause", "resume"):
-                    await in_worker(session.transition, {"action": command})
+                elif command in ("pause", "resume", "stop", "reset"):
+                    try:
+                        await in_worker(session.transition, {"action": command})
+                    except Exception as exc:
+                        body = getattr(exc, "body", None) or {"code": "TRANSITION_FAILED", "message": "Lifecycle transition rejected."}
+                        err_obj = body["error"] if isinstance(body, dict) and "error" in body else body
+                        await websocket.send_json({"event_type": "error", "error": err_obj})
+                        continue
                     await publish(session_id)
                 else:
                     await websocket.send_json({"event_type": "error", "error": {"code": "UNKNOWN_COMMAND"}})
         except WebSocketDisconnect:
             pass
         finally:
-            app.state.sockets.get(session_id, set()).discard(websocket)
+            with app.state.state_lock:
+                app.state.sockets.get(session_id, set()).discard(websocket)
 
     return app
 

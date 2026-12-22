@@ -1,0 +1,414 @@
+{
+  "contract_version": "1.1.0",
+  "api_prefix": "/api/v1",
+  "is_mock": false,
+  "grid_height": 64,
+  "grid_width": 64,
+  "resolution_m": 100,
+  "time_step_minutes": 10,
+  "simulation_area_km2": 40.96,
+  "canonical_crs": "EPSG:5070",
+  "supported_forecast_horizons_h": [
+    12,
+    24,
+    36,
+    48
+  ],
+  "supported_interventions": {
+    "control_line": true,
+    "water": true,
+    "retardant": true,
+    "burnout": false
+  },
+  "models": [
+    {
+      "model_id": "within_grid_rank_v1",
+      "module": "prevent",
+      "version": "phase3_v1",
+      "availability": "available",
+      "description": "within grid rank v1",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "ignition_probability",
+      "module": "prevent",
+      "version": "unavailable",
+      "availability": "unavailable",
+      "description": "ignition probability",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "logistic+guided_net",
+      "module": "react",
+      "version": "phase3_v1",
+      "availability": "available",
+      "description": "logistic+guided net",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "phase5_v2",
+      "module": "react",
+      "version": "phase5_v2",
+      "availability": "available",
+      "description": "phase5 v2",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "adaptive",
+      "module": "react",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "adaptive",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "fusion",
+      "module": "react",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "fusion",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "direct_cal",
+      "module": "react",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "direct cal",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "joint",
+      "module": "react",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "joint",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "history",
+      "module": "react",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "history",
+      "supported_horizons_h": [
+        12,
+        24,
+        36
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "single",
+      "module": "react",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "single",
+      "supported_horizons_h": [
+        12,
+        24,
+        36
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "native_rank",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "native rank",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "native_fixed",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "native fixed",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "native_open",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "native open",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "context_rank",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "context rank",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "context_fixed",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "context fixed",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "context_open",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "context open",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "augment_rank",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "augment rank",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "augment_fixed",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "augment fixed",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "augment_open",
+      "module": "react",
+      "version": "phase52_v4",
+      "availability": "available",
+      "description": "augment open",
+      "supported_horizons_h": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "isotropic_ca",
+      "module": "physics",
+      "version": "phase2_1",
+      "availability": "available",
+      "description": "isotropic ca",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "anisotropic_ca",
+      "module": "physics",
+      "version": "phase2_1",
+      "availability": "available",
+      "description": "anisotropic ca",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "rothermel_travel_time",
+      "module": "physics",
+      "version": "phase2_1",
+      "availability": "available",
+      "description": "rothermel travel time",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": false
+    },
+    {
+      "model_id": "both",
+      "module": "contain",
+      "version": "phase51_v3",
+      "availability": "available",
+      "description": "both",
+      "supported_horizons_h": null,
+      "limitations": [
+        "Development evidence only."
+      ],
+      "is_provisional": true
+    }
+  ],
+  "locked_holdout_note": "2024 locked",
+  "release": "phase52_v4",
+  "sha256": "5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346",
+  "configuration": {
+    "react": "logistic+guided_net",
+    "physics": "anisotropic_ca",
+    "contain": "both",
+    "weather": "issue_persistence",
+    "prevent": "within_grid_rank_v1"
+  },
+  "policies": [
+    "both",
+    "rolling",
+    "greedy",
+    "static",
+    "hungarian",
+    "milp",
+    "physics_only",
+    "nearest",
+    "none",
+    "top64",
+    "sequence",
+    "linked",
+    "wide",
+    "timed",
+    "line",
+    "portfolio",
+    "constrained"
+  ],
+  "device": "cpu"
+}

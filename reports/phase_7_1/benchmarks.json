@@ -1,0 +1,55 @@
+{
+  "openapi_paths": 30,
+  "postman_items": 15,
+  "peak_python_mb_during_bench": 21.45,
+  "benchmarks": {
+    "GET /api/v1/health": {
+      "n": 10,
+      "median_ms": 3.4,
+      "p95_ms": 3.67,
+      "min_ms": 2.81,
+      "max_ms": 3.74,
+      "status": 200
+    },
+    "GET /api/v1/capabilities": {
+      "n": 5,
+      "median_ms": 9.98,
+      "p95_ms": 12.29,
+      "min_ms": 7.71,
+      "max_ms": 12.83,
+      "status": 200
+    },
+    "POST /api/v1/prevent/analyze": {
+      "n": 5,
+      "median_ms": 478.78,
+      "p95_ms": 492.52,
+      "min_ms": 449.3,
+      "max_ms": 495.21,
+      "status": 200
+    },
+    "POST /api/v1/react/forecast (48h+geojson)": {
+      "n": 3,
+      "median_ms": 1668.58,
+      "p95_ms": 2040.62,
+      "min_ms": 1562.36,
+      "max_ms": 2081.96,
+      "status": 200
+    },
+    "POST /api/v1/simulations/{sid}/step (1 tick)": {
+      "n": 5,
+      "median_ms": 296.93,
+      "p95_ms": 309.6,
+      "min_ms": 274.54,
+      "max_ms": 311.11,
+      "status": 200
+    },
+    "GET /api/v1/simulations/compare": {
+      "n": 5,
+      "median_ms": 8.91,
+      "p95_ms": 10.36,
+      "min_ms": 7.49,
+      "max_ms": 10.72,
+      "status": 200
+    }
+  }
+}
