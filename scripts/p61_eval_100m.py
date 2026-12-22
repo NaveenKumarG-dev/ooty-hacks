@@ -21,6 +21,18 @@ OUT_DIR = Path("reports/phase_6_1")
 SEED = 2026
 
 
+def sample_input_paths(
+    anchor: object, tile: str, event_id: str, window_dir: Path, compact_dir: Path
+) -> tuple[Path, Path]:
+    if pd.isna(anchor) or str(anchor) == "None":
+        npz_path = compact_dir / f"pyrostack_{event_id}_g64x64_100m.npz"
+    else:
+        window = window_dir / str(tile)
+        matches = sorted(window.glob("*.npz")) if window.is_dir() else []
+        npz_path = matches[0] if matches else window / f"{tile}.npz"
+    return npz_path, npz_path.with_suffix(".json")
+
+
 def main() -> None:
     s3 = pd.read_csv("reports/phase_3/samples.csv")
     sub = s3[(s3["year"] == 2023) & (s3["split"] == "val")].sort_values("h").groupby("tile").last().reset_index()
@@ -40,13 +52,7 @@ def main() -> None:
     tp_i = ALL_FEATURES.index("precip_24h_mm")
 
     for r in sub.itertuples(index=False):
-        if pd.isna(r.anchor) or str(r.anchor) == "None":
-            npz_p = comp_dir / f"pyrostack_{r.event_id}_g64x64_100m.npz"
-        else:
-            wsub = wdir / str(r.tile)
-            matches = sorted(wsub.glob("*.npz")) if wsub.is_dir() else []
-            npz_p = matches[0] if matches else wsub / f"{r.tile}.npz"
-        jp = npz_p.with_suffix(".json")
+        npz_p, jp = sample_input_paths(r.anchor, str(r.tile), str(r.event_id), wdir, comp_dir)
         c23_p = Path("artifacts/prevent_p61/cubes_2023") / f"{r.event_id}.npz"
         if not npz_p.is_file() or not jp.is_file() or not c23_p.is_file():
             skip_reasons["missing_file"] = skip_reasons.get("missing_file", 0) + 1

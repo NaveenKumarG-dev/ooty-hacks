@@ -178,3 +178,25 @@ def test_phase6_json_example_if_present():
     assert obj["extension_version"] == "phase61_prevent_v1"
     assert sum(obj["risk_class_counts"].values()) == 4096
     assert "NOT unconditional ignition" in obj["score_semantics"]
+
+
+def test_100m_input_paths_handle_null_anchor_and_nested_windows(tmp_path):
+    from scripts.p61_eval_100m import sample_input_paths
+
+    compact = tmp_path / "compact"
+    windows = tmp_path / "windows"
+    compact.mkdir()
+    windows.mkdir()
+    compact_npz = compact / "pyrostack_event_g64x64_100m.npz"
+    compact_npz.touch()
+    actual_window = windows / "tile_1"
+    actual_window.mkdir()
+    window_npz = actual_window / "window.npz"
+    window_npz.touch()
+
+    path, metadata = sample_input_paths(float("nan"), "tile_1", "event", windows, compact)
+    assert path == compact_npz
+    assert metadata == compact_npz.with_suffix(".json")
+
+    path, _ = sample_input_paths("(10, 20)", "tile_1", "event", windows, compact)
+    assert path == window_npz

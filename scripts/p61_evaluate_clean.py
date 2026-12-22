@@ -23,9 +23,8 @@ import pandas as pd
 import torch
 from scipy.special import expit
 
-from fireline.data.feature_registry import deaccumulate_era5_tp
 from fireline.prevent.eval import ece_10bin, evaluate_predictions_df, paired_bootstrap_delta
-from fireline.prevent.features import ALL_FEATURES, FEATURE_GROUPS_CORE, FEATURE_GROUPS_EXTENDED, compute_core_features
+from fireline.prevent.features import ALL_FEATURES, FEATURE_GROUPS_CORE, FEATURE_GROUPS_EXTENDED
 from fireline.prevent.model import LearnedPreventModel
 from fireline.prevent.spatial_net import PreventDilatedNet, PreventUNet
 from scripts.p61_train_clean import (
@@ -241,97 +240,10 @@ def eval_cohort(cohort_name: str, year: int, meta_df: pd.DataFrame, models: dict
 
 
 def eval_100m_windows(models: dict[str, LearnedPreventModel]) -> None:
-    print("\n=== Cross-Resolution 64x64 @ 100 m Phase 3/5.2 Windows (2023 dev) ===", flush=True)
-    s3 = pd.read_csv("reports/phase_3/samples.csv")
-    sub = s3[(s3["year"] == 2023) & (s3["split"] == "val")].sort_values("h").groupby("tile").last().reset_index()
-    wdir = Path("artifacts/processed/phase3_v1/windows")
-    comp_dir = Path("artifacts/processed/compact_conus/historical")
-    core_models = [k for k in ("logistic_core_sp", "lgbm_core_sp_wf", "xgb_core_sp", "dilated_net_core_sp", "unet_core_sp") if k in models]
+    from scripts import p61_eval_100m
 
-    all_recs = []
-    for r in sub.itertuples(index=False):
-        npz_p = (comp_dir / f"pyrostack_{r.event_id}_g64x64_100m.npz") if r.anchor == "None" else (wdir / f"{r.tile}.npz")
-        jp = npz_p.with_suffix(".json")
-        if not npz_p.is_file() or not jp.is_file():
-            continue
-        meta = json.loads(jp.read_text(encoding="utf-8"))
-        with np.load(npz_p) as d:
-            sc_n, wx_n, fr_n = meta["static_channels"], meta["weather_channels"], meta["fire_channels"]
-            st, st_m, wx, wx_m, fr, fr_m = d["static_data"], d["static_valid_mask"], d["weather_data"], d["weather_valid_mask"], d["fire_data"], d["fire_valid_mask"]
-        ft, wt = pd.to_datetime(meta["fire_timestamps_utc"], utc=True), pd.to_datetime(meta["weather_timestamps_utc"], utc=True)
-        wi_c = np.flatnonzero(wt <= ft[0])
-        if len(ft) < 2 or len(wi_c) == 0:
-            continue
-        wi = int(wi_c[-1])
-        fi = fr_n.index("fire_area")
-        y_init = (fr[0, fi] > 0) & fr_m[0, fi]
-        dom_v = fr_m[0, fi] & fr_m[1:, fi].any(axis=0)
-        y_after = ((fr[1:, fi] > 0) & fr_m[1:, fi]).any(axis=0) & (~y_init) & dom_v
-
-        sg = lambda k: np.where(st_m[sc_n.index(k)], st[sc_n.index(k)], np.nan) if k in sc_n else None
-        wg = lambda k: np.where(wx_m[wi, wx_n.index(k)], wx[wi, wx_n.index(k)], np.nan) if k in wx_n else None
-        req = [sg("elevation_m"), sg("slope_deg"), sg("aspect_deg"), sg("fuel_model_40"), wg("wind_speed_ms"), wg("wind_dir_deg"), wg("dead_fm_1h_pct"), wg("dead_fm_10h_pct"), wg("dead_fm_100h_pct"), wg("live_herb_fm_pct"), wg("live_woody_fm_pct"), wg("temperature_c")]
-        if any(x is None for x in req):
-            continue
-        rain = None
-        if "precip_cum_daily_mm" in wx_n and wi >= 23:
-            pi = wx_n.index("precip_cum_daily_mm")
-            tp = np.where(wx_m[wi - 23 : wi + 1, pi], wx[wi - 23 : wi + 1, pi], np.nan)
-            inc = deaccumulate_era5_tp(tp, wt[wi - 23 : wi + 1].hour.values, reset_hour_utc=1)
-            rain = np.where(np.isfinite(inc).sum(axis=0) >= 18, np.nansum(inc, axis=0), np.nan).astype(np.float32)
-
-        feats, ok, base = compute_core_features(
-            fuel_model_40=req[3], elevation_m=req[0], slope_deg=req[1], aspect_deg=req[2],
-            wind_speed_ms=req[4], wind_dir_from_deg=req[5], dead_fm_1h_pct=req[6], dead_fm_10h_pct=req[7],
-            dead_fm_100h_pct=req[8], live_herb_fm_pct=req[9], live_woody_fm_pct=req[10], temperature_c=req[11],
-            dewpoint_c=wg("dewpoint_c"), surface_pressure_hpa=wg("surface_pressure_hpa"), precip_24h_mm=rain,
-            canopy_cover_pct=sg("canopy_cover_pct"), day_of_year=int(ft[0].dayofyear), domain_valid_mask=dom_v, resolution_m=100.0,
-        )
-        m_eval = ok & (~y_init) & base["within_grid_rank_valid"]
-        if m_eval.sum() < 10 or y_after[m_eval].sum() == 0 or y_after[m_eval].sum() == m_eval.sum():
-            continue
-        yv = y_after[m_eval].astype(np.int8)
-        all_recs.append({"tile": r.tile, "cohort": r.cohort, "model": "within_grid_rank_v1", "y": yv, "s": base["within_grid_rank_v1"][m_eval]})
-        all_recs.append({"tile": r.tile, "cohort": r.cohort, "model": "rothermel_ros_head", "y": yv, "s": base["rothermel_ros_head_ms"][m_eval]})
-        for mn in core_models:
-            mdl = models[mn]
-            stack = np.stack([feats[k] for k in mdl.features], axis=0)
-            if mdl.kind in ("dilated_net", "unet"):
-                xf = np.where(np.isfinite(stack), stack, mdl.fill_medians[:, None, None])
-                xs = np.clip((xf - mdl.scaler_mean[:, None, None]) / np.maximum(mdl.scaler_std[:, None, None], 1e-8), -8, 8).astype(np.float32)
-                with torch.no_grad():
-                    z = mdl._torch_net(torch.from_numpy(xs[None])).numpy()[0][m_eval]
-                pv = expit(mdl.calibration[0] * z + mdl.calibration[1])
-            else:
-                _, pv, _ = mdl.predict_matrix(stack[:, m_eval].T, calibrated=True)
-            all_recs.append({"tile": r.tile, "cohort": r.cohort, "model": mn, "y": yv, "s": pv})
-
-    rows = []
-    for cl in ("wildfire_only", "prescribed_only"):
-        crecs = [x for x in all_recs if x["cohort"] == cl]
-        if not crecs:
-            continue
-        by_m: dict[str, list] = {}
-        for x in crecs:
-            by_m.setdefault(x["model"], []).append((x["tile"], x["y"], x["s"]))
-        ref_pi = None
-        for mn in ("within_grid_rank_v1", "rothermel_ros_head", *core_models):
-            if mn not in by_m:
-                continue
-            ec = np.concatenate([np.full(len(yy), t, dtype=object) for t, yy, _ in by_m[mn]])
-            yc = np.concatenate([yy for _, yy, _ in by_m[mn]])
-            sc = np.concatenate([ss for _, _, ss in by_m[mn]])
-            pi, s = evaluate_predictions_df(ec, yc, sc, is_probability=mn in core_models)
-            if mn == "within_grid_rank_v1":
-                ref_pi = pi
-            ro: dict[str, Any] = {"cohort": cl, "model": mn, "n_tiles": int(s["n_incidents"]), "inc_auc": s["inc_auc"], "inc_ap": s["inc_ap"], "inc_cap20": s["inc_capture_top20"], "pooled_brier": s.get("pooled_brier", float("nan")), "pooled_ece10": s.get("pooled_ece10", float("nan"))}
-            if ref_pi is not None and mn != "within_grid_rank_v1":
-                d = paired_bootstrap_delta(pi, ref_pi, "auc", n_boot=5000, seed=SEED)
-                ro.update({"d_auc": d["delta"], "d_auc_lo": d["lo"], "d_auc_hi": d["hi"]})
-            rows.append(ro)
-    out = pd.DataFrame(rows)
-    out.to_csv(OUT_DIR / "eval_100m_windows_2023.csv", index=False)
-    print(out.to_string(index=False))
+    p61_eval_100m.OUT_DIR = OUT_DIR
+    p61_eval_100m.main()
 
 
 def audit_cnn_boundaries(cubes23: list[dict[str, Any]], models: dict[str, LearnedPreventModel]) -> None:
