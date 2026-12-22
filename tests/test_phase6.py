@@ -308,3 +308,121 @@ def test_optimizer_and_research_opt_in(api):
     assert s.compare()["policy"] == "constrained"
     with pytest.raises(IntegrationError):
         start(api, policy="constrained", max_steps=8)
+
+
+def contract(key, raw):
+    jsonschema.validate(raw, read(BASE / "contracts" / (key + ".json")))
+    return raw
+
+
+def test_public_shapes(api):
+    contract("Capabilities", api.capabilities())
+    contract("Health", api.health())
+    contract("Catalog", api.scenarios())
+    s = api.simulation({"scenario_id": CASE, "max_steps": 6})
+    contract("Inventory", s.inventory())
+    contract("Snapshot", s.snapshot())
+    contract("Frame", s.frame())
+    contract("Action", s.transition({"action": "start"}))
+    contract("Checkpoint", s.checkpoint())
+    contract("State", s.step())
+    contract("Frame", s.frame())
+    contract("History", s.history())
+    contract("Compare", s.compare())
+    contract("Layers", s.layers())
+
+
+@pytest.mark.parametrize("model", ["original", "adapted", "site_weather"])
+def test_recorded_is_separate(api, model):
+    rows = [
+        dict(date=f"2021-06-{i:02}", T2M_MAX=20.0, RH2M=72.0, WS10M=2.0, PRECTOTCORR=0.0)
+        for i in range(1, 31)
+    ]
+    req = dict(model=model, site="roseburg", day="2021-07-02", weather=rows)
+    study = contract("RecordedResult", api.recorded_start(req))
+    assert study["ignition_probability"] is None and 0 <= study["recorded_start_probability"] <= 1
+    with pytest.raises(IntegrationError):
+        api.recorded_start(dict(req, day="2021-07-01"))
+
+
+def test_complete_context_and_history(api):
+    e = data()
+    t = datetime.fromisoformat(e["forecast_issue_time_utc"])
+    e.update(
+        scenario_id="clock",
+        context=dict(
+            line=e["initial_fire_mask"],
+            detections=e["initial_fire_mask"],
+            timestamps=[(t - timedelta(hours=i)).isoformat() for i in range(6, -1, -1)],
+            temperature_c=[26.0] * 7,
+            dewpoint_c=[9.0] * 7,
+        ),
+    )
+    api.register(e)
+    q = dict(scenario_id="clock", max_horizon_hours=12)
+    ctx = contract("ForecastResult", api.forecast(dict(q, model_id="context_rank")))
+    assert ctx["model_id"] == "context_rank"
+    req = dict(
+        q,
+        model_id="history",
+        previous=e["initial_fire_mask"],
+        previous_at=(t - timedelta(hours=12)).isoformat(),
+    )
+    assert contract("ForecastResult", api.forecast(req))["model_id"] == "history"
+    with pytest.raises(IntegrationError):
+        api.forecast(dict(req, previous_at=t.isoformat()))
+
+
+def test_nodata_and_recovery(api):
+    d = data()
+    d["scenario_id"] = "partial"
+    d["weather_sequence"][0]["temperature_c"] = None
+    api.register(d)
+    req = dict(scenario_id="partial")
+    with pytest.raises(IntegrationError) as err:
+        api.prevent(req)
+    contract("Error", err.value.body)
+    v = api.prevent(dict(req, override_temperature_c=32.0, include_factors=False))
+    assert v["factor_percentiles"] is None
+    assert api.simulation(dict(req, mode="physics_only")).state()["step_index"] == 0
+
+
+def test_same_session_concurrent_final_tick(api):
+    from concurrent.futures import ThreadPoolExecutor
+
+    session = start(api, max_steps=1)
+
+    def run(_):
+        try:
+            return session.step()["step_index"]
+        except IntegrationError as exc:
+            return exc.status
+
+    with ThreadPoolExecutor(2) as workers:
+        assert sorted(workers.map(run, range(2))) == [1, 409]
+    assert session.compare()["baseline"]["steps"] == 1
+
+
+def test_allowed_layer_orientation(api):
+    e = api.environment(CASE)
+    w = e["weather_sequence"][0]
+    s = api._scene(CASE)
+    np.testing.assert_allclose(
+        (np.asarray(w["wind_dir_from_deg"]) + e["spatial"]["grid_north_offset_deg"]) % 360,
+        s.wx.wind_dir_from_deg,
+        atol=0.0001,
+    )
+    a = s.xy(0, 0)
+    assert s.xy(0, 63)[0] > a[0] and s.xy(63, 0)[1] < a[1]
+    with pytest.raises(IntegrationError):
+        api.forecast({"scenario_id": CASE, "issue_time_utc": "2023-07-15T18:00:00"})
+
+
+def test_checkpoint_limit_and_reset(api):
+    s = start(api, mode="physics_only")
+    keys = [s.checkpoint() for _ in range(8)]
+    with pytest.raises(IntegrationError):
+        s.checkpoint()
+    s.transition({"action": "reset"})
+    with pytest.raises(IntegrationError):
+        s.restore({"checkpoint_id": keys[0]["checkpoint_id"]})
