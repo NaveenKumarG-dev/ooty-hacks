@@ -1,0 +1,38 @@
+{
+  "row_count": 40960,
+  "expected_row_count": 40960,
+  "row_count_ok": true,
+  "columns_ok": true,
+  "unique_keys_ok": true,
+  "scenarios": [
+    "BLIND01",
+    "BLIND02"
+  ],
+  "scenarios_ok": true,
+  "checkpoints_per_scenario": {
+    "BLIND01": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ],
+    "BLIND02": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ]
+  },
+  "checkpoints_ok": true,
+  "cells_per_checkpoint_ok": true,
+  "no_missing_ok": true,
+  "all_finite_ok": true,
+  "bounds_ok": true,
+  "burning_le_affected_ok": true,
+  "new3_le_new6_ok": true,
+  "new6_plus_affected_le_1_ok": true,
+  "nonburnable_zero_ok": true,
+  "all_passed": true
+}

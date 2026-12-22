@@ -1,0 +1,122 @@
+{
+  "nominal_clean": {
+    "mean_entropy_affected": 0.1431563715479299,
+    "burning_now_brier": 0.0507801195909455,
+    "burning_now_auc": 0.9140485945617284,
+    "affected_now_brier": 0.05462663354804611,
+    "affected_now_auc": 0.979158927245988,
+    "new_affected_3_brier": 0.0381594801386641,
+    "new_affected_3_auc": 0.8760174608390883,
+    "new_affected_6_brier": 0.060684873212410305,
+    "new_affected_6_auc": 0.8963510841926152,
+    "mean_brier": 0.05106277662251651
+  },
+  "outage_drop_sat_droneB": {
+    "mean_entropy_affected": 0.14519453409401092,
+    "burning_now_brier": 0.05123204955816917,
+    "burning_now_auc": 0.9103710765286819,
+    "affected_now_brier": 0.05552510859158723,
+    "affected_now_auc": 0.9790841378181634,
+    "new_affected_3_brier": 0.037902184851710395,
+    "new_affected_3_auc": 0.8802811506112742,
+    "new_affected_6_brier": 0.06010160944778952,
+    "new_affected_6_auc": 0.90115357949234,
+    "mean_brier": 0.05119023811231408
+  },
+  "sparsity_75pct_drop": {
+    "mean_entropy_affected": 0.14611872183403748,
+    "burning_now_brier": 0.054383785338696165,
+    "burning_now_auc": 0.889707883293711,
+    "affected_now_brier": 0.059092485982172045,
+    "affected_now_auc": 0.9746605143170638,
+    "new_affected_3_brier": 0.03845116834656901,
+    "new_affected_3_auc": 0.8628016539557858,
+    "new_affected_6_brier": 0.06258875558660697,
+    "new_affected_6_auc": 0.8836813221849966,
+    "mean_brier": 0.05362904881351105
+  },
+  "total_thermal_blackout": {
+    "mean_entropy_affected": 0.14563907975846174,
+    "burning_now_brier": 0.055890252004505994,
+    "burning_now_auc": 0.8785135764366063,
+    "affected_now_brier": 0.06085608481780835,
+    "affected_now_auc": 0.973285306280514,
+    "new_affected_3_brier": 0.03905621009496243,
+    "new_affected_3_auc": 0.8507457108175615,
+    "new_affected_6_brier": 0.06384957537163279,
+    "new_affected_6_auc": 0.8756064387110085,
+    "mean_brier": 0.05491303057222739
+  },
+  "weather_80pct_missing": {
+    "mean_entropy_affected": 0.1424796188625112,
+    "burning_now_brier": 0.05054167771369616,
+    "burning_now_auc": 0.9159811609414542,
+    "affected_now_brier": 0.05470489663271836,
+    "affected_now_auc": 0.9796674699989396,
+    "new_affected_3_brier": 0.038140036671922534,
+    "new_affected_3_auc": 0.8735653577587028,
+    "new_affected_6_brier": 0.06071497324422277,
+    "new_affected_6_auc": 0.8928951623314296,
+    "mean_brier": 0.05102539606563995
+  },
+  "contradictory_20pct_flip": {
+    "mean_entropy_affected": 0.16223471887609414,
+    "burning_now_brier": 0.06520729799599013,
+    "burning_now_auc": 0.8344736845042282,
+    "affected_now_brier": 0.08123583917609833,
+    "affected_now_auc": 0.9522614840785768,
+    "new_affected_3_brier": 0.04358740920742997,
+    "new_affected_3_auc": 0.7837892299388038,
+    "new_affected_6_brier": 0.07440315209367623,
+    "new_affected_6_auc": 0.8114873360425466,
+    "mean_brier": 0.06610842461829866
+  },
+  "extra_delay_6steps_50pct": {
+    "mean_entropy_affected": 0.14514194076111972,
+    "burning_now_brier": 0.05232241039782208,
+    "burning_now_auc": 0.9059820272404269,
+    "affected_now_brier": 0.05634155498811677,
+    "affected_now_auc": 0.9772047148804337,
+    "new_affected_3_brier": 0.038578510703413456,
+    "new_affected_3_auc": 0.8681831453245429,
+    "new_affected_6_brier": 0.06175433454868922,
+    "new_affected_6_auc": 0.8896568530447515,
+    "mean_brier": 0.052249202659510385
+  },
+  "duplicates_50pct_deduped": {
+    "mean_entropy_affected": 0.1431563715479299,
+    "burning_now_brier": 0.0507801195909455,
+    "burning_now_auc": 0.9140485945617284,
+    "affected_now_brier": 0.05462663354804611,
+    "affected_now_auc": 0.979158927245988,
+    "new_affected_3_brier": 0.0381594801386641,
+    "new_affected_3_auc": 0.8760174608390883,
+    "new_affected_6_brier": 0.060684873212410305,
+    "new_affected_6_auc": 0.8963510841926152,
+    "mean_brier": 0.05106277662251651
+  },
+  "weather_15pct_outliers": {
+    "mean_entropy_affected": 0.14335164721666738,
+    "burning_now_brier": 0.050616476304152454,
+    "burning_now_auc": 0.913741887779762,
+    "affected_now_brier": 0.05447142537179289,
+    "affected_now_auc": 0.9792951652536317,
+    "new_affected_3_brier": 0.03800248952699959,
+    "new_affected_3_auc": 0.875796063715983,
+    "new_affected_6_brier": 0.06052543488753886,
+    "new_affected_6_auc": 0.8951556786453707,
+    "mean_brier": 0.05090395652262095
+  },
+  "thermal_15pct_sentinels": {
+    "mean_entropy_affected": 0.14403193441169368,
+    "burning_now_brier": 0.0514411568626357,
+    "burning_now_auc": 0.9077273829870043,
+    "affected_now_brier": 0.05616004990649725,
+    "affected_now_auc": 0.9777602704359892,
+    "new_affected_3_brier": 0.03820862202796358,
+    "new_affected_3_auc": 0.873416668063731,
+    "new_affected_6_brier": 0.06116499548008381,
+    "new_affected_6_auc": 0.8934432685980831,
+    "mean_brier": 0.051743706069295084
+  }
+}

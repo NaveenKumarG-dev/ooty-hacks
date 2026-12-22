@@ -1,0 +1,292 @@
+{
+  "checks": {
+    "raw_sha256_integrity": {
+      "passed": true,
+      "files": {
+        "calibration_truth.csv": true,
+        "checkpoints.csv": true,
+        "core_reference/historical_transitions.csv": true,
+        "core_reference/resources.csv": true,
+        "core_reference/terrain.csv": true,
+        "core_reference/weather.csv": true,
+        "scenario_catalog.csv": true,
+        "sensor_sources.csv": true,
+        "thermal_packets.csv": true,
+        "weather_packets.csv": true
+      }
+    },
+    "frozen_releases_present": {
+      "passed": true,
+      "files": {
+        "releases/phase52_v4.zip": {
+          "exists": true,
+          "size_bytes": 4127873
+        },
+        "releases/fireline_phase6_integration.zip": {
+          "exists": true,
+          "size_bytes": 6142704
+        },
+        "releases/phase3_v1.zip": {
+          "exists": true,
+          "size_bytes": 2239595
+        }
+      }
+    },
+    "terrain_integrity": {
+      "passed": true,
+      "unique_cells": 4096,
+      "duplicates_removed": 90,
+      "rock_matches_cal01_burnable": true,
+      "rock_cells": 206,
+      "orientation_ok": true
+    },
+    "unit_conversion_and_dedup": {
+      "passed": true,
+      "thermal_pct_ok": true,
+      "weather_kmh_ok": true,
+      "terrain_ft_ok": true,
+      "dedup_ok": true,
+      "thermal_dups_removed": 1354,
+      "weather_dups_removed": 171,
+      "hist_missing_moisture": 303
+    },
+    "cutoff_and_scenario_isolation": {
+      "passed": true,
+      "cutoff_ok": true,
+      "isolation_ok": true
+    },
+    "future_packet_mutation_invariance_15_ckpts": {
+      "passed": true,
+      "details": {
+        "CAL01_ck18": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "CAL01_ck30": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "CAL01_ck42": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "CAL01_ck54": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "CAL01_ck66": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND01_ck18": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND01_ck30": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND01_ck42": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND01_ck54": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND01_ck66": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND02_ck18": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND02_ck30": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND02_ck42": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND02_ck54": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        },
+        "BLIND02_ck66": {
+          "corrupt_identical": true,
+          "drop_identical": true
+        }
+      }
+    },
+    "probability_invariants_15_ckpts": {
+      "passed": true,
+      "details": {
+        "CAL01_ck18": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "CAL01_ck30": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "CAL01_ck42": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "CAL01_ck54": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "CAL01_ck66": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND01_ck18": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND01_ck30": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND01_ck42": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND01_ck54": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND01_ck66": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND02_ck18": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND02_ck30": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND02_ck42": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND02_ck54": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        },
+        "BLIND02_ck66": {
+          "finite": true,
+          "bounds": true,
+          "burn_le_aff": true,
+          "new3_le_new6": true,
+          "new6_plus_aff_le_1": true,
+          "rock_zero": true
+        }
+      }
+    },
+    "deterministic_reproducibility": {
+      "passed": true
+    },
+    "official_6_unit_constraints": {
+      "passed": true,
+      "spec_exact_match": true,
+      "constraint_violations": 0,
+      "conservation_ok": true,
+      "cooldown_ok": true
+    },
+    "blind_submission_integrity": {
+      "passed": true,
+      "rows": 40960,
+      "expected_rows": 40960,
+      "unique_keys": true,
+      "scenarios": [
+        "BLIND01",
+        "BLIND02"
+      ],
+      "no_nan": true,
+      "all_finite": true,
+      "in_0_1": true,
+      "burn_le_aff": true,
+      "new3_le_new6": true,
+      "new6_plus_aff_le_1": true,
+      "rock_zero": true,
+      "sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+      "blind01_rows": 20480,
+      "blind02_rows": 20480
+    },
+    "api_serialization": {
+      "passed": true,
+      "status_codes": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        404
+      ]
+    }
+  },
+  "all_passed": true
+}

@@ -1,0 +1,236 @@
+{
+  "generated_utc": "2026-12-22T16:24:35.011816Z",
+  "mission": "THE BLACKOUT",
+  "branch": "feature/blackout-resilient-wildfire-intelligence",
+  "total_files": 57,
+  "files": {
+    "artifacts/blackout/blind_maps_cache.npz": {
+      "bytes": 239354,
+      "sha256": "EE6DEACF99D33FB047043227489A3FFC126BE421AECE2B667847E59C14053F85"
+    },
+    "artifacts/blackout/cal01_maps_cache.npz": {
+      "bytes": 119071,
+      "sha256": "BEEA73DDAD8D07ACBE7F077E95FA14CCCF8D687D15B94C4B9F615E8634846DF4"
+    },
+    "artifacts/blackout/frozen_inference_config.json": {
+      "bytes": 548,
+      "sha256": "F8B34EFA76F40ED75992F6450E5D333DC527DBD53C0296CC2055365869DBAB86"
+    },
+    "artifacts/blackout/sensor_model.pkl": {
+      "bytes": 2242,
+      "sha256": "CA7A25B986587A4EB81668B44506168AD9EA9CFB8A0D55F8503782A031657084"
+    },
+    "artifacts/blackout/transition_model.pkl": {
+      "bytes": 1946,
+      "sha256": "D6B37C65141B02575EECC3E6E256F8B4E347F5A31DDAC2943FAF9F28B7476BF3"
+    },
+    "outputs/blackout/blackout_submission.csv": {
+      "bytes": 1755302,
+      "sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A"
+    },
+    "outputs/blackout/BLIND01_predictions.csv": {
+      "bytes": 879374,
+      "sha256": "E27C97B32DED6DFD09C356D066CF281E83FFC3D2CDE97360D5057E2A34152935"
+    },
+    "outputs/blackout/BLIND02_predictions.csv": {
+      "bytes": 876016,
+      "sha256": "8D993DDB116C5A3512F35BCDC4A9290A7AC710CF23B38A47120ECA2CDEFA750B"
+    },
+    "outputs/blackout/inference_config.json": {
+      "bytes": 548,
+      "sha256": "F8B34EFA76F40ED75992F6450E5D333DC527DBD53C0296CC2055365869DBAB86"
+    },
+    "outputs/blackout/submission_validation.json": {
+      "bytes": 705,
+      "sha256": "E6853A40390F910547740748D1DAC67AE60B8A6B9B115A89823DD8BF813184FA"
+    },
+    "reports/blackout/ABLATION_RESULTS.csv": {
+      "bytes": 12924,
+      "sha256": "4BF61F31E45B8D9EE9BE402BBDF9281AB9048AA09CD6F9E29257F21DC7E6EE6F"
+    },
+    "reports/blackout/BLACKOUT_CONSOLIDATED_REPORT.md": {
+      "bytes": 10559,
+      "sha256": "AEFFD7F54CA099F09E18BF748DD724D9D0EAF2C558966DF3ACFEC10170DBCAA4"
+    },
+    "reports/blackout/BLIND_INFERENCE_MANIFEST.json": {
+      "bytes": 17211,
+      "sha256": "ECAEC1A752282A5582C99A2BE28CD9A29D0185BBF21DD9FEC3261C14DE8ECE59"
+    },
+    "reports/blackout/CAL01_EVALUATION.md": {
+      "bytes": 6854,
+      "sha256": "C79577AF0A68D8B275C6CC7C99805E82AF206C68BFB6568715179DB294963C93"
+    },
+    "reports/blackout/cal01_evaluation_raw.json": {
+      "bytes": 218446,
+      "sha256": "84747802089FCE8EC929E8784D72279B1A82903A4472F95F2FE4EB5D4445DDB8"
+    },
+    "reports/blackout/CONTAINMENT_EVALUATION.md": {
+      "bytes": 2858,
+      "sha256": "3A6EE90C84D8C6CAA291C92090FD052745F6BA54E7C322D99C2B0BDF06F0E042"
+    },
+    "reports/blackout/containment_results.json": {
+      "bytes": 79054,
+      "sha256": "F164372B8E6ECF6D0B4B3FE39AB20834C19D7C54D496B3F59261EE8B1107868A"
+    },
+    "reports/blackout/DATA_QUALITY_REPORT.md": {
+      "bytes": 4435,
+      "sha256": "4EF8E0BD71E2C43B425A77F261AA36998DBB577DD2C5479ED1F25CA260CDD46F"
+    },
+    "reports/blackout/DATASET_MANIFEST.json": {
+      "bytes": 4656,
+      "sha256": "3C45BC750ABE5482CDE6614436E0C04D5034E9FCDD5A0EB80AC040ACDE783130"
+    },
+    "reports/blackout/figure_data/fig01_terrain.csv": {
+      "bytes": 97267,
+      "sha256": "6235190A876FF7BDB1CACAEF7747B6F63182EF4978131E45AB850F16C1339F8A"
+    },
+    "reports/blackout/figure_data/fig02_coverage.csv": {
+      "bytes": 505,
+      "sha256": "6C8E8F4B8371C2924847F436E3529460DBDACDA9C5499420AB04995C687EFCFE"
+    },
+    "reports/blackout/figure_data/fig03_latency.csv": {
+      "bytes": 789,
+      "sha256": "5564A6B13213C58642F37B4B5184EC40883C3A8B52DA9E36B3AD728459BB9EF8"
+    },
+    "reports/blackout/figure_data/fig05_06_weather.csv": {
+      "bytes": 18373,
+      "sha256": "009CC503A9B9D0877877A2EAE8DB0FD01FC6005B1D0785E964194F39ADD2A585"
+    },
+    "reports/blackout/figure_data/fig12_calibration.csv": {
+      "bytes": 2715,
+      "sha256": "EE3FBB05701190EC8384B2B2A3003E8DB86C89DD7CFC5E49773D59FE9FC9F8F5"
+    },
+    "reports/blackout/figure_data/fig13_stress.csv": {
+      "bytes": 679,
+      "sha256": "DCC28097EA48D18F372A5C99C3B5A44E30F652536E9EF99915AD2A047A83E7E6"
+    },
+    "reports/blackout/figures/fig01_terrain_burnability.png": {
+      "bytes": 76363,
+      "sha256": "2D2244E3773A868685AFA40D662001022BF9D0FA2B45C66CE23A22E087BFBCFA"
+    },
+    "reports/blackout/figures/fig02_thermal_coverage.png": {
+      "bytes": 64832,
+      "sha256": "77A0C6E39D727699DA38BD6D4EB28B7963B9F3218776847BF615BDEF2AC09F54"
+    },
+    "reports/blackout/figures/fig03_sensor_latency.png": {
+      "bytes": 36384,
+      "sha256": "78066E33500E2115A60C16420725CBEE258204343D9C0D223A58CA2149E44751"
+    },
+    "reports/blackout/figures/fig04_sensor_conflict_reliability.png": {
+      "bytes": 45074,
+      "sha256": "4C909F29F7A379CBB472F14356E38CE8B28C9457FAD7E46B5D9044089CA05E3B"
+    },
+    "reports/blackout/figures/fig05_weather_vector_reconstruction.png": {
+      "bytes": 199080,
+      "sha256": "D5C8722807DEFCFFA0FF7FB83A07D230F9CEB9FD5A7DC468143F4C289AF197E3"
+    },
+    "reports/blackout/figures/fig06_detected_wind_shifts.png": {
+      "bytes": 144973,
+      "sha256": "B7321370F3D7E3EFE23BB83D7594E30BFCA4BDB650631DF0DCAF94223C276E6C"
+    },
+    "reports/blackout/figures/fig07_cal01_burning_ck42.png": {
+      "bytes": 69677,
+      "sha256": "4D2753D72115F6A6EF7999A331D63F08496897D1B5FA57C93DD74306610DBA41"
+    },
+    "reports/blackout/figures/fig08_cal01_affected_ck42.png": {
+      "bytes": 69672,
+      "sha256": "F096B991590E937A92272F5C1966EB02C391F39F325BC61B52F0D57F0DC536B7"
+    },
+    "reports/blackout/figures/fig09_cal01_new3_ck42.png": {
+      "bytes": 68922,
+      "sha256": "92F73CBC78164667E7CD301937968AEE74E9571798F4E68C4AC8B6291BF8F895"
+    },
+    "reports/blackout/figures/fig10_cal01_new6_ck42.png": {
+      "bytes": 70118,
+      "sha256": "32EA0906FE71F249E9C73A0FA2F4D44BC76C37715921E92F6693BF973459B5E1"
+    },
+    "reports/blackout/figures/fig11_uncertainty_maps.png": {
+      "bytes": 59371,
+      "sha256": "CFAEB06D542C703CA151C2816E51D6521F9C8CF6DA16ECA6EB2DA85FF6D6A307"
+    },
+    "reports/blackout/figures/fig12_reliability_calibration.png": {
+      "bytes": 114944,
+      "sha256": "E570A8D78D9F045BF0903A8F02A77B3740C9ACF40250AF1AF1A38A57CCF4F2B0"
+    },
+    "reports/blackout/figures/fig13_stress_tests.png": {
+      "bytes": 55089,
+      "sha256": "4E5A3C2CD9CBA228476F578B084966F295E39C35D2DF3A887EAB6C5354EE5A3F"
+    },
+    "reports/blackout/figures/fig14_containment_comparison.png": {
+      "bytes": 58941,
+      "sha256": "EDE16D6E4AC72BBA9A025F3E8369B357C6BB25F5A3840924FB6A926A6E097205"
+    },
+    "reports/blackout/figures/fig15_blind_probability_maps.png": {
+      "bytes": 93506,
+      "sha256": "BBE3E8519314992BFA9D60DAB6D30476F1FE9F5F506C1F884065326A3EDD150D"
+    },
+    "reports/blackout/FRONTEND_HANDOVER.md": {
+      "bytes": 2907,
+      "sha256": "0A0F4D7E21858D8D2A44520714984DB32037B1035C2A88AC3844BD990A7CE263"
+    },
+    "reports/blackout/independent_verification.json": {
+      "bytes": 7892,
+      "sha256": "A80ECC54C372E302B931EEBA6C4F61613A7764B9FADDB5ACCFC180C76362F327"
+    },
+    "reports/blackout/INDEPENDENT_VERIFICATION.md": {
+      "bytes": 2020,
+      "sha256": "637F74B32EAFEABA3CF78ECF4EC4F605A8C9C6C839573EB249A4A1A02AEC3235"
+    },
+    "reports/blackout/LIMITATIONS.md": {
+      "bytes": 3101,
+      "sha256": "A13C192BB4A7EF3EDB024C9FC7A55D971A6C7E61C2B9FEA97BF5BABE3D8D3F36"
+    },
+    "reports/blackout/MISSION_REQUIREMENTS.md": {
+      "bytes": 3366,
+      "sha256": "EAF781AB6077A0E9DA49733991E62348406F497E0A3ED0DE1386519CD6DDE1E8"
+    },
+    "reports/blackout/ROBUSTNESS_REPORT.md": {
+      "bytes": 2533,
+      "sha256": "D473F6E62CB14D671D8FB37FD1BCE9DB5FEAC9DDC02F98BBD7E79B7CAC228F20"
+    },
+    "reports/blackout/RUNTIME_BENCHMARKS.md": {
+      "bytes": 1164,
+      "sha256": "CDDBEB4CEC1BEE8E4611BDBEB23F651461705463A4DA169D35082FCCF29B6916"
+    },
+    "reports/blackout/sensor_diagnostics.json": {
+      "bytes": 1965,
+      "sha256": "8F8C935CC78181BD1F211FF33015F022F75904FC6DF8273F44534421879B23D6"
+    },
+    "reports/blackout/SENSOR_RELIABILITY_REPORT.md": {
+      "bytes": 2322,
+      "sha256": "F2527AF67732C024639750F0696A372F8AF501376E48C6E965838D417108F7A2"
+    },
+    "reports/blackout/STATE_ASSIMILATION_MATHEMATICS.md": {
+      "bytes": 5144,
+      "sha256": "FBD5D33CB00B7C3A01D5F50172E60FD8B8A5C1298D049E5E428DE4D5C1727068"
+    },
+    "reports/blackout/stress_test_results.json": {
+      "bytes": 5041,
+      "sha256": "01D73F77284E20E341FBC7D6E339C11FFF78165224CEE7CEB7C0E740A7AF408B"
+    },
+    "reports/blackout/SUBMISSION_VALIDATION.md": {
+      "bytes": 2766,
+      "sha256": "740513EC582624FA8C05E96E681BC6FD9D52A829CEE34E4512372C9966454FA9"
+    },
+    "reports/blackout/TEMPORAL_LEAKAGE_AUDIT.md": {
+      "bytes": 1999,
+      "sha256": "2B0E78ECBA55974A9661B4484B8E223C5EF1ECB06EA560D4A7438B2FBE094C70"
+    },
+    "reports/blackout/TEST_RESULTS.md": {
+      "bytes": 2058,
+      "sha256": "D437E4F27621AE449011A08F80B1A2FFAFA8E39E423C6B4C90BBFE27C49FCC66"
+    },
+    "reports/blackout/TRANSITION_MODEL_REPORT.md": {
+      "bytes": 3106,
+      "sha256": "B28999DAD2C169C7B49C95B6EDBCDA269BFA44800F62476501FC51710AC2D872"
+    },
+    "reports/blackout/transition_model_summary.json": {
+      "bytes": 3867,
+      "sha256": "90978899EBA869823943AACCCC4E727AAB9910D96AF0921BE3577AC3B485C09C"
+    },
+    "reports/blackout/WEATHER_RECONSTRUCTION_REPORT.md": {
+      "bytes": 2938,
+      "sha256": "76334A2AC3109C0EFAAAC6524BEF9290961F827C3495063F00D1C39D5A456161"
+    }
+  }
+}

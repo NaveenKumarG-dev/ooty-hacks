@@ -1,0 +1,19 @@
+{
+  "selected_experiment": "F_full_uncertainty",
+  "burn_duration": 5,
+  "rate_scale": 0.5,
+  "obs_weight": 1.8,
+  "max_step_llr": 4.0,
+  "n_ensemble": 256,
+  "use_observations": true,
+  "use_reliability": true,
+  "use_delayed": true,
+  "use_robust_weather": true,
+  "use_uncertainty": true,
+  "use_trend_forecast": false,
+  "transition_model_path": "artifacts\\blackout\\transition_model.pkl",
+  "sensor_model_path": "artifacts\\blackout\\sensor_model.pkl",
+  "seed": 2026,
+  "cal01_only_selected": true,
+  "blind_tuned": false
+}
