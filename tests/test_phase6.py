@@ -178,3 +178,133 @@ def test_no_seed_prevent_only(api):
     assert api.prevent(q)["valid_cell_count"] > 0
     with pytest.raises(IntegrationError):
         api.forecast(q)
+
+
+def start(api, **opts):
+    s = api.simulation(dict(scenario_id=CASE, **opts))
+    s.transition({"action": "start"})
+    return s
+
+
+def test_checkpoint_replay_and_legacy_schemas(api):
+    s = api.simulation(read("integration/mocks/requests/simulation_create_request.json"))
+    with pytest.raises(IntegrationError):
+        s.step()
+    s.transition({"action": "start"})
+    s.step({"steps": 3})
+    cp = s.checkpoint()
+    s.transition({"action": "pause"})
+    with pytest.raises(IntegrationError) as err:
+        s.step()
+    assert err.value.status == 409
+    s.transition({"action": "resume"})
+    state = s.step({"steps": 15})
+    obj = s.contain()
+    jsonschema.validate(obj, read("integration/contracts/contain_v1_1.schema.json"))
+    legacy = s.contain(legacy_synthetic=True)
+    jsonschema.validate(legacy, read("tests/contracts/contain_v1.json"))
+    assert obj["metrics"] == legacy["metrics"]
+    assert s.snapshot()["status"] == "completed"
+    seq = s.frame()["seq"]
+    ref = {"checkpoint_id": cp["checkpoint_id"]}
+    assert s.restore(ref)["current_step"] == 3 and s.frame()["seq"] > seq
+    assert s.step({"steps": 15}) == state
+    assert s.contain()["metrics"] == obj["metrics"]
+    assert s.contain()["agents"] == obj["agents"]
+    s.discard(ref)
+    with pytest.raises(IntegrationError):
+        s.restore(ref)
+    s.transition({"action": "reset"})
+    assert s.state()["step_index"] == 0 and len(s.history()["points"]) == 1
+
+
+def test_resources_and_manual_dispatch(api):
+    s = api.simulation({"scenario_id": CASE})
+    inv = s.update_resources(read("integration/mocks/requests/resource_config_update_request.json"))
+    assert len(inv["agents"]) == 8
+    a = inv["agents"][0]
+    r = dict(agent_id=a["agent_id"], action_type="control_line", rows=[a["row"]], cols=[a["col"]])
+    assert s.intervene(r)["cells_modified"] == 0
+    s.transition({"action": "start"})
+    s.step({"steps": 4})
+    assert s.snapshot()["interventions_applied"]
+    assert s.outage({"agent_id": a["agent_id"]})["agents"][0]["status"] == "out_of_service"
+    with pytest.raises(IntegrationError):
+        s.update_resources({"resources": {}})
+    with pytest.raises(IntegrationError):
+        api.simulation({"scenario_id": CASE, "resources": {"total_water_liters": 1}})
+    s.transition({"action": "stop"})
+    with pytest.raises(IntegrationError):
+        s.step()
+
+
+@pytest.mark.parametrize("engine", ["isotropic_ca", "anisotropic_ca", "rothermel_travel_time"])
+def test_physics_and_delta(api, engine):
+    s = start(api, mode="physics_only", model_id=engine, n_substeps=2, stochastic_sigma=0.02)
+    cp = s.checkpoint()
+    original = s.state()
+    t = s.step()
+    assert s.compare()["metrics"]["burned_area_avoided_km2"] == 0
+    for r, col, code, arrival in s.frame()["payload"]["delta"]["changed_cells"]:
+        original["state_grid"][r][col] = code
+        original["arrival_time_min"][r][col] = arrival
+    assert (
+        original["state_grid"] == t["state_grid"] and original["arrival_time_min"] == t["arrival_time_min"]
+    )
+    s.restore({"checkpoint_id": cp["checkpoint_id"]})
+    assert t == s.step()
+    for action, v in [("water", 50.0), ("retardant", 0.8), ("control_line", 1.0)]:
+        assert s.intervene(dict(action_type=action, rows=[3], cols=[4], strength=v))["cells_modified"] == 1
+    assert s.state()["firebreak_mask"][3][4]
+    assert s.frame()["payload"]["update_mode"] == "full"
+    for a in [
+        dict(action_type="burnout", rows=[2], cols=[3]),
+        dict(action_type="water", rows=[64], cols=[2]),
+        dict(action_type="water", rows=[1, 2], cols=[2]),
+    ]:
+        with pytest.raises(IntegrationError):
+            s.intervene(a)
+
+
+def test_historical_end_to_end_geo_and_time(api):
+    s = api.simulation(dict(scenario_id=AR, max_steps=12))
+    assert s.compare()["react_model"] == "logistic+guided_net"
+    assert s.compare()["policy"] == "both"
+    s.transition({"action": "start"})
+    s.step({"steps": 12})
+    assert s.history()["points"][-1]["simulation_timestamp_utc"] == "2019-04-22T21:00:00Z"
+    assert s.layers()["treated"]["features"]
+    with pytest.raises(IntegrationError):
+        s.contain(True)
+    obj = s.contain()
+    jsonschema.validate(obj, read("integration/contracts/contain_v1_1.schema.json"))
+    l, b, r, t = s.snapshot()["spatial"]["bounds"]
+    tr = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
+    for agent in obj["agents"]:
+        x, y = tr.transform(agent["lon"], agent["lat"])
+        assert x == pytest.approx(l + 100 * agent["col"] + 50, abs=0.05)
+        assert y == pytest.approx(t - 100 * agent["row"] - 50, abs=0.05)
+    assert s.compare()["treated"]["burned_km2"] == s.state()["burned_area_km2"]
+
+
+def test_determinism_and_isolation(api):
+    s = start(api)
+    b = start(api)
+    assert s.id != b.id and s.step({"steps": 12}) == b.step({"steps": 12})
+    assert s.contain()["agents"] == b.contain()["agents"]
+    with pytest.raises(IntegrationError):
+        b.restore({"checkpoint_id": s.checkpoint()["checkpoint_id"]})
+    with pytest.raises(IntegrationError):
+        s.step({"steps": 72})
+    assert s.state()["step_index"] == 12
+    assert s.compare()["metrics"] == b.compare()["metrics"]
+
+
+def test_optimizer_and_research_opt_in(api):
+    plan = api.optimize(read("integration/mocks/requests/contain_optimization_request.json"))
+    assert plan["metrics"]["horizon_steps"] == 18
+    s = start(api, policy="constrained")
+    s.step()
+    assert s.compare()["policy"] == "constrained"
+    with pytest.raises(IntegrationError):
+        start(api, policy="constrained", max_steps=8)

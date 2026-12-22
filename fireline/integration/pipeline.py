@@ -393,3 +393,50 @@ class Pipeline:
             arr = simulate(s.sc, series, self._physics, r.max_horizon_hours)
             obj["physics_arrival_time_min"] = {k: layer(a) for k, a in zip(c.ENGINE, arr)}
         return plain(obj)
+
+    @boundary
+    def simulation(self, request):
+        from .session import Episode, Session
+
+        r = c.Create.model_validate(request)
+        s = self._scene(r.scenario_id)
+        require(s.seed.any(), "Simulation requires a fire footprint.", "initial_fire_mask")
+        engine = r.model_id or self.settings.physics
+        control = r.mode == "contain_simulation"
+        policy = (r.policy or self.settings.contain) if control else "none"
+        require(control or r.policy in (None, "none"), "Physics-only sessions cannot dispatch a fleet.")
+        model = r.react_model or self.settings.react
+        pred = prevent = None
+        if policy != "none":
+            if policy != "physics_only":
+                prevent = ranks(s, c.Prevent(scenario_id=s.id)).relative_percentile
+                pred = self._predict(s, c.Forecast(scenario_id=s.id, model_id=model, max_horizon_hours=12))[
+                    1
+                ]
+        else:
+            require(r.resources is None and r.bases is None, "No inventory on an unstaffed simulation.")
+        ep = Episode(s, r, self._physics, engine, policy, pred, prevent)
+        return Session(ep, model if pred is not None else None)
+
+    @boundary
+    def optimize(self, request):
+        """Run a fresh bounded counterfactual. Use Session.contain for an existing one."""
+        r = c.Optimize.model_validate(request)
+        require(r.session_id is None, "Use the existing session's contain method.", "session_id")
+        steps = round(6 * r.horizon_hours)
+        require(
+            steps > 0 and abs(steps - 6 * r.horizon_hours) < 1e-8,
+            "Use whole ten-minute steps.",
+            "horizon_hours",
+        )
+        req = c.Create(
+            scenario_id=r.scenario_id,
+            seed=r.seed,
+            max_steps=steps,
+            resources=r.resources,
+            policy="rolling" if r.use_react_uncertainty else self.settings.contain,
+        )
+        session = self.simulation(req)
+        session.transition({"action": "start"})
+        session.step({"steps": steps})
+        return session.contain()
