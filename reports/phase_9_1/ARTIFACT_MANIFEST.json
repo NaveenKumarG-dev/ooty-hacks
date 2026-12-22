@@ -1,0 +1,147 @@
+{
+  "phase": "9.1",
+  "branch": "research/phase-9-1-regime-adaptation",
+  "generated_utc": "2026-12-22T17:40:25.433595Z",
+  "blackout_bundle_used_for_training_or_tuning": false,
+  "locked_2024_accessed": false,
+  "d20_2014_accessed": false,
+  "pytest_passed": 276,
+  "pytest_failed": 0,
+  "verdict": "CONDITIONAL GO",
+  "phase_9_1_files": {
+    "artifacts/phase_9_1/frozen_regime_config.json": {
+      "bytes": 2163,
+      "sha256": "365ECC89CBF032EBE0811C94968B90CB9C32FC91F87B654F2804718713423DDC"
+    },
+    "outputs/blackout_phase_9_1/blackout_submission.csv": {
+      "bytes": 1757930,
+      "sha256": "51B04E10AF2E8D12F222E06F777010A26ABBABBFCB8675554394663DEE76282E"
+    },
+    "outputs/blackout_phase_9_1/BLIND01_predictions.csv": {
+      "bytes": 866511,
+      "sha256": "4709C7DA0D5A96486D171D7D40DDF68B870682E768949DAB1E08975ED26CDD53"
+    },
+    "outputs/blackout_phase_9_1/BLIND02_predictions.csv": {
+      "bytes": 891507,
+      "sha256": "03D75FC1D4C5904676429C1DCEC245DF13F29B82B76829DD882C8B88B8A2E476"
+    },
+    "outputs/blackout_phase_9_1/manifest.json": {
+      "bytes": 8628,
+      "sha256": "17A3E059E16C07AE3BC951B9190472A9DC4C4DF588561BD7FF4C5A87D3AB7BFA"
+    },
+    "reports/phase_9_1/BASELINE_REPRODUCTION.json": {
+      "bytes": 12295,
+      "sha256": "BCED685A9137CDD702620270A37E0BD1924E42F5F994C956DF7B460D7259495F"
+    },
+    "reports/phase_9_1/BLACKOUT_EVALUATION_REPORT.md": {
+      "bytes": 3281,
+      "sha256": "01BFCB8F54002F0AF9655294FE2056C4B368902BE3C27AC286B975954703FE9B"
+    },
+    "reports/phase_9_1/blackout_p91_eval.json": {
+      "bytes": 8628,
+      "sha256": "17A3E059E16C07AE3BC951B9190472A9DC4C4DF588561BD7FF4C5A87D3AB7BFA"
+    },
+    "reports/phase_9_1/contain_safety_recheck.json": {
+      "bytes": 1707,
+      "sha256": "DD126583248CE2E4FE878CF1BB2B3F5C7423A59F7A7C222093F79B1D0245A9E0"
+    },
+    "reports/phase_9_1/CONTAIN_SAFETY_VERIFICATION.md": {
+      "bytes": 3660,
+      "sha256": "82AA00712C30C77CD32E15F2E17B9C99243CF673F34960ADD4022DC48636A512"
+    },
+    "reports/phase_9_1/DOMAIN_SHIFT_AUDIT.md": {
+      "bytes": 1637,
+      "sha256": "48694CABA96D1DB1933FCE29DE42D8B297D2C16E3DDEB6709A2F5560B48F4C50"
+    },
+    "reports/phase_9_1/figures/p91_fig01_extinction_trace.png": {
+      "bytes": 55805,
+      "sha256": "B18509D020B388FAE3F03B59FBDC0663D044BFFFD3E1A9407F36023E3C56A489"
+    },
+    "reports/phase_9_1/figures/p91_fig02_heldout_regimes.png": {
+      "bytes": 61700,
+      "sha256": "B1AF76ABA1C4B6772F7CBD0168F5A667C9AD56009EE750ABD19A9ECCC35FD4DE"
+    },
+    "reports/phase_9_1/figures/p91_fig03_cal01_comparison.png": {
+      "bytes": 45230,
+      "sha256": "178119474F3C2E9D288924D800DF0BB4AC263CA0DD811C529A755BDBC2C27524"
+    },
+    "reports/phase_9_1/FROZEN_CONFIGURATION.json": {
+      "bytes": 2163,
+      "sha256": "365ECC89CBF032EBE0811C94968B90CB9C32FC91F87B654F2804718713423DDC"
+    },
+    "reports/phase_9_1/INDEPENDENT_MODEL_COMPARISON.csv": {
+      "bytes": 3627,
+      "sha256": "D77E5731BFE4581ECA56A0141FCA944B008EA2FFF56EBC966E1B683121774FEE"
+    },
+    "reports/phase_9_1/JUDGE_SUMMARY.md": {
+      "bytes": 2866,
+      "sha256": "0B79C967346E4D6BF92FC75BC294F0ECCDB56D371F21B44AA6B5DBACE17E630F"
+    },
+    "reports/phase_9_1/LITERATURE_EVIDENCE.md": {
+      "bytes": 1728,
+      "sha256": "28DA3E6A9CFC0A23B9D464B13055B0D1BF7BD6F2AD24B37066577DF5B6D1C127"
+    },
+    "reports/phase_9_1/PHASE_9_1_FINAL_REPORT.md": {
+      "bytes": 10163,
+      "sha256": "D41484AA64F444D59B4079797D7A0734570291181A65CE17BB2264A74DD04DCC"
+    },
+    "reports/phase_9_1/PHYSICAL_UNIT_VERIFICATION.md": {
+      "bytes": 1771,
+      "sha256": "5A8B1201C3F2C458F17A6BD3CB6653F176DDA71D9DE7C857EAD4546D6172A0B6"
+    },
+    "reports/phase_9_1/PROBABILITY_SATURATION_DIAGNOSIS.md": {
+      "bytes": 2292,
+      "sha256": "218417D38D659F4AD923DD7CDE5ADC210EF55E7D9F6F0065FC284DC1F6F56FEB"
+    },
+    "reports/phase_9_1/PYROSTACK_METRIC_VERIFICATION.md": {
+      "bytes": 2053,
+      "sha256": "F6138315934A5BFFC4476C62EACE8B762782800F8F800FFFA7393390742665A5"
+    },
+    "reports/phase_9_1/REGIME_ADAPTATION_MATHEMATICS.md": {
+      "bytes": 1725,
+      "sha256": "3560BC3126D817D7546628A89C5B65FEB3466857D21E4BF666177874D5CA5360"
+    },
+    "reports/phase_9_1/regime_benchmark_raw.json": {
+      "bytes": 19020,
+      "sha256": "90A56EAE085B8E434A33C138EDB0BD734B05E13248DF6853505F0E97DAA8CAA8"
+    },
+    "reports/phase_9_1/ROBUSTNESS_REPORT.md": {
+      "bytes": 2073,
+      "sha256": "C7A65737C815D31FC5F06ACF97CC5D40B2EC18977BE770F6BF99844CB5B0BC81"
+    },
+    "reports/phase_9_1/STATE_TRANSITION_TRACE.csv": {
+      "bytes": 9513,
+      "sha256": "CE0E9D901AB6905E7B8EE38B3D24C83698A40B2B9DD4152FE83740DA84B5F23F"
+    },
+    "reports/phase_9_1/SYNTHETIC_REGIME_DATASET_CARD.md": {
+      "bytes": 1416,
+      "sha256": "30E61EE44EF116D860807CA0EF7BC896BFF73AFFEB9443C813384293FBAE1699"
+    },
+    "reports/phase_9_1/TEST_RESULTS.md": {
+      "bytes": 3258,
+      "sha256": "75ACA1A0A550BA88EE131304648511A068A588AFA235C720378599E9699FE41D"
+    }
+  },
+  "preserved_external_artifacts": {
+    "releases/phase52_v4.zip": {
+      "bytes": 4127873,
+      "sha256": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346"
+    },
+    "releases/fireline_phase6_integration.zip": {
+      "bytes": 6142704,
+      "sha256": "50D53F0F25C70FC92A735CF900D5FD68565D44BE6D38CCE6CD15C07C2B1BE0C8"
+    },
+    "releases/phase3_v1.zip": {
+      "bytes": 2239595,
+      "sha256": "5EF7EB4B232168FA0734205EC364BC889F081111A33619C6C120BBCDB06B2DCF"
+    },
+    "outputs/blackout/blackout_submission.csv": {
+      "bytes": 1755302,
+      "sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A"
+    },
+    "outputs/blackout_generalized/blackout_submission.csv": {
+      "bytes": 1392762,
+      "sha256": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE"
+    }
+  }
+}

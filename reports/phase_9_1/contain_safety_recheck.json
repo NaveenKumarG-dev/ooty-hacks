@@ -1,0 +1,66 @@
+{
+  "synthetic_14": {
+    "none": {
+      "mean_burned_km2": 0.4321428571428572,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 0.003103571283905434
+    },
+    "rolling": {
+      "mean_burned_km2": 0.23142857142857137,
+      "contained": 0,
+      "violations": 1,
+      "mean_replan_ms": 9.317212500068958
+    },
+    "generalized_fast": {
+      "mean_burned_km2": 0.2542857142857143,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 13.102990476151417
+    },
+    "generalized_marginal": {
+      "mean_burned_km2": 0.25357142857142856,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 28.271311309405668
+    },
+    "generalized_strategic": {
+      "mean_burned_km2": 0.2521428571428571,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 30.44029821425977
+    }
+  },
+  "pyrostack_2023_val": {
+    "none": {
+      "mean_burned_km2": 3.1480000000000006,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 0.0033091666409745812
+    },
+    "rolling": {
+      "mean_burned_km2": 3.01,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 20.090634166353993
+    },
+    "generalized_fast": {
+      "mean_burned_km2": 2.984,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 20.748259469821114
+    },
+    "generalized_marginal": {
+      "mean_burned_km2": 3.043,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 38.68288999986665
+    },
+    "generalized_strategic": {
+      "mean_burned_km2": 3.043,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 41.71080750011242
+    }
+  }
+}

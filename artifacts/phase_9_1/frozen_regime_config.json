@@ -1,0 +1,83 @@
+{
+  "config_id": "fireline_phase9_1_multiregime_v1",
+  "created_utc": "2026-12-22T17:34:48.908968Z",
+  "development_data": "5 independent synthetic continuous-time hazard regimes (zero BLACKOUT, zero 2024, zero D20)",
+  "blackout_bundle_used_for_training_or_tuning": false,
+  "locked_2024_accessed": false,
+  "d20_2014_accessed": false,
+  "regimes": [
+    {
+      "regime_id": "R1_slow",
+      "base_ros_m_per_min": 1.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 3.0,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.07,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R2_low_mod",
+      "base_ros_m_per_min": 2.5,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.8,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.08,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R3_moderate",
+      "base_ros_m_per_min": 5.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.5,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.09,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R4_high",
+      "base_ros_m_per_min": 9.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.2,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.1,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R5_rapid",
+      "base_ros_m_per_min": 15.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.0,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.11,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    }
+  ],
+  "regime_prior": "uniform (1/5 each)",
+  "weight_temp": 0.25,
+  "mix_floor": 0.05,
+  "obs_weight": 1.0,
+  "max_step_llr": 4.0,
+  "dt_min": 10.0,
+  "n_ensemble": 256,
+  "seed": 2026,
+  "sensor_model": {
+    "mu_unaff": 0.11,
+    "sig_unaff": 0.15,
+    "mu_burn": 0.78,
+    "sig_burn": 0.18,
+    "mu_cool": 0.24,
+    "sig_cool": 0.18,
+    "known_reliability": {
+      "SRC_ALPHA": 0.82,
+      "SRC_BETA": 0.68,
+      "SRC_GAMMA": 0.76
+    },
+    "r_unknown": 0.6,
+    "conflict_penalty": 0.65
+  }
+}
