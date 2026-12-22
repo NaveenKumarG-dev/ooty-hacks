@@ -1,0 +1,55 @@
+{
+  "method": "Gannon et al. (2020) geospatial overlay adapted to BurnMD 2019",
+  "year_scope": "2019_only",
+  "tolerances_m": [
+    50.0,
+    100.0,
+    200.0
+  ],
+  "causal_area_saved_claimed": false,
+  "planner_exposure": "none (strictly retrospective)",
+  "limitations": [
+    "Day-level LineDateTi and PolygonDat cannot establish sub-daily construction timing.",
+    "Observed historical final perimeters already reflect operational suppression.",
+    "Possible overlapping/duplicate line updates are not deduplicated.",
+    "Positional uncertainty is bounded only via tolerance sensitivity (50/100/200 m)."
+  ],
+  "summary_by_tolerance": {
+    "50m": {
+      "fires_assessed": 10,
+      "L_held_m": 470552.9571325552,
+      "L_breached_m": 45241.30109972572,
+      "L_not_engaged_m": 10478.803682285285,
+      "L_indeterminate_m": 397470.2747437315,
+      "L_total_m": 923743.3366582977,
+      "L_engaged_m": 515794.2582322809,
+      "L_assessable_m": 526273.0619145662,
+      "held_to_engaged_ratio": 0.9122880870082274,
+      "engaged_to_total_ratio": 0.9800886565537599
+    },
+    "100m": {
+      "fires_assessed": 10,
+      "L_held_m": 493572.96683695883,
+      "L_breached_m": 26307.817854039644,
+      "L_not_engaged_m": 6392.277223567676,
+      "L_indeterminate_m": 397470.2747437315,
+      "L_total_m": 923743.3366582977,
+      "L_engaged_m": 519880.7846909985,
+      "L_assessable_m": 526273.0619145662,
+      "held_to_engaged_ratio": 0.9493964412058887,
+      "engaged_to_total_ratio": 0.9878536872088555
+    },
+    "200m": {
+      "fires_assessed": 10,
+      "L_held_m": 510706.99888460315,
+      "L_breached_m": 11739.937827695609,
+      "L_not_engaged_m": 3826.125202267409,
+      "L_indeterminate_m": 397470.2747437315,
+      "L_total_m": 923743.3366582977,
+      "L_engaged_m": 522446.9367122988,
+      "L_assessable_m": 526273.0619145662,
+      "held_to_engaged_ratio": 0.9775289373853472,
+      "engaged_to_total_ratio": 0.9927297719014002
+    }
+  }
+}
