@@ -1,0 +1,50 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": "p81_WA4750312068220140803",
+      "event_id": "WA4750312068220140803",
+      "prevent_max_abs_diff": 0.0,
+      "prevent_ignition_null": true,
+      "prevent_ok": true,
+      "react_max_prob_diff": 0.0,
+      "react_masks_equal": true,
+      "react_ok": true,
+      "sim_none_burned_km2": 0.36,
+      "sim_both_burned_km2": 0.36,
+      "sim_compare_ok": true,
+      "passed": true
+    },
+    {
+      "scenario_id": "p81_CA3572611847920140818",
+      "event_id": "CA3572611847920140818",
+      "prevent_max_abs_diff": 0.0,
+      "prevent_ignition_null": true,
+      "prevent_ok": true,
+      "react_max_prob_diff": 0.0,
+      "react_masks_equal": true,
+      "react_ok": true,
+      "sim_none_burned_km2": 2.88,
+      "sim_both_burned_km2": 2.88,
+      "sim_compare_ok": true,
+      "passed": true
+    },
+    {
+      "scenario_id": "p81_OK3598009917020140403",
+      "event_id": "OK3598009917020140403",
+      "prevent_max_abs_diff": 0.0,
+      "prevent_ignition_null": true,
+      "prevent_ok": true,
+      "react_max_prob_diff": 0.0,
+      "react_masks_equal": true,
+      "react_ok": true,
+      "sim_none_burned_km2": 20.31,
+      "sim_both_burned_km2": 20.31,
+      "sim_compare_ok": true,
+      "passed": true
+    }
+  ],
+  "all_passed": true,
+  "health_ok": true,
+  "capabilities_match_frozen": true,
+  "ignition_prob_501_unavailable": true
+}
