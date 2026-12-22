@@ -59,11 +59,10 @@ def test_experimental_predictive_session_diagnostics_and_ws(client: TestClient):
     assert len(db["agents"]) >= 1
     assert all("lifecycle_state" in a and "provenance" in a for a in db["agents"])
 
-    # Compare endpoint exposes additive feasibility without breaking existing keys.
+    # Existing compare endpoint remains strictly Phase 6 schema-compatible (no unapproved keys).
     cmp = client.get(f"/api/v1/simulations/compare?session_id={sid}")
     assert cmp.status_code == 200
-    assert "feasibility" in cmp.json()
-    assert "metrics" in cmp.json()
+    assert "metrics" in cmp.json() and "feasibility" not in cmp.json()
 
     # WebSocket snapshot remains compatible.
     with client.websocket_connect(f"/api/v1/ws/simulations/{sid}") as ws:

@@ -482,7 +482,6 @@ class Session:
                 metrics=self.contain()["metrics"],
                 treated=self._sim.metrics(),
                 baseline=self._ref.metrics(),
-                feasibility=assess_feasibility(self._sim).to_dict(),
                 disclaimer="Matched simulated counterfactual only. Resource effects and staging are assumptions.",
             )
         )
