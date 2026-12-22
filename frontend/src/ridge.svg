@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 246">
+<defs>
+<radialGradient id="sky"><stop stop-color="#c36341" stop-opacity=".38"/><stop offset="1" stop-color="#293850" stop-opacity="0"/></radialGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ff995d"/><stop offset="1" stop-color="#cb543e"/></linearGradient>
+<path id="pine" d="M0 0l-4 14 2-1-5 12 4-2-6 12 5-2-7 14 10-3v9h2v-9l10 3-7-14 5 2-6-12 4 2-5-12 2 1z"/>
+<g id="stand"><use href="#pine" transform="translate(0 13) scale(.72)"/><use href="#pine" x="9"/><use href="#pine" transform="translate(23 5) scale(.9)"/><use href="#pine" transform="translate(36 19) scale(.63)"/></g>
+</defs>
+<ellipse cx="143" cy="102" rx="149" ry="114" fill="url(#sky)"/>
+<circle cx="143" cy="102" r="31" fill="url(#sun)"/>
+<path d="M0 106l31 8 32-12 9 4 27-17 16 11 9-3 28 16 35-13 33 11v122H0" fill="#3c4353"/>
+<path d="M0 135l26-13 11 3 37-13 33 14 8-5 30 5 18-14 11-3 22-20 24 11v134H0" fill="#244053"/>
+<path d="M0 106l18 5 56 26 15-3 55 27 76-27v105H0" fill="#192f42"/>
+<path d="M220 114l-33 13-8-2-52 26-42 9-85 28v54h220" fill="#162a3b"/>
+<g fill="#122232"><use href="#stand" transform="translate(112 135) scale(.58)"/><use href="#stand" transform="translate(143 115) scale(.88)"/><use href="#stand" transform="translate(179 85) scale(1.45)"/><path d="M220 138L0 196v50h220"/></g>
+<g fill="#101c2a"><use href="#stand" transform="translate(0 92) scale(1.8)"/><use href="#stand" transform="translate(49 138)"/><use href="#stand" transform="translate(91 163) scale(.7)"/><path d="M0 157l76 23 144 28v38H0"/></g>
+<g fill="#0e1825"><use href="#stand" transform="translate(175 126) scale(1.65)"/><use href="#stand" transform="translate(143 164) scale(.9)"/><path d="M0 221l220-22v47H0"/></g>
+</svg>

@@ -55,9 +55,9 @@ function relief(env) {
       const value = clamp(105 * light + detail + 10 - trees * 58, -45, 135);
       const contour = Math.abs(((h / 20 + 0.5) % 1) - 0.5) < 0.024 ? 30 : 0;
       const i = (y * size + x) * 4;
-      image.data[i] = 48 + value * 1.18 + contour;
-      image.data[i + 1] = 76 + value + contour;
-      image.data[i + 2] = 60 + value * 0.67 + contour;
+      image.data[i] = 15 + value * 0.37 + contour;
+      image.data[i + 1] = 39 + value * 0.67 + contour;
+      image.data[i + 2] = 48 + value * 0.55 + contour;
       image.data[i + 3] = 255;
     }
   ctx.putImageData(image, 0, 0);

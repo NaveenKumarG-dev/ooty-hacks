@@ -18,7 +18,7 @@ import {
   Wind,
   Droplets,
   CloudRain,
-  ArrowUpRight,
+  ArrowRight,
   Clock3,
   Layers,
   RotateCcw,
@@ -52,19 +52,17 @@ const route = () =>
   pages.find((p) => p[0] === location.hash.slice(1)) || pages[0];
 const pct = (n) => (100 * n).toFixed(1) + "%";
 const area = (n) => Number(n).toFixed(2);
-function Metric({ icon: Icon, color, label, value, unit, sub }) {
+function Metric({ icon: Icon, color, label, value, unit, children }) {
   return (
-    <article className="metric">
-      <div className={"badge " + color}>
-        <Icon size={21} />
-      </div>
-      <div>
-        <small>{label}</small>
-        <strong>
-          {value} <em>{unit}</em>
-        </strong>
-        {sub && <small>{sub}</small>}
-      </div>
+    <article className={"metric " + color}>
+      <small>
+        <Icon size={17} />
+        {label}
+      </small>
+      <strong>
+        {value} <em>{unit}</em>
+      </strong>
+      {children}
     </article>
   );
 }
@@ -119,7 +117,11 @@ function Chart({ forecast, index, select }) {
   return (
     <article className="chart">
       <h2>
-        Projected fire area <small>km²</small>
+        <span>
+          <ChartSpline size={18} />
+          Projected fire area
+        </span>{" "}
+        <small>{area(values[index])} km²</small>
       </h2>
       <div className="plot">
         {Array.from({ length: 5 }, (_, i) => (
@@ -151,6 +153,7 @@ function Chart({ forecast, index, select }) {
         {values.map((v, i) => (
           <button
             className={index === i ? "selected" : ""}
+            aria-pressed={index === i}
             key={i}
             style={{ left: x(i) + "%" }}
             onClick={() => select(i)}
@@ -497,27 +500,55 @@ function Dashboard({ page, data, online }) {
             label="Initial fire area"
             value={area(initial)}
             unit="km²"
-          />
+          >
+            <small className="note">
+              {f.initial_burned_cells} initial cells
+            </small>
+          </Metric>
           <Metric
             icon={Scan}
             color="orange"
-            label={"Projected area · " + label}
+            label="Projected area"
             value={area(forecastArea)}
             unit="km²"
-          />
+          >
+            <small className="note">
+              {h ? label + " forecast" : "Initial extent"}
+            </small>
+          </Metric>
           <Metric
             icon={TrendingUp}
             color="purple"
-            label={"Growth probability · " + label}
+            label="Growth probability"
             value={h ? pct(h.growth_probability) : "—"}
-          />
+          >
+            <small className="note">
+              {h ? "By " + label : "Select a horizon"}
+            </small>
+            {h && (
+              <svg className="gauge" viewBox="0 0 40 40" aria-hidden="true">
+                <circle cx="20" cy="20" r="16" />
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="16"
+                  pathLength="100"
+                  strokeDasharray={100 * h.growth_probability + " 100"}
+                />
+              </svg>
+            )}
+          </Metric>
           <Metric
             icon={Layers}
             color="teal"
             label="New burn cells"
             value={h?.new_burned_cells ?? 0}
             unit="cells"
-          />
+          >
+            <small className="note">
+              {area(h?.new_burned_area_km2 ?? 0)} km² additional
+            </small>
+          </Metric>
         </section>
       )}
       <div className="layout">
@@ -539,6 +570,7 @@ function Dashboard({ page, data, online }) {
                   <button
                     key={i}
                     className={index === i ? "active" : ""}
+                    aria-pressed={index === i}
                     onClick={() => setIndex(i)}
                   >
                     {v ? "+" + v + "h" : "Initial"}
@@ -625,7 +657,7 @@ function Dashboard({ page, data, online }) {
                   {name}
                   <small>{desc}</small>
                 </div>
-                <ArrowUpRight size={17} />
+                <ArrowRight size={17} />
               </a>
             );
           })}
@@ -693,7 +725,8 @@ function App() {
             </svg>
             FIRELINE
           </a>
-          <nav>
+          <div className="navTitle">Workspace</div>
+          <nav aria-label="Workspace">
             {pages.map(([key, label, Icon]) => (
               <a
                 key={key}
@@ -705,21 +738,24 @@ function App() {
               </a>
             ))}
           </nav>
-          <button className="status" onClick={() => setSettings(true)}>
-            <i className={online ? "connected" : ""} />
-            {online === null
-              ? "Connecting"
-              : online
-                ? "API connected"
-                : "Recorded data"}
-          </button>
-          <button
-            className="settings"
-            aria-label="Connection settings"
-            onClick={() => setSettings(true)}
-          >
-            <Settings2 size={19} />
-          </button>
+          <div className="ridge" aria-hidden="true" />
+          <div className="connection">
+            <button className="status" onClick={() => setSettings(true)}>
+              <i className={online ? "connected" : ""} />
+              {online === null
+                ? "Connecting"
+                : online
+                  ? "API connected"
+                  : "Recorded data"}
+            </button>
+            <button
+              className="settings"
+              aria-label="Connection settings"
+              onClick={() => setSettings(true)}
+            >
+              <Settings2 size={19} />
+            </button>
+          </div>
         </div>
       </header>
       <main>
@@ -795,6 +831,10 @@ function App() {
         <div className="backdrop" onClick={() => setSettings(false)}>
           <form
             role="dialog"
+            aria-modal="true"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSettings(false);
+            }}
             aria-label="Connection settings"
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
