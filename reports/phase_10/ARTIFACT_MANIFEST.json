@@ -1,0 +1,42 @@
+{
+  "phase": "10",
+  "branch": "release/phase-10-final-integration",
+  "generated_utc": "2026-12-22T18:26:01.957439Z",
+  "selected_submission": "outputs/blackout/blackout_submission.csv",
+  "selected_submission_sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+  "pytest_passed": 283,
+  "pytest_failed": 0,
+  "verdict": "GO",
+  "new_training_performed": false,
+  "blind_outputs_regenerated": false,
+  "phase_10_files": {
+    "fireline/blackout/api.py": {
+      "bytes": 11944,
+      "sha256": "375AF50762B58AC9AA22B9BCCD1A5378C6B0764872DF808EF3BDA31D4B1CEE22"
+    },
+    "fireline/release_profiles.py": {
+      "bytes": 8351,
+      "sha256": "73DF3D9BBB1CEC7FCB5F04C47F0ECDCAF325BB655384074757B4B20A123AD078"
+    },
+    "integration/docs/phase10_frontend_handover.json": {
+      "bytes": 1796,
+      "sha256": "9B3BF75C4AEEB51979B666EAC309155EEEEDEE750D5E8DA3892D43416DCB3B8A"
+    },
+    "reports/phase_10/compliance_verification.json": {
+      "bytes": 4784,
+      "sha256": "73F877EBC9D8DB3269248C1630F4AD854F88F8032037216842EE2D1F0D748713"
+    },
+    "reports/phase_10/PHASE_10_FINAL_RELEASE_REPORT.md": {
+      "bytes": 8617,
+      "sha256": "7092DAC6C666E1E96B7F784F94C397475C964B32C20FFF0C8DCF080969E7ECCE"
+    },
+    "scripts/p10_verify_submission_and_compliance.py": {
+      "bytes": 9867,
+      "sha256": "D3844A36DDFC949AAE30F269D9E5D51AA5817961D3674AC9C72A35668BC61559"
+    },
+    "tests/test_phase10_release.py": {
+      "bytes": 4896,
+      "sha256": "B4D7BEE16077698EB0241A664E5D93EEBD2A6394EB1F9A8CA4C56AA801BB0EB0"
+    }
+  }
+}

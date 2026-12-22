@@ -1,0 +1,138 @@
+{
+  "verified_utc": "2026-12-22T18:22:31.141237Z",
+  "selected_submission": "outputs/blackout/blackout_submission.csv",
+  "selected_submission_sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+  "phase1_hashes": {
+    "outputs/blackout/blackout_submission.csv": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+    "outputs/blackout/BLIND01_predictions.csv": "E27C97B32DED6DFD09C356D066CF281E83FFC3D2CDE97360D5057E2A34152935",
+    "outputs/blackout/BLIND02_predictions.csv": "8D993DDB116C5A3512F35BCDC4A9290A7AC710CF23B38A47120ECA2CDEFA750B",
+    "outputs/blackout/inference_config.json": "F8B34EFA76F40ED75992F6450E5D333DC527DBD53C0296CC2055365869DBAB86",
+    "artifacts/blackout/transition_model.pkl": "D6B37C65141B02575EECC3E6E256F8B4E347F5A31DDAC2943FAF9F28B7476BF3",
+    "artifacts/blackout/sensor_model.pkl": "CA7A25B986587A4EB81668B44506168AD9EA9CFB8A0D55F8503782A031657084"
+  },
+  "hashes_match_phase1_manifest": true,
+  "config_parity_ok": true,
+  "cal01_only_selected": true,
+  "blind_tuned": false,
+  "calibration_truth_scenarios": [
+    "CAL01"
+  ],
+  "no_blind_truth_present_ok": true,
+  "temporal_guard_present_in_source": true,
+  "phase1_independent_verification_summary": {
+    "all_passed": true,
+    "n_checks": 11
+  },
+  "schema_checks": {
+    "row_count": 40960,
+    "row_count_40960_ok": true,
+    "columns_exact_ok": true,
+    "unique_keys_ok": true,
+    "scenarios_ok": true,
+    "checkpoints_ok": true,
+    "cells_per_ckpt_4096_ok": true,
+    "no_nan_ok": true,
+    "all_finite_ok": true,
+    "bounds_0_1_ok": true,
+    "burn_le_aff_ok": true,
+    "new3_le_new6_ok": true,
+    "new6_plus_aff_le_1_ok": true,
+    "rock_cells_count": 206,
+    "rock_all_zero_ok": true,
+    "all_passed": true
+  },
+  "resource_checks": {
+    "n_units": 6,
+    "unit_ids": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5",
+      "U6"
+    ],
+    "columns": [
+      "unit_id",
+      "start_cell",
+      "speed_m_per_min",
+      "capacity_cells",
+      "cooldown_min"
+    ],
+    "exact_six_units_ok": true,
+    "grid_64x64_ok": true
+  },
+  "blind_prediction_expectations_no_labels": {
+    "BLIND01_ck18": {
+      "E_burning": 63.39,
+      "E_affected": 112.09,
+      "E_new_30m": 53.42,
+      "E_new_60m": 108.2
+    },
+    "BLIND01_ck30": {
+      "E_burning": 162.83,
+      "E_affected": 433.99,
+      "E_new_30m": 104.01,
+      "E_new_60m": 197.5
+    },
+    "BLIND01_ck42": {
+      "E_burning": 262.94,
+      "E_affected": 963.3,
+      "E_new_30m": 158.93,
+      "E_new_60m": 288.98
+    },
+    "BLIND01_ck54": {
+      "E_burning": 389.86,
+      "E_affected": 1798.54,
+      "E_new_30m": 251.84,
+      "E_new_60m": 448.42
+    },
+    "BLIND01_ck66": {
+      "E_burning": 370.03,
+      "E_affected": 2788.28,
+      "E_new_30m": 162.73,
+      "E_new_60m": 256.82
+    },
+    "BLIND02_ck18": {
+      "E_burning": 67.83,
+      "E_affected": 125.98,
+      "E_new_30m": 55.19,
+      "E_new_60m": 109.16
+    },
+    "BLIND02_ck30": {
+      "E_burning": 160.64,
+      "E_affected": 460.64,
+      "E_new_30m": 96.24,
+      "E_new_60m": 183.0
+    },
+    "BLIND02_ck42": {
+      "E_burning": 253.64,
+      "E_affected": 973.44,
+      "E_new_30m": 174.0,
+      "E_new_60m": 326.83
+    },
+    "BLIND02_ck54": {
+      "E_burning": 345.79,
+      "E_affected": 1756.56,
+      "E_new_30m": 250.75,
+      "E_new_60m": 477.85
+    },
+    "BLIND02_ck66": {
+      "E_burning": 406.79,
+      "E_affected": 2825.33,
+      "E_new_30m": 175.11,
+      "E_new_60m": 277.39
+    }
+  },
+  "preserved_artifacts_sha256": {
+    "releases/phase52_v4.zip": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346",
+    "releases/fireline_phase6_integration.zip": "50D53F0F25C70FC92A735CF900D5FD68565D44BE6D38CCE6CD15C07C2B1BE0C8",
+    "releases/phase3_v1.zip": "5EF7EB4B232168FA0734205EC364BC889F081111A33619C6C120BBCDB06B2DCF",
+    "outputs/blackout_generalized/blackout_submission.csv": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE",
+    "outputs/blackout_phase_9_1/blackout_submission.csv": "51B04E10AF2E8D12F222E06F777010A26ABBABBFCB8675554394663DEE76282E",
+    "outputs/blackout_phase_9_2/blackout_submission.csv": "B6E56D884441E600978AF77119D9EFCC6C31DCB00AEBD07AC47DD6B733C90235",
+    "artifacts/phase_9/generalized_frozen_config.json": "18393DD41D05C30C8D1847E11654F7DC3A0555758F03630A37A5293AE7A5AFE5",
+    "artifacts/phase_9_1/frozen_regime_config.json": "365ECC89CBF032EBE0811C94968B90CB9C32FC91F87B654F2804718713423DDC",
+    "artifacts/phase_9_2/frozen_configuration.json": "51674AE1CE295D265B034B614E0D8A6ACC1EA43A4E6C6E24C99A5C6C91D0F420"
+  },
+  "all_compliance_gates_passed": true
+}
