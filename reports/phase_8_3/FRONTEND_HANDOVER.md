@@ -88,9 +88,9 @@ Clearly separates **predicted rollout metrics** from **observed realized simulat
 }
 ```
 
-## 4. Additive `compare` Field
+## 4. Existing `compare` Endpoint Compatibility
 
-`GET /api/v1/simulations/compare?session_id={session_id}` now includes an additive `feasibility` dictionary alongside all existing keys (`metrics`, `treated`, `baseline`, etc.).
+`GET /api/v1/simulations/compare?session_id={session_id}` remains **strictly unchanged** to satisfy Phase 6 `Compare.json` (`additionalProperties: false`). All additive Phase 8.3 fields (`feasibility`, `lifecycle_state`, `predicted_rollout_summary`, `observed_simulation_outcome`, `provenance`) live exclusively on `GET /api/v1/contain/diagnostics/{scenario_id}?session_id={session_id}`.
 
 ## 5. Recommended UI Wiring (Optional for Teammates)
 
