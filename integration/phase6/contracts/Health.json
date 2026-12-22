@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Health",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "contract_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "models_loaded": {
+      "type": "boolean"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "status",
+    "service",
+    "is_mock",
+    "contract_version",
+    "timestamp_utc",
+    "models_loaded",
+    "warnings"
+  ],
+  "additionalProperties": false
+}

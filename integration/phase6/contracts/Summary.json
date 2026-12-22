@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Summary",
+  "type": "object",
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "incident_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "data_origin": {
+      "type": "string"
+    },
+    "forecast_issue_time_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "has_fire": {
+      "type": "boolean"
+    },
+    "spatial": {
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "const": "EPSG:5070",
+          "default": "EPSG:5070",
+          "title": "Crs",
+          "type": "string"
+        },
+        "height": {
+          "const": 64,
+          "default": 64,
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "const": 64,
+          "default": 64,
+          "title": "Width",
+          "type": "integer"
+        },
+        "resolution_m": {
+          "const": 100.0,
+          "default": 100.0,
+          "title": "Resolution M",
+          "type": "number"
+        },
+        "transform": {
+          "description": "North-up affine [100,0,left,0,-100,top] in metres.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "title": "Transform",
+          "type": "array"
+        },
+        "bounds": {
+          "description": "West, south, east, north in projected metres.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bounds",
+          "type": "array"
+        },
+        "bounds_wgs84": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bounds Wgs84"
+        },
+        "grid_north_offset_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid North Offset Deg"
+        },
+        "window_anchor_strategy": {
+          "default": "initial_ignition",
+          "title": "Window Anchor Strategy",
+          "type": "string"
+        },
+        "anchor_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor X"
+        },
+        "anchor_y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Y"
+        }
+      },
+      "required": [
+        "transform",
+        "bounds"
+      ],
+      "title": "Spatial",
+      "type": "object"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "incident_id",
+    "data_origin",
+    "forecast_issue_time_utc",
+    "has_fire",
+    "spatial"
+  ],
+  "additionalProperties": false
+}

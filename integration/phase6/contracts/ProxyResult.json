@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProxyResult",
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "data_origin": {
+      "type": "string"
+    },
+    "score": {
+      "type": "number"
+    },
+    "calibrated": {
+      "type": "boolean"
+    },
+    "is_ignition_probability": {
+      "const": false
+    },
+    "ignition_probability": {
+      "type": "null"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "model",
+    "model_version",
+    "data_origin",
+    "score",
+    "calibrated",
+    "is_ignition_probability",
+    "ignition_probability",
+    "limitations"
+  ],
+  "additionalProperties": false
+}

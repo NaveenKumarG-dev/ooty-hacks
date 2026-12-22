@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Restore",
+  "additionalProperties": false,
+  "properties": {
+    "checkpoint_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Checkpoint Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "checkpoint_id"
+  ],
+  "type": "object"
+}

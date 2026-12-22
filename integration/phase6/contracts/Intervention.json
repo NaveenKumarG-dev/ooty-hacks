@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intervention",
+  "additionalProperties": false,
+  "properties": {
+    "action_type": {
+      "enum": [
+        "control_line",
+        "water",
+        "retardant",
+        "burnout",
+        "refill",
+        "reposition"
+      ],
+      "title": "Action Type",
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "exclusiveMaximum": 64,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 4096,
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+    },
+    "cols": {
+      "items": {
+        "exclusiveMaximum": 64,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 4096,
+      "minItems": 1,
+      "title": "Cols",
+      "type": "array"
+    },
+    "strength": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 150,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Strength"
+    },
+    "agent_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z0-9_-]{1,100}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Agent Id"
+    }
+  },
+  "required": [
+    "action_type",
+    "rows",
+    "cols"
+  ],
+  "type": "object"
+}

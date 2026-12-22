@@ -1,0 +1,1054 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Timeline",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "step_index": {
+        "type": "integer"
+      },
+      "agents": {
+        "type": "array",
+        "items": {
+          "additionalProperties": false,
+          "description": "[PROVISIONAL] Live state of a firefighting resource agent.",
+          "properties": {
+            "agent_id": {
+              "title": "Agent Id",
+              "type": "string"
+            },
+            "agent_type": {
+              "$ref": "#/$defs/AgentType"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/AgentStatus"
+            },
+            "row": {
+              "exclusiveMaximum": 64.0,
+              "minimum": 0.0,
+              "title": "Row",
+              "type": "number"
+            },
+            "col": {
+              "exclusiveMaximum": 64.0,
+              "minimum": 0.0,
+              "title": "Col",
+              "type": "number"
+            },
+            "lon": {
+              "anyOf": [
+                {
+                  "maximum": 180.0,
+                  "minimum": -180.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lon"
+            },
+            "lat": {
+              "anyOf": [
+                {
+                  "maximum": 90.0,
+                  "minimum": -90.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lat"
+            },
+            "speed_cells_per_step": {
+              "minimum": 0.0,
+              "title": "Speed Cells Per Step",
+              "type": "number"
+            },
+            "capacity_water_l": {
+              "minimum": 0.0,
+              "title": "Capacity Water L",
+              "type": "number"
+            },
+            "remaining_water_l": {
+              "minimum": 0.0,
+              "title": "Remaining Water L",
+              "type": "number"
+            },
+            "capacity_retardant_l": {
+              "minimum": 0.0,
+              "title": "Capacity Retardant L",
+              "type": "number"
+            },
+            "remaining_retardant_l": {
+              "minimum": 0.0,
+              "title": "Remaining Retardant L",
+              "type": "number"
+            },
+            "capacity_line_cells": {
+              "minimum": 0,
+              "title": "Capacity Line Cells",
+              "type": "integer"
+            },
+            "remaining_line_cells": {
+              "minimum": 0,
+              "title": "Remaining Line Cells",
+              "type": "integer"
+            },
+            "cooldown_remaining_min": {
+              "default": 0.0,
+              "minimum": 0.0,
+              "title": "Cooldown Remaining Min",
+              "type": "number"
+            },
+            "task_progress": {
+              "default": 0.0,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Task Progress",
+              "type": "number"
+            },
+            "active_task": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ContainTask"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "planned_route": {
+              "description": "Sequence of (row, col) grid waypoints.",
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "title": "Planned Route",
+              "type": "array"
+            },
+            "planned_route_wgs84": {
+              "anyOf": [
+                {
+                  "items": {
+                    "maxItems": 2,
+                    "minItems": 2,
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Sequence of [lon, lat] WGS84 waypoints.",
+              "title": "Planned Route Wgs84"
+            },
+            "is_provisional": {
+              "default": true,
+              "title": "Is Provisional",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "agent_id",
+            "agent_type",
+            "name",
+            "status",
+            "row",
+            "col",
+            "speed_cells_per_step",
+            "capacity_water_l",
+            "remaining_water_l",
+            "capacity_retardant_l",
+            "remaining_retardant_l",
+            "capacity_line_cells",
+            "remaining_line_cells"
+          ],
+          "title": "AgentState",
+          "type": "object"
+        }
+      },
+      "metrics": {
+        "additionalProperties": false,
+        "description": "[PROVISIONAL] Baseline (unmitigated) vs intervention comparison.",
+        "properties": {
+          "horizon_steps": {
+            "minimum": 0,
+            "title": "Horizon Steps",
+            "type": "integer"
+          },
+          "horizon_hours": {
+            "minimum": 0.0,
+            "title": "Horizon Hours",
+            "type": "number"
+          },
+          "baseline_burned_cells": {
+            "maximum": 4096,
+            "minimum": 0,
+            "title": "Baseline Burned Cells",
+            "type": "integer"
+          },
+          "baseline_burned_area_km2": {
+            "maximum": 40.96,
+            "minimum": 0.0,
+            "title": "Baseline Burned Area Km2",
+            "type": "number"
+          },
+          "intervention_burned_cells": {
+            "maximum": 4096,
+            "minimum": 0,
+            "title": "Intervention Burned Cells",
+            "type": "integer"
+          },
+          "intervention_burned_area_km2": {
+            "maximum": 40.96,
+            "minimum": 0.0,
+            "title": "Intervention Burned Area Km2",
+            "type": "number"
+          },
+          "burned_area_avoided_km2": {
+            "title": "Burned Area Avoided Km2",
+            "type": "number"
+          },
+          "burned_area_avoided_pct": {
+            "title": "Burned Area Avoided Pct",
+            "type": "number"
+          },
+          "containment_progress_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Containment Progress Pct",
+            "type": "number"
+          },
+          "water_utilization_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Water Utilization Pct",
+            "type": "number"
+          },
+          "retardant_utilization_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Retardant Utilization Pct",
+            "type": "number"
+          },
+          "line_utilization_pct": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Line Utilization Pct",
+            "type": "number"
+          },
+          "resource_exhausted": {
+            "default": false,
+            "title": "Resource Exhausted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "horizon_steps",
+          "horizon_hours",
+          "baseline_burned_cells",
+          "baseline_burned_area_km2",
+          "intervention_burned_cells",
+          "intervention_burned_area_km2",
+          "burned_area_avoided_km2",
+          "burned_area_avoided_pct",
+          "containment_progress_pct",
+          "water_utilization_pct",
+          "retardant_utilization_pct",
+          "line_utilization_pct"
+        ],
+        "title": "ContainComparisonMetrics",
+        "type": "object"
+      }
+    },
+    "required": [
+      "step_index",
+      "agents",
+      "metrics"
+    ],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "AgentState": {
+      "additionalProperties": false,
+      "description": "[PROVISIONAL] Live state of a firefighting resource agent.",
+      "properties": {
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "agent_type": {
+          "$ref": "#/$defs/AgentType"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/AgentStatus"
+        },
+        "row": {
+          "exclusiveMaximum": 64.0,
+          "minimum": 0.0,
+          "title": "Row",
+          "type": "number"
+        },
+        "col": {
+          "exclusiveMaximum": 64.0,
+          "minimum": 0.0,
+          "title": "Col",
+          "type": "number"
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lon"
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "maximum": 90.0,
+              "minimum": -90.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lat"
+        },
+        "speed_cells_per_step": {
+          "minimum": 0.0,
+          "title": "Speed Cells Per Step",
+          "type": "number"
+        },
+        "capacity_water_l": {
+          "minimum": 0.0,
+          "title": "Capacity Water L",
+          "type": "number"
+        },
+        "remaining_water_l": {
+          "minimum": 0.0,
+          "title": "Remaining Water L",
+          "type": "number"
+        },
+        "capacity_retardant_l": {
+          "minimum": 0.0,
+          "title": "Capacity Retardant L",
+          "type": "number"
+        },
+        "remaining_retardant_l": {
+          "minimum": 0.0,
+          "title": "Remaining Retardant L",
+          "type": "number"
+        },
+        "capacity_line_cells": {
+          "minimum": 0,
+          "title": "Capacity Line Cells",
+          "type": "integer"
+        },
+        "remaining_line_cells": {
+          "minimum": 0,
+          "title": "Remaining Line Cells",
+          "type": "integer"
+        },
+        "cooldown_remaining_min": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Cooldown Remaining Min",
+          "type": "number"
+        },
+        "task_progress": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Task Progress",
+          "type": "number"
+        },
+        "active_task": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContainTask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "planned_route": {
+          "description": "Sequence of (row, col) grid waypoints.",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Planned Route",
+          "type": "array"
+        },
+        "planned_route_wgs84": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Sequence of [lon, lat] WGS84 waypoints.",
+          "title": "Planned Route Wgs84"
+        },
+        "is_provisional": {
+          "default": true,
+          "title": "Is Provisional",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "agent_id",
+        "agent_type",
+        "name",
+        "status",
+        "row",
+        "col",
+        "speed_cells_per_step",
+        "capacity_water_l",
+        "remaining_water_l",
+        "capacity_retardant_l",
+        "remaining_retardant_l",
+        "capacity_line_cells",
+        "remaining_line_cells"
+      ],
+      "title": "AgentState",
+      "type": "object"
+    },
+    "AgentStatus": {
+      "description": "[PROVISIONAL] Phase 4 agent operational states.",
+      "enum": [
+        "idle",
+        "dispatched",
+        "en_route",
+        "working",
+        "refilling",
+        "cooldown",
+        "exhausted",
+        "out_of_service"
+      ],
+      "title": "AgentStatus",
+      "type": "string"
+    },
+    "AgentType": {
+      "description": "[PROVISIONAL] Phase 4 firefighting agent types.",
+      "enum": [
+        "hand_crew",
+        "engine",
+        "air_tanker",
+        "helicopter",
+        "dozer"
+      ],
+      "title": "AgentType",
+      "type": "string"
+    },
+    "ContainComparisonMetrics": {
+      "additionalProperties": false,
+      "description": "[PROVISIONAL] Baseline (unmitigated) vs intervention comparison.",
+      "properties": {
+        "horizon_steps": {
+          "minimum": 0,
+          "title": "Horizon Steps",
+          "type": "integer"
+        },
+        "horizon_hours": {
+          "minimum": 0.0,
+          "title": "Horizon Hours",
+          "type": "number"
+        },
+        "baseline_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Baseline Burned Cells",
+          "type": "integer"
+        },
+        "baseline_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Baseline Burned Area Km2",
+          "type": "number"
+        },
+        "intervention_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Intervention Burned Cells",
+          "type": "integer"
+        },
+        "intervention_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Intervention Burned Area Km2",
+          "type": "number"
+        },
+        "burned_area_avoided_km2": {
+          "title": "Burned Area Avoided Km2",
+          "type": "number"
+        },
+        "burned_area_avoided_pct": {
+          "title": "Burned Area Avoided Pct",
+          "type": "number"
+        },
+        "containment_progress_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Containment Progress Pct",
+          "type": "number"
+        },
+        "water_utilization_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Water Utilization Pct",
+          "type": "number"
+        },
+        "retardant_utilization_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Retardant Utilization Pct",
+          "type": "number"
+        },
+        "line_utilization_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Line Utilization Pct",
+          "type": "number"
+        },
+        "resource_exhausted": {
+          "default": false,
+          "title": "Resource Exhausted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "horizon_steps",
+        "horizon_hours",
+        "baseline_burned_cells",
+        "baseline_burned_area_km2",
+        "intervention_burned_cells",
+        "intervention_burned_area_km2",
+        "burned_area_avoided_km2",
+        "burned_area_avoided_pct",
+        "containment_progress_pct",
+        "water_utilization_pct",
+        "retardant_utilization_pct",
+        "line_utilization_pct"
+      ],
+      "title": "ContainComparisonMetrics",
+      "type": "object"
+    },
+    "ContainConstraintViolation": {
+      "additionalProperties": false,
+      "description": "[PROVISIONAL] Reports infeasible assignments or resource shortfalls.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "warning",
+            "error"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Id"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Task Id"
+        },
+        "shortfall_amount": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shortfall Amount"
+        },
+        "shortfall_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shortfall Unit"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "ContainConstraintViolation",
+      "type": "object"
+    },
+    "ContainTask": {
+      "additionalProperties": false,
+      "description": "[PROVISIONAL] Assigned tactical task for a firefighting agent.",
+      "properties": {
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "task_type": {
+          "$ref": "#/$defs/ContainTaskType"
+        },
+        "status": {
+          "$ref": "#/$defs/ContainTaskStatus"
+        },
+        "target_cells": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Target Cells",
+          "type": "array"
+        },
+        "assigned_step": {
+          "minimum": 0,
+          "title": "Assigned Step",
+          "type": "integer"
+        },
+        "estimated_duration_min": {
+          "minimum": 0.0,
+          "title": "Estimated Duration Min",
+          "type": "number"
+        },
+        "progress": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Progress",
+          "type": "number"
+        },
+        "priority": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rationale"
+        }
+      },
+      "required": [
+        "task_id",
+        "agent_id",
+        "task_type",
+        "status",
+        "assigned_step",
+        "estimated_duration_min",
+        "progress",
+        "priority"
+      ],
+      "title": "ContainTask",
+      "type": "object"
+    },
+    "ContainTaskStatus": {
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed",
+        "aborted",
+        "infeasible"
+      ],
+      "title": "ContainTaskStatus",
+      "type": "string"
+    },
+    "ContainTaskType": {
+      "description": "[PROVISIONAL] Phase 4 tactical task types.",
+      "enum": [
+        "build_control_line",
+        "drop_retardant",
+        "drop_water",
+        "patrol_hold",
+        "refill",
+        "reposition"
+      ],
+      "title": "ContainTaskType",
+      "type": "string"
+    },
+    "GeoJsonFeature": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "Feature",
+          "default": "Feature",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Id"
+        },
+        "geometry": {
+          "additionalProperties": true,
+          "title": "Geometry",
+          "type": "object"
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": true,
+          "title": "Properties"
+        }
+      },
+      "required": [
+        "geometry"
+      ],
+      "title": "GeoJsonFeature",
+      "type": "object"
+    },
+    "GeoJsonFeatureCollection": {
+      "additionalProperties": false,
+      "description": "RFC 7946 GeoJSON FeatureCollection strictly in WGS84 (EPSG:4326, [lon, lat]).",
+      "properties": {
+        "type": {
+          "const": "FeatureCollection",
+          "default": "FeatureCollection",
+          "title": "Type",
+          "type": "string"
+        },
+        "crs_standard": {
+          "const": "EPSG:4326",
+          "default": "EPSG:4326",
+          "title": "Crs Standard",
+          "type": "string"
+        },
+        "source_crs": {
+          "default": "EPSG:5070",
+          "title": "Source Crs",
+          "type": "string"
+        },
+        "features": {
+          "items": {
+            "$ref": "#/$defs/GeoJsonFeature"
+          },
+          "title": "Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "features"
+      ],
+      "title": "GeoJsonFeatureCollection",
+      "type": "object"
+    },
+    "InterventionActionType": {
+      "description": "Mirrors fireline.react.interventions.InterventionActionType.\n\nNOTE: 'burnout' currently raises NotImplementedError in WildfireSimEnv.",
+      "enum": [
+        "control_line",
+        "retardant",
+        "water",
+        "burnout"
+      ],
+      "title": "InterventionActionType",
+      "type": "string"
+    },
+    "InterventionRecordModel": {
+      "additionalProperties": false,
+      "description": "[IMPLEMENTED] Mirrors fireline.react.interventions.InterventionRecord.",
+      "properties": {
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        },
+        "timestamp_utc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp Utc"
+        },
+        "agent_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Id"
+        },
+        "action_type": {
+          "$ref": "#/$defs/InterventionActionType"
+        },
+        "rows": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "cols": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Cols",
+          "type": "array"
+        },
+        "strength": {
+          "minimum": 0.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "cells_modified": {
+          "minimum": 0,
+          "title": "Cells Modified",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step_index",
+        "action_type",
+        "rows",
+        "cols",
+        "strength",
+        "cells_modified"
+      ],
+      "title": "InterventionRecordModel",
+      "type": "object"
+    },
+    "ModelAvailability": {
+      "enum": [
+        "available",
+        "limited",
+        "unavailable",
+        "provisional"
+      ],
+      "title": "ModelAvailability",
+      "type": "string"
+    },
+    "ResourceAllocationRecommendation": {
+      "additionalProperties": false,
+      "description": "[PROVISIONAL] Suggested Phase 4 resource dispatch assignment.",
+      "properties": {
+        "recommendation_id": {
+          "title": "Recommendation Id",
+          "type": "string"
+        },
+        "agent_id": {
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "agent_type": {
+          "$ref": "#/$defs/AgentType"
+        },
+        "action_type": {
+          "$ref": "#/$defs/InterventionActionType"
+        },
+        "target_cells": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Target Cells",
+          "type": "array"
+        },
+        "start_step": {
+          "minimum": 0,
+          "title": "Start Step",
+          "type": "integer"
+        },
+        "estimated_cost_water_l": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Estimated Cost Water L",
+          "type": "number"
+        },
+        "estimated_cost_retardant_l": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Estimated Cost Retardant L",
+          "type": "number"
+        },
+        "estimated_area_saved_km2": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Area Saved Km2"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recommendation_id",
+        "agent_id",
+        "agent_type",
+        "action_type",
+        "target_cells",
+        "start_step",
+        "rationale"
+      ],
+      "title": "ResourceAllocationRecommendation",
+      "type": "object"
+    }
+  }
+}

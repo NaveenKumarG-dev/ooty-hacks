@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scenario",
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Scenario Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scenario_id"
+  ],
+  "type": "object"
+}

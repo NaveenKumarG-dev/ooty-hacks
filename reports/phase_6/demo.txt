@@ -1,0 +1,5 @@
+Running model_ar35846_2019
+Running active_slow_fire
+Running rapid_propagation
+Running firefighting_intervention
+Offline workflows passed 4 659.77

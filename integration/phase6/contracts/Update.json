@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Update",
+  "$defs": {
+    "Resources": {
+      "additionalProperties": false,
+      "properties": {
+        "max_hand_crews": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Hand Crews",
+          "type": "integer"
+        },
+        "max_dozers": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Dozers",
+          "type": "integer"
+        },
+        "max_engines": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Engines",
+          "type": "integer"
+        },
+        "max_helicopters": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Helicopters",
+          "type": "integer"
+        },
+        "max_air_tankers": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Air Tankers",
+          "type": "integer"
+        },
+        "total_water_liters": {
+          "default": 12600,
+          "maximum": 100000000.0,
+          "minimum": 0,
+          "multipleOf": 1,
+          "title": "Total Water Liters",
+          "type": "number"
+        },
+        "total_retardant_liters": {
+          "default": 8000,
+          "maximum": 100000000.0,
+          "minimum": 0,
+          "multipleOf": 1,
+          "title": "Total Retardant Liters",
+          "type": "number"
+        },
+        "max_control_line_cells": {
+          "default": 28,
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Max Control Line Cells",
+          "type": "integer"
+        },
+        "is_provisional": {
+          "const": true,
+          "default": true,
+          "title": "Is Provisional",
+          "type": "boolean"
+        }
+      },
+      "title": "Resources",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "resources": {
+      "$ref": "#/$defs/Resources"
+    },
+    "bases": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "items": {
+              "items": {
+                "exclusiveMaximum": 64,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bases"
+    }
+  },
+  "required": [
+    "resources"
+  ],
+  "type": "object"
+}

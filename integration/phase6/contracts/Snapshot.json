@@ -1,0 +1,516 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Snapshot",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "data_origin": {
+      "const": "simulation_generated"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "time_step_minutes": {
+      "const": 10
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "initialized",
+        "running",
+        "paused",
+        "stopped",
+        "failed",
+        "completed"
+      ]
+    },
+    "weather_mode": {
+      "const": "issue_persistence"
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "wall_clock_elapsed_s": {
+      "type": "number"
+    },
+    "playback_speed": {
+      "type": "number"
+    },
+    "current_step": {
+      "type": "integer"
+    },
+    "max_steps": {
+      "type": "integer"
+    },
+    "simulation_time_min": {
+      "type": "number"
+    },
+    "simulation_timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "latest_seq": {
+      "type": "integer"
+    },
+    "spatial": {
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "const": "EPSG:5070",
+          "default": "EPSG:5070",
+          "title": "Crs",
+          "type": "string"
+        },
+        "height": {
+          "const": 64,
+          "default": 64,
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "const": 64,
+          "default": 64,
+          "title": "Width",
+          "type": "integer"
+        },
+        "resolution_m": {
+          "const": 100.0,
+          "default": 100.0,
+          "title": "Resolution M",
+          "type": "number"
+        },
+        "transform": {
+          "description": "North-up affine [100,0,left,0,-100,top] in metres.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "title": "Transform",
+          "type": "array"
+        },
+        "bounds": {
+          "description": "West, south, east, north in projected metres.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bounds",
+          "type": "array"
+        },
+        "bounds_wgs84": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bounds Wgs84"
+        },
+        "grid_north_offset_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid North Offset Deg"
+        },
+        "window_anchor_strategy": {
+          "default": "initial_ignition",
+          "title": "Window Anchor Strategy",
+          "type": "string"
+        },
+        "anchor_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor X"
+        },
+        "anchor_y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Y"
+        }
+      },
+      "required": [
+        "transform",
+        "bounds"
+      ],
+      "title": "Spatial",
+      "type": "object"
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "step_index": {
+          "type": "integer"
+        },
+        "simulation_time_min": {
+          "type": "number"
+        },
+        "simulation_timestamp_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "burned_cells": {
+          "type": "integer"
+        },
+        "burning_cells": {
+          "type": "integer"
+        },
+        "burned_area_km2": {
+          "type": "number"
+        },
+        "state_grid": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "arrival_time_min": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "burned_mask": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "active_front_mask": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "firebreak_mask": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "retardant_damping": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "water_moisture_bonus_pct": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 64,
+            "maxItems": 64
+          },
+          "minItems": 64,
+          "maxItems": 64
+        },
+        "active_front_cells": {
+          "type": "integer"
+        },
+        "boundary_crossed": {
+          "type": "boolean"
+        },
+        "boundary_contact_steps": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "step_index",
+        "simulation_time_min",
+        "simulation_timestamp_utc",
+        "burned_cells",
+        "burning_cells",
+        "burned_area_km2",
+        "state_grid",
+        "arrival_time_min",
+        "burned_mask",
+        "active_front_mask",
+        "firebreak_mask",
+        "retardant_damping",
+        "water_moisture_bonus_pct",
+        "active_front_cells",
+        "boundary_crossed",
+        "boundary_contact_steps"
+      ],
+      "additionalProperties": false
+    },
+    "interventions_applied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,100}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "step_index": {
+            "type": "integer"
+          },
+          "action_type": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 63
+            }
+          },
+          "cols": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 63
+            }
+          },
+          "cells_modified": {
+            "type": "integer"
+          },
+          "strength": {
+            "type": "number"
+          },
+          "timestamp_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "agent_id",
+          "step_index",
+          "action_type",
+          "rows",
+          "cols",
+          "cells_modified",
+          "strength",
+          "timestamp_utc"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resources": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "max_hand_crews": {
+              "default": 1,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Max Hand Crews",
+              "type": "integer"
+            },
+            "max_dozers": {
+              "default": 1,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Max Dozers",
+              "type": "integer"
+            },
+            "max_engines": {
+              "default": 1,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Max Engines",
+              "type": "integer"
+            },
+            "max_helicopters": {
+              "default": 1,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Max Helicopters",
+              "type": "integer"
+            },
+            "max_air_tankers": {
+              "default": 1,
+              "maximum": 8,
+              "minimum": 0,
+              "title": "Max Air Tankers",
+              "type": "integer"
+            },
+            "total_water_liters": {
+              "default": 12600,
+              "maximum": 100000000.0,
+              "minimum": 0,
+              "multipleOf": 1,
+              "title": "Total Water Liters",
+              "type": "number"
+            },
+            "total_retardant_liters": {
+              "default": 8000,
+              "maximum": 100000000.0,
+              "minimum": 0,
+              "multipleOf": 1,
+              "title": "Total Retardant Liters",
+              "type": "number"
+            },
+            "max_control_line_cells": {
+              "default": 28,
+              "maximum": 4096,
+              "minimum": 0,
+              "title": "Max Control Line Cells",
+              "type": "integer"
+            },
+            "is_provisional": {
+              "const": true,
+              "default": true,
+              "title": "Is Provisional",
+              "type": "boolean"
+            }
+          },
+          "title": "Resources",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "contract_version",
+    "scenario_id",
+    "data_origin",
+    "session_id",
+    "time_step_minutes",
+    "model_id",
+    "mode",
+    "status",
+    "weather_mode",
+    "created_at_utc",
+    "updated_at_utc",
+    "wall_clock_elapsed_s",
+    "playback_speed",
+    "current_step",
+    "max_steps",
+    "simulation_time_min",
+    "simulation_timestamp_utc",
+    "seed",
+    "latest_seq",
+    "spatial",
+    "state",
+    "interventions_applied",
+    "resources",
+    "error"
+  ],
+  "additionalProperties": false
+}

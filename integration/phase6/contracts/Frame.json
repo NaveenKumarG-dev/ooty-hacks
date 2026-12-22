@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Frame",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "const": "fire.state_updated"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "seq": {
+      "type": "integer"
+    },
+    "wall_clock_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "simulation_time_min": {
+      "type": "number"
+    },
+    "simulation_timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "playback_speed": {
+      "type": "number"
+    },
+    "data_origin": {
+      "type": "string"
+    },
+    "is_provisional": {
+      "type": "boolean"
+    },
+    "payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "update_mode": {
+              "const": "full"
+            },
+            "snapshot": {
+              "type": "object",
+              "properties": {
+                "step_index": {
+                  "type": "integer"
+                },
+                "simulation_time_min": {
+                  "type": "number"
+                },
+                "simulation_timestamp_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "burned_cells": {
+                  "type": "integer"
+                },
+                "burning_cells": {
+                  "type": "integer"
+                },
+                "burned_area_km2": {
+                  "type": "number"
+                },
+                "state_grid": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4
+                      ]
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "arrival_time_min": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "burned_mask": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "boolean"
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "active_front_mask": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "boolean"
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "firebreak_mask": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "boolean"
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "retardant_damping": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "water_moisture_bonus_pct": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 64,
+                    "maxItems": 64
+                  },
+                  "minItems": 64,
+                  "maxItems": 64
+                },
+                "active_front_cells": {
+                  "type": "integer"
+                },
+                "boundary_crossed": {
+                  "type": "boolean"
+                },
+                "boundary_contact_steps": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "step_index",
+                "simulation_time_min",
+                "simulation_timestamp_utc",
+                "burned_cells",
+                "burning_cells",
+                "burned_area_km2",
+                "state_grid",
+                "arrival_time_min",
+                "burned_mask",
+                "active_front_mask",
+                "firebreak_mask",
+                "retardant_damping",
+                "water_moisture_bonus_pct",
+                "active_front_cells",
+                "boundary_crossed",
+                "boundary_contact_steps"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "update_mode",
+            "snapshot"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "update_mode": {
+              "const": "delta"
+            },
+            "delta": {
+              "type": "object",
+              "properties": {
+                "step_index": {
+                  "type": "integer"
+                },
+                "simulation_time_min": {
+                  "type": "number"
+                },
+                "simulation_timestamp_utc": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "burned_cells": {
+                  "type": "integer"
+                },
+                "burning_cells": {
+                  "type": "integer"
+                },
+                "burned_area_km2": {
+                  "type": "number"
+                },
+                "changed_cells": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 63
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 63
+                      },
+                      {
+                        "enum": [
+                          0,
+                          1,
+                          2,
+                          3,
+                          4
+                        ]
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    ],
+                    "minItems": 4,
+                    "maxItems": 4
+                  }
+                },
+                "active_front_cells_rc": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 63
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "boundary_crossed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "step_index",
+                "simulation_time_min",
+                "simulation_timestamp_utc",
+                "burned_cells",
+                "burning_cells",
+                "burned_area_km2",
+                "changed_cells",
+                "active_front_cells_rc",
+                "boundary_crossed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "update_mode",
+            "delta"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "session_id",
+    "seq",
+    "wall_clock_utc",
+    "simulation_time_min",
+    "simulation_timestamp_utc",
+    "playback_speed",
+    "data_origin",
+    "is_provisional",
+    "payload"
+  ],
+  "additionalProperties": false
+}

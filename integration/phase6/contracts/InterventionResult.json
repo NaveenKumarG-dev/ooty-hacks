@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InterventionResult",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "step_index": {
+      "type": "integer"
+    },
+    "action_type": {
+      "type": "string"
+    },
+    "cells_requested": {
+      "type": "integer"
+    },
+    "cells_modified": {
+      "type": "integer"
+    },
+    "effective_strength": {
+      "type": "number"
+    },
+    "data_origin": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "contract_version",
+    "session_id",
+    "step_index",
+    "action_type",
+    "cells_requested",
+    "cells_modified",
+    "effective_strength",
+    "data_origin",
+    "message"
+  ],
+  "additionalProperties": false
+}

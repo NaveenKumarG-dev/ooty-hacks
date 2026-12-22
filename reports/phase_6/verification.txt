@@ -1,0 +1,4 @@
+40 schema definitions and 53 payloads passed
+firefighting_intervention 72 matching deltas, arrivals, totals and timestamps
+model_ar35846_2019 72 matching deltas, arrivals, totals and timestamps
+Frozen archive verified 33 files

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecordedResult",
+  "type": "object",
+  "properties": {
+    "model_version": {
+      "type": "string"
+    },
+    "data_origin": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "center_lat_lon": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "radius_km": {
+      "type": "number"
+    },
+    "site": {
+      "type": "string"
+    },
+    "day": {
+      "type": "string"
+    },
+    "last_weather": {
+      "type": "string"
+    },
+    "recorded_start_probability": {
+      "type": "number"
+    },
+    "ignition_probability": {
+      "type": "null"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "geographic_transfer": {
+      "type": "boolean"
+    },
+    "outside_training_range": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "applicability": {
+      "type": "string"
+    },
+    "uncertainty": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_version",
+    "data_origin",
+    "target",
+    "center_lat_lon",
+    "radius_km",
+    "site",
+    "day",
+    "last_weather",
+    "recorded_start_probability",
+    "ignition_probability",
+    "model_id"
+  ],
+  "additionalProperties": false
+}

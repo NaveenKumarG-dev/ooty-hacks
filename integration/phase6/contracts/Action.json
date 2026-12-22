@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Action",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "action": {
+      "type": "string"
+    },
+    "previous_status": {
+      "enum": [
+        "initialized",
+        "running",
+        "paused",
+        "stopped",
+        "failed",
+        "completed"
+      ]
+    },
+    "status": {
+      "enum": [
+        "initialized",
+        "running",
+        "paused",
+        "stopped",
+        "failed",
+        "completed"
+      ]
+    },
+    "current_step": {
+      "type": "integer"
+    },
+    "simulation_time_min": {
+      "type": "number"
+    },
+    "message": {
+      "type": "string"
+    },
+    "updated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "contract_version",
+    "session_id",
+    "action",
+    "previous_status",
+    "status",
+    "current_step",
+    "simulation_time_min",
+    "message",
+    "updated_at_utc"
+  ],
+  "additionalProperties": false
+}

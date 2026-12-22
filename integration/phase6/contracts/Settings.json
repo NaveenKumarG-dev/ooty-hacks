@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Settings",
+  "additionalProperties": false,
+  "properties": {
+    "react": {
+      "default": "logistic+guided_net",
+      "enum": [
+        "logistic+guided_net",
+        "phase5_v2",
+        "adaptive",
+        "fusion",
+        "direct_cal",
+        "joint",
+        "history",
+        "single",
+        "native_rank",
+        "native_fixed",
+        "native_open",
+        "context_rank",
+        "context_fixed",
+        "context_open",
+        "augment_rank",
+        "augment_fixed",
+        "augment_open"
+      ],
+      "title": "React",
+      "type": "string"
+    },
+    "physics": {
+      "default": "anisotropic_ca",
+      "enum": [
+        "anisotropic_ca",
+        "isotropic_ca",
+        "rothermel_travel_time"
+      ],
+      "title": "Physics",
+      "type": "string"
+    },
+    "contain": {
+      "default": "both",
+      "enum": [
+        "both",
+        "rolling",
+        "greedy",
+        "static",
+        "hungarian",
+        "milp",
+        "physics_only",
+        "nearest",
+        "none",
+        "top64",
+        "sequence",
+        "linked",
+        "wide",
+        "timed",
+        "line",
+        "portfolio",
+        "constrained"
+      ],
+      "title": "Contain",
+      "type": "string"
+    },
+    "weather": {
+      "const": "issue_persistence",
+      "default": "issue_persistence",
+      "title": "Weather",
+      "type": "string"
+    },
+    "prevent": {
+      "const": "within_grid_rank_v1",
+      "default": "within_grid_rank_v1",
+      "title": "Prevent",
+      "type": "string"
+    }
+  },
+  "type": "object"
+}

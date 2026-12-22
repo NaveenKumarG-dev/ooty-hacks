@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Prevent",
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "timestamp_utc": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timestamp Utc"
+    },
+    "include_factors": {
+      "default": true,
+      "title": "Include Factors",
+      "type": "boolean"
+    },
+    "override_temperature_c": {
+      "anyOf": [
+        {
+          "exclusiveMaximum": 80,
+          "exclusiveMinimum": -100,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Temperature C"
+    },
+    "override_precipitation_24h_mm": {
+      "anyOf": [
+        {
+          "maximum": 5000,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Precipitation 24H Mm"
+    },
+    "override_wind_speed_ms": {
+      "anyOf": [
+        {
+          "maximum": 60,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Wind Speed Ms"
+    },
+    "override_dead_fm_1h_pct": {
+      "anyOf": [
+        {
+          "maximum": 500,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Override Dead Fm 1H Pct"
+    }
+  },
+  "required": [
+    "scenario_id"
+  ],
+  "type": "object"
+}

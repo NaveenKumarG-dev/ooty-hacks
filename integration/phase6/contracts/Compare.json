@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Compare",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "release": {
+      "type": "string"
+    },
+    "policy": {
+      "type": "string"
+    },
+    "physics": {
+      "type": "string"
+    },
+    "react_model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "input_origin": {
+      "type": "string"
+    },
+    "data_origin": {
+      "type": "string"
+    },
+    "metrics": {
+      "additionalProperties": false,
+      "description": "[PROVISIONAL] Baseline (unmitigated) vs intervention comparison.",
+      "properties": {
+        "horizon_steps": {
+          "minimum": 0,
+          "title": "Horizon Steps",
+          "type": "integer"
+        },
+        "horizon_hours": {
+          "minimum": 0.0,
+          "title": "Horizon Hours",
+          "type": "number"
+        },
+        "baseline_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Baseline Burned Cells",
+          "type": "integer"
+        },
+        "baseline_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Baseline Burned Area Km2",
+          "type": "number"
+        },
+        "intervention_burned_cells": {
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Intervention Burned Cells",
+          "type": "integer"
+        },
+        "intervention_burned_area_km2": {
+          "maximum": 40.96,
+          "minimum": 0.0,
+          "title": "Intervention Burned Area Km2",
+          "type": "number"
+        },
+        "burned_area_avoided_km2": {
+          "title": "Burned Area Avoided Km2",
+          "type": "number"
+        },
+        "burned_area_avoided_pct": {
+          "title": "Burned Area Avoided Pct",
+          "type": "number"
+        },
+        "containment_progress_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Containment Progress Pct",
+          "type": "number"
+        },
+        "water_utilization_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Water Utilization Pct",
+          "type": "number"
+        },
+        "retardant_utilization_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Retardant Utilization Pct",
+          "type": "number"
+        },
+        "line_utilization_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Line Utilization Pct",
+          "type": "number"
+        },
+        "resource_exhausted": {
+          "default": false,
+          "title": "Resource Exhausted",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "horizon_steps",
+        "horizon_hours",
+        "baseline_burned_cells",
+        "baseline_burned_area_km2",
+        "intervention_burned_cells",
+        "intervention_burned_area_km2",
+        "burned_area_avoided_km2",
+        "burned_area_avoided_pct",
+        "containment_progress_pct",
+        "water_utilization_pct",
+        "retardant_utilization_pct",
+        "line_utilization_pct"
+      ],
+      "title": "ContainComparisonMetrics",
+      "type": "object"
+    },
+    "treated": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "type": "string"
+        },
+        "contain_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "type": "number"
+        },
+        "burned_km2": {
+          "type": "number"
+        },
+        "new_km2": {
+          "type": "number"
+        },
+        "contained": {
+          "type": "number"
+        },
+        "escape": {
+          "type": "number"
+        },
+        "asset_km2": {
+          "type": "number"
+        },
+        "water_l": {
+          "type": "number"
+        },
+        "retardant_l": {
+          "type": "number"
+        },
+        "line_m": {
+          "type": "number"
+        },
+        "travel_km": {
+          "type": "number"
+        },
+        "utilisation": {
+          "type": "number"
+        },
+        "tasks": {
+          "type": "number"
+        },
+        "completion": {
+          "type": "number"
+        },
+        "refills": {
+          "type": "number"
+        },
+        "refill_demand": {
+          "type": "number"
+        },
+        "aborts": {
+          "type": "number"
+        },
+        "violations": {
+          "type": "number"
+        },
+        "unreachable": {
+          "type": "number"
+        },
+        "fallbacks": {
+          "type": "number"
+        },
+        "reroutes": {
+          "type": "number"
+        },
+        "withdrawal_used": {
+          "type": "number"
+        },
+        "budget_used": {
+          "type": "number"
+        },
+        "planner_s": {
+          "type": "number"
+        },
+        "total_s": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "policy",
+        "contain_min",
+        "steps",
+        "burned_km2",
+        "new_km2",
+        "contained",
+        "escape",
+        "asset_km2",
+        "water_l",
+        "retardant_l",
+        "line_m",
+        "travel_km",
+        "utilisation",
+        "tasks",
+        "completion",
+        "refills",
+        "refill_demand",
+        "aborts",
+        "violations",
+        "unreachable",
+        "fallbacks",
+        "reroutes",
+        "withdrawal_used",
+        "budget_used",
+        "planner_s",
+        "total_s"
+      ],
+      "additionalProperties": false
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "type": "string"
+        },
+        "contain_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "type": "number"
+        },
+        "burned_km2": {
+          "type": "number"
+        },
+        "new_km2": {
+          "type": "number"
+        },
+        "contained": {
+          "type": "number"
+        },
+        "escape": {
+          "type": "number"
+        },
+        "asset_km2": {
+          "type": "number"
+        },
+        "water_l": {
+          "type": "number"
+        },
+        "retardant_l": {
+          "type": "number"
+        },
+        "line_m": {
+          "type": "number"
+        },
+        "travel_km": {
+          "type": "number"
+        },
+        "utilisation": {
+          "type": "number"
+        },
+        "tasks": {
+          "type": "number"
+        },
+        "completion": {
+          "type": "number"
+        },
+        "refills": {
+          "type": "number"
+        },
+        "refill_demand": {
+          "type": "number"
+        },
+        "aborts": {
+          "type": "number"
+        },
+        "violations": {
+          "type": "number"
+        },
+        "unreachable": {
+          "type": "number"
+        },
+        "fallbacks": {
+          "type": "number"
+        },
+        "reroutes": {
+          "type": "number"
+        },
+        "withdrawal_used": {
+          "type": "number"
+        },
+        "budget_used": {
+          "type": "number"
+        },
+        "planner_s": {
+          "type": "number"
+        },
+        "total_s": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "policy",
+        "contain_min",
+        "steps",
+        "burned_km2",
+        "new_km2",
+        "contained",
+        "escape",
+        "asset_km2",
+        "water_l",
+        "retardant_l",
+        "line_m",
+        "travel_km",
+        "utilisation",
+        "tasks",
+        "completion",
+        "refills",
+        "refill_demand",
+        "aborts",
+        "violations",
+        "unreachable",
+        "fallbacks",
+        "reroutes",
+        "withdrawal_used",
+        "budget_used",
+        "planner_s",
+        "total_s"
+      ],
+      "additionalProperties": false
+    },
+    "disclaimer": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "session_id",
+    "scenario_id",
+    "release",
+    "policy",
+    "physics",
+    "react_model",
+    "input_origin",
+    "data_origin",
+    "metrics",
+    "treated",
+    "baseline",
+    "disclaimer"
+  ],
+  "additionalProperties": false
+}

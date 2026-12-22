@@ -1,0 +1,459 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forecast",
+  "$defs": {
+    "Hourly": {
+      "additionalProperties": false,
+      "properties": {
+        "initialized": {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "title": "Initialized",
+          "type": "string"
+        },
+        "available": {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "title": "Available",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/Weather"
+          },
+          "maxItems": 48,
+          "minItems": 12,
+          "title": "States",
+          "type": "array"
+        }
+      },
+      "required": [
+        "initialized",
+        "available",
+        "source",
+        "states"
+      ],
+      "title": "Hourly",
+      "type": "object"
+    },
+    "Weather": {
+      "additionalProperties": false,
+      "properties": {
+        "timestamp_utc": {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "temporal_origin": {
+          "default": "observed_native",
+          "enum": [
+            "observed_native",
+            "synthetic",
+            "forecast",
+            "historical_observation"
+          ],
+          "title": "Temporal Origin",
+          "type": "string"
+        },
+        "wind_convention": {
+          "const": "meteorological_from_true_north_deg",
+          "default": "meteorological_from_true_north_deg",
+          "title": "Wind Convention",
+          "type": "string"
+        },
+        "wind_speed_ms": {
+          "items": {
+            "items": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Wind Speed Ms",
+          "type": "array"
+        },
+        "wind_dir_from_deg": {
+          "items": {
+            "items": {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Wind Dir From Deg",
+          "type": "array"
+        },
+        "dead_fm_1h_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Dead Fm 1H Pct",
+          "type": "array"
+        },
+        "dead_fm_10h_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Dead Fm 10H Pct",
+          "type": "array"
+        },
+        "dead_fm_100h_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Dead Fm 100H Pct",
+          "type": "array"
+        },
+        "live_herb_fm_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Live Herb Fm Pct",
+          "type": "array"
+        },
+        "live_woody_fm_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Live Woody Fm Pct",
+          "type": "array"
+        },
+        "temperature_c": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "exclusiveMaximum": 80,
+                      "exclusiveMinimum": -100,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature C"
+        },
+        "precipitation_24h_mm": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "maximum": 5000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precipitation 24H Mm"
+        },
+        "dewpoint_c": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dewpoint C"
+        },
+        "surface_pressure_hpa": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Pressure Hpa"
+        },
+        "valid_mask": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Mask"
+        }
+      },
+      "required": [
+        "timestamp_utc",
+        "wind_speed_ms",
+        "wind_dir_from_deg",
+        "dead_fm_1h_pct",
+        "dead_fm_10h_pct",
+        "dead_fm_100h_pct",
+        "live_herb_fm_pct",
+        "live_woody_fm_pct"
+      ],
+      "title": "Weather",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "issue_time_utc": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Issue Time Utc"
+    },
+    "max_horizon_hours": {
+      "default": 48,
+      "enum": [
+        12,
+        24,
+        36,
+        48
+      ],
+      "title": "Max Horizon Hours",
+      "type": "integer"
+    },
+    "model_id": {
+      "anyOf": [
+        {
+          "enum": [
+            "logistic+guided_net",
+            "phase5_v2",
+            "adaptive",
+            "fusion",
+            "direct_cal",
+            "joint",
+            "history",
+            "single",
+            "native_rank",
+            "native_fixed",
+            "native_open",
+            "context_rank",
+            "context_fixed",
+            "context_open",
+            "augment_rank",
+            "augment_fixed",
+            "augment_open"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Id"
+    },
+    "include_physics_arrival": {
+      "default": false,
+      "title": "Include Physics Arrival",
+      "type": "boolean"
+    },
+    "include_geojson_perimeters": {
+      "default": false,
+      "title": "Include Geojson Perimeters",
+      "type": "boolean"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous"
+    },
+    "previous_at": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous At"
+    },
+    "hourly": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Hourly"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "scenario_id"
+  ],
+  "type": "object"
+}

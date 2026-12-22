@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Discard",
+  "type": "object",
+  "properties": {
+    "checkpoint_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    }
+  },
+  "required": [
+    "checkpoint_id"
+  ],
+  "additionalProperties": false
+}

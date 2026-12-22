@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Checkpoint",
+  "type": "object",
+  "properties": {
+    "checkpoint_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "session_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,100}$"
+    },
+    "step_index": {
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "initialized",
+        "running",
+        "paused",
+        "stopped",
+        "failed",
+        "completed"
+      ]
+    }
+  },
+  "required": [
+    "checkpoint_id",
+    "session_id",
+    "step_index",
+    "status"
+  ],
+  "additionalProperties": false
+}

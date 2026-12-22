@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capabilities",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "api_prefix": {
+      "type": "string"
+    },
+    "is_mock": {
+      "type": "boolean"
+    },
+    "grid_height": {
+      "type": "integer"
+    },
+    "grid_width": {
+      "type": "integer"
+    },
+    "resolution_m": {
+      "type": "number"
+    },
+    "time_step_minutes": {
+      "type": "integer"
+    },
+    "simulation_area_km2": {
+      "type": "number"
+    },
+    "canonical_crs": {
+      "type": "string"
+    },
+    "supported_forecast_horizons_h": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "supported_interventions": {
+      "type": "object",
+      "properties": {
+        "control_line": {
+          "type": "boolean"
+        },
+        "water": {
+          "type": "boolean"
+        },
+        "retardant": {
+          "type": "boolean"
+        },
+        "burnout": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "control_line",
+        "water",
+        "retardant",
+        "burnout"
+      ],
+      "additionalProperties": false
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "availability": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "supported_horizons_h": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_provisional": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model_id",
+          "module",
+          "version",
+          "availability",
+          "description",
+          "supported_horizons_h",
+          "limitations",
+          "is_provisional"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "locked_holdout_note": {
+      "type": "string"
+    },
+    "release": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "configuration": {
+      "additionalProperties": false,
+      "properties": {
+        "react": {
+          "default": "logistic+guided_net",
+          "enum": [
+            "logistic+guided_net",
+            "phase5_v2",
+            "adaptive",
+            "fusion",
+            "direct_cal",
+            "joint",
+            "history",
+            "single",
+            "native_rank",
+            "native_fixed",
+            "native_open",
+            "context_rank",
+            "context_fixed",
+            "context_open",
+            "augment_rank",
+            "augment_fixed",
+            "augment_open"
+          ],
+          "title": "React",
+          "type": "string"
+        },
+        "physics": {
+          "default": "anisotropic_ca",
+          "enum": [
+            "anisotropic_ca",
+            "isotropic_ca",
+            "rothermel_travel_time"
+          ],
+          "title": "Physics",
+          "type": "string"
+        },
+        "contain": {
+          "default": "both",
+          "enum": [
+            "both",
+            "rolling",
+            "greedy",
+            "static",
+            "hungarian",
+            "milp",
+            "physics_only",
+            "nearest",
+            "none",
+            "top64",
+            "sequence",
+            "linked",
+            "wide",
+            "timed",
+            "line",
+            "portfolio",
+            "constrained"
+          ],
+          "title": "Contain",
+          "type": "string"
+        },
+        "weather": {
+          "const": "issue_persistence",
+          "default": "issue_persistence",
+          "title": "Weather",
+          "type": "string"
+        },
+        "prevent": {
+          "const": "within_grid_rank_v1",
+          "default": "within_grid_rank_v1",
+          "title": "Prevent",
+          "type": "string"
+        }
+      },
+      "title": "Settings",
+      "type": "object"
+    },
+    "policies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "device": {
+      "const": "cpu"
+    }
+  },
+  "required": [
+    "contract_version",
+    "api_prefix",
+    "is_mock",
+    "grid_height",
+    "grid_width",
+    "resolution_m",
+    "time_step_minutes",
+    "simulation_area_km2",
+    "canonical_crs",
+    "supported_forecast_horizons_h",
+    "supported_interventions",
+    "models",
+    "locked_holdout_note",
+    "release",
+    "sha256",
+    "configuration",
+    "policies",
+    "device"
+  ],
+  "additionalProperties": false
+}

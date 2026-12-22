@@ -1,0 +1,1012 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Environment",
+  "$defs": {
+    "Context": {
+      "additionalProperties": false,
+      "properties": {
+        "detections": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Detections",
+          "type": "array"
+        },
+        "line": {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Line",
+          "type": "array"
+        },
+        "timestamps": {
+          "items": {
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+            "type": "string"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "title": "Timestamps",
+          "type": "array"
+        },
+        "temperature_c": {
+          "items": {
+            "exclusiveMaximum": 80,
+            "exclusiveMinimum": -100,
+            "type": "number"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "title": "Temperature C",
+          "type": "array"
+        },
+        "dewpoint_c": {
+          "items": {
+            "exclusiveMaximum": 80,
+            "exclusiveMinimum": -100,
+            "type": "number"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "title": "Dewpoint C",
+          "type": "array"
+        }
+      },
+      "required": [
+        "detections",
+        "line",
+        "timestamps",
+        "temperature_c",
+        "dewpoint_c"
+      ],
+      "title": "Context",
+      "type": "object"
+    },
+    "Spatial": {
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "const": "EPSG:5070",
+          "default": "EPSG:5070",
+          "title": "Crs",
+          "type": "string"
+        },
+        "height": {
+          "const": 64,
+          "default": 64,
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "const": 64,
+          "default": 64,
+          "title": "Width",
+          "type": "integer"
+        },
+        "resolution_m": {
+          "const": 100.0,
+          "default": 100.0,
+          "title": "Resolution M",
+          "type": "number"
+        },
+        "transform": {
+          "description": "North-up affine [100,0,left,0,-100,top] in metres.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6,
+          "minItems": 6,
+          "title": "Transform",
+          "type": "array"
+        },
+        "bounds": {
+          "description": "West, south, east, north in projected metres.",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 4,
+          "minItems": 4,
+          "title": "Bounds",
+          "type": "array"
+        },
+        "bounds_wgs84": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bounds Wgs84"
+        },
+        "grid_north_offset_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grid North Offset Deg"
+        },
+        "window_anchor_strategy": {
+          "default": "initial_ignition",
+          "title": "Window Anchor Strategy",
+          "type": "string"
+        },
+        "anchor_x": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor X"
+        },
+        "anchor_y": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Y"
+        }
+      },
+      "required": [
+        "transform",
+        "bounds"
+      ],
+      "title": "Spatial",
+      "type": "object"
+    },
+    "Weather": {
+      "additionalProperties": false,
+      "properties": {
+        "timestamp_utc": {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "temporal_origin": {
+          "default": "observed_native",
+          "enum": [
+            "observed_native",
+            "synthetic",
+            "forecast",
+            "historical_observation"
+          ],
+          "title": "Temporal Origin",
+          "type": "string"
+        },
+        "wind_convention": {
+          "const": "meteorological_from_true_north_deg",
+          "default": "meteorological_from_true_north_deg",
+          "title": "Wind Convention",
+          "type": "string"
+        },
+        "wind_speed_ms": {
+          "items": {
+            "items": {
+              "maximum": 60,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Wind Speed Ms",
+          "type": "array"
+        },
+        "wind_dir_from_deg": {
+          "items": {
+            "items": {
+              "maximum": 360,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Wind Dir From Deg",
+          "type": "array"
+        },
+        "dead_fm_1h_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Dead Fm 1H Pct",
+          "type": "array"
+        },
+        "dead_fm_10h_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Dead Fm 10H Pct",
+          "type": "array"
+        },
+        "dead_fm_100h_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Dead Fm 100H Pct",
+          "type": "array"
+        },
+        "live_herb_fm_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Live Herb Fm Pct",
+          "type": "array"
+        },
+        "live_woody_fm_pct": {
+          "items": {
+            "items": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "title": "Live Woody Fm Pct",
+          "type": "array"
+        },
+        "temperature_c": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "exclusiveMaximum": 80,
+                      "exclusiveMinimum": -100,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature C"
+        },
+        "precipitation_24h_mm": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "maximum": 5000,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precipitation 24H Mm"
+        },
+        "dewpoint_c": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dewpoint C"
+        },
+        "surface_pressure_hpa": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Pressure Hpa"
+        },
+        "valid_mask": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "boolean"
+                },
+                "maxItems": 64,
+                "minItems": 64,
+                "type": "array"
+              },
+              "maxItems": 64,
+              "minItems": 64,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Mask"
+        }
+      },
+      "required": [
+        "timestamp_utc",
+        "wind_speed_ms",
+        "wind_dir_from_deg",
+        "dead_fm_1h_pct",
+        "dead_fm_10h_pct",
+        "dead_fm_100h_pct",
+        "live_herb_fm_pct",
+        "live_woody_fm_pct"
+      ],
+      "title": "Weather",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {
+      "default": "1.1.0",
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ],
+      "title": "Contract Version",
+      "type": "string"
+    },
+    "scenario_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "incident_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "source_dataset": {
+      "title": "Source Dataset",
+      "type": "string"
+    },
+    "data_origin": {
+      "enum": [
+        "synthetic_mock",
+        "provisional_synthetic",
+        "historical_observation"
+      ],
+      "title": "Data Origin",
+      "type": "string"
+    },
+    "year": {
+      "title": "Year",
+      "type": "integer"
+    },
+    "region": {
+      "title": "Region",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "val",
+        "mock",
+        "development"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "forecast_issue_time_utc": {
+      "pattern": "^\\d{4}-\\d\\d-\\d\\dT.+(Z|[+-]\\d\\d:\\d\\d)$",
+      "title": "Forecast Issue Time Utc",
+      "type": "string"
+    },
+    "spatial": {
+      "$ref": "#/$defs/Spatial"
+    },
+    "time_step_minutes": {
+      "const": 10,
+      "default": 10,
+      "title": "Time Step Minutes",
+      "type": "integer"
+    },
+    "weather_issue_index": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Weather Issue Index",
+      "type": "integer"
+    },
+    "weather_sequence": {
+      "items": {
+        "$ref": "#/$defs/Weather"
+      },
+      "maxItems": 48,
+      "minItems": 1,
+      "title": "Weather Sequence",
+      "type": "array"
+    },
+    "elevation_m": {
+      "items": {
+        "items": {
+          "anyOf": [
+            {
+              "maximum": 9000,
+              "minimum": -500,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxItems": 64,
+        "minItems": 64,
+        "type": "array"
+      },
+      "maxItems": 64,
+      "minItems": 64,
+      "title": "Elevation M",
+      "type": "array"
+    },
+    "slope_deg": {
+      "items": {
+        "items": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 90,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxItems": 64,
+        "minItems": 64,
+        "type": "array"
+      },
+      "maxItems": 64,
+      "minItems": 64,
+      "title": "Slope Deg",
+      "type": "array"
+    },
+    "aspect_deg": {
+      "items": {
+        "items": {
+          "anyOf": [
+            {
+              "maximum": 360,
+              "minimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxItems": 64,
+        "minItems": 64,
+        "type": "array"
+      },
+      "maxItems": 64,
+      "minItems": 64,
+      "title": "Aspect Deg",
+      "type": "array"
+    },
+    "canopy_cover_pct": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Canopy Cover Pct"
+    },
+    "fuel_model_40": {
+      "items": {
+        "items": {
+          "anyOf": [
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxItems": 64,
+        "minItems": 64,
+        "type": "array"
+      },
+      "maxItems": 64,
+      "minItems": 64,
+      "title": "Fuel Model 40",
+      "type": "array"
+    },
+    "valid_domain_mask": {
+      "items": {
+        "items": {
+          "type": "boolean"
+        },
+        "maxItems": 64,
+        "minItems": 64,
+        "type": "array"
+      },
+      "maxItems": 64,
+      "minItems": 64,
+      "title": "Valid Domain Mask",
+      "type": "array"
+    },
+    "initial_fire_mask": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Initial Fire Mask"
+    },
+    "initial_frp_w_m2": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "maximum": 10000000.0,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Initial Frp W M2"
+    },
+    "roads_mask": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Roads Mask"
+    },
+    "water_sources_mask": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Water Sources Mask"
+    },
+    "blocked_mask": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Blocked Mask"
+    },
+    "asset_weights": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "maximum": 100000.0,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Asset Weights"
+    },
+    "context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Context"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "observation_mode": {
+      "default": "operational_forecast",
+      "title": "Observation Mode",
+      "type": "string"
+    },
+    "initialization_mode": {
+      "default": "earliest_observed_pixel",
+      "title": "Initialization Mode",
+      "type": "string"
+    },
+    "burnable_mask": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "type": "boolean"
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Burnable Mask"
+    },
+    "fuel_model_13": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fuel Model 13"
+    },
+    "existing_veg_type": {
+      "anyOf": [
+        {
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 64,
+            "minItems": 64,
+            "type": "array"
+          },
+          "maxItems": 64,
+          "minItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Existing Veg Type"
+    },
+    "layer_provenance": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Layer Provenance",
+      "type": "object"
+    },
+    "domain_integrity": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Domain Integrity"
+    },
+    "water_sources_geojson": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Water Sources Geojson"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "incident_id",
+    "source_dataset",
+    "data_origin",
+    "year",
+    "region",
+    "split",
+    "forecast_issue_time_utc",
+    "spatial",
+    "weather_sequence",
+    "elevation_m",
+    "slope_deg",
+    "aspect_deg",
+    "fuel_model_40",
+    "valid_domain_mask"
+  ],
+  "type": "object"
+}

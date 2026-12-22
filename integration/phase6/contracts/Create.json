@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Create",
+  "$defs": {
+    "Resources": {
+      "additionalProperties": false,
+      "properties": {
+        "max_hand_crews": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Hand Crews",
+          "type": "integer"
+        },
+        "max_dozers": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Dozers",
+          "type": "integer"
+        },
+        "max_engines": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Engines",
+          "type": "integer"
+        },
+        "max_helicopters": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Helicopters",
+          "type": "integer"
+        },
+        "max_air_tankers": {
+          "default": 1,
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Max Air Tankers",
+          "type": "integer"
+        },
+        "total_water_liters": {
+          "default": 12600,
+          "maximum": 100000000.0,
+          "minimum": 0,
+          "multipleOf": 1,
+          "title": "Total Water Liters",
+          "type": "number"
+        },
+        "total_retardant_liters": {
+          "default": 8000,
+          "maximum": 100000000.0,
+          "minimum": 0,
+          "multipleOf": 1,
+          "title": "Total Retardant Liters",
+          "type": "number"
+        },
+        "max_control_line_cells": {
+          "default": 28,
+          "maximum": 4096,
+          "minimum": 0,
+          "title": "Max Control Line Cells",
+          "type": "integer"
+        },
+        "is_provisional": {
+          "const": true,
+          "default": true,
+          "title": "Is Provisional",
+          "type": "boolean"
+        }
+      },
+      "title": "Resources",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "model_id": {
+      "anyOf": [
+        {
+          "enum": [
+            "anisotropic_ca",
+            "isotropic_ca",
+            "rothermel_travel_time"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Id"
+    },
+    "mode": {
+      "default": "contain_simulation",
+      "enum": [
+        "contain_simulation",
+        "physics_only",
+        "baseline",
+        "simulation"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "max_steps": {
+      "default": 72,
+      "maximum": 288,
+      "minimum": 1,
+      "title": "Max Steps",
+      "type": "integer"
+    },
+    "playback_speed": {
+      "default": 1,
+      "maximum": 60,
+      "minimum": 0.25,
+      "title": "Playback Speed",
+      "type": "number"
+    },
+    "weather_mode": {
+      "const": "issue_persistence",
+      "default": "issue_persistence",
+      "title": "Weather Mode",
+      "type": "string"
+    },
+    "seed": {
+      "default": 2026,
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "stochastic_sigma": {
+      "default": 0,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Stochastic Sigma",
+      "type": "number"
+    },
+    "n_substeps": {
+      "default": 1,
+      "maximum": 12,
+      "minimum": 1,
+      "title": "N Substeps",
+      "type": "integer"
+    },
+    "burn_duration_min": {
+      "const": 120.0,
+      "default": 120.0,
+      "title": "Burn Duration Min",
+      "type": "number"
+    },
+    "resources": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Resources"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bases": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "items": {
+              "items": {
+                "exclusiveMaximum": 64,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bases"
+    },
+    "policy": {
+      "anyOf": [
+        {
+          "enum": [
+            "both",
+            "rolling",
+            "greedy",
+            "static",
+            "hungarian",
+            "milp",
+            "physics_only",
+            "nearest",
+            "none",
+            "top64",
+            "sequence",
+            "linked",
+            "wide",
+            "timed",
+            "line",
+            "portfolio",
+            "constrained"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Policy"
+    },
+    "react_model": {
+      "anyOf": [
+        {
+          "enum": [
+            "logistic+guided_net",
+            "phase5_v2",
+            "adaptive",
+            "fusion",
+            "direct_cal",
+            "joint",
+            "history",
+            "single",
+            "native_rank",
+            "native_fixed",
+            "native_open",
+            "context_rank",
+            "context_fixed",
+            "context_open",
+            "augment_rank",
+            "augment_fixed",
+            "augment_open"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "React Model"
+    }
+  },
+  "required": [
+    "scenario_id"
+  ],
+  "type": "object"
+}

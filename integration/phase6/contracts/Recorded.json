@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recorded",
+  "$defs": {
+    "Daily": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+          "title": "Date",
+          "type": "string"
+        },
+        "T2M_MAX": {
+          "exclusiveMaximum": 80,
+          "exclusiveMinimum": -100,
+          "title": "T2M Max",
+          "type": "number"
+        },
+        "RH2M": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Rh2M",
+          "type": "number"
+        },
+        "WS10M": {
+          "maximum": 60,
+          "minimum": 0,
+          "title": "Ws10M",
+          "type": "number"
+        },
+        "PRECTOTCORR": {
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Prectotcorr",
+          "type": "number"
+        }
+      },
+      "required": [
+        "date",
+        "T2M_MAX",
+        "RH2M",
+        "WS10M",
+        "PRECTOTCORR"
+      ],
+      "title": "Daily",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "site": {
+      "pattern": "^[A-Za-z0-9_-]{1,100}$",
+      "title": "Site",
+      "type": "string"
+    },
+    "day": {
+      "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+      "title": "Day",
+      "type": "string"
+    },
+    "weather": {
+      "items": {
+        "$ref": "#/$defs/Daily"
+      },
+      "maxItems": 30,
+      "minItems": 30,
+      "title": "Weather",
+      "type": "array"
+    },
+    "model": {
+      "default": "site_weather",
+      "enum": [
+        "site_weather",
+        "adapted",
+        "original"
+      ],
+      "title": "Model",
+      "type": "string"
+    }
+  },
+  "required": [
+    "site",
+    "day",
+    "weather"
+  ],
+  "type": "object"
+}

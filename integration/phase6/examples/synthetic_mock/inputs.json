@@ -1,0 +1,1 @@
+{"prevent":{"scenario_id":"firefighting_intervention"},"forecast":{"scenario_id":"firefighting_intervention"},"create":{"scenario_id":"firefighting_intervention","max_steps":72},"step":{"steps":1},"start":{"action":"start"},"intervention":{"agent_id":"hand_crew-1","action_type":"control_line","rows":[36],"cols":[28]}}

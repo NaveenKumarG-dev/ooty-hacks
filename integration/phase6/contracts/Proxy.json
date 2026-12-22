@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proxy",
+  "additionalProperties": false,
+  "properties": {
+    "model": {
+      "default": "logistic",
+      "enum": [
+        "logistic",
+        "lightgbm",
+        "xgboost"
+      ],
+      "title": "Model",
+      "type": "string"
+    },
+    "calibrated": {
+      "default": false,
+      "title": "Calibrated",
+      "type": "boolean"
+    },
+    "temp_c": {
+      "exclusiveMaximum": 80,
+      "exclusiveMinimum": -100,
+      "title": "Temp C",
+      "type": "number"
+    },
+    "rh_pct": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Rh Pct",
+      "type": "number"
+    },
+    "wind_kmh": {
+      "maximum": 216,
+      "minimum": 0,
+      "title": "Wind Kmh",
+      "type": "number"
+    },
+    "rain_mm": {
+      "maximum": 5000,
+      "minimum": 0,
+      "title": "Rain Mm",
+      "type": "number"
+    },
+    "ffmc": {
+      "maximum": 101,
+      "minimum": 0,
+      "title": "Ffmc",
+      "type": "number"
+    },
+    "dmc": {
+      "maximum": 5000,
+      "minimum": 0,
+      "title": "Dmc",
+      "type": "number"
+    }
+  },
+  "required": [
+    "temp_c",
+    "rh_pct",
+    "wind_kmh",
+    "rain_mm",
+    "ffmc",
+    "dmc"
+  ],
+  "type": "object"
+}
