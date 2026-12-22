@@ -1,0 +1,62 @@
+{
+  "archive": "releases\\phase61_prevent_v1.zip",
+  "bytes": 2432906,
+  "sha256": "d34ed9740b7d7cdcfee48b750461e727575c9c10ec966a0166167e926217088d",
+  "models_included": [
+    "unet_core_sp",
+    "dilated_net_core_sp",
+    "lgbm_core_sp_wf",
+    "logistic_core_sp",
+    "unet_ext_sp"
+  ],
+  "n_files": 10,
+  "extracted_verified": true,
+  "benchmarks_cpu_64x64_100m": {
+    "within_grid_rank_v1": {
+      "latency_ms_median": 5.36
+    },
+    "unet_core_sp": {
+      "load_ms": 1599.65,
+      "latency_ms_median": 29.0,
+      "latency_ms_p95": 30.31,
+      "peak_py_kb": 8625.1,
+      "deterministic": true,
+      "valid_cells": 4051,
+      "ood_flagged_cells": 0,
+      "mean_conditional_score": 0.1618
+    },
+    "dilated_net_core_sp": {
+      "load_ms": 3.32,
+      "latency_ms_median": 26.88,
+      "latency_ms_p95": 27.52,
+      "peak_py_kb": 8623.0,
+      "deterministic": true,
+      "valid_cells": 4051,
+      "ood_flagged_cells": 0,
+      "mean_conditional_score": 0.1192
+    },
+    "lgbm_core_sp_wf": {
+      "load_ms": 196.64,
+      "latency_ms_median": 26.13,
+      "latency_ms_p95": 26.35,
+      "peak_py_kb": 4795.1,
+      "deterministic": true,
+      "valid_cells": 4051,
+      "ood_flagged_cells": 0,
+      "mean_conditional_score": 0.1942
+    },
+    "logistic_core_sp": {
+      "load_ms": 0.41,
+      "latency_ms_median": 21.22,
+      "latency_ms_p95": 29.89,
+      "peak_py_kb": 8612.6,
+      "deterministic": true,
+      "valid_cells": 4051,
+      "ood_flagged_cells": 0,
+      "mean_conditional_score": 0.1338
+    }
+  },
+  "python": "3.11.9",
+  "preserved_phase6_sha256": "50d53f0f25c70fc92a735cf900d5fd68565d44be6d38cce6cd15c07c2b1be0c8",
+  "preserved_phase52_sha256": "5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346"
+}

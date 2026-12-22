@@ -1,0 +1,82 @@
+{
+  "shap": {
+    "model": "lgbm_core_sp_wf",
+    "n_sample": 4000,
+    "top_12": [
+      {
+        "feature": "canopy_nb_r1",
+        "mean_abs_shap": 0.311980571306304
+      },
+      {
+        "feature": "fine_load_nb_r2",
+        "mean_abs_shap": 0.2198599438115893
+      },
+      {
+        "feature": "slope_nb_r1",
+        "mean_abs_shap": 0.1352916270240153
+      },
+      {
+        "feature": "wind_u_east",
+        "mean_abs_shap": 0.09698616590716823
+      },
+      {
+        "feature": "elevation_m",
+        "mean_abs_shap": 0.08652138673199779
+      },
+      {
+        "feature": "canopy_cover_pct",
+        "mean_abs_shap": 0.074960056522993
+      },
+      {
+        "feature": "wind_v_north",
+        "mean_abs_shap": 0.0718000923347808
+      },
+      {
+        "feature": "dead_fm_1h_pct",
+        "mean_abs_shap": 0.07103788253981656
+      },
+      {
+        "feature": "dead_fm_10h_pct",
+        "mean_abs_shap": 0.06762559028042625
+      },
+      {
+        "feature": "dead_fm_100h_pct",
+        "mean_abs_shap": 0.06752928282776163
+      },
+      {
+        "feature": "live_to_dead_ratio",
+        "mean_abs_shap": 0.05646962704523269
+      },
+      {
+        "feature": "m1_over_mx",
+        "mean_abs_shap": 0.055379735790523604
+      }
+    ]
+  },
+  "cases": [
+    {
+      "label": "p90_win",
+      "event_id": "AZ3384911150820230722",
+      "n_pos": 132,
+      "base_auc": 0.589975458813487,
+      "model_auc": 0.902838241570636,
+      "delta_auc": 0.31286278275714896
+    },
+    {
+      "label": "p50_median",
+      "event_id": "CA4177812304120230815",
+      "n_pos": 251,
+      "base_auc": 0.434775986596872,
+      "model_auc": 0.5238121958844701,
+      "delta_auc": 0.08903620928759814
+    },
+    {
+      "label": "p10_failure",
+      "event_id": "TX3391609926420230811",
+      "n_pos": 14,
+      "base_auc": 0.5857905439755974,
+      "model_auc": 0.4500508388408744,
+      "delta_auc": -0.135739705134723
+    }
+  ]
+}

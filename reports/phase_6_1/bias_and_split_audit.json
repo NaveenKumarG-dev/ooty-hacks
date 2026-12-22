@@ -1,0 +1,141 @@
+{
+  "cohorts": {
+    "2019": {
+      "total_ok": 400,
+      "by_type": {
+        "Wildfire": 200,
+        "Prescribed Fire": 199,
+        "Unknown": 1
+      },
+      "by_region": {
+        "east_other": 150,
+        "southwest": 82,
+        "plains_south": 49,
+        "northern_rockies": 31,
+        "great_basin": 28,
+        "california": 27,
+        "pacific_nw": 24,
+        "rockies_sw": 9
+      },
+      "with_ge2_steps": 280,
+      "with_48h_step": 199,
+      "with_tp24_valid": 400,
+      "with_base_rank_valid": 400,
+      "touched_phase5_react": 0,
+      "burnmd_2019_overlaps": 37,
+      "total_unburned_final_valid_cells": 344909,
+      "total_y_final_burnable": 47284,
+      "total_y_48h_burnable": 14236
+    },
+    "2023": {
+      "total_ok": 322,
+      "by_type": {
+        "Wildfire": 207,
+        "Prescribed Fire": 115
+      },
+      "by_region": {
+        "southwest": 108,
+        "plains_south": 66,
+        "east_other": 35,
+        "northern_rockies": 32,
+        "pacific_nw": 32,
+        "california": 29,
+        "rockies_sw": 14,
+        "great_basin": 6
+      },
+      "with_ge2_steps": 261,
+      "with_48h_step": 192,
+      "with_tp24_valid": 321,
+      "with_base_rank_valid": 321,
+      "touched_phase5_react": 0,
+      "burnmd_2019_overlaps": 0,
+      "total_unburned_final_valid_cells": 341961,
+      "total_y_final_burnable": 56174,
+      "total_y_48h_burnable": 16824
+    },
+    "2014": {
+      "total_ok": 399,
+      "by_type": {
+        "Wildfire": 204,
+        "Prescribed Fire": 175,
+        "Unknown": 20
+      },
+      "by_region": {
+        "east_other": 172,
+        "pacific_nw": 66,
+        "plains_south": 54,
+        "southwest": 34,
+        "california": 31,
+        "northern_rockies": 29,
+        "great_basin": 13
+      },
+      "with_ge2_steps": 270,
+      "with_48h_step": 196,
+      "with_tp24_valid": 399,
+      "with_base_rank_valid": 399,
+      "touched_phase5_react": 79,
+      "burnmd_2019_overlaps": 0,
+      "total_unburned_final_valid_cells": 475107,
+      "total_y_final_burnable": 95498,
+      "total_y_48h_burnable": 27942
+    }
+  },
+  "spatial_audit": {
+    "train_2019_fold_sizes": {
+      "0": 80,
+      "1": 80,
+      "2": 80,
+      "3": 80,
+      "4": 80
+    },
+    "train_2019_vs_dev_2023_10km": {
+      "n_eval": 322,
+      "n_direct_overlap": 79,
+      "n_within_buffer": 128,
+      "buffer_m": 10000.0,
+      "min_edge_gap_m": -16619.03175976551,
+      "median_edge_gap_m": 21281.42107242967
+    },
+    "train_2019_vs_dev_2023_20km": {
+      "n_eval": 322,
+      "n_direct_overlap": 79,
+      "n_within_buffer": 157,
+      "buffer_m": 20000.0,
+      "min_edge_gap_m": -16619.03175976551,
+      "median_edge_gap_m": 21281.42107242967
+    },
+    "train_2019_vs_fresh_2014_10km": {
+      "n_eval": 399,
+      "n_direct_overlap": 142,
+      "n_within_buffer": 200,
+      "buffer_m": 10000.0,
+      "min_edge_gap_m": -27142.83064185772,
+      "median_edge_gap_m": 9811.534187694131
+    },
+    "train_2019_vs_fresh_2014_20km": {
+      "n_eval": 399,
+      "n_direct_overlap": 142,
+      "n_within_buffer": 247,
+      "buffer_m": 20000.0,
+      "min_edge_gap_m": -27142.83064185772,
+      "median_edge_gap_m": 9811.534187694131
+    },
+    "dev_2023_vs_fresh_2014_10km": {
+      "n_eval": 399,
+      "n_direct_overlap": 53,
+      "n_within_buffer": 83,
+      "buffer_m": 10000.0,
+      "min_edge_gap_m": -21449.26625555798,
+      "median_edge_gap_m": 54221.599590743324
+    }
+  },
+  "mixed_pixel_majority_check_2019": {
+    "burnable_n": 344909,
+    "burnable_y": 47284,
+    "nonburnable_n": 20866,
+    "nonburnable_y": 1406,
+    "p_burnable": 0.13709123275994536,
+    "p_nonburnable_majority": 0.06738234448384932
+  },
+  "locked_2024_accessed": false
+}

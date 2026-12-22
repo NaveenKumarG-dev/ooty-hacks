@@ -1,0 +1,16 @@
+{
+  "discovery": "Implicit bounding-box center triangulation via incident-centered non-linear trees",
+  "mechanism": [
+    "1. Subtracting cube mean from spatially constant 9 km ERA5 / day-of-year features produces IEEE-754 float32 rounding residuals (+/-1e-7) unique to cube size.",
+    "2. Subtracting cube mean from smooth 600 m RTMA gradients (m1, m10, m100, ws, wd) turns them into signed coordinates whose zero-crossing lies at the outcome-cropped cube center (70.0% post-issue burn rate vs 0.0% at corners).",
+    "3. Non-linear trees exploit |f - mean(f)| < eps to infer proximity to cube center, inflating apparent within-incident ROC-AUC by +0.10 to +0.12 while shifting corr(pred, dist_center) from -0.08 to -0.35."
+  ],
+  "observed_2019_spatial_cv_evidence": [
+    {"model": "lgbm_core_exp (uncentered)", "wf_inc_auc": 0.5416, "corr_dist_center": -0.1559, "corr_dist_t0": -0.0411, "note": "honest baseline tree"},
+    {"model": "lgbm_core_inc (incident_center=True)", "wf_inc_auc": 0.6418, "corr_dist_center": -0.3447, "corr_dist_t0": -0.1567, "top_gain_artifacts": ["rh_pct:183275", "vpd_kpa:94782", "dewpoint_c:71707", "surface_pressure_hpa:69083", "doy_cos:59731"]},
+    {"model": "lgbm_core_rank (incident_center=True)", "wf_inc_auc": 0.6602, "corr_dist_center": -0.3485, "corr_dist_t0": -0.2218, "top_gain_artifacts": ["dead_fm_1h_pct:2839", "wind_speed_ms:1771", "dead_fm_100h_pct:1374", "elevation_m:996"]},
+    {"model": "logistic_core_exp (uncentered, linear)", "wf_inc_auc": 0.5683, "corr_dist_center": -0.0770, "corr_dist_t0": -0.0773, "note": "linear model cannot split |x| < eps"},
+    {"model": "logistic_core_inc (centered, linear)", "wf_inc_auc": 0.5762, "corr_dist_center": -0.0826, "corr_dist_t0": -0.0278, "note": "modest +0.008 linear delta without center triangulation"}
+  ],
+  "mitigation": "Completely rejected incident_center=True models. Rebuilt clean training suite (scripts/p61_train_clean.py) WITHOUT incident centering, explicitly separating STATIC_LOCAL, CORE_SPATIAL, CORE_FULL, EXT_SPATIAL, and EXT_FULL feature tiers and reporting corr(pred, dist_center) + fixed center-annulus AUC for every model."
+}
