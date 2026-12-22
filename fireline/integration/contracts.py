@@ -139,6 +139,11 @@ Policy = Literal[
     "line",
     "portfolio",
     "constrained",
+    "scheduler_v1",
+    "predictive_rollout_no_react",
+    "predictive_rollout_v1",
+    "predictive_robust_v1",
+    "predictive_mcts_v1",
 ]
 Engine = Literal["anisotropic_ca", "isotropic_ca", "rothermel_travel_time"]
 

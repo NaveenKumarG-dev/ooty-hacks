@@ -10,6 +10,13 @@ from uuid import uuid4
 import numpy as np
 
 from fireline.contain.contract import resources, response
+from fireline.contain.capabilities import legacy_state_to_lifecycle, EXTENDED_PROFILES
+from fireline.contain.feasibility import assess_feasibility
+from fireline.contain.predictive import (
+    EXPERIMENTAL_POLICIES,
+    PredictiveSimulation,
+    make_predictive_config,
+)
 from fireline.contain.simulation import Settings, Simulation
 from fireline.contain.units import SPECS
 from fireline.predictive.inputs import engines
@@ -94,6 +101,20 @@ class Episode:
             sim = allocate(self, p)
         elif p in ("both", "rolling", "none", "sequence", "top64", "linked"):
             sim = dispatch(self, p)
+        elif p in EXPERIMENTAL_POLICIES:
+            base = self.start(self.engine, "rolling")
+            sim = PredictiveSimulation(
+                base.env,
+                base.map,
+                list(base.units.values()),
+                base.depot,
+                mode=p,
+                cfg=base.cfg,
+                pred=base.pred,
+                prevent=base.prevent,
+                record=False,
+                pred_cfg=make_predictive_config(p),
+            )
         else:
             sim = self.start(self.engine, p)
         return sim, self.start(self.engine, "none")
@@ -367,6 +388,86 @@ class Session:
         return plain(obj)
 
     @serial
+    def diagnostics(self):
+        """Additive Phase 8.3 diagnostic payload keeping v1.1 contain schema untouched."""
+        self._allowed("initialized", "running", "paused", "completed", "stopped")
+        feas = assess_feasibility(self._sim)
+        last = getattr(self._sim, "last_decision", None)
+        agents = []
+        for aid, a in self._sim.units.items():
+            prof = EXTENDED_PROFILES.get(a.kind)
+            ls_map = getattr(self._sim, "lifecycle", None)
+            ls = ls_map[aid].value if ls_map and aid in ls_map else legacy_state_to_lifecycle(
+                a.state, a.task.purpose if a.task else None, a.task.action if a.task else None
+            ).value
+            agents.append(
+                dict(
+                    agent_id=aid,
+                    resource_category=prof.category if prof else "unknown",
+                    resource_kind=a.kind,
+                    lifecycle_state=ls,
+                    current_assignment=None if a.task is None else dict(
+                        task_id=a.task.id,
+                        action=a.task.action,
+                        target=list(a.task.target),
+                        purpose=a.task.purpose,
+                    ),
+                    remaining_payload=a.stock,
+                    payload_capacity=a.spec.capacity,
+                    replenishment_status="refilling" if a.task and a.task.action == "refill" else (
+                        "empty" if a.stock < a.spec.dose else "ready"
+                    ),
+                    provenance=prof.provenance if prof else "Phase 4 SPECS",
+                )
+            )
+        predicted = None
+        solver_status = "completed"
+        fallback_reason = None
+        eval_summary = []
+        if last is not None:
+            predicted = dict(
+                selected_candidate=last.get("selected_candidate"),
+                predicted_objective=last.get("predicted_objective"),
+                predicted_window_new_burned_km2=last.get("predicted_new_burned_km2"),
+                candidates_evaluated=last.get("candidates_evaluated"),
+                candidates_generated=last.get("candidates_generated"),
+                elapsed_ms=last.get("elapsed_ms"),
+            )
+            solver_status = last.get("solver_status", "completed")
+            fallback_reason = last.get("fallback_reason")
+            eval_summary = [
+                {
+                    k: v
+                    for k, v in item.items()
+                    if k != "scenarios"
+                }
+                for item in last.get("evaluated_candidates", [])
+            ]
+        return plain(
+            dict(
+                contract_extension="phase_8_3_diagnostics_v1",
+                session_id=self.id,
+                scenario_id=self._s.id,
+                planner_mode=getattr(self._sim, "planner_mode", self._ep.policy),
+                solver_status=solver_status,
+                fallback_reason=fallback_reason,
+                feasibility=feas.to_dict(),
+                predicted_rollout_summary=predicted,
+                candidate_evaluation_summary=eval_summary,
+                observed_simulation_outcome=dict(
+                    step_index=self._sim.now,
+                    burned_km2=self._sim.metrics()["burned_km2"],
+                    new_km2=self._sim.metrics()["new_km2"],
+                    avoided_km2=self._ref.metrics()["burned_km2"] - self._sim.metrics()["burned_km2"],
+                    contained=bool(self._sim.contained is not None),
+                    violations=self._sim.violations,
+                ),
+                agents=agents,
+                disclaimer="Offline research simulation diagnostics only; predicted rollout metrics are distinct from realized simulation outcomes.",
+            )
+        )
+
+    @serial
     def compare(self):
         return plain(
             dict(
@@ -381,6 +482,7 @@ class Session:
                 metrics=self.contain()["metrics"],
                 treated=self._sim.metrics(),
                 baseline=self._ref.metrics(),
+                feasibility=assess_feasibility(self._sim).to_dict(),
                 disclaimer="Matched simulated counterfactual only. Resource effects and staging are assumptions.",
             )
         )

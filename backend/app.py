@@ -563,6 +563,17 @@ def create_app(
             raise BackendError(404, "NOT_FOUND", "Session does not belong to this scenario.", "scenario_id")
         return await in_worker(session.contain)
 
+    @app.get("/api/v1/contain/diagnostics/{scenario_id}")
+    async def containment_diagnostics(
+        scenario_id: str,
+        session_id: str = Query(min_length=1),
+        owner: str = Depends(authenticated_owner),
+    ):
+        session = get_session(session_id, owner)
+        if (await in_worker(session.snapshot))["scenario_id"] != scenario_id:
+            raise BackendError(404, "NOT_FOUND", "Session does not belong to this scenario.", "scenario_id")
+        return await in_worker(session.diagnostics)
+
     @app.websocket("/api/v1/ws/simulations/{session_id}")
     async def simulation_socket(
         websocket: WebSocket,
