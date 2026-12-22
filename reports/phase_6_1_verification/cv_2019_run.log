@@ -1,0 +1,7 @@
+Python: C:\Users\navee\AppData\Local\Programs\Python\Python311\python.exe
+Command: python -m scripts.p61_reproduce_cv
+Source: 400 successful 2019 training cubes; 344,909 valid model cells; five saved 20 km spatial folds.
+Attempt 1: LightGBM 5/5 folds; dilated CNN 3/5 folds; interrupted before metrics were written.
+Attempt 2: LightGBM 5/5 folds; dilated CNN 5/5 folds; U-Net 2/5 folds; stopped to avoid extended retraining.
+Outcome: no final CV CSV or new OOF metrics; existing 2019 aggregate results remain unreproduced.
+2024 holdout: not accessed.
