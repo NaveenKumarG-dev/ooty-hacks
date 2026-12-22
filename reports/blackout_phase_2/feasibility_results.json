@@ -1,0 +1,555 @@
+{
+  "feasibility_by_checkpoint": {
+    "18": {
+      "expected_new_burned_60m_cells": 102.0625,
+      "total_threatened_cells_ge_0_25": 173,
+      "any_unit_reachable_60m_cells": 3798,
+      "any_unit_timely_threatened_cells": 68,
+      "fleet_total_capacity_remaining": 59,
+      "per_unit_from_initial": [
+        {
+          "unit_id": "U1",
+          "start_cell": "C0000",
+          "reachable_cells_60m": 1026,
+          "timely_threatened_cells_60m": 15,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 8
+        },
+        {
+          "unit_id": "U2",
+          "start_cell": "C0063",
+          "reachable_cells_60m": 823,
+          "timely_threatened_cells_60m": 0,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 10
+        },
+        {
+          "unit_id": "U3",
+          "start_cell": "C4032",
+          "reachable_cells_60m": 625,
+          "timely_threatened_cells_60m": 0,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 12
+        },
+        {
+          "unit_id": "U4",
+          "start_cell": "C4095",
+          "reachable_cells_60m": 1248,
+          "timely_threatened_cells_60m": 0,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 6
+        },
+        {
+          "unit_id": "U5",
+          "start_cell": "C0032",
+          "reachable_cells_60m": 917,
+          "timely_threatened_cells_60m": 21,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 14
+        },
+        {
+          "unit_id": "U6",
+          "start_cell": "C2048",
+          "reachable_cells_60m": 1641,
+          "timely_threatened_cells_60m": 59,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 9
+        }
+      ],
+      "top5_single_cell_marginal_reachable": [
+        {
+          "cell_id": "C2196",
+          "unit": "U6",
+          "saved_cells": 0.40625,
+          "p_threat": 0.59375,
+          "t_comp": 4
+        },
+        {
+          "cell_id": "C2068",
+          "unit": "U6",
+          "saved_cells": 0.375,
+          "p_threat": 0.90625,
+          "t_comp": 4
+        },
+        {
+          "cell_id": "C2132",
+          "unit": "U6",
+          "saved_cells": 0.34375,
+          "p_threat": 0.5625,
+          "t_comp": 4
+        },
+        {
+          "cell_id": "C2324",
+          "unit": "U6",
+          "saved_cells": 0.34375,
+          "p_threat": 0.375,
+          "t_comp": 4
+        },
+        {
+          "cell_id": "C1876",
+          "unit": "U6",
+          "saved_cells": 0.28125,
+          "p_threat": 0.4375,
+          "t_comp": 4
+        }
+      ],
+      "relaxed_zero_travel_6cell_head_saved_cells": 8.5625,
+      "growth_to_6cell_treatment_ratio": 17.010416666666668
+    },
+    "30": {
+      "expected_new_burned_60m_cells": 195.46875,
+      "total_threatened_cells_ge_0_25": 330,
+      "any_unit_reachable_60m_cells": 3798,
+      "any_unit_timely_threatened_cells": 112,
+      "fleet_total_capacity_remaining": 59,
+      "per_unit_from_initial": [
+        {
+          "unit_id": "U1",
+          "start_cell": "C0000",
+          "reachable_cells_60m": 1026,
+          "timely_threatened_cells_60m": 14,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 8
+        },
+        {
+          "unit_id": "U2",
+          "start_cell": "C0063",
+          "reachable_cells_60m": 823,
+          "timely_threatened_cells_60m": 0,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 10
+        },
+        {
+          "unit_id": "U3",
+          "start_cell": "C4032",
+          "reachable_cells_60m": 625,
+          "timely_threatened_cells_60m": 9,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 12
+        },
+        {
+          "unit_id": "U4",
+          "start_cell": "C4095",
+          "reachable_cells_60m": 1248,
+          "timely_threatened_cells_60m": 32,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 6
+        },
+        {
+          "unit_id": "U5",
+          "start_cell": "C0032",
+          "reachable_cells_60m": 917,
+          "timely_threatened_cells_60m": 12,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 14
+        },
+        {
+          "unit_id": "U6",
+          "start_cell": "C2048",
+          "reachable_cells_60m": 1641,
+          "timely_threatened_cells_60m": 70,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 9
+        }
+      ],
+      "top5_single_cell_marginal_reachable": [
+        {
+          "cell_id": "C2254",
+          "unit": "U6",
+          "saved_cells": 0.46875,
+          "p_threat": 0.5,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C1999",
+          "unit": "U6",
+          "saved_cells": 0.40625,
+          "p_threat": 0.5625,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C2062",
+          "unit": "U6",
+          "saved_cells": 0.34375,
+          "p_threat": 0.5625,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C1549",
+          "unit": "U6",
+          "saved_cells": 0.34375,
+          "p_threat": 0.4375,
+          "t_comp": 4
+        },
+        {
+          "cell_id": "C1743",
+          "unit": "U6",
+          "saved_cells": 0.3125,
+          "p_threat": 0.46875,
+          "t_comp": 4
+        }
+      ],
+      "relaxed_zero_travel_6cell_head_saved_cells": 11.46875,
+      "growth_to_6cell_treatment_ratio": 32.578125
+    },
+    "42": {
+      "expected_new_burned_60m_cells": 254.78125,
+      "total_threatened_cells_ge_0_25": 435,
+      "any_unit_reachable_60m_cells": 3798,
+      "any_unit_timely_threatened_cells": 196,
+      "fleet_total_capacity_remaining": 59,
+      "per_unit_from_initial": [
+        {
+          "unit_id": "U1",
+          "start_cell": "C0000",
+          "reachable_cells_60m": 1026,
+          "timely_threatened_cells_60m": 25,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 8
+        },
+        {
+          "unit_id": "U2",
+          "start_cell": "C0063",
+          "reachable_cells_60m": 823,
+          "timely_threatened_cells_60m": 26,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 10
+        },
+        {
+          "unit_id": "U3",
+          "start_cell": "C4032",
+          "reachable_cells_60m": 625,
+          "timely_threatened_cells_60m": 53,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 12
+        },
+        {
+          "unit_id": "U4",
+          "start_cell": "C4095",
+          "reachable_cells_60m": 1248,
+          "timely_threatened_cells_60m": 85,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 6
+        },
+        {
+          "unit_id": "U5",
+          "start_cell": "C0032",
+          "reachable_cells_60m": 917,
+          "timely_threatened_cells_60m": 20,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 14
+        },
+        {
+          "unit_id": "U6",
+          "start_cell": "C2048",
+          "reachable_cells_60m": 1641,
+          "timely_threatened_cells_60m": 68,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 9
+        }
+      ],
+      "top5_single_cell_marginal_reachable": [
+        {
+          "cell_id": "C2569",
+          "unit": "U6",
+          "saved_cells": 0.53125,
+          "p_threat": 0.59375,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C1735",
+          "unit": "U6",
+          "saved_cells": 0.46875,
+          "p_threat": 0.59375,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C1672",
+          "unit": "U6",
+          "saved_cells": 0.46875,
+          "p_threat": 0.59375,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C1543",
+          "unit": "U6",
+          "saved_cells": 0.4375,
+          "p_threat": 0.375,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C1545",
+          "unit": "U6",
+          "saved_cells": 0.40625,
+          "p_threat": 0.53125,
+          "t_comp": 3
+        }
+      ],
+      "relaxed_zero_travel_6cell_head_saved_cells": 10.53125,
+      "growth_to_6cell_treatment_ratio": 42.463541666666664
+    },
+    "54": {
+      "expected_new_burned_60m_cells": 444.28125,
+      "total_threatened_cells_ge_0_25": 780,
+      "any_unit_reachable_60m_cells": 3798,
+      "any_unit_timely_threatened_cells": 391,
+      "fleet_total_capacity_remaining": 59,
+      "per_unit_from_initial": [
+        {
+          "unit_id": "U1",
+          "start_cell": "C0000",
+          "reachable_cells_60m": 1026,
+          "timely_threatened_cells_60m": 134,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 8
+        },
+        {
+          "unit_id": "U2",
+          "start_cell": "C0063",
+          "reachable_cells_60m": 823,
+          "timely_threatened_cells_60m": 110,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 10
+        },
+        {
+          "unit_id": "U3",
+          "start_cell": "C4032",
+          "reachable_cells_60m": 625,
+          "timely_threatened_cells_60m": 94,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 12
+        },
+        {
+          "unit_id": "U4",
+          "start_cell": "C4095",
+          "reachable_cells_60m": 1248,
+          "timely_threatened_cells_60m": 89,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 6
+        },
+        {
+          "unit_id": "U5",
+          "start_cell": "C0032",
+          "reachable_cells_60m": 917,
+          "timely_threatened_cells_60m": 126,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 14
+        },
+        {
+          "unit_id": "U6",
+          "start_cell": "C2048",
+          "reachable_cells_60m": 1641,
+          "timely_threatened_cells_60m": 133,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 9
+        }
+      ],
+      "top5_single_cell_marginal_reachable": [
+        {
+          "cell_id": "C2433",
+          "unit": "U6",
+          "saved_cells": 1.0625,
+          "p_threat": 0.78125,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0287",
+          "unit": "U5",
+          "saved_cells": 0.9375,
+          "p_threat": 0.625,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0223",
+          "unit": "U5",
+          "saved_cells": 0.84375,
+          "p_threat": 0.5625,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0289",
+          "unit": "U5",
+          "saved_cells": 0.8125,
+          "p_threat": 0.75,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0286",
+          "unit": "U5",
+          "saved_cells": 0.75,
+          "p_threat": 0.59375,
+          "t_comp": 2
+        }
+      ],
+      "relaxed_zero_travel_6cell_head_saved_cells": 8.375,
+      "growth_to_6cell_treatment_ratio": 74.046875
+    },
+    "66": {
+      "expected_new_burned_60m_cells": 268.9375,
+      "total_threatened_cells_ge_0_25": 472,
+      "any_unit_reachable_60m_cells": 3798,
+      "any_unit_timely_threatened_cells": 233,
+      "fleet_total_capacity_remaining": 59,
+      "per_unit_from_initial": [
+        {
+          "unit_id": "U1",
+          "start_cell": "C0000",
+          "reachable_cells_60m": 1026,
+          "timely_threatened_cells_60m": 42,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 8
+        },
+        {
+          "unit_id": "U2",
+          "start_cell": "C0063",
+          "reachable_cells_60m": 823,
+          "timely_threatened_cells_60m": 94,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 10
+        },
+        {
+          "unit_id": "U3",
+          "start_cell": "C4032",
+          "reachable_cells_60m": 625,
+          "timely_threatened_cells_60m": 15,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 12
+        },
+        {
+          "unit_id": "U4",
+          "start_cell": "C4095",
+          "reachable_cells_60m": 1248,
+          "timely_threatened_cells_60m": 95,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 6
+        },
+        {
+          "unit_id": "U5",
+          "start_cell": "C0032",
+          "reachable_cells_60m": 917,
+          "timely_threatened_cells_60m": 34,
+          "max_possible_treatments_60m_from_front": 1,
+          "capacity_cells": 14
+        },
+        {
+          "unit_id": "U6",
+          "start_cell": "C2048",
+          "reachable_cells_60m": 1641,
+          "timely_threatened_cells_60m": 33,
+          "max_possible_treatments_60m_from_front": 2,
+          "capacity_cells": 9
+        }
+      ],
+      "top5_single_cell_marginal_reachable": [
+        {
+          "cell_id": "C0259",
+          "unit": "U1",
+          "saved_cells": 0.90625,
+          "p_threat": 0.71875,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0068",
+          "unit": "U1",
+          "saved_cells": 0.6875,
+          "p_threat": 0.46875,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0637",
+          "unit": "U2",
+          "saved_cells": 0.65625,
+          "p_threat": 0.8125,
+          "t_comp": 3
+        },
+        {
+          "cell_id": "C0069",
+          "unit": "U1",
+          "saved_cells": 0.625,
+          "p_threat": 0.65625,
+          "t_comp": 2
+        },
+        {
+          "cell_id": "C0133",
+          "unit": "U1",
+          "saved_cells": 0.59375,
+          "p_threat": 0.625,
+          "t_comp": 2
+        }
+      ],
+      "relaxed_zero_travel_6cell_head_saved_cells": 7.0625,
+      "growth_to_6cell_treatment_ratio": 44.822916666666664
+    }
+  },
+  "exact_small_instance_reference": {
+    "instance": "CAL01 ck=18, units=[U5, U6], top-8 timely cells (56 pairs enumerated)",
+    "n_pairs_evaluated": 56,
+    "best_pair": {
+      "U5": "C2132",
+      "U6": "C1940"
+    },
+    "exact_best_saved_cells": 0.5,
+    "sum_of_solo_saved_cells": 0.5,
+    "synergy_cells": 0.0
+  },
+  "non_causal_oracle_diagnosis": {
+    "disclaimer": "RETROSPECTIVE NON-CAUSAL CAL01-TRUTH DIAGNOSIS ONLY. Never used inside causal planners.",
+    "t18_affected_cells": 170,
+    "no_intervention_new_burned_18_to_66_cells": 1136,
+    "d1_8conn_ring_size_cells": 93,
+    "d1_ring_placed_instant_t19_saved": 492,
+    "d1_ring_placed_at_t22_saved": 33,
+    "min_travel_ticks_to_t18_front": [
+      {
+        "unit_id": "U1",
+        "min_travel_ticks_to_t18_front": 5
+      },
+      {
+        "unit_id": "U2",
+        "min_travel_ticks_to_t18_front": 7
+      },
+      {
+        "unit_id": "U3",
+        "min_travel_ticks_to_t18_front": 8
+      },
+      {
+        "unit_id": "U4",
+        "min_travel_ticks_to_t18_front": 6
+      },
+      {
+        "unit_id": "U5",
+        "min_travel_ticks_to_t18_front": 4
+      },
+      {
+        "unit_id": "U6",
+        "min_travel_ticks_to_t18_front": 3
+      }
+    ],
+    "shell_experiments": {
+      "partial_ring_d1_59cells_t19": {
+        "ring_full_size": 93,
+        "cells_used": 59,
+        "saved_cells_48ticks": 308,
+        "pct_reduction": 27.112676056338028
+      },
+      "partial_ring_d2_59cells_t19": {
+        "ring_full_size": 83,
+        "cells_used": 59,
+        "saved_cells_48ticks": 576,
+        "pct_reduction": 50.70422535211268
+      },
+      "partial_ring_d3_59cells_t19": {
+        "ring_full_size": 90,
+        "cells_used": 59,
+        "saved_cells_48ticks": 516,
+        "pct_reduction": 45.42253521126761
+      },
+      "partial_ring_d4_59cells_t19": {
+        "ring_full_size": 97,
+        "cells_used": 59,
+        "saved_cells_48ticks": 288,
+        "pct_reduction": 25.35211267605634
+      }
+    }
+  }
+}

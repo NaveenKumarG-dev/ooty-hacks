@@ -1,0 +1,10 @@
+table,policy,latency_ms,avoided_cells
+A,none,52.81780000004801,0.0
+A,nearest_feasible,60.91231999962474,7.84375
+A,rolling_milp_fixed6,5.488380000315374,0.421875
+A,predictive_single_state,23.89839999959804,2.328125
+A,predictive_uncertainty_aware,92.85067999953753,2.53125
+A,v2_candidate_gen_only,53.04520000136108,8.71875
+A,v2_multiperiod_only,1171.8299800006207,5.84375
+A,v2_marginal_expected,2117.9744600005506,8.609375
+A,blackout_predictive_contain_v2,2148.5078799989424,8.171875

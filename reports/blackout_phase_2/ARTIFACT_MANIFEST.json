@@ -1,0 +1,116 @@
+{
+  "generated_utc": "2026-12-22T17:08:46.062537Z",
+  "mission": "THE BLACKOUT Phase 2",
+  "branch": "research/blackout-phase-2-containment",
+  "total_files": 27,
+  "files": {
+    "reports/blackout_phase_2/BASELINE_REPRODUCTION.json": {
+      "bytes": 56603,
+      "sha256": "438E960AAE0555C425B2045F2861A2F8289390A6D5EE7595C36B6A8783142918"
+    },
+    "reports/blackout_phase_2/BLACKOUT_PHASE_2_FINAL_REPORT.md": {
+      "bytes": 7664,
+      "sha256": "2D73E587531AF80E13F7504BF2D274C27052F2F3BD9006C7FC4B21A88E556B35"
+    },
+    "reports/blackout_phase_2/CONTAINMENT_FAILURE_DIAGNOSIS.md": {
+      "bytes": 4074,
+      "sha256": "9B7C3F295C48328C72B6C80BEC4E4B26E82099531F19AFBA4BD216D5AF9DB049"
+    },
+    "reports/blackout_phase_2/feasibility_maps.npz": {
+      "bytes": 31987,
+      "sha256": "4501FE920838A9353147F3CCDD9D72F2EC4D117FFD0F8AB005010931D96D94E1"
+    },
+    "reports/blackout_phase_2/feasibility_results.json": {
+      "bytes": 16413,
+      "sha256": "4B9A45D92A83B6FA3F22D8B35FD238E47EA16398B2876AFFDBCB56DA8B0B41B1"
+    },
+    "reports/blackout_phase_2/figure_data/p2_fig08_pareto.csv": {
+      "bytes": 492,
+      "sha256": "124440BFE865918254581AA2EEB622A2D103956BAAA787BB802B0E3A3736F555"
+    },
+    "reports/blackout_phase_2/figures/p2_fig01_containment_comparison.png": {
+      "bytes": 80520,
+      "sha256": "3C1AEC2BD7F0D4DBE86FDCA33ACACAD86934923B6F4EB86FD6702B9D9037552B"
+    },
+    "reports/blackout_phase_2/figures/p2_fig02_utilization_by_checkpoint.png": {
+      "bytes": 33464,
+      "sha256": "B796FE8B96CE89DDA8CEC9D00CAF75A3C8FF958BCCDD52C44D98331CC372EDE3"
+    },
+    "reports/blackout_phase_2/figures/p2_fig03_failure_risk_and_travel.png": {
+      "bytes": 56071,
+      "sha256": "D8F141FEB2AB3576126A60CA7A1293611AFC0BC7475D0023F50A5C55C1BAF334"
+    },
+    "reports/blackout_phase_2/figures/p2_fig04_assignment_benefit_map.png": {
+      "bytes": 33003,
+      "sha256": "9B15D39913710372B6264414EF3A25150CA764BA2087214C84CF1D586A87DCF8"
+    },
+    "reports/blackout_phase_2/figures/p2_fig05_reachability_feasibility_maps.png": {
+      "bytes": 78639,
+      "sha256": "2044A73E74EEB20DF4609457F693F6C0F889353BE003FDE8F65563AAC9A1E5F4"
+    },
+    "reports/blackout_phase_2/figures/p2_fig06_cumulative_avoided.png": {
+      "bytes": 64559,
+      "sha256": "99B765F50C1AC6BDCD9E1AEF1A88D17E6A2C9328D815B2FB61B96936609D76CB"
+    },
+    "reports/blackout_phase_2/figures/p2_fig07_ensemble_and_seed_stability.png": {
+      "bytes": 55887,
+      "sha256": "63469D8F79275097BA1B41AD538B47BE3D62827CAF5761A0B5FBD4161614EA2F"
+    },
+    "reports/blackout_phase_2/figures/p2_fig08_performance_vs_runtime.png": {
+      "bytes": 45569,
+      "sha256": "CB12766C9CCF0488BC5AE120CE742D9622C391F303755F16E4DD8B2F1CDB2EA3"
+    },
+    "reports/blackout_phase_2/FRONTEND_HANDOVER.md": {
+      "bytes": 2245,
+      "sha256": "B605D6AA1C442D579F27B39988D26F76230F9C0A3E82E7731DCC4FE883AF0363"
+    },
+    "reports/blackout_phase_2/JUDGE_SUMMARY.md": {
+      "bytes": 2340,
+      "sha256": "16B9A958D3CC7EEDA075DB0E30FB8308377803E485372157B2DF8C49E848C094"
+    },
+    "reports/blackout_phase_2/MATCHED_BENCHMARK_RESULTS.csv": {
+      "bytes": 4057,
+      "sha256": "E47DB75BCBBB63FDF44612AD45D2B20CCE77A6315EF70D082F30742641C07646"
+    },
+    "reports/blackout_phase_2/OPTIMIZATION_MATHEMATICS.md": {
+      "bytes": 3427,
+      "sha256": "B8DD34CFEC8EA9E3508D3341AB3F09A84C6DD6D92C2708E925F49DF091B7AC77"
+    },
+    "reports/blackout_phase_2/phase2_benchmark_raw.json": {
+      "bytes": 331759,
+      "sha256": "81E1ADA136CFF26D755FD3BB3AE5687ACAC9BB868E7A011761BF69919D4A19DD"
+    },
+    "reports/blackout_phase_2/phase2_verification.json": {
+      "bytes": 6288,
+      "sha256": "F55563C929B662F78DCDCA7EFDBD3A712DC94E755A90DB26A97FB34315A74AC8"
+    },
+    "reports/blackout_phase_2/PLANNER_ARCHITECTURE.md": {
+      "bytes": 2916,
+      "sha256": "2D7D47B21AA847FE92F6A4D43A2189CAC8987AC197CE5862C716E2262AADDC55"
+    },
+    "reports/blackout_phase_2/RESOURCE_FEASIBILITY_REPORT.md": {
+      "bytes": 3945,
+      "sha256": "150FC8E5C17434802EDA7801368610BAE4179AE3C5AE4DA162D77CEA7F59B3AE"
+    },
+    "reports/blackout_phase_2/RESOURCE_UTILIZATION_AUDIT.md": {
+      "bytes": 3466,
+      "sha256": "6290E605529C49856864FC4DDF7AA549824943E7E51BC7A1D26ED0F13BE7D334"
+    },
+    "reports/blackout_phase_2/ROBUSTNESS_REPORT.md": {
+      "bytes": 1240,
+      "sha256": "D82DF2C85C0BBCDD6AC50995B51586EB0994DB09B684EDD8E40CF9E265FDFE8F"
+    },
+    "reports/blackout_phase_2/SCIENTIFIC_VERIFICATION.md": {
+      "bytes": 3404,
+      "sha256": "385E194F41862DD96F04CDE44D9BB6B03B572662F26FC79CC53CD219D4ADDF52"
+    },
+    "reports/blackout_phase_2/STATISTICAL_EVALUATION.md": {
+      "bytes": 5615,
+      "sha256": "73D10356D0033B460CC837C81BD57CD604D77A923B1715E6FBC8CED5C0E2B40C"
+    },
+    "reports/blackout_phase_2/TEST_RESULTS.md": {
+      "bytes": 1688,
+      "sha256": "B42D28C1AB2E5F45F7FC134B16064CC3EF64A5F7DDEA2D8CFE8BB03FAA0D1FE4"
+    }
+  }
+}
