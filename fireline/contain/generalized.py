@@ -89,32 +89,42 @@ def _rollout_commit_only(sim: Simulation, chosen: list[Option], wx: WeatherState
     return float(int(env.burned_or_burning_mask.sum()) - base_b)
 
 
-def _adaptive_candidate_pool(sim: Simulation, pool_size: int = 64) -> dict[tuple[int, int], float]:
-    """Select diverse high-threat unburned cells across `6x6` spatial sectors (avoids `top=18` starvation)."""
+def _adaptive_candidate_pool(sim: Simulation, pool_size: int = 64, core_top: int = 18) -> dict[tuple[int, int], float]:
+    """Keep top `core_top` active-front cells (for compact closure) + `6x6`-sector diverse cells (for large fires)."""
     pos = np.where(sim.score > 0, sim.score, 0.0)
     order = np.argsort(-pos.ravel(), kind="stable")
     points: dict[tuple[int, int], float] = {}
     seen_sec: set[tuple[int, int]] = set()
+    # Stage 1: pure top active-front closure cells.
     for idx in order:
+        val = float(pos.flat[idx])
+        if val <= 0.0 or len(points) >= min(core_top, pool_size):
+            break
+        r, c = divmod(int(idx), 64)
+        points[(r, c)] = val
+        seen_sec.add((r // 6, c // 6))
+    # Stage 2: diverse perimeter sectors across disconnected fire fronts.
+    for idx in order:
+        if len(points) >= pool_size:
+            break
         val = float(pos.flat[idx])
         if val <= 0.0:
             break
         r, c = divmod(int(idx), 64)
         sec = (r // 6, c // 6)
-        if sec not in seen_sec:
+        if sec not in seen_sec and (r, c) not in points:
             points[(r, c)] = val
             seen_sec.add(sec)
-            if len(points) >= pool_size:
-                return points
+    # Stage 3: fill any remaining slots by score.
     for idx in order:
+        if len(points) >= pool_size:
+            break
         val = float(pos.flat[idx])
         if val <= 0.0:
             break
         rc = divmod(int(idx), 64)
         if rc not in points:
             points[rc] = val
-            if len(points) >= pool_size:
-                break
     return points
 
 
@@ -170,6 +180,10 @@ class GeneralizedSimulation(Simulation):
                 opts = self.assignable(a, {a.base: 4.0}, "refill")
             else:
                 opts = self.assignable(a, points, s.action)
+                # Enforce extra safety margin for marginal/strategic rollout modes to prevent flank contacts.
+                if self.generalized_mode in ("generalized_marginal", "generalized_strategic"):
+                    safe_m = self.cfg.margin + 1
+                    opts = [o for o in opts if self.eta[o.task.target] > self.now + o.task.travel + o.task.duration + safe_m]
                 # Count arrival-time filtered rejections explicitly for diagnostics.
                 for rc in points:
                     if not any(o.task.target == rc for o in opts) and np.isfinite(self.eta[rc]) and self.eta[rc] <= self.now + s.work + self.cfg.margin + 1:
