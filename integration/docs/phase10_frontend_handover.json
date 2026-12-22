@@ -1,0 +1,39 @@
+{
+  "contract_id": "fireline_phase10_frontend_handover_v1",
+  "release_branch": "release/phase-10-final-integration",
+  "discovery_endpoint": "GET /api/v1/blackout/release-profiles",
+  "display_badges_required": [
+    "execution_profile",
+    "model_id",
+    "planner_tier",
+    "resource_semantics"
+  ],
+  "ui_modes": [
+    {
+      "label": "THE BLACKOUT — Fast Demo (Official Submission Models)",
+      "profile_id": "mission_calibrated_blackout",
+      "state_endpoint": "GET /api/v1/blackout/state/{scenario_id}/{cutoff_step}",
+      "forecast_endpoint": "GET /api/v1/blackout/forecast/{scenario_id}/{cutoff_step}",
+      "contain_endpoint": "POST /api/v1/blackout/contain/plan",
+      "contain_payload": {"policy": "v2_candidate_gen_only", "horizon_ticks": 6, "allow_multiperiod": false},
+      "expected_latency_ms": 53
+    },
+    {
+      "label": "THE BLACKOUT — Strategic Multi-Period (Offline)",
+      "profile_id": "mission_calibrated_blackout",
+      "contain_endpoint": "POST /api/v1/blackout/contain/plan",
+      "contain_payload": {"policy": "v2_marginal_expected", "horizon_ticks": 12, "allow_multiperiod": true},
+      "expected_latency_ms": 8700
+    },
+    {
+      "label": "Generalized Research Engine (Phase 9.2, Zero BLACKOUT Fitting)",
+      "profile_id": "generalized_observability",
+      "module": "fireline.observability.regime_adaptive",
+      "config_path": "artifacts/phase_9_2/frozen_configuration.json",
+      "note": "Do NOT mix with BLACKOUT Phase 1 calibrated endpoints or U1-U6 submission outputs."
+    }
+  ],
+  "api_default_preserved": "predictive_uncertainty_aware",
+  "selected_submission_csv": "outputs/blackout/blackout_submission.csv",
+  "disclaimer": "Synthetic research benchmark only; display probabilistic layers distinctly from observed masks."
+}

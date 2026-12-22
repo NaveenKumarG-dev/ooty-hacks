@@ -12,6 +12,10 @@ import pandas as pd
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from ..release_profiles import (
+    assert_compatible_profile_combination,
+    get_release_profiles_payload,
+)
 from .assimilation import assimilate_state
 from .config import ALL_SCENARIOS, ARTIFACTS_DIR, CHECKPOINTS, GRID_H, GRID_W, RAW_DIR
 from .containment_adapter import load_official_resources, plan_blackout_containment
@@ -30,6 +34,8 @@ class BlackoutContainRequest(BaseModel):
     scenario_id: str
     cutoff_step: int
     policy: str = Field(default="predictive_uncertainty_aware")
+    horizon_ticks: int | None = Field(default=None, ge=1, le=24)
+    allow_multiperiod: bool | None = Field(default=None)
 
 
 VALID_POLICIES = (
@@ -107,6 +113,12 @@ def _run_checkpoint(scenario_id: str, cutoff_step: int) -> tuple[Any, Any, dict[
     return assim, fc, rt
 
 
+@router.get("/release-profiles")
+def get_release_profiles() -> dict[str, Any]:
+    """Expose separated mission-calibrated BLACKOUT vs generalized Phase 9.2 execution profiles."""
+    return get_release_profiles_payload()
+
+
 @router.get("/scenarios")
 def list_scenarios() -> dict[str, Any]:
     return {
@@ -151,6 +163,8 @@ def get_state(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
         "time_since_last_obs_steps": assim.time_since_obs.tolist(),
         "conflict_count": assim.conflict_map.tolist(),
         "diagnostics": assim.diagnostics,
+        "execution_profile": "mission_calibrated_blackout",
+        "model_id": "phase1_F_full_uncertainty",
     }
 
 
@@ -169,6 +183,8 @@ def get_forecast(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
         "entropy_new6": np.round(fc.entropy_new6, 4).tolist(),
         "sampled_trajectories_count": fc.sampled_trajectories_count,
         "diagnostics": fc.diagnostics,
+        "execution_profile": "mission_calibrated_blackout",
+        "model_id": "phase1_F_full_uncertainty",
     }
 
 
@@ -193,10 +209,26 @@ def post_contain_plan(body: BlackoutContainRequest) -> dict[str, Any]:
     _check_req(body.scenario_id, body.cutoff_step)
     if body.policy not in VALID_POLICIES:
         raise HTTPException(status_code=422, detail=f"Unknown policy {body.policy!r}; expected one of {VALID_POLICIES}")
+    assert_compatible_profile_combination("mission_calibrated_blackout", body.policy)
     assim, fc, rt = _run_checkpoint(body.scenario_id, body.cutoff_step)
     cfg = rt["cfg"]
     units = load_official_resources(rt["resources_df"])
     if body.policy in V2_POLICIES:
+        v2_kwargs: dict[str, Any] = {
+            "policy": body.policy,
+            "burn_duration": cfg["burn_duration"],
+            "rate_scale": cfg["rate_scale"],
+            "seed": cfg["seed"],
+        }
+        if body.horizon_ticks is not None:
+            v2_kwargs["horizon_ticks"] = int(body.horizon_ticks)
+        if body.allow_multiperiod is not None:
+            v2_kwargs["allow_multiperiod"] = bool(body.allow_multiperiod)
+        tier = (
+            "fast_containment"
+            if body.policy == "v2_candidate_gen_only"
+            else ("strategic_planning" if body.policy == "v2_marginal_expected" and bool(body.allow_multiperiod) else "experimental_v2")
+        )
         plan = plan_blackout_containment_v2(
             fc,
             assim.state_probs,
@@ -204,15 +236,16 @@ def post_contain_plan(body: BlackoutContainRequest) -> dict[str, Any]:
             rt["tmodel"],
             assim.weather,
             units,
-            policy=body.policy,
-            burn_duration=cfg["burn_duration"],
-            rate_scale=cfg["rate_scale"],
-            seed=cfg["seed"],
+            **v2_kwargs,
         )
         return {
             "scenario_id": plan["scenario_id"],
             "cutoff_step": plan["cutoff_step"],
             "policy": plan["policy"],
+            "execution_profile": "mission_calibrated_blackout",
+            "model_id": "phase1_F_full_uncertainty",
+            "planner_tier": tier,
+            "resource_semantics": "fixed_official_U1_U6_no_replenishment",
             "selected_candidate": plan["selected_candidate"],
             "assignments": plan["assignments"],
             "schedule": plan["schedule"],
@@ -241,6 +274,10 @@ def post_contain_plan(body: BlackoutContainRequest) -> dict[str, Any]:
         "scenario_id": plan["scenario_id"],
         "cutoff_step": plan["cutoff_step"],
         "policy": plan["policy"],
+        "execution_profile": "mission_calibrated_blackout",
+        "model_id": "phase1_F_full_uncertainty",
+        "planner_tier": "default_compat" if body.policy == "predictive_uncertainty_aware" else "legacy_phase1",
+        "resource_semantics": "fixed_official_U1_U6_no_replenishment",
         "selected_candidate": plan["selected_candidate"],
         "assignments": plan["assignments"],
         "candidate_evaluations": plan["candidate_evaluations"],
