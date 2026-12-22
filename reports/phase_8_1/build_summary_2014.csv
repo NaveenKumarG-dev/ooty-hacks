@@ -1,0 +1,271 @@
+event_id,Incid_Type,macro_region,status,reason,n_tiles,n_samples,n_feds_steps,max_h,native_h,native_w
+AL3110108663320140216,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AL3246008564720140401,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AL3286908729020140327,Prescribed Fire,east_other,ok,,1,4,33,48,30,30
+AL3291408737220140326,Prescribed Fire,east_other,ok,,1,4,25,48,30,30
+AL3293408739520140412,Prescribed Fire,east_other,ok,,1,4,23,48,30,30
+AL3318608619920140311,Prescribed Fire,east_other,ok,,1,4,33,48,30,30
+AL3327108611320140326,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AL3330708606020140424,Prescribed Fire,east_other,ok,,1,4,7,48,30,30
+AL3341208589620140118,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AL3366208562420140410,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AL3379808559220140403,Prescribed Fire,east_other,ok,,1,4,23,48,30,30
+AL3421508732920140224,Prescribed Fire,east_other,ok,,1,4,13,48,30,30
+AL3442608557820140410,Prescribed Fire,east_other,ok,,1,4,5,48,30,30
+AR3475309351320140402,Prescribed Fire,east_other,ok,,1,4,13,48,30,30
+AR3479509408620140423,Prescribed Fire,east_other,ok,,1,4,17,48,30,30
+AR3479909308520140410,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AR3499009391020140313,Prescribed Fire,east_other,ok,,1,4,29,48,30,30
+AR3564609331320140320,Prescribed Fire,east_other,ok,,1,4,15,48,30,30
+AR3565609366220140222,Prescribed Fire,east_other,ok,,1,4,7,48,30,30
+AR3571709392920140325,Prescribed Fire,east_other,ok,,1,4,25,48,30,30
+AR3597409294920140324,Wildfire,east_other,ok,,1,4,5,48,30,30
+AR3603009218020140417,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+AZ3173811046020140702,Wildfire,southwest,ok,,1,1,2,12,30,30
+AZ3220611053620140724,Wildfire,southwest,ok,,1,4,30,48,30,30
+AZ3269411028920140617,Wildfire,southwest,ok,,1,4,32,48,60,30
+AZ3330610975220140517,Wildfire,southwest,ok,,1,4,7,48,30,30
+AZ3336510975220140509,Prescribed Fire,southwest,ok,,1,4,10,48,30,30
+AZ3341710997520140419,Wildfire,southwest,ok,,1,4,55,48,120,120
+AZ3347910989720140523,Wildfire,southwest,ok,,1,4,6,48,30,30
+AZ3350010980820140523,Wildfire,southwest,ok,,1,4,24,48,30,30
+AZ3351910912020140717,Wildfire,southwest,ok,,1,4,21,48,30,30
+AZ3353010999020140501,Wildfire,southwest,ok,,1,4,40,48,30,30
+AZ3406011035120140617,Wildfire,southwest,ok,,1,4,18,48,30,30
+AZ3413810967520140626,Wildfire,southwest,ok,,1,4,13,48,30,60
+AZ3448811122620140705,Wildfire,southwest,ok,,1,4,23,48,30,30
+AZ3454111211020141107,Prescribed Fire,southwest,ok,,1,4,5,48,30,30
+AZ3454211140020140708,Wildfire,southwest,ok,,1,4,24,48,30,30
+AZ3475611106120140614,Wildfire,southwest,ok,,1,2,3,24,30,30
+AZ3486011152620140706,Wildfire,southwest,ok,,1,4,49,48,30,30
+AZ3495311175320140520,Wildfire,southwest,ok,,1,4,56,48,60,60
+AZ3498711198720140711,Wildfire,southwest,ok,,1,4,11,48,30,30
+AZ3532511198020140815,Wildfire,southwest,ok,,1,4,8,48,60,30
+AZ3587411308120141114,Prescribed Fire,southwest,ok,,1,4,7,48,30,30
+AZ3588311195020140729,Wildfire,southwest,ok,,1,4,19,48,60,30
+AZ3592011206820140704,Wildfire,southwest,ok,,1,4,51,48,30,30
+AZ3595311190420140826,Wildfire,southwest,ok,,1,4,13,48,30,30
+AZ3628411223620140523,Wildfire,southwest,ok,,1,4,52,48,60,30
+AZ3630511215520141023,Wildfire,southwest,ok,,1,4,79,48,60,60
+CA3329911746620140515,Wildfire,california,ok,,1,4,5,48,60,60
+CA3335311728520140514,Wildfire,california,ok,,1,2,3,24,30,30
+CA3415911784320140116,Wildfire,california,ok,,1,4,5,48,30,30
+CA3564211814820140711,Wildfire,california,ok,,1,3,4,36,30,30
+CA3571711855520140613,Wildfire,california,ok,,1,4,6,48,30,30
+CA3572611847920140818,Wildfire,california,ok,,1,4,5,48,30,30
+CA3598812128720140619,Wildfire,california,ok,,1,4,22,48,30,30
+CA3644511863020141020,Prescribed Fire,california,ok,,1,4,22,48,30,30
+CA3726811933420140728,Wildfire,california,ok,,1,4,20,48,60,30
+CA3767511978320140726,Wildfire,california,ok,,1,4,14,48,30,30
+CA3771211950920140815,Wildfire,california,ok,,1,4,21,48,30,30
+CA3780511961320140717,Wildfire,california,ok,,1,4,59,48,30,30
+CA3851612210620140705,Wildfire,california,ok,,1,4,6,48,30,30
+CA3855312083620140725,Wildfire,california,ok,,1,3,4,36,30,30
+CA3866612243620140701,Wildfire,california,ok,,1,4,5,48,30,30
+CA3878212060420140913,Wildfire,california,ok,,1,4,24,48,120,120
+CA3976812365020140730,Wildfire,california,ok,,1,4,64,48,60,30
+CA4042012272920140711,Wildfire,california,ok,,1,4,18,48,60,60
+CA4072012156220140731,Wildfire,california,ok,,1,4,40,48,90,60
+CA4073012217220140910,Wildfire,california,ok,,1,2,3,24,30,30
+CA4090112136820140731,Wildfire,california,ok,,1,4,18,48,90,60
+CA4114112280520140802,Wildfire,california,ok,,1,4,40,48,30,30
+CA4122712136220140731,Wildfire,california,ok,,1,4,16,48,30,60
+CA4126812300220140731,Wildfire,california,ok,,1,4,72,48,60,60
+CA4146612092420140703,Wildfire,california,ok,,1,1,2,12,30,30
+CA4152312316420140813,Wildfire,california,ok,,1,4,86,48,60,60
+CA4154812306220140731,Wildfire,california,ok,,1,4,62,48,30,30
+CA4168212212720140731,Wildfire,california,ok,,1,4,14,48,30,30
+CA4179612337420140814,Wildfire,california,ok,,1,4,84,48,120,120
+CA4192412288020140730,Wildfire,california,ok,,1,4,34,48,60,90
+FL2538008041020140424,Wildfire,east_other,ok,,1,3,4,36,30,30
+FL2599008048420140627,Wildfire,east_other,ok,,1,1,2,12,30,30
+FL2621908080320140314,Prescribed Fire,east_other,ok,,1,4,13,48,30,30
+FL2622808103920140422,Wildfire,east_other,ok,,1,4,9,48,30,30
+FL2623308059120140607,Wildfire,east_other,ok,,3,12,6,48,60,90
+FL2633508087320140522,Wildfire,east_other,ok,,1,4,11,48,60,60
+FL2710008093020140424,Wildfire,east_other,ok,,1,4,9,48,30,30
+FL2757908119420140226,Unknown,east_other,ok,,1,4,23,48,30,30
+FL2759608123120140329,Unknown,east_other,ok,,1,4,27,48,30,30
+FL2765908123820140313,Unknown,east_other,ok,,1,4,15,48,30,30
+FL2910508152820140108,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+FL2916008194220140216,Prescribed Fire,east_other,ok,,1,4,11,48,30,30
+FL2940008170020140417,Wildfire,east_other,ok,,1,4,6,48,30,30
+FL3005708479920140308,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+FL3009608488420140320,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+FL3039608244120140714,Wildfire,east_other,ok,,1,4,5,48,30,30
+FL3063608623120141208,Wildfire,east_other,ok,,1,2,3,24,30,30
+GA3083208233120140625,Wildfire,east_other,ok,,1,4,23,48,60,30
+GA3473408336620140226,Prescribed Fire,east_other,ok,,1,4,5,48,30,30
+GA3483008424020140320,Prescribed Fire,east_other,ok,,1,4,21,48,30,30
+ID4316011199620140613,Wildfire,northern_rockies,ok,,1,2,3,24,30,30
+ID4321211408420140714,Wildfire,northern_rockies,ok,,1,2,3,24,60,60
+ID4403611624020140810,Wildfire,northern_rockies,ok,,1,4,6,48,60,30
+ID4408611596520140715,Wildfire,northern_rockies,ok,,2,8,24,48,30,60
+ID4417411563020141020,Prescribed Fire,northern_rockies,ok,,1,4,9,48,30,30
+ID4527211660020140906,Wildfire,northern_rockies,ok,,1,4,40,48,30,30
+ID4558311517420140803,Wildfire,northern_rockies,ok,,1,4,73,48,30,60
+ID4560011525020140808,Wildfire,northern_rockies,ok,,1,4,5,48,30,30
+ID4571311651320140714,Wildfire,northern_rockies,ok,,1,4,7,48,30,30
+ID4575211649620140803,Wildfire,northern_rockies,ok,,1,4,14,48,30,30
+ID4576611479220140822,Wildfire,northern_rockies,ok,,1,4,55,48,30,30
+ID4597111481820140809,Wildfire,northern_rockies,ok,,1,4,94,48,30,30
+ID4599311683120140803,Wildfire,northern_rockies,ok,,1,4,18,48,120,60
+ID4608711556120140803,Wildfire,northern_rockies,ok,,1,4,106,48,60,60
+ID4646411689620140727,Wildfire,northern_rockies,ok,,1,1,2,12,30,30
+IL3768108841320140224,Prescribed Fire,east_other,ok,,1,4,49,48,30,30
+KS3749109599420140223,Unknown,plains_south,ok,,1,4,27,48,60,60
+KS3751009660020140412,Wildfire,plains_south,ok,,1,1,2,12,30,30
+KS3841709657720140329,Prescribed Fire,plains_south,ok,,1,1,2,12,30,30
+KS3901009668020140320,Wildfire,plains_south,ok,,1,4,31,48,30,30
+LA2994009348020140501,Wildfire,east_other,ok,,1,4,6,48,30,30
+LA3101509302320140507,Prescribed Fire,east_other,ok,,1,4,11,48,30,30
+LA3105009256020140327,Wildfire,east_other,ok,,1,2,3,24,30,30
+LA3106409301720141208,Prescribed Fire,east_other,ok,,1,4,16,48,30,30
+MO3714409115920140322,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+MO3767309200720140224,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+MO3767309200720140313,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+MS3094308890120140325,Unknown,east_other,ok,,1,4,9,48,30,30
+MS3111008911020140528,Prescribed Fire,east_other,ok,,1,2,3,24,30,60
+MS3113008908020140313,Wildfire,east_other,ok,,1,4,7,48,30,30
+MS3146008876820140320,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+MS3149808866820140412,Prescribed Fire,east_other,ok,,1,4,5,48,30,30
+MS3158408892820140302,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+MS3159408899420140411,Prescribed Fire,east_other,ok,,1,4,27,48,30,30
+MS3448708940720140322,Prescribed Fire,east_other,ok,,1,4,19,48,30,30
+MT4532210626020140514,Prescribed Fire,northern_rockies,ok,,1,2,3,24,30,30
+MT4657210659120140724,Wildfire,northern_rockies,ok,,1,2,3,24,30,30
+MT4711310778620140724,Wildfire,northern_rockies,ok,,1,1,2,12,30,30
+MT4727211459720140717,Wildfire,northern_rockies,ok,,1,4,135,48,30,30
+MT4735510799220140620,Wildfire,northern_rockies,ok,,1,2,3,24,30,30
+MT4769311521720140804,Wildfire,northern_rockies,ok,,1,4,18,48,30,30
+MT4806010903720140521,Prescribed Fire,northern_rockies,ok,,1,3,4,36,30,30
+NC3458007765020140410,Wildfire,east_other,ok,,1,4,5,48,30,30
+NJ3932007511020140424,Wildfire,east_other,ok,,1,1,2,12,30,30
+NM3250410772520140610,Prescribed Fire,southwest,ok,,1,4,5,48,30,30
+NM3293110814820140511,Wildfire,southwest,ok,,1,4,10,48,30,30
+NM3429510867320140331,Prescribed Fire,southwest,ok,,1,2,3,24,30,30
+NM3497210806920140718,Wildfire,southwest,ok,,1,4,10,48,30,30
+NM3574710658020140813,Wildfire,southwest,ok,,1,4,74,48,30,30
+NM3599610892020140613,Wildfire,southwest,ok,,1,4,16,48,30,60
+NM3607710673020140625,Wildfire,southwest,ok,,1,4,9,48,30,30
+NV3748511410320140702,Wildfire,great_basin,ok,,1,4,5,48,60,30
+NV3827811551720140715,Wildfire,great_basin,ok,,1,4,22,48,60,60
+NV3924811413320140716,Wildfire,great_basin,ok,,1,4,22,48,60,30
+NV4000011456620140724,Wildfire,great_basin,ok,,1,2,3,24,30,30
+NV4005311462120140702,Wildfire,great_basin,ok,,1,4,6,48,30,30
+NV4192811977620140702,Wildfire,great_basin,ok,,1,4,12,48,60,60
+OK3473009870720140225,Prescribed Fire,plains_south,ok,,1,1,2,12,30,30
+OK3503009619020140320,Wildfire,plains_south,ok,,1,4,28,48,30,30
+OK3526009612020140327,Wildfire,plains_south,ok,,1,4,27,48,30,30
+OK3537409619420140319,Unknown,plains_south,ok,,1,4,6,48,30,30
+OK3579009740020140508,Wildfire,plains_south,ok,,1,3,4,36,30,30
+OK3598009917020140403,Wildfire,plains_south,ok,,1,4,36,48,30,30
+OK3636009626020140227,Wildfire,plains_south,ok,,1,1,2,12,30,30
+OK3636009629020140410,Wildfire,plains_south,ok,,1,4,7,48,30,30
+OK3636009650020140327,Wildfire,plains_south,ok,,1,4,6,48,30,30
+OK3637009642020140410,Wildfire,plains_south,ok,,1,4,16,48,30,30
+OK3645309636520140411,Wildfire,plains_south,ok,,1,2,3,24,30,30
+OK3647009658020140508,Wildfire,plains_south,ok,,1,2,3,24,30,30
+OK3648609596420140215,Unknown,plains_south,ok,,1,4,51,48,30,60
+OK3650009650020140417,Wildfire,plains_south,ok,,1,4,33,48,90,60
+OK3655009625020140417,Wildfire,plains_south,ok,,1,4,18,48,30,30
+OK3656009603120140404,Unknown,plains_south,ok,,1,4,11,48,30,30
+OK3661009643020140403,Wildfire,plains_south,ok,,1,4,36,48,30,30
+OK3679009601020140319,Wildfire,plains_south,ok,,1,1,2,12,30,30
+OK3681409579220140223,Unknown,plains_south,ok,,2,8,41,48,90,60
+OK3683209627720140416,Wildfire,plains_south,ok,,1,4,9,48,30,30
+OK3688009628020140410,Wildfire,plains_south,ok,,1,4,23,48,30,30
+OK3698009637020140327,Wildfire,plains_south,ok,,1,4,9,48,30,60
+OR4201411871120140711,Wildfire,pacific_nw,ok,,1,1,2,12,30,30
+OR4204812234620140731,Wildfire,pacific_nw,ok,,1,4,13,48,60,60
+OR4206512128720140619,Wildfire,pacific_nw,ok,,1,4,8,48,30,30
+OR4240011866820140916,Wildfire,pacific_nw,ok,,1,4,5,48,60,30
+OR4245612363620140913,Wildfire,pacific_nw,ok,,1,4,8,48,30,30
+OR4252012150720140713,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+OR4262311881920140916,Wildfire,pacific_nw,ok,,1,4,7,48,30,30
+OR4262512225320140731,Wildfire,pacific_nw,ok,,1,4,78,48,30,30
+OR4287111870520140913,Prescribed Fire,pacific_nw,ok,,1,4,7,48,30,30
+OR4325911851220140714,Wildfire,pacific_nw,ok,,1,4,8,48,30,60
+OR4332411821620140714,Wildfire,pacific_nw,ok,,2,8,13,48,180,180
+OR4360111948420140714,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+OR4360211790120140724,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+OR4362911838720140714,Wildfire,pacific_nw,ok,,1,4,12,48,120,90
+OR4371511840820140714,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+OR4373612257320140811,Wildfire,pacific_nw,ok,,1,4,86,48,30,30
+OR4373711975020140512,Prescribed Fire,pacific_nw,ok,,1,4,30,48,60,30
+OR4384611806020140723,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+OR4410511798020140723,Wildfire,pacific_nw,ok,,1,4,7,48,30,30
+OR4414212147220140607,Wildfire,pacific_nw,ok,,1,4,5,48,60,30
+OR4419812045620140713,Wildfire,pacific_nw,ok,,1,4,11,48,30,30
+OR4423011896020140610,Prescribed Fire,pacific_nw,ok,,1,4,20,48,30,30
+OR4425512018720140717,Wildfire,pacific_nw,ok,,1,4,22,48,60,60
+OR4426911945020140801,Wildfire,pacific_nw,ok,,1,4,95,48,90,90
+OR4428211759520140723,Wildfire,pacific_nw,ok,,1,2,3,24,60,30
+OR4439111847320140803,Wildfire,pacific_nw,ok,,1,4,100,48,30,30
+OR4445011747920140723,Wildfire,pacific_nw,ok,,1,4,8,48,30,30
+OR4454812036520140714,Wildfire,pacific_nw,ok,,1,4,31,48,60,30
+OR4455812160720140714,Wildfire,pacific_nw,ok,,1,4,34,48,30,30
+OR4463612175020140713,Wildfire,pacific_nw,ok,,1,4,60,48,30,30
+OR4466612007120140714,Wildfire,pacific_nw,ok,,1,4,5,48,30,30
+OR4471312061120140713,Wildfire,pacific_nw,ok,,1,4,12,48,60,60
+OR4483512025020140714,Wildfire,pacific_nw,ok,,1,4,11,48,60,90
+OR4486512071420140703,Wildfire,pacific_nw,ok,,1,4,5,48,30,30
+OR4487812088220140714,Wildfire,pacific_nw,ok,,1,4,12,48,60,60
+OR4493212174420140716,Wildfire,pacific_nw,ok,,1,4,21,48,60,60
+OR4496711955420140714,Wildfire,pacific_nw,ok,,1,4,17,48,60,30
+OR4499212060520140714,Wildfire,pacific_nw,ok,,1,4,13,48,90,60
+OR4499312125220140713,Wildfire,pacific_nw,ok,,1,4,14,48,60,90
+OR4518711749920140729,Wildfire,pacific_nw,ok,,1,4,26,48,30,30
+OR4519612218020140914,Wildfire,pacific_nw,ok,,1,4,19,48,60,30
+OR4523612034820140729,Wildfire,pacific_nw,ok,,1,4,8,48,60,60
+OR4528312056920140713,Wildfire,pacific_nw,ok,,1,4,7,48,30,30
+OR4530111730320140714,Wildfire,pacific_nw,ok,,1,4,77,48,30,30
+OR4551311679020140825,Wildfire,pacific_nw,ok,,1,4,9,48,30,30
+OR4562411652120140804,Wildfire,pacific_nw,ok,,1,4,34,48,90,60
+OR4567412127820140806,Wildfire,pacific_nw,ok,,1,4,6,48,30,30
+SC3306707968320140327,Prescribed Fire,east_other,ok,,1,4,55,48,30,30
+SC3313307955020140519,Prescribed Fire,east_other,ok,,1,4,21,48,30,30
+SC3378008216020140327,Prescribed Fire,east_other,ok,,1,4,27,48,30,30
+SC3442308166320140302,Prescribed Fire,east_other,ok,,1,4,19,48,30,30
+SD4364010347520141009,Prescribed Fire,plains_south,ok,,1,2,3,24,30,30
+TN3514408448320140311,Prescribed Fire,east_other,ok,,1,4,21,48,30,30
+TN3515008441420140318,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+TN3527508434120140303,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+TN3530508412620140315,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+TN3530808422120140314,Wildfire,east_other,ok,,1,1,2,12,30,30
+TX2703009739020140519,Wildfire,plains_south,ok,,1,4,6,48,60,30
+TX2960009443920140906,Wildfire,plains_south,ok,,1,2,3,24,30,30
+TX2967009408920140613,Wildfire,plains_south,ok,,1,4,12,48,30,30
+TX2975509404820140712,Wildfire,plains_south,ok,,1,1,2,12,30,30
+TX3023010155020140501,Wildfire,plains_south,ok,,1,4,10,48,30,60
+TX3104609896120140730,Wildfire,plains_south,ok,,1,3,4,36,30,30
+TX3138009514020140426,Prescribed Fire,plains_south,ok,,1,2,3,24,30,30
+UT3953011186520140724,Wildfire,great_basin,ok,,1,4,6,48,30,60
+UT3993311271820140721,Wildfire,great_basin,ok,,1,4,5,48,30,30
+UT4010011263320140721,Wildfire,great_basin,ok,,1,4,5,48,30,30
+UT4027911289720140607,Wildfire,great_basin,ok,,1,2,3,24,30,30
+UT4053310958320140705,Wildfire,great_basin,ok,,1,1,2,12,30,30
+UT4104911158820140720,Wildfire,great_basin,ok,,1,4,9,48,30,30
+VA3712808266420140412,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+VA3758908005720140311,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+VA3792207984120140507,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+VA3812307937620140419,Prescribed Fire,east_other,ok,,1,4,29,48,30,30
+VA3850707868120140503,Prescribed Fire,east_other,ok,,1,4,13,48,60,30
+WA4623611965320140715,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+WA4715412055020140803,Wildfire,pacific_nw,ok,,1,4,20,48,60,60
+WA4733311786420140719,Wildfire,pacific_nw,ok,,1,1,2,12,30,30
+WA4750312068220140803,Wildfire,pacific_nw,ok,,1,4,17,48,30,30
+WA4766312029020140708,Wildfire,pacific_nw,ok,,1,4,19,48,60,60
+WA4770812082320140715,Wildfire,pacific_nw,ok,,1,4,54,48,60,60
+WA4784511784620140709,Wildfire,pacific_nw,ok,,1,3,4,36,30,30
+WA4789411989420140707,Wildfire,pacific_nw,ok,,1,1,2,12,30,30
+WA4790611932820140716,Wildfire,pacific_nw,ok,,1,2,3,24,30,30
+WA4802412060120140716,Wildfire,pacific_nw,ok,,1,4,134,48,60,60
+WA4821112010220140714,Wildfire,pacific_nw,ok,,1,4,55,48,240,150
+WA4823011870220140804,Wildfire,pacific_nw,ok,,1,4,22,48,60,60
+WA4835612062720140714,Wildfire,pacific_nw,ok,,1,4,56,48,30,30
+WA4842512040320140802,Wildfire,pacific_nw,ok,,1,4,20,48,30,30
+WA4876712026320140805,Wildfire,pacific_nw,ok,,1,4,19,48,60,30
+WI4661309124720140523,Prescribed Fire,east_other,ok,,1,2,3,24,30,30
+WY4433410679520141108,Wildfire,northern_rockies,ok,,1,1,2,12,30,30
+WY4433510966920140723,Wildfire,northern_rockies,ok,,1,4,9,48,30,30
