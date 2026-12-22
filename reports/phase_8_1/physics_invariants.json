@@ -1,0 +1,196 @@
+{
+  "synthetic_iso": {
+    "burn_reversals": 0,
+    "progress_oob_steps": 0,
+    "barrier_breached": false,
+    "nonburnable_cells_burned": 0,
+    "arrival_valid": true,
+    "deterministic_replay": true,
+    "passed": true
+  },
+  "synthetic_aniso": {
+    "burn_reversals": 0,
+    "progress_oob_steps": 21,
+    "barrier_breached": false,
+    "nonburnable_cells_burned": 0,
+    "arrival_valid": true,
+    "deterministic_replay": true,
+    "passed": false
+  },
+  "synthetic_grouped": {
+    "burn_reversals": 0,
+    "progress_oob_steps": 0,
+    "barrier_breached": false,
+    "nonburnable_cells_burned": 0,
+    "arrival_valid": true,
+    "deterministic_replay": true,
+    "passed": true
+  },
+  "perturbation_sensitivity": {
+    "aniso": {
+      "wind_4_8_16_cells": [
+        4,
+        6,
+        10
+      ],
+      "wind_monotonic": true,
+      "wind_wd270_centroid_dx_dy": [
+        0.5,
+        0.0
+      ],
+      "wind_wd0_centroid_dx_dy": [
+        0.0,
+        0.5
+      ],
+      "wind_rotation_ok": false,
+      "slope_0_15_35_cells": [
+        1,
+        2,
+        7
+      ],
+      "slope_monotonic": true,
+      "m1_3_8_20_cells": [
+        6,
+        4,
+        1
+      ],
+      "moisture_monotonic": true
+    },
+    "grouped": {
+      "wind_4_8_16_cells": [
+        1,
+        3,
+        9
+      ],
+      "wind_monotonic": true,
+      "wind_wd270_centroid_dx_dy": [
+        1.0,
+        0.0
+      ],
+      "wind_wd0_centroid_dx_dy": [
+        0.0,
+        1.0
+      ],
+      "wind_rotation_ok": true,
+      "slope_0_15_35_cells": [
+        1,
+        1,
+        2
+      ],
+      "slope_monotonic": true,
+      "m1_3_8_20_cells": [
+        3,
+        3,
+        1
+      ],
+      "moisture_monotonic": true
+    }
+  },
+  "real_d20_aniso_10": {
+    "n_passed": 0,
+    "n_total": 10,
+    "all_passed": false,
+    "cases": [
+      {
+        "event_id": "CA3726811933420140728",
+        "region": "california",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 88,
+        "passed": false
+      },
+      {
+        "event_id": "CA3572611847920140818",
+        "region": "california",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 442,
+        "passed": false
+      },
+      {
+        "event_id": "CA3415911784320140116",
+        "region": "california",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 890,
+        "passed": false
+      },
+      {
+        "event_id": "NV3924811413320140716",
+        "region": "great_basin",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 167,
+        "passed": false
+      },
+      {
+        "event_id": "UT4010011263320140721",
+        "region": "great_basin",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 575,
+        "passed": false
+      },
+      {
+        "event_id": "MT4769311521720140804",
+        "region": "northern_rockies",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 127,
+        "passed": false
+      },
+      {
+        "event_id": "ID4599311683120140803",
+        "region": "northern_rockies",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 908,
+        "passed": false
+      },
+      {
+        "event_id": "OR4551311679020140825",
+        "region": "pacific_nw",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 145,
+        "passed": false
+      },
+      {
+        "event_id": "WA4784511784620140709",
+        "region": "pacific_nw",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 691,
+        "passed": false
+      },
+      {
+        "event_id": "NM3599610892020140613",
+        "region": "southwest",
+        "burn_reversals": 0,
+        "progress_oob": 72,
+        "arrival_valid": true,
+        "deterministic": true,
+        "final_burned_cells": 164,
+        "passed": false
+      }
+    ]
+  }
+}
