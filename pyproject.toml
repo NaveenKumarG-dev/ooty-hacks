@@ -26,6 +26,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+api = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.30,<1"]
 benchmark = ["psutil>=5.9", "numba==0.65.0"]
 ml = [
     "scikit-learn==1.8.0",
@@ -38,6 +39,7 @@ ml = [
 dev = [
     "pytest==9.0.2",
     "jsonschema>=4.18,<5",
+    "httpx>=0.27,<0.28",
 ]
 
 [project.scripts]
@@ -47,7 +49,7 @@ fireline-preprocess = "fireline.data.cli:preprocess_main"
 fireline-split = "fireline.data.cli:split_main"
 
 [tool.setuptools.packages.find]
-include = ["fireline*"]
+include = ["fireline*", "backend*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
