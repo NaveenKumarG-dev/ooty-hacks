@@ -1,0 +1,24 @@
+{'archive': 'releases/fireline_phase6_integration.zip', 'sha256': '50d53f0f25c70fc92a735cf900d5fd68565d44be6d38cce6cd15c07c2b1be0c8', 'bytes': 6142704, 'files_excluding_index': 183, 'index_sha256': '82c6e866b3d057d344629a6e16cd921e52f2f74166ec69c55db58a2dba7ab397', 'source_commit': '47108964074b8b5fb2ebc00d98648ce37c711dac', 'model_sha256': '5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346'}
+All kit checksums verified 183
+('-m', 'pip')
+Installed handover example
+sim-2b1df91a226c4245b9514ce6de91b56f {'horizon_steps': 72, 'horizon_hours': 12.0, 'baseline_burned_cells': 85, 'baseline_burned_area_km2': 0.85, 'intervention_burned_cells': 50, 'intervention_burned_area_km2': 0.5, 'burned_area_avoided_km2': 0.35000000000000003, 'burned_area_avoided_pct': 41.1764705882353, 'containment_progress_pct': 0.0, 'water_utilization_pct': 85.71428571428571, 'retardant_utilization_pct': 100.0, 'line_utilization_pct': 53.57142857142857, 'resource_exhausted': True} 1
+('-m', 'scripts.p6_verify')
+40 schema definitions and 53 payloads passed
+firefighting_intervention 72 matching deltas, arrivals, totals and timestamps
+model_ar35846_2019 72 matching deltas, arrivals, totals and timestamps
+Frozen archive verified 33 files
+('-m', 'pytest')
+..........................................                               [100%]
+42 passed in 16.43s
+('-m', 'scripts.p6_demo')
+Running model_ar35846_2019
+Running active_slow_fire
+Running rapid_propagation
+Running firefighting_intervention
+Offline workflows passed 4 663.1
+Matched outcome model_ar35846_2019
+Matched outcome active_slow_fire
+Matched outcome rapid_propagation
+Matched outcome firefighting_intervention
+Verified standalone kit
