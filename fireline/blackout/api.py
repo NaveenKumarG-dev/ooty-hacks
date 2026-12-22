@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from .assimilation import assimilate_state
 from .config import ALL_SCENARIOS, ARTIFACTS_DIR, CHECKPOINTS, GRID_H, GRID_W, RAW_DIR
 from .containment_adapter import load_official_resources, plan_blackout_containment
+from .containment_v2 import plan_blackout_containment_v2
 from .forecasting import generate_paired_forecast
 from .packet_store import CausalPacketStore
 from .quality_control import clean_terrain, clean_thermal_packets, clean_weather_packets
@@ -31,7 +32,24 @@ class BlackoutContainRequest(BaseModel):
     policy: str = Field(default="predictive_uncertainty_aware")
 
 
-VALID_POLICIES = ("none", "rolling_milp_fixed6", "predictive_single_state", "predictive_uncertainty_aware")
+VALID_POLICIES = (
+    "none",
+    "rolling_milp_fixed6",
+    "predictive_single_state",
+    "predictive_uncertainty_aware",
+    "nearest_feasible",
+    "v2_candidate_gen_only",
+    "v2_multiperiod_only",
+    "v2_marginal_expected",
+    "blackout_predictive_contain_v2",
+)
+V2_POLICIES = {
+    "nearest_feasible",
+    "v2_candidate_gen_only",
+    "v2_multiperiod_only",
+    "v2_marginal_expected",
+    "blackout_predictive_contain_v2",
+}
 
 
 @lru_cache(maxsize=1)
@@ -178,6 +196,33 @@ def post_contain_plan(body: BlackoutContainRequest) -> dict[str, Any]:
     assim, fc, rt = _run_checkpoint(body.scenario_id, body.cutoff_step)
     cfg = rt["cfg"]
     units = load_official_resources(rt["resources_df"])
+    if body.policy in V2_POLICIES:
+        plan = plan_blackout_containment_v2(
+            fc,
+            assim.state_probs,
+            rt["terrain"],
+            rt["tmodel"],
+            assim.weather,
+            units,
+            policy=body.policy,
+            burn_duration=cfg["burn_duration"],
+            rate_scale=cfg["rate_scale"],
+            seed=cfg["seed"],
+        )
+        return {
+            "scenario_id": plan["scenario_id"],
+            "cutoff_step": plan["cutoff_step"],
+            "policy": plan["policy"],
+            "selected_candidate": plan["selected_candidate"],
+            "assignments": plan["assignments"],
+            "schedule": plan["schedule"],
+            "candidate_evaluations": plan["candidate_evaluations"],
+            "rejection_diagnostics": plan["rejection_diagnostics"],
+            "constraint_violations": plan["constraint_violations"],
+            "planning_latency_ms": plan["planning_latency_ms"],
+            "unit_states_after": plan["unit_states_after"],
+            "note": "Opt-in v2 fixed official 6-unit counterfactual plan; does NOT alter blind prediction targets.",
+        }
     w = assim.weather.history[body.cutoff_step]
     plan = plan_blackout_containment(
         fc,
