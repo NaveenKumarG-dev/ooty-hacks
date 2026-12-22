@@ -1,0 +1,105 @@
+{
+  "manifest_2014_total": 410,
+  "manifest_2014_conus": 403,
+  "manifest_2014_ak": 7,
+  "manifest_2014_by_type": {
+    "Wildfire": 213,
+    "Prescribed Fire": 177,
+    "Unknown": 20
+  },
+  "prior_exposure_counts_2014": {
+    "in_phase21_inputs": 0,
+    "in_phase3_samples": 0,
+    "in_phase52_progression": 0,
+    "in_burnmd_2019": 0,
+    "id_in_2019_or_2023": 0,
+    "in_p5_expanded_csv": 71,
+    "in_p5_cubes_dir": 80,
+    "in_p5_windows_dir": 71,
+    "p5_touched_union": 80,
+    "p61_cube_extracted": 399
+  },
+  "reconcile_phase61_2014_wf_eval": {
+    "p61_eval_wf_n": 178,
+    "p61_eval_p5_touched": 62,
+    "p61_eval_p5_untouched": 116,
+    "p61_eval_untouched_direct_overlap_2019": 16,
+    "p61_eval_untouched_within_20km_2019": 49,
+    "p61_eval_all_direct_overlap_2019": 24,
+    "p61_eval_all_within_20km_2019": 78
+  },
+  "cohorts_2014_by_type": {
+    "Wildfire": {
+      "A_temporal_all_ok": 204,
+      "B_p5_untouched_all_ok": 125,
+      "C_geo20km_19_23_all_ok": 91,
+      "D_strict_indep_20km_all_ok": 56,
+      "D_strict_indep_10km_all_ok": 74,
+      "dynamic_ge2_steps_total": 191,
+      "dynamic_ge2_p5_untouched": 120,
+      "dynamic_ge2_geo10km_19_23": 114,
+      "dynamic_ge2_geo20km_19_23": 85,
+      "dynamic_strict_indep_10km": 71,
+      "dynamic_strict_indep_20km": 53,
+      "dynamic_strict_indep_20km_has_48h": 42,
+      "dynamic_strict_indep_20km_regions": {
+        "california": 16,
+        "pacific_nw": 14,
+        "great_basin": 10,
+        "northern_rockies": 9,
+        "southwest": 2,
+        "plains_south": 1,
+        "east_other": 1
+      }
+    },
+    "Prescribed Fire": {
+      "A_temporal_all_ok": 175,
+      "B_p5_untouched_all_ok": 175,
+      "C_geo20km_19_23_all_ok": 31,
+      "D_strict_indep_20km_all_ok": 31,
+      "D_strict_indep_10km_all_ok": 43,
+      "dynamic_ge2_steps_total": 70,
+      "dynamic_ge2_p5_untouched": 70,
+      "dynamic_ge2_geo10km_19_23": 23,
+      "dynamic_ge2_geo20km_19_23": 16,
+      "dynamic_strict_indep_10km": 23,
+      "dynamic_strict_indep_20km": 16,
+      "dynamic_strict_indep_20km_has_48h": 11,
+      "dynamic_strict_indep_20km_regions": {
+        "east_other": 9,
+        "plains_south": 2,
+        "northern_rockies": 2,
+        "southwest": 2,
+        "pacific_nw": 1
+      }
+    },
+    "Unknown": {
+      "A_temporal_all_ok": 20,
+      "B_p5_untouched_all_ok": 20,
+      "C_geo20km_19_23_all_ok": 6,
+      "D_strict_indep_20km_all_ok": 6,
+      "D_strict_indep_10km_all_ok": 7,
+      "dynamic_ge2_steps_total": 9,
+      "dynamic_ge2_p5_untouched": 9,
+      "dynamic_ge2_geo10km_19_23": 5,
+      "dynamic_ge2_geo20km_19_23": 5,
+      "dynamic_strict_indep_10km": 5,
+      "dynamic_strict_indep_20km": 5,
+      "dynamic_strict_indep_20km_has_48h": 5,
+      "dynamic_strict_indep_20km_regions": {
+        "east_other": 3,
+        "plains_south": 2
+      }
+    }
+  },
+  "locked_2024_accessed": false,
+  "manifest_sha256": "f981915521cf9f6114248fff2f2a855d113bad9b9ea43a86e35e9570a3c2a5d8",
+  "zip_2014_sha256": "484cffd1d1a9585f4b9e3104bd758505ee90026e4b963c3e5a28ee7885826711",
+  "historical_dev_counts": {
+    "pyrostack_2019_ok": 400,
+    "pyrostack_2023_ok": 322,
+    "phase3_2019_unique_events": 174,
+    "phase3_2023_unique_events": 263,
+    "phase21_inputs_unique_events": 437
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "protocol_id": "fireline_phase_8_1_v1",
+  "frozen_before_fresh_eval": true,
+  "base_git_commit": "df6af3143138209d5715c2621a734ce77b8a11e7",
+  "branch": "feat/phase-8.1-independent-evaluation",
+  "evaluation_only": true,
+  "retraining_allowed": false,
+  "threshold_tuning_allowed": false,
+  "locked_2024_holdout_accessed": false,
+  "frozen_configuration": {
+    "release_archive": "releases/phase52_v4.zip",
+    "release_sha256": "5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346",
+    "parent_phase51_sha256": "a3cd51df0bb249f09b41cfbd704add20911078d90c9b4de44b02315441ceea88",
+    "phase3_v1_archive_sha256": "5ef7eb4b232168fa0734205ec364bc889f081111a33619c6c120bbcdb06b2dcf",
+    "prevent": "within_grid_rank_v1",
+    "ignition_probability": null,
+    "react": "phase3_v1",
+    "react_primary_model": "logistic+guided_net",
+    "react_growth_classifier": "logistic",
+    "react_spatial_model": "guided_net",
+    "react_config_sha256": "32a78df8e14b1ed12c75f8d6d2629204e227613082ebc3e2c1a6b1eb4d3670ef",
+    "react_logistic_sha256": "59ce5bb4259d5d7ed2eb4d734195a25619b1d59e50fde2d07d63e1cad74c8291",
+    "react_guided_net_sha256": "3828a8e65e9ca6203e9bce3af77519a1435a72137394505caa345e8d5b12e138",
+    "react_thresholds": {
+      "logistic": 0.6700000000000004,
+      "lightgbm": 0.6800000000000004,
+      "xgboost": 0.6800000000000004,
+      "direct_tree": 0.2,
+      "guided_tree": 0.16999999999999998,
+      "direct_net": 0.2,
+      "guided_net": 0.2
+    },
+    "react_calibration": {
+      "logistic": [0.42227990250726755, 0.5779862840199086],
+      "lightgbm": [0.33299334508263534, 0.49234701917099066],
+      "xgboost": [0.2627497601939938, 0.5586957412143059],
+      "direct_tree": [0.8334044062981223, -0.19072122971352107],
+      "guided_tree": [0.746781233543324, -0.34449113705932394],
+      "direct_net": [0.8790248941611496, -0.27797828752442766],
+      "guided_net": [0.8453571911399906, -0.17562737881307502]
+    },
+    "physics_default": "aniso",
+    "physics_parameters": {
+      "aniso": {"rate": 0.005, "wind": 0.08},
+      "iso": {"rate": 0.004},
+      "grouped": {"rate": 0.2, "waf": 0.7, "grass": 0.25, "woody": 2.0}
+    },
+    "canopy_waf": true,
+    "burn_duration_min": 120,
+    "weather_mode": "issue_persistence",
+    "contain_default": "both",
+    "contain_policy": "rolling",
+    "contain_settings": {
+      "withdrawal_ticks": 24,
+      "horizon": 72,
+      "interval": 6,
+      "preview": 18,
+      "margin": 1,
+      "top": 18,
+      "budget": 220,
+      "timeout": 0.3,
+      "confirm": 3
+    },
+    "grid": [64, 64],
+    "resolution_m": 100,
+    "native_scoring_m": 300,
+    "tick_minutes": 10,
+    "forecast_horizons_h": [12, 24, 36, 48],
+    "quarantined_research_comparator": {
+      "archive": "releases/phase61_prevent_v1.zip",
+      "sha256": "d34ed9740b7d7cdcfee48b750461e727575c9c10ec966a0166167e926217088d",
+      "application_default": false
+    }
+  },
+  "evaluation_dataset": {
+    "source": "PyroStack 2014 (local archive artifacts/phase5/2014.zip)",
+    "sha256": "484cffd1d1a9585f4b9e3104bd758505ee90026e4b963c3e5a28ee7885826711",
+    "manifest_sha256": "f981915521cf9f6114248fff2f2a855d113bad9b9ea43a86e35e9570a3c2a5d8",
+    "additional_downloads_performed": false,
+    "download_decision_rationale": "Local 2014.zip already provides 53 strict independent dynamic wildfires (>=20 km from all 2019/2023 incidents, zero Phase 5 exposure; 42 with 48 h step across 7 CONUS macro-regions) plus 16 strict independent dynamic prescribed fires. Given 34.13 GB free on D: and the Dec 24, 2026 submission deadline, acquiring additional multi-GB years carries unfavourable time/storage risk before completing core evaluation.",
+    "exclusion_rules": [
+      "Exclude Alaska (7 incidents; CONUS EPSG:5070 only).",
+      "Exclude incidents failing raster/CRS/weather/timestamp validation.",
+      "Exclude non-12h consecutive FEDS steps or missing issue-time weather (<1 h age) for REACT/Physics.",
+      "Require >=2 FEDS steps (at least 12 h forecast target) for dynamic REACT/Physics evaluation.",
+      "Distinguish Wildfire, Prescribed Fire, and Unknown strictly; never pool across incident types.",
+      "Never access or inspect 2024 holdout incidents."
+    ]
+  },
+  "cohorts": {
+    "A_temporal_all_ok": "All valid CONUS 2014 incidents (zero Phase 2.1/3/5.2/BurnMD exposure).",
+    "B_p5_untouched": "Cohort A excluding union of 80 Phase 5 REACT-touched 2014 IDs.",
+    "C_geo20km_19_23": "Cohort A with >=20 km edge-to-edge EPSG:5070 bounding-box gap from ALL 2019 and 2023 PyroStack incidents.",
+    "D_strict_indep_10km": "Cohort B with >=10 km edge-to-edge gap from ALL 2019 and 2023 PyroStack incidents (sensitivity cohort).",
+    "D_strict_indep_20km": "PRIMARY INDEPENDENT COHORT: Cohort B with >=20 km edge-to-edge gap from ALL 2019 and 2023 PyroStack incidents."
+  },
+  "metrics": {
+    "prevent": {
+      "primary": ["within_incident_roc_auc", "within_incident_ap", "top20pct_burn_capture", "top10pct_burn_capture"],
+      "secondary": ["top30pct_burn_capture", "spearman_rank_corr"],
+      "baselines": ["fine_load_only", "slope_only", "dryness_only", "wind_waf_only", "rothermel_ros_head", "rothermel_ir"],
+      "negative_controls": ["dist_to_center", "dist_to_init_fire", "random_perm"],
+      "calibration_allowed": false,
+      "ignition_probability_claimed": false
+    },
+    "react": {
+      "primary": ["iou", "growth", "growth_f1", "pixel_ap", "brier", "false_growth", "mae"],
+      "secondary": ["dice", "precision", "recall", "bias", "direction", "event_ap", "event_auc", "event_brier", "event_ece"],
+      "comparators": ["persistence", "iso", "aniso", "roth", "direct_tree", "guided_tree", "direct_net", "guided_net", "gated", "gated_ca"],
+      "retrospective_only": ["replay_aniso", "replay_roth"],
+      "scoring_grid": "native 300 m FEDS interior cells fully covered by 100 m tiles"
+    },
+    "physics": {
+      "primary": ["iou", "growth", "mae", "bias", "direction"],
+      "invariants": ["no_burn_reversal", "barrier_blocking", "nonburnable_exclusion", "monotonic_arrival", "bounded_cell_progress", "deterministic_replay", "perturbation_monotonicity"]
+    },
+    "contain": {
+      "panel_size": 24,
+      "panel_selection": "Deterministic even-spaced stride (np.linspace) over D_strict_indep_20km dynamic Wildfire tile-0 windows sorted by (macro_region, initial_cells_100m, event_id); zero outcome peeking.",
+      "policies": ["none", "static", "greedy", "hungarian", "milp", "rolling_no_ai", "physics_only", "both"],
+      "horizon_ticks": 72,
+      "assumed_depot": {"control_line": 12, "water": 8000, "retardant": 4000},
+      "primary": ["burned_km2", "avoided_km2", "reduction_pct", "contained", "escape"],
+      "secondary": ["water_l", "retardant_l", "line_m", "travel_km", "violations", "aborts", "unreachable", "fallbacks", "planner_s", "budget_used"],
+      "sensitivity_subset_size": 6,
+      "sensitivity_variants": ["depot_half", "depot_double", "wind_plus_50pct", "engine_grouped"]
+    }
+  },
+  "statistics": {
+    "unit_of_independence": "event_id (incident-level macro average)",
+    "bootstrap_replicates": 5000,
+    "bootstrap_seed": 2026,
+    "ci_level": 0.95,
+    "binary_rare_event_ci": "Wilson 95% score interval",
+    "low_power_threshold_n": 10
+  },
+  "subgroups": [
+    "cohort",
+    "incid_type",
+    "macro_region",
+    "dominant_fuel_group",
+    "slope_tertile",
+    "wind_tertile",
+    "m1_tertile",
+    "season",
+    "initial_size_tertile",
+    "growth_status",
+    "horizon_h",
+    "missing_data_bin",
+    "gap_box_19_23_bin"
+  ],
+  "case_selection_rule": {
+    "cohort": "D_strict_indep_20km Wildfire",
+    "ranking_metric": "paired incident-mean cumulative IoU delta (gated - aniso)",
+    "selected": ["p90", "p50", "p10", "min", "max_observed_growth", "worst_no_growth_false_positive", "max_gap_box_19_23"]
+  },
+  "interpretation_boundaries": [
+    "PyroStack 2014 is temporally independent of 2019/2023 but shares CONUS fire regimes; >=20 km box buffer does not prove global geographic independence.",
+    "PyroStack bounding boxes are outcome-derived from final fire perimeters; PREVENT results are conditioned on burned-incident windows and cannot establish unconditional ignition probability.",
+    "100 m input fire masks are resampled from native ~300 m FEDS; REACT and Physics scoring uses native 300 m FEDS cells only.",
+    "CONTAIN historical runs are counterfactual simulations under explicit synthetic resource assumptions, not historical firefighting ground truth or operational safety proof.",
+    "replay_aniso and replay_roth use future historical weather and must never be presented as operational forecasts."
+  ]
+}
