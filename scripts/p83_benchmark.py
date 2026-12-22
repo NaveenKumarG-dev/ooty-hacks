@@ -173,9 +173,19 @@ def _make_logistics_sim(
     facs = build_synthetic_facilities(src.map, depot, staging, src.env.scenario.initial_fire_mask)
     fleet = list(src.units.values())
     if with_tender:
-        t_agent = SupportAgent("water_tender-1", "water_tender", staging, EXTENDED_PROFILES["water_tender"])
-        t_agent.stock = int(tender_init_stock)
-        fleet.append(t_agent)
+        wt_prof = EXTENDED_PROFILES["water_tender"]
+        wt_ok = np.isfinite(src.map.cost(wt_prof.to_spec(), src.env.scenario.initial_fire_mask))
+        if wt_ok.any():
+            rr, cc = np.indices((64, 64))
+            d2 = np.where(wt_ok, (rr - staging[0]) ** 2 + (cc - staging[1]) ** 2, np.inf)
+            wt_pos = tuple(map(int, np.unravel_index(int(np.argmin(d2)), wt_ok.shape)))
+            t_agent = SupportAgent("water_tender-1", "water_tender", wt_pos, wt_prof)
+            t_agent.stock = int(tender_init_stock)
+            fleet.append(t_agent)
+        else:
+            # No traversable <=18 deg cell exists for water tender on this steep tile; return depleted stock to depot.
+            depot[WATER] = depot.get(WATER, 0) + (0 if extra_tender_water else int(tender_init_stock))
+            facs = build_synthetic_facilities(src.map, depot, staging, src.env.scenario.initial_fire_mask)
     if policy == "rolling":
         return LogisticsSimulation(
             src.env, src.map, fleet, facs, policy="rolling", cfg=src.cfg, pred=src.pred, prevent=src.prevent, record=record
@@ -436,7 +446,7 @@ def main() -> None:
                 print(f"  Completed {idx}/{len(jobs)} cases ({perf_counter()-t_start:.1f}s)", flush=True)
     else:
         with ProcessPoolExecutor(max_workers=args.workers, initializer=_init_worker) as pool:
-            for idx, (r, tr) in enumerate(pool.map(_run_case_bundle, jobs), 1):
+            for idx, (r, tr) in enumerate(pool.map(_run_case_bundle, jobs, chunksize=1), 1):
                 rows.extend(r)
                 trajectories.extend(tr)
                 if idx % 4 == 0 or idx == len(jobs):
