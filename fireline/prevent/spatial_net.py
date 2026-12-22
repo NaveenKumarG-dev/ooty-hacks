@@ -1,8 +1,8 @@
-"""Lightweight, padding-safe spatial neural architectures for Phase 6.1 PREVENT.
+"""Lightweight spatial neural architectures for Phase 6.1 PREVENT.
 
 Designed for:
 - Arbitrary raster sizes (native 300 m variable cubes AND canonical 64 x 64 @ 100 m grids).
-- Zero cube-boundary zero-padding leakage (replicate padding + masked valid-only loss).
+- Replicate padding and masked valid-only loss; crop invariance is not guaranteed.
 - Fast training on RTX 4050 (~6 GB VRAM) and fast CPU-only offline inference.
 """
 
@@ -33,7 +33,7 @@ class _ResDilatedBlock(nn.Module):
 
 
 class PreventDilatedNet(nn.Module):
-    """Translation-equivariant multi-scale dilated residual ConvNet (~65k params)."""
+    """Multi-scale dilated residual ConvNet (~65k params) with spatial GroupNorm."""
 
     def __init__(self, in_channels: int, hidden: int = 32, dropout: float = 0.15) -> None:
         super().__init__()

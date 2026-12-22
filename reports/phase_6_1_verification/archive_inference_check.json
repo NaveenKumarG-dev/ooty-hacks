@@ -1,0 +1,38 @@
+{
+  "archive_sha256": "d34ed9740b7d7cdcfee48b750461e727575c9c10ec966a0166167e926217088d",
+  "extracted_verified": true,
+  "loaded_models": [
+    "unet_core_sp",
+    "dilated_net_core_sp",
+    "lgbm_core_sp_wf",
+    "logistic_core_sp",
+    "unet_ext_sp"
+  ],
+  "deterministic": {
+    "unet_core_sp": true,
+    "dilated_net_core_sp": true,
+    "lgbm_core_sp_wf": true,
+    "logistic_core_sp": true
+  },
+  "phase6_default_preserved": true,
+  "relative_percentile_max_abs_diff_from_example": 4.9987792969830025e-05,
+  "conditional_susceptibility_score_max_abs_diff_from_example": 4.9988794326771835e-05,
+  "valid_cells": 4051,
+  "ood_flagged_cells": 0,
+  "ignition_probability_is_null": true,
+  "extended_model_rejection": "Model unet_ext_sp requires extended sub-grid features unavailable on 100 m grids: ['frac_burnable', 'frac_nb', 'frac_GR', 'frac_GS', 'frac_SH', 'frac_TU', 'frac_TL', 'frac_SB', 'frac_burnable_nb_r1', 'frac_burnable_nb_r2', 'frac_roads', 'roads_valid', 'elev_std_sub', 'slope_std_sub', 'canopy_height_m', 'canopy_base_height_m', 'canopy_bulk_density_kg_m3', 'canopy_struct_valid']",
+  "phase6_contract_compatibility": {
+    "valid": false,
+    "error_count": 5,
+    "errors": [
+      "'within_grid_rank_v1' was expected",
+      "'sensitivity_points' is a required property",
+      "'factor_percentiles' is a required property",
+      "'mean_sensitivity_points' is a required property",
+      "Additional properties are not allowed ('conditional_susceptibility_score', 'extension_version', 'ood_feature_fraction', 'ood_flag', 'score_semantics', 'uncertainty_note' were unexpected)"
+    ]
+  },
+  "python": "3.11",
+  "torch": "2.5.1+cu121",
+  "xgboost": "3.2.0"
+}

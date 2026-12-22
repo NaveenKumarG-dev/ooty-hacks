@@ -1,0 +1,32 @@
+{
+  "grid_shape": [
+    64,
+    64
+  ],
+  "platform_processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "repetitions": 10,
+  "benchmarks": {
+    "within_grid_rank_v1": {
+      "median_ms_10": 8.36,
+      "p95_ms_10": 9.38
+    },
+    "lgbm_core_sp_wf": {
+      "median_ms_10": 43.5,
+      "p95_ms_10": 59.9,
+      "valid_cells": 4051,
+      "deterministic": true
+    },
+    "dilated_net_core_sp": {
+      "median_ms_10": 34.64,
+      "p95_ms_10": 46.17,
+      "valid_cells": 4051,
+      "deterministic": true
+    },
+    "unet_core_sp": {
+      "median_ms_10": 44.51,
+      "p95_ms_10": 56.75,
+      "valid_cells": 4051,
+      "deterministic": true
+    }
+  }
+}

@@ -110,9 +110,16 @@ def main() -> None:
         for rp, info in ext_m["files"].items():
             assert sha256_file(Path(tmp) / rp) == info["sha256"], f"Hash mismatch {rp}"
 
-        t0 = time.perf_counter()
         _ = select_prevent_model(model_id="within_grid_rank_v1", **kwargs)
-        benchmarks["within_grid_rank_v1"] = {"latency_ms_median": round((time.perf_counter() - t0) * 1000.0, 2)}
+        baseline_times = []
+        for _ in range(10):
+            t0 = time.perf_counter()
+            _ = select_prevent_model(model_id="within_grid_rank_v1", **kwargs)
+            baseline_times.append((time.perf_counter() - t0) * 1000.0)
+        benchmarks["within_grid_rank_v1"] = {
+            "latency_ms_median": round(float(np.median(baseline_times)), 2),
+            "latency_ms_p95": round(float(np.percentile(baseline_times, 95)), 2),
+        }
 
         for m in ("unet_core_sp", "dilated_net_core_sp", "lgbm_core_sp_wf", "logistic_core_sp"):
             mdir = Path(tmp) / m
