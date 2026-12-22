@@ -95,10 +95,14 @@ def test_causal_checkpoint(kind, action):
         base.step(wx)
         np.testing.assert_array_equal(sim.env.arrival_time_min, base.env.arrival_time_min)
     assert sim.events[0]["step_index"] == t.duration
+    event_types = [event["event_type"] for event in sim.trace]
+    assert event_types[0] == "task_dispatched"
+    assert "task_completed" in event_types
     assert sim.units["A"].state == State.COOL
     with pytest.raises(ValueError):
         sim.request("A", action, (32, 34), wx)
     saved = sim.checkpoint()
+    checkpoint_trace = sim.trace.copy()
     sim.unavailable("A")
     for _ in range(12):
         sim.step(wx)
@@ -116,6 +120,10 @@ def test_causal_checkpoint(kind, action):
         assert 0 < sim.env.interventions.water_moisture_bonus_pct[32, 33] < 65
     if action == RET:
         assert 0.09 < sim.env.interventions.retardant_damping[32, 33] < 1
+    trace = sim.trace.copy()
+    sim.trace.clear()
+    sim.restore(saved)
+    assert sim.trace == checkpoint_trace
 
 
 def test_resupply_conservation_and_conflict():
@@ -243,6 +251,19 @@ def test_return_and_abort():
     assert a.state == State.RETURN
     sim.unavailable(a.id)
     assert sim.depot[WATER] == 1000 and a.state == State.OUT
+    assert sim.trace[-2]["event_type"] == "task_aborted"
+    assert sim.trace[-2]["reason"] == "resource_unavailable"
+    assert sim.trace[-1]["event_type"] == "unit_unavailable"
+
+
+def test_abort_trace_identifies_expired_deadline():
+    sim = episode("engine", (20, 20))
+    sim.request("A", WATER, (20, 21), wx)
+    sim.units["A"].task.deadline = 0
+    assert not sim.advance(sim.units["A"])
+    aborted = [event for event in sim.trace if event["event_type"] == "task_aborted"]
+    assert len(aborted) == 1
+    assert aborted[0]["reason"] == "deadline_expired"
 
 
 def test_contract_resource_totals():

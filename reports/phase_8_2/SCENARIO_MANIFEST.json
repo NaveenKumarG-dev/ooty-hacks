@@ -1,0 +1,54 @@
+{
+  "manifest_id": "fireline_phase_8_2_synthetic_pilot_v1",
+  "provenance": "Predefined synthetic CONTAIN fixtures only; no historical incidents or datasets loaded",
+  "training_scenarios": [
+    "slow",
+    "wind",
+    "veer",
+    "clusters",
+    "limited",
+    "exhaustion",
+    "assets"
+  ],
+  "validation_scenarios": [
+    "inaccessible",
+    "breach",
+    "boundary",
+    "outage",
+    "infeasible",
+    "pocket",
+    "corridor"
+  ],
+  "overlap": false,
+  "physics_engine": "aniso",
+  "replanning_interval_ticks": 6,
+  "episode_horizon_ticks": 72,
+  "simulation_tick_minutes": 10,
+  "scenario_selection_seed": 2026,
+  "simulation_seed": 2026,
+  "validation_reset_seeds": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031,
+    2032,
+    2033
+  ],
+  "training_seed_count": 1,
+  "training_steps_per_condition": 1024,
+  "forecast_conditions": [
+    {
+      "name": "no_react",
+      "react_probability": false,
+      "prevent_rank": "same synthetic within-grid rank when available"
+    },
+    {
+      "name": "with_react",
+      "react_probability": true,
+      "react_version": "frozen phase3_v1 logistic+guided_net",
+      "prevent_rank": "same synthetic within-grid rank when available"
+    }
+  ],
+  "evaluation_claim": "Synthetic development pilot only; not an independent incident evaluation"
+}
