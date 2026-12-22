@@ -1,0 +1,219 @@
+{
+  "summary": {
+    "synthetic_14": {
+      "none": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.4321428571428572,
+        "mean_avoided_km2": 0.0,
+        "delta_vs_rolling_km2": 0.20071428571428576,
+        "delta_vs_rolling_ci95": [
+          0.09785714285714286,
+          0.3142857142857142
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 13,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 0.0029976186591998805
+      },
+      "nearest_feasible": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.4257142857142857,
+        "mean_avoided_km2": 0.006428571428571432,
+        "delta_vs_rolling_km2": 0.19428571428571434,
+        "delta_vs_rolling_ci95": [
+          0.09357142857142857,
+          0.3064464285714285
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 11,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 15.331882142986398
+      },
+      "rolling": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.23142857142857137,
+        "mean_avoided_km2": 0.20071428571428576,
+        "delta_vs_rolling_km2": 0.0,
+        "delta_vs_rolling_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 0,
+        "contained_count": 0,
+        "violations_sum": 1,
+        "mean_replan_ms": 8.963235119283905
+      },
+      "predictive_rollout_v1": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.2092857142857143,
+        "mean_avoided_km2": 0.2228571428571428,
+        "delta_vs_rolling_km2": -0.02214285714285713,
+        "delta_vs_rolling_ci95": [
+          -0.04357142857142858,
+          -0.002142857142857105
+        ],
+        "wins_vs_rolling": 9,
+        "losses_vs_rolling": 2,
+        "contained_count": 4,
+        "violations_sum": 0,
+        "mean_replan_ms": 94.55941785732388
+      },
+      "generalized_fast": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.3157142857142857,
+        "mean_avoided_km2": 0.11642857142857145,
+        "delta_vs_rolling_km2": 0.08428571428571431,
+        "delta_vs_rolling_ci95": [
+          0.03357142857142858,
+          0.14
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 9,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 15.04324702376228
+      },
+      "generalized_marginal": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.33499999999999996,
+        "mean_avoided_km2": 0.09714285714285718,
+        "delta_vs_rolling_km2": 0.10357142857142858,
+        "delta_vs_rolling_ci95": [
+          0.04357142857142857,
+          0.17787499999999984
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 11,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 33.171948809511036
+      },
+      "generalized_strategic": {
+        "n_incidents": 14,
+        "mean_burned_km2": 0.3307142857142857,
+        "mean_avoided_km2": 0.10142857142857147,
+        "delta_vs_rolling_km2": 0.0992857142857143,
+        "delta_vs_rolling_ci95": [
+          0.041428571428571426,
+          0.1735892857142856
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 11,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 35.15002857150085
+      }
+    },
+    "pyrostack_2023_val": {
+      "none": {
+        "n_incidents": 10,
+        "mean_burned_km2": 3.1480000000000006,
+        "mean_avoided_km2": 0.0,
+        "delta_vs_rolling_km2": 0.1380000000000002,
+        "delta_vs_rolling_ci95": [
+          0.10797500000000036,
+          0.1680000000000001
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 10,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 0.0032949998967524152
+      },
+      "nearest_feasible": {
+        "n_incidents": 10,
+        "mean_burned_km2": 3.128,
+        "mean_avoided_km2": 0.020000000000000018,
+        "delta_vs_rolling_km2": 0.11800000000000019,
+        "delta_vs_rolling_ci95": [
+          0.07100000000000038,
+          0.16202499999999995
+        ],
+        "wins_vs_rolling": 1,
+        "losses_vs_rolling": 9,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 19.81925083340078
+      },
+      "rolling": {
+        "n_incidents": 10,
+        "mean_burned_km2": 3.01,
+        "mean_avoided_km2": 0.1380000000000002,
+        "delta_vs_rolling_km2": 0.0,
+        "delta_vs_rolling_ci95": [
+          0.0,
+          0.0
+        ],
+        "wins_vs_rolling": 0,
+        "losses_vs_rolling": 0,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 19.522410000475553
+      },
+      "predictive_rollout_v1": {
+        "n_incidents": 10,
+        "mean_burned_km2": 3.053,
+        "mean_avoided_km2": 0.09500000000000007,
+        "delta_vs_rolling_km2": 0.04300000000000015,
+        "delta_vs_rolling_ci95": [
+          0.006000000000000183,
+          0.07799999999999999
+        ],
+        "wins_vs_rolling": 1,
+        "losses_vs_rolling": 9,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 179.97212416706438
+      },
+      "generalized_fast": {
+        "n_incidents": 10,
+        "mean_burned_km2": 2.985,
+        "mean_avoided_km2": 0.1630000000000002,
+        "delta_vs_rolling_km2": -0.025000000000000012,
+        "delta_vs_rolling_ci95": [
+          -0.06699999999999996,
+          0.01699999999999994
+        ],
+        "wins_vs_rolling": 5,
+        "losses_vs_rolling": 5,
+        "contained_count": 0,
+        "violations_sum": 0,
+        "mean_replan_ms": 21.01771772735116
+      },
+      "generalized_marginal": {
+        "n_incidents": 10,
+        "mean_burned_km2": 3.0680000000000005,
+        "mean_avoided_km2": 0.07999999999999999,
+        "delta_vs_rolling_km2": 0.05800000000000023,
+        "delta_vs_rolling_ci95": [
+          0.011000000000000438,
+          0.10300000000000002
+        ],
+        "wins_vs_rolling": 2,
+        "losses_vs_rolling": 8,
+        "contained_count": 0,
+        "violations_sum": 4,
+        "mean_replan_ms": 38.56061916682545
+      },
+      "generalized_strategic": {
+        "n_incidents": 10,
+        "mean_burned_km2": 3.0660000000000003,
+        "mean_avoided_km2": 0.08199999999999995,
+        "delta_vs_rolling_km2": 0.05600000000000027,
+        "delta_vs_rolling_ci95": [
+          0.007000000000000393,
+          0.10300000000000002
+        ],
+        "wins_vs_rolling": 2,
+        "losses_vs_rolling": 8,
+        "contained_count": 0,
+        "violations_sum": 4,
+        "mean_replan_ms": 40.86099416663274
+      }
+    }
+  },
+  "wall_s": 79.01514369999859
+}

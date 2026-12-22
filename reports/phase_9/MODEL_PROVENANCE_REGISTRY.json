@@ -1,0 +1,47 @@
+{
+  "registry_version": "phase9_v1",
+  "models": {
+    "phase3_v1_react": {
+      "path": "releases/phase3_v1.zip",
+      "sha256": "5EF7EB4B232168FA0734205EC364BC889F081111A33619C6C120BBCDB06B2DCF",
+      "training_data": "PyroStack 2019/2023 (12-h FEDS progression)",
+      "blackout_data_used": false,
+      "temporal_compatibility_note": "Trained for 12-h FEDS horizons; NOT directly fed 10-min partial thermal packets in Phase 9."
+    },
+    "phase52_v4_release": {
+      "path": "releases/phase52_v4.zip",
+      "sha256": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346",
+      "training_data": "PyroStack 2019/2023",
+      "blackout_data_used": false,
+      "status": "FROZEN_UNMODIFIED"
+    },
+    "blackout_p1_transition_model": {
+      "path": "artifacts/blackout/transition_model.pkl",
+      "sha256": "D6B37C65141B02575EECC3E6E256F8B4E347F5A31DDAC2943FAF9F28B7476BF3",
+      "training_data": "BLACKOUT core_reference/historical_transitions.csv",
+      "blackout_data_used": true,
+      "status": "ARCHIVED_NOT_USED_IN_PHASE_9"
+    },
+    "blackout_p1_sensor_model": {
+      "path": "artifacts/blackout/sensor_model.pkl",
+      "sha256": "CA7A25B986587A4EB81668B44506168AD9EA9CFB8A0D55F8503782A031657084",
+      "training_data": "BLACKOUT CAL01",
+      "blackout_data_used": true,
+      "status": "ARCHIVED_NOT_USED_IN_PHASE_9"
+    },
+    "phase9_generalized_transition_model": {
+      "path": "artifacts/phase_9/generalized_transition_model.pkl",
+      "training_data": "PyroStack 2019 wildfire_only (synthetic Phase 2.1 CA supervision)",
+      "blackout_data_used": false,
+      "locked_2024_used": false,
+      "d20_2014_used": false,
+      "status": "ACTIVE_PHASE_9_FROZEN"
+    },
+    "phase9_generic_sensor_model": {
+      "type": "Parametric Gaussian mixture + Uniform(0,1) outlier + conservative unknown prior r_unknown=0.60",
+      "training_data": "Independent synthetic defaults (fireline.observability)",
+      "blackout_data_used": false,
+      "status": "ACTIVE_PHASE_9_FROZEN"
+    }
+  }
+}

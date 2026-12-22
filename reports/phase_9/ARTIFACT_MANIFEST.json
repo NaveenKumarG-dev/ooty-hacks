@@ -1,0 +1,136 @@
+{
+  "generated_utc": "2026-12-22T17:28:20.050013Z",
+  "phase": "FIRELINE Phase 9",
+  "branch": "research/phase-9-generalized-fireline",
+  "total_files": 32,
+  "files": {
+    "artifacts/phase_9/generalized_frozen_config.json": {
+      "bytes": 1209,
+      "sha256": "18393DD41D05C30C8D1847E11654F7DC3A0555758F03630A37A5293AE7A5AFE5"
+    },
+    "artifacts/phase_9/generalized_transition_model.pkl": {
+      "bytes": 830,
+      "sha256": "9725359758DA8ACD658CB96D26D91E7ACB70B68A44311E50B4A6B45BF96FFD22"
+    },
+    "outputs/blackout_generalized/blackout_submission.csv": {
+      "bytes": 1392762,
+      "sha256": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE"
+    },
+    "outputs/blackout_generalized/BLIND01_predictions.csv": {
+      "bytes": 696414,
+      "sha256": "8CF3AADDEABBEF67895CC374F2B1C7917A6717767EEEBEA8D16EA4E2DDABE77B"
+    },
+    "outputs/blackout_generalized/BLIND02_predictions.csv": {
+      "bytes": 696436,
+      "sha256": "646F58877986F58361476F9EDB616833CC65F6537909CCD0F06AE785E4D03257"
+    },
+    "outputs/blackout_generalized/manifest.json": {
+      "bytes": 2685,
+      "sha256": "BDF6221FAB23CF659DC935E404F9CAA374481031DCE5168E47430EF2BBB956AD"
+    },
+    "reports/phase_9/BASELINE_FREEZE.md": {
+      "bytes": 2222,
+      "sha256": "ACF8711DAF04B2E37E285753A8EBF12D065EF1AE20ED79730C072C5C427A20C4"
+    },
+    "reports/phase_9/BLACKOUT_EVALUATION_REPORT.md": {
+      "bytes": 3121,
+      "sha256": "D0060A8235386033EB9B7388D2523BED8A4893A80F5D2DAFA156BAC2E3BE63D8"
+    },
+    "reports/phase_9/BLACKOUT_FROZEN_CONFIGURATION.json": {
+      "bytes": 1209,
+      "sha256": "18393DD41D05C30C8D1847E11654F7DC3A0555758F03630A37A5293AE7A5AFE5"
+    },
+    "reports/phase_9/blackout_generalized_eval.json": {
+      "bytes": 2685,
+      "sha256": "BDF6221FAB23CF659DC935E404F9CAA374481031DCE5168E47430EF2BBB956AD"
+    },
+    "reports/phase_9/contain_eval_raw.json": {
+      "bytes": 6935,
+      "sha256": "5FF668652FC4E337D9F3095C3053E6B8CF189F0BD7BBDECBCD768773F12A698F"
+    },
+    "reports/phase_9/DATASET_EXPOSURE_AUDIT.md": {
+      "bytes": 2066,
+      "sha256": "763B2B630C44312DA789D29732345E31B9DC5E8BFF1691A780968F9EDD92E0E2"
+    },
+    "reports/phase_9/figures/p9_fig01_reconstruction_2023.png": {
+      "bytes": 61320,
+      "sha256": "3A44F0D54D36D62D3167429C5DE96327DAE07192B0BABE7E49DC148D1FB1045F"
+    },
+    "reports/phase_9/figures/p9_fig02_robustness_2023.png": {
+      "bytes": 40239,
+      "sha256": "33DD7577269E643E6BC52C6DB074F1CFF7EAACCC065DEE5BA44BD873006257EF"
+    },
+    "reports/phase_9/figures/p9_fig03_contain_benchmark.png": {
+      "bytes": 54336,
+      "sha256": "97DA84FEEE4FDAC4E880D51D38C36900F0645596A3D27966C5FAF179B7D9768C"
+    },
+    "reports/phase_9/figures/p9_fig04_blackout_generalized_vs_p1.png": {
+      "bytes": 53428,
+      "sha256": "5ABBE29F1DA8E5D699BC24CA26F358F7AB2CDA0AE52003761807F6E8B59BDCE0"
+    },
+    "reports/phase_9/FRONTEND_HANDOVER.md": {
+      "bytes": 1456,
+      "sha256": "94F52A159ED799A17A6967F5C98401D13F7171F73FEF63E5DE13976095C24971"
+    },
+    "reports/phase_9/GENERALIZED_CONTAIN_ARCHITECTURE.md": {
+      "bytes": 1832,
+      "sha256": "D7EC3F117F01EECFDAFD604D620C875D95892B8743390B1751572C1E6E4CF35B"
+    },
+    "reports/phase_9/GENERALIZED_DATASET_CARD.md": {
+      "bytes": 1701,
+      "sha256": "DD85C952A4798CFB541EAEF98B2B3D55777853DA797DA33CE858F0EA7B19E14F"
+    },
+    "reports/phase_9/GENERALIZED_FORECAST_EVALUATION.md": {
+      "bytes": 2468,
+      "sha256": "D475C9E51344873FACADD0B0ED7A50FD7DA29668D2FEAE1969C6E112170D2F97"
+    },
+    "reports/phase_9/JUDGE_SUMMARY.md": {
+      "bytes": 2083,
+      "sha256": "0A3E55FEC3FC3E9E704BC3797A6738FCF973B3D522C443313F18D976031C5384"
+    },
+    "reports/phase_9/LITERATURE_EVIDENCE.md": {
+      "bytes": 3501,
+      "sha256": "2DF5A4FDBE58D492470B367C2C4EC16A538E7B3713B3692669F194189BC882E7"
+    },
+    "reports/phase_9/MATCHED_CONTAINMENT_RESULTS.csv": {
+      "bytes": 23407,
+      "sha256": "616B53B4107CB797FEF908AE7B1DF763E85849698CB4E1084E704F889BC4BEC7"
+    },
+    "reports/phase_9/MODEL_PROVENANCE_REGISTRY.json": {
+      "bytes": 2032,
+      "sha256": "E611476913436A46666B43CFA61D9E9B1907703757FC087FED282348E22EC93C"
+    },
+    "reports/phase_9/observability_eval_raw.json": {
+      "bytes": 27347,
+      "sha256": "587A5280BB8CB7D3B7B66EFF4AE3F89C012162249848B0A90995F9AA6DA69A2F"
+    },
+    "reports/phase_9/OBSERVATION_CORRUPTION_REPORT.md": {
+      "bytes": 1994,
+      "sha256": "DCA951F174FB66BF352918A3BA2DBF7FE757D053F77A9506A44742859CBF4B3E"
+    },
+    "reports/phase_9/PHASE_9_CONSOLIDATED_REPORT.md": {
+      "bytes": 5083,
+      "sha256": "D84FA2BFBDCC3049CB44AC8BA6521326C77900004403B1EB1E2D5692E845D95B"
+    },
+    "reports/phase_9/ROBUSTNESS_REPORT.md": {
+      "bytes": 1177,
+      "sha256": "A0131E12E384424D7293870A90C97E0CFC43180F071C1DBEA78E7877306C755C"
+    },
+    "reports/phase_9/STATE_RECONSTRUCTION_MATHEMATICS.md": {
+      "bytes": 2133,
+      "sha256": "28F3B5AE6C34C075959ACFD844B49DE4D77869B96B961D732C8CBBBD02C0D32E"
+    },
+    "reports/phase_9/STATISTICAL_EVALUATION.md": {
+      "bytes": 3580,
+      "sha256": "49B195D1A7681C5F5A3FE202402A14D7144183F638C7B059E8DD7FC3AFE48A4F"
+    },
+    "reports/phase_9/TEMPORAL_LEAKAGE_AUDIT.md": {
+      "bytes": 1206,
+      "sha256": "3AC3CEC2AFE1E5BD473906713A56B36BB403DAEE0821A2B2C1451CBE8C639BF2"
+    },
+    "reports/phase_9/TEST_RESULTS.md": {
+      "bytes": 1501,
+      "sha256": "41DA8738B7B74AD83B4F82CBC6067C24CDAEE04CCE043A26C6D15186BDFEF43F"
+    }
+  }
+}

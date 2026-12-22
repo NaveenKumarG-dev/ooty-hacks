@@ -1,0 +1,80 @@
+{
+  "generated_utc": "2026-12-22T17:25:35.699333Z",
+  "frozen_config_id": "fireline_phase9_generalized_v1",
+  "frozen_config_sha256": "18393DD41D05C30C8D1847E11654F7DC3A0555758F03630A37A5293AE7A5AFE5",
+  "generalized_submission_path": "outputs\\blackout_generalized\\blackout_submission.csv",
+  "generalized_submission_sha256": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE",
+  "phase1_original_submission_sha256_intact": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+  "submission_validation": {
+    "row_count": 40960,
+    "row_count_ok": true,
+    "columns_ok": true,
+    "unique_keys_ok": true,
+    "no_nan_ok": true,
+    "finite_ok": true,
+    "bounds_ok": true,
+    "burn_le_aff_ok": true,
+    "new3_le_new6_ok": true,
+    "new6_plus_aff_le_1_ok": true,
+    "rock_zero_ok": true,
+    "all_mutation_invariant": true,
+    "all_passed": true
+  },
+  "mutation_invariance_15_ckpts": {
+    "CAL01_ck18": true,
+    "CAL01_ck30": true,
+    "CAL01_ck42": true,
+    "CAL01_ck54": true,
+    "CAL01_ck66": true,
+    "BLIND01_ck18": true,
+    "BLIND01_ck30": true,
+    "BLIND01_ck42": true,
+    "BLIND01_ck54": true,
+    "BLIND01_ck66": true,
+    "BLIND02_ck18": true,
+    "BLIND02_ck30": true,
+    "BLIND02_ck42": true,
+    "BLIND02_ck54": true,
+    "BLIND02_ck66": true
+  },
+  "cal01_post_freeze_eval_only_metrics": {
+    "burning_now": {
+      "n": 19450,
+      "pos": 1443,
+      "brier": 0.07419023136246787,
+      "log_loss": 2.049951849372899,
+      "roc_auc": 0.5,
+      "ap": 0.07419023136246787
+    },
+    "affected_now": {
+      "n": 19450,
+      "pos": 6930,
+      "brier": 0.3560407302189609,
+      "log_loss": 9.836644492758161,
+      "roc_auc": 0.5004329004329005,
+      "ap": 0.35685551808945126
+    },
+    "new_affected_3": {
+      "n": 19450,
+      "pos": 897,
+      "brier": 0.04611825192802056,
+      "log_loss": 1.2742943928538022,
+      "roc_auc": 0.5,
+      "ap": 0.04611825192802056
+    },
+    "new_affected_6": {
+      "n": 19450,
+      "pos": 1693,
+      "brier": 0.08704370179948587,
+      "log_loss": 2.405106362431094,
+      "roc_auc": 0.5,
+      "ap": 0.08704370179948587
+    },
+    "mean_brier": 0.1408482288272338,
+    "mean_log_loss": 3.891499274353989,
+    "mean_roc_auc": 0.5001082251082252,
+    "mean_ap": 0.1410519257948564
+  },
+  "wall_s": 31.6858155000009,
+  "prior_exposure_note": "Team previously examined CAL01/BLACKOUT inputs in Phases 1-2. This Phase 9 configuration was independently trained on PyroStack 2019 + synthetic corruptions and frozen prior to BLACKOUT evaluation-only execution (zero BLACKOUT parameter fitting)."
+}

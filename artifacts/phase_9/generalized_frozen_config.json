@@ -1,0 +1,38 @@
+{
+  "config_id": "fireline_phase9_generalized_v1",
+  "created_utc": "2026-12-22T17:21:13.655989Z",
+  "training_datasets": [
+    "PyroStack 2019 wildfire_only (synthetic Phase 2.1 CA supervision)"
+  ],
+  "validation_datasets": [
+    "PyroStack 2023 wildfire_only (incident-disjoint)"
+  ],
+  "forbidden_datasets_used": [],
+  "blackout_bundle_used_for_training_or_tuning": false,
+  "locked_2024_accessed": false,
+  "d20_2014_accessed": false,
+  "transition_model_path": "artifacts\\phase_9\\generalized_transition_model.pkl",
+  "transition_model_sha256": "9725359758DA8ACD658CB96D26D91E7ACB70B68A44311E50B4A6B45BF96FFD22",
+  "burn_duration": 6,
+  "rate_scale": 0.45,
+  "obs_weight": 1.0,
+  "max_step_llr": 4.0,
+  "n_ensemble": 256,
+  "seed": 2026,
+  "sensor_model": {
+    "mu_unaff": 0.11,
+    "sig_unaff": 0.15,
+    "mu_burn": 0.78,
+    "sig_burn": 0.18,
+    "mu_cool": 0.24,
+    "sig_cool": 0.18,
+    "known_reliability": {
+      "SRC_ALPHA": 0.82,
+      "SRC_BETA": 0.68,
+      "SRC_GAMMA": 0.76
+    },
+    "r_unknown": 0.6,
+    "conflict_penalty": 0.65
+  },
+  "note": "Frozen strictly on 2019 train BEFORE 2023 validation and BEFORE evaluation-only BLACKOUT execution."
+}
