@@ -116,3 +116,6 @@ temp/
 /artifacts/phase5/
 /artifacts/prevent_p61/
 /artifacts/phase81/
+
+# Official hackathon mission details & supplied raw bundles (never commit)
+hackathon_details/
