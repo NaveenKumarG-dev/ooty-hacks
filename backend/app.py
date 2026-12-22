@@ -574,6 +574,10 @@ def create_app(
             raise BackendError(404, "NOT_FOUND", "Session does not belong to this scenario.", "scenario_id")
         return await in_worker(session.diagnostics)
 
+    # Additive Mission 01: THE BLACKOUT router (preserves all existing endpoints/schemas).
+    from fireline.blackout.api import router as blackout_router
+    app.include_router(blackout_router)
+
     @app.websocket("/api/v1/ws/simulations/{session_id}")
     async def simulation_socket(
         websocket: WebSocket,

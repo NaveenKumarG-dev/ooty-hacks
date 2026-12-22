@@ -1,0 +1,206 @@
+"""Additive offline FastAPI router for THE BLACKOUT endpoints (preserves existing APIs)."""
+
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from .assimilation import assimilate_state
+from .config import ALL_SCENARIOS, ARTIFACTS_DIR, CHECKPOINTS, GRID_H, GRID_W, RAW_DIR
+from .containment_adapter import load_official_resources, plan_blackout_containment
+from .forecasting import generate_paired_forecast
+from .packet_store import CausalPacketStore
+from .quality_control import clean_terrain, clean_thermal_packets, clean_weather_packets
+from .sensor_fusion import SensorLikelihoodModel
+from .terrain import build_terrain_grid
+from .transition_model import TransitionModelArtifact
+
+router = APIRouter(prefix="/api/v1/blackout", tags=["blackout"])
+
+
+class BlackoutContainRequest(BaseModel):
+    scenario_id: str
+    cutoff_step: int
+    policy: str = Field(default="predictive_uncertainty_aware")
+
+
+VALID_POLICIES = ("none", "rolling_milp_fixed6", "predictive_single_state", "predictive_uncertainty_aware")
+
+
+@lru_cache(maxsize=1)
+def _load_runtime() -> dict[str, Any]:
+    cfg_path = ARTIFACTS_DIR / "frozen_inference_config.json"
+    if not cfg_path.exists():
+        raise FileNotFoundError("BLACKOUT artifacts not generated yet; run scripts/blackout_evaluate_cal01.py first.")
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    ter_df, _ = clean_terrain(pd.read_csv(RAW_DIR / "core_reference/terrain.csv"))
+    terrain = build_terrain_grid(ter_df)
+    tp_df, _ = clean_thermal_packets(pd.read_csv(RAW_DIR / "thermal_packets.csv"))
+    wp_df, _ = clean_weather_packets(pd.read_csv(RAW_DIR / "weather_packets.csv"))
+    resources_df = pd.read_csv(RAW_DIR / "core_reference/resources.csv")
+    store = CausalPacketStore(tp_df, wp_df)
+    tmodel = TransitionModelArtifact.load(Path(cfg["transition_model_path"]))
+    smodel = SensorLikelihoodModel.load(Path(cfg["sensor_model_path"]))
+    return {"cfg": cfg, "terrain": terrain, "store": store, "tmodel": tmodel, "smodel": smodel, "resources_df": resources_df}
+
+
+def _check_req(scenario_id: str, cutoff_step: int) -> None:
+    if scenario_id not in ALL_SCENARIOS:
+        raise HTTPException(status_code=404, detail=f"Unknown BLACKOUT scenario: {scenario_id}")
+    if cutoff_step not in CHECKPOINTS:
+        raise HTTPException(status_code=422, detail=f"Invalid checkpoint {cutoff_step}; expected one of {CHECKPOINTS}")
+
+
+def _run_checkpoint(scenario_id: str, cutoff_step: int) -> tuple[Any, Any, dict[str, Any]]:
+    rt = _load_runtime()
+    cfg = rt["cfg"]
+    pkts = rt["store"].get_available_packets(scenario_id, cutoff_step)
+    assim = assimilate_state(
+        pkts,
+        rt["terrain"],
+        rt["tmodel"],
+        rt["smodel"],
+        burn_duration=cfg["burn_duration"],
+        rate_scale=cfg["rate_scale"],
+        obs_weight=cfg["obs_weight"],
+        max_step_llr=cfg["max_step_llr"],
+        use_observations=cfg["use_observations"],
+        use_reliability=cfg["use_reliability"],
+        use_delayed=cfg["use_delayed"],
+        use_robust_weather=cfg["use_robust_weather"],
+        use_trend_forecast=cfg["use_trend_forecast"],
+    )
+    fc = generate_paired_forecast(
+        assim,
+        rt["terrain"],
+        rt["tmodel"],
+        n_ensemble=cfg["n_ensemble"],
+        use_uncertainty=cfg["use_uncertainty"],
+        rate_scale=cfg["rate_scale"],
+        seed=cfg["seed"],
+    )
+    return assim, fc, rt
+
+
+@router.get("/scenarios")
+def list_scenarios() -> dict[str, Any]:
+    return {
+        "mission": "THE BLACKOUT",
+        "grid": {"height": GRID_H, "width": GRID_W, "resolution_m": 100, "time_step_min": 10},
+        "scenarios": [
+            {"scenario_id": "CAL01", "split": "calibration", "checkpoints": list(CHECKPOINTS)},
+            {"scenario_id": "BLIND01", "split": "blind", "checkpoints": list(CHECKPOINTS)},
+            {"scenario_id": "BLIND02", "split": "blind", "checkpoints": list(CHECKPOINTS)},
+        ],
+        "disclaimer": "Synthetic research benchmark only; not operational firefighting guidance.",
+    }
+
+
+@router.get("/checkpoints/{scenario_id}")
+def get_checkpoints(scenario_id: str) -> dict[str, Any]:
+    if scenario_id not in ALL_SCENARIOS:
+        raise HTTPException(status_code=404, detail=f"Unknown BLACKOUT scenario: {scenario_id}")
+    return {
+        "scenario_id": scenario_id,
+        "checkpoints": [
+            {"cutoff_step": c, "cutoff_minute": c * 10, "horizon_1_steps": 3, "horizon_2_steps": 6}
+            for c in CHECKPOINTS
+        ],
+    }
+
+
+@router.get("/state/{scenario_id}/{cutoff_step}")
+def get_state(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
+    _check_req(scenario_id, cutoff_step)
+    assim, fc, _ = _run_checkpoint(scenario_id, cutoff_step)
+    return {
+        "scenario_id": scenario_id,
+        "cutoff_step": cutoff_step,
+        "layer_origin": "reconstructed_probabilistic_inference",
+        "observed_vs_inferred_note": "Reconstructed probabilities are inferred under partial observability; NOT directly observed masks.",
+        "burning_now": np.round(fc.burning_now, 4).tolist(),
+        "affected_now": np.round(fc.affected_now, 4).tolist(),
+        "uncertainty_affected_std": np.round(fc.uncertainty_affected_std, 4).tolist(),
+        "entropy_affected": np.round(fc.entropy_affected, 4).tolist(),
+        "observation_coverage_count": assim.obs_count_map.tolist(),
+        "time_since_last_obs_steps": assim.time_since_obs.tolist(),
+        "conflict_count": assim.conflict_map.tolist(),
+        "diagnostics": assim.diagnostics,
+    }
+
+
+@router.get("/forecast/{scenario_id}/{cutoff_step}")
+def get_forecast(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
+    _check_req(scenario_id, cutoff_step)
+    _, fc, _ = _run_checkpoint(scenario_id, cutoff_step)
+    return {
+        "scenario_id": scenario_id,
+        "cutoff_step": cutoff_step,
+        "horizon_1_min": 30,
+        "horizon_2_min": 60,
+        "new_affected_3": np.round(fc.new_affected_3, 4).tolist(),
+        "new_affected_6": np.round(fc.new_affected_6, 4).tolist(),
+        "uncertainty_new6_std": np.round(fc.uncertainty_new6_std, 4).tolist(),
+        "entropy_new6": np.round(fc.entropy_new6, 4).tolist(),
+        "sampled_trajectories_count": fc.sampled_trajectories_count,
+        "diagnostics": fc.diagnostics,
+    }
+
+
+@router.get("/diagnostics/{scenario_id}/{cutoff_step}")
+def get_diagnostics(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
+    _check_req(scenario_id, cutoff_step)
+    assim, fc, rt = _run_checkpoint(scenario_id, cutoff_step)
+    return {
+        "scenario_id": scenario_id,
+        "cutoff_step": cutoff_step,
+        "weather_diagnostics": assim.weather.diagnostics,
+        "detected_wind_shifts": assim.weather.detected_shifts,
+        "sensor_reliability": rt["smodel"].source_reliability,
+        "sensor_diagnostics": rt["smodel"].source_diagnostics,
+        "assimilation_diagnostics": assim.diagnostics,
+        "forecast_diagnostics": fc.diagnostics,
+    }
+
+
+@router.post("/contain/plan")
+def post_contain_plan(body: BlackoutContainRequest) -> dict[str, Any]:
+    _check_req(body.scenario_id, body.cutoff_step)
+    if body.policy not in VALID_POLICIES:
+        raise HTTPException(status_code=422, detail=f"Unknown policy {body.policy!r}; expected one of {VALID_POLICIES}")
+    assim, fc, rt = _run_checkpoint(body.scenario_id, body.cutoff_step)
+    cfg = rt["cfg"]
+    units = load_official_resources(rt["resources_df"])
+    w = assim.weather.history[body.cutoff_step]
+    plan = plan_blackout_containment(
+        fc,
+        assim.state_probs,
+        rt["terrain"],
+        rt["tmodel"],
+        w.u_grid,
+        w.v_grid,
+        units,
+        policy=body.policy,
+        burn_duration=cfg["burn_duration"],
+        rate_scale=cfg["rate_scale"],
+        seed=cfg["seed"],
+    )
+    return {
+        "scenario_id": plan["scenario_id"],
+        "cutoff_step": plan["cutoff_step"],
+        "policy": plan["policy"],
+        "selected_candidate": plan["selected_candidate"],
+        "assignments": plan["assignments"],
+        "candidate_evaluations": plan["candidate_evaluations"],
+        "constraint_violations": plan["constraint_violations"],
+        "planning_latency_ms": plan["planning_latency_ms"],
+        "unit_states_after": plan["unit_states_after"],
+        "note": "Fixed official 6-unit simulated plan; does NOT alter blind prediction targets.",
+    }
