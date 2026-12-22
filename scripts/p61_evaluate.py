@@ -28,20 +28,26 @@ from fireline.prevent.model import LearnedPreventModel
 from scripts.p61_train_cv import DATA_DIR, MODEL_DIR, OUT_DIR, SEED, build_tabular, load_year_cubes
 
 EVAL_MODELS = [
+    "logistic_core_unw",
     "logistic_core_exp",
+    "logistic_core_inc",
+    "logistic_ext_inc",
     "lgbm_core_unw",
     "lgbm_core_exp",
+    "lgbm_core_inc",
     "lgbm_core_pu",
     "lgbm_core_rank",
     "lgbm_core_wf_only",
     "xgb_core_exp",
+    "xgb_core_inc",
     "xgb_core_rank",
     "dilated_net_core",
     "unet_core",
     "lgbm_ext_unw",
     "lgbm_ext_exp",
+    "lgbm_ext_inc",
     "lgbm_ext_rank",
-    "xgb_ext_exp",
+    "xgb_ext_inc",
     "dilated_net_ext",
     "unet_ext",
 ]
@@ -75,6 +81,18 @@ def _score_cubes(model: LearnedPreventModel, cubes: list[dict[str, Any]], tab: d
                 zs[pos] = zv
                 ps[pos] = expit(a * zv + b).astype(np.float32)
                 oods[pos] = ood_v
+        return zs, ps, oods
+
+    if model.incident_center:
+        zs = np.full(len(tab["y"]), np.nan, dtype=np.float32)
+        ps = np.full(len(tab["y"]), np.nan, dtype=np.float32)
+        oods = np.full(len(tab["y"]), np.nan, dtype=np.float32)
+        for eid_u in np.unique(tab["event_id"]):
+            sel = tab["event_id"] == eid_u
+            zv, pv, ov = model.predict_matrix(tab["X"][sel][:, feat_pos], calibrated=True)
+            zs[sel] = zv
+            ps[sel] = pv
+            oods[sel] = ov
         return zs, ps, oods
 
     X = tab["X"][:, feat_pos]
@@ -141,19 +159,34 @@ def eval_cohort(cohort_name: str, year: int, meta_df: pd.DataFrame, models: dict
     for mname in models:
         candidates.append((mname, scores_p[mname], True))
 
-    # Build diversity blend on frozen models (zero eval fitting!)
-    if all(k in scores_z for k in ("lgbm_ext_exp", "xgb_ext_exp", "dilated_net_ext")):
-        # Use simple average of calibrated probabilities (strictly bounded, zero eval fitting)
-        pb_ext = (scores_p["lgbm_ext_exp"] + scores_p["xgb_ext_exp"] + scores_p["dilated_net_ext"]) / 3.0
-        candidates.append(("ens_ext_lgbm_xgb_cnn", pb_ext, True))
-    if all(k in scores_p for k in ("lgbm_core_exp", "xgb_core_exp", "dilated_net_core")):
-        pb_core = (scores_p["lgbm_core_exp"] + scores_p["xgb_core_exp"] + scores_p["dilated_net_core"]) / 3.0
-        candidates.append(("ens_core_lgbm_xgb_cnn", pb_core, True))
+    # Build diversity blends on frozen models (zero eval fitting!)
+    if all(k in scores_p for k in ("logistic_ext_inc", "lgbm_ext_inc", "xgb_ext_inc")):
+        pb_ext = (scores_p["logistic_ext_inc"] + scores_p["lgbm_ext_inc"] + scores_p["xgb_ext_inc"]) / 3.0
+        candidates.append(("ens_ext_lr_lgbm_xgb", pb_ext, True))
+    if all(k in scores_p for k in ("logistic_core_inc", "lgbm_core_inc", "xgb_core_inc")):
+        pb_core = (scores_p["logistic_core_inc"] + scores_p["lgbm_core_inc"] + scores_p["xgb_core_inc"]) / 3.0
+        candidates.append(("ens_core_lr_lgbm_xgb", pb_core, True))
+    if all(k in scores_p for k in ("lgbm_ext_inc", "xgb_ext_inc", "dilated_net_ext")):
+        pb_cnn = (scores_p["lgbm_ext_inc"] + scores_p["xgb_ext_inc"] + scores_p["dilated_net_ext"]) / 3.0
+        candidates.append(("ens_ext_lgbm_xgb_cnn", pb_cnn, True))
+
+    # Compute exact minimum edge gap (m) to ANY 2019 training cube (for buffered unseen-landscape slice!)
+    tr19_df = pd.read_csv(OUT_DIR / "train_2019_spatial_folds.csv")
+    tx = tr19_df["center_x_m"].to_numpy(np.float64)
+    ty = tr19_df["center_y_m"].to_numpy(np.float64)
+    tr_hd = 0.5 * np.hypot(tr19_df["w300"].to_numpy(np.float64) * 300.0, tr19_df["h300"].to_numpy(np.float64) * 300.0)
+    ex = meta_df["center_x_m"].to_numpy(np.float64)
+    ey = meta_df["center_y_m"].to_numpy(np.float64)
+    er_hd = 0.5 * np.hypot(meta_df["w300"].to_numpy(np.float64) * 300.0, meta_df["h300"].to_numpy(np.float64) * 300.0)
+    min_gap_to_tr = (np.hypot(ex[:, None] - tx[None, :], ey[:, None] - ty[None, :]) - (er_hd[:, None] + tr_hd[None, :])).min(axis=1)
+    gap_map = dict(zip(meta_df["event_id"], min_gap_to_tr))
+    unseen20km_arr = np.array([gap_map[str(e)] >= 20_000.0 for e in tab["event_id"]], dtype=bool)
 
     # Define evaluation slices
     slices: list[tuple[str, np.ndarray, np.ndarray]] = [
         ("wildfire_all", (itype == "Wildfire") & brv, y),
         ("wildfire_exp1200", (itype == "Wildfire") & brv & (dt0 <= 1200.0), y),
+        ("wildfire_unseen20km", (itype == "Wildfire") & brv & unseen20km_arr, y),
         ("wildfire_48h", (itype == "Wildfire") & brv & h48, y48),
         ("prescribed_all", (itype == "Prescribed Fire") & brv, y),
         ("prescribed_exp1200", (itype == "Prescribed Fire") & brv & (dt0 <= 1200.0), y),
@@ -161,6 +194,7 @@ def eval_cohort(cohort_name: str, year: int, meta_df: pd.DataFrame, models: dict
     if year == 2014:
         slices.extend([
             ("wildfire_untouched_all", (itype == "Wildfire") & brv & (~touched_arr), y),
+            ("wildfire_untouched_unseen20km", (itype == "Wildfire") & brv & (~touched_arr) & unseen20km_arr, y),
             ("wildfire_untouched_exp1200", (itype == "Wildfire") & brv & (~touched_arr) & (dt0 <= 1200.0), y),
         ])
 
@@ -224,7 +258,7 @@ def eval_cohort(cohort_name: str, year: int, meta_df: pd.DataFrame, models: dict
         ("(2400,4800]", 2400.0, 4800.0),
         (">4800", 4800.0, 1e9),
     ]
-    focus_models = ["within_grid_rank_v1", "rothermel_ros_head", "lgbm_core_exp", "lgbm_ext_exp", "lgbm_ext_rank", "dilated_net_ext"]
+    focus_models = ["within_grid_rank_v1", "rothermel_ros_head", "logistic_core_inc", "lgbm_core_inc", "lgbm_ext_inc", "lgbm_ext_rank", "dilated_net_ext"]
     cand_map = {n: (s, ip) for n, s, ip in candidates}
     ring_rows = []
     for rlbl, lo, hi in rings:
@@ -278,7 +312,7 @@ def eval_cohort(cohort_name: str, year: int, meta_df: pd.DataFrame, models: dict
 
     # Save calibration reliability bins for probabilistic focus models
     rel_rows = []
-    for mname in ("logistic_core_exp", "lgbm_core_exp", "lgbm_core_unw", "lgbm_ext_exp", "lgbm_ext_unw", "xgb_ext_exp", "dilated_net_ext"):
+    for mname in ("logistic_core_exp", "logistic_core_inc", "lgbm_core_inc", "lgbm_core_exp", "lgbm_ext_inc", "lgbm_ext_exp", "xgb_ext_inc", "dilated_net_ext"):
         if mname not in cand_map:
             continue
         sc, _ = cand_map[mname]
@@ -291,7 +325,7 @@ def eval_cohort(cohort_name: str, year: int, meta_df: pd.DataFrame, models: dict
     save_pi = per_inc_store["wildfire_all"]
     base_pi = save_pi["within_grid_rank_v1"].rename(columns={"auc": "base_auc", "ap": "base_ap", "capture_top20": "base_cap20"})
     merged_pi = base_pi[["event_id", "n_cells", "n_pos", "prev", "base_auc", "base_ap", "base_cap20"]]
-    for mname in ("rothermel_ros_head", "lgbm_core_exp", "lgbm_ext_exp", "lgbm_ext_rank", "dilated_net_ext"):
+    for mname in ("rothermel_ros_head", "logistic_core_inc", "logistic_ext_inc", "lgbm_core_inc", "lgbm_core_exp", "lgbm_ext_inc", "lgbm_ext_exp", "lgbm_ext_rank", "dilated_net_ext"):
         if mname in save_pi:
             mp = save_pi[mname][["event_id", "auc", "ap", "capture_top20"]].rename(
                 columns={"auc": f"{mname}_auc", "ap": f"{mname}_ap", "capture_top20": f"{mname}_cap20"}
@@ -312,7 +346,7 @@ def eval_phase6_100m_windows(models: dict[str, LearnedPreventModel]) -> None:
     comp_dir = Path("artifacts/processed/compact_conus/historical")
 
     rows = []
-    core_models = [k for k in ("lgbm_core_exp", "xgb_core_exp", "lgbm_core_rank", "logistic_core_exp", "dilated_net_core") if k in models]
+    core_models = [k for k in ("logistic_core_inc", "logistic_core_exp", "lgbm_core_inc", "lgbm_core_exp", "xgb_core_inc", "lgbm_core_rank", "dilated_net_core") if k in models]
 
     from fireline.prevent.features import compute_core_features
 

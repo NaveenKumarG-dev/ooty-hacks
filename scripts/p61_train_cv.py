@@ -149,29 +149,70 @@ def build_tabular(cubes: list[dict[str, Any]], feat_idx: np.ndarray, max_cells_p
     }
 
 
-def _exposure_weights(y: np.ndarray, dist_t0: np.ndarray, mode: str) -> np.ndarray:
-    """Scientifically grounded exposure / PU sample weighting."""
+def _exposure_weights(y: np.ndarray, dist_t0: np.ndarray, mode: str, event_ids: np.ndarray | None = None) -> np.ndarray:
+    """Scientifically grounded exposure / PU / incident-balanced sample weighting."""
     if mode == "uniform":
         return np.ones(len(y), dtype=np.float32)
     if mode == "exp_decay":
-        # Positives always get weight 1.0 (confirmed vulnerable under exposure).
-        # Unburned cells get smooth exposure-accessibility weight decaying from 1.0 at fire edge.
         w_neg = 1.0 / (1.0 + (dist_t0 / 1500.0) ** 2)
         return np.where(y == 1, 1.0, np.clip(w_neg, 0.05, 1.0)).astype(np.float32)
     if mode == "pu_ring":
-        # Hard exposure-conditioned control sampling: focus strongly on unburned cells within 2.4 km
-        # (and light background weight 0.1 beyond 2.4 km) to mitigate unexposed pseudo-negatives.
         w_neg = np.where(dist_t0 <= 1200.0, 1.0, np.where(dist_t0 <= 2400.0, 0.5, 0.10))
         return np.where(y == 1, 1.0, w_neg).astype(np.float32)
+    if mode in ("inc_bal", "inc_exp_bal"):
+        if event_ids is None:
+            raise ValueError("event_ids required for incident-balanced weighting")
+        _, inv, cnts = np.unique(event_ids, return_inverse=True, return_counts=True)
+        # Inverse incident size weighting (equal total weight per incident, normalized to mean=1)
+        w_inc = 1.0 / np.maximum(cnts[inv].astype(np.float64), 1.0)
+        if mode == "inc_exp_bal":
+            w_exp = np.where(y == 1, 1.0, np.clip(1.0 / (1.0 + (dist_t0 / 1500.0) ** 2), 0.10, 1.0))
+            w_inc = w_inc * w_exp
+        w_inc = w_inc / max(float(w_inc.mean()), 1e-12)
+        return w_inc.astype(np.float32)
     raise ValueError(f"Unknown weight mode {mode}")
 
 
-def _rank_groups(event_ids: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Return permutation sorting by event_id and group sizes for LambdaRank."""
-    order = np.argsort(event_ids, kind="mergesort")
-    sorted_e = event_ids[order]
-    _, counts = np.unique(sorted_e, return_counts=True)
-    return order, counts
+def _rank_groups_capped(event_ids: np.ndarray, y: np.ndarray, max_per_group: int = 8000, seed: int = SEED) -> tuple[np.ndarray, np.ndarray]:
+    """Return sorted row indices and group counts capped at max_per_group (LightGBM query limit=10k).
+
+    Also drops degenerate incidents with 0 positives or 0 negatives (zero pairwise ranking signal).
+    """
+    rng = np.random.default_rng(seed)
+    idx_parts = []
+    counts = []
+    for eid in sorted(np.unique(event_ids)):
+        pos_all = np.flatnonzero(event_ids == eid)
+        ys = y[pos_all]
+        if ys.sum() == 0 or ys.sum() == len(ys):
+            continue
+        if len(pos_all) > max_per_group:
+            p_idx = pos_all[ys == 1]
+            n_idx = pos_all[ys == 0]
+            if len(p_idx) >= max_per_group // 2:
+                p_keep = rng.choice(p_idx, size=max_per_group // 2, replace=False)
+                n_keep = rng.choice(n_idx, size=max_per_group - len(p_keep), replace=False)
+            else:
+                p_keep = p_idx
+                n_keep = rng.choice(n_idx, size=min(len(n_idx), max_per_group - len(p_keep)), replace=False)
+            chosen = np.sort(np.concatenate([p_keep, n_keep]))
+        else:
+            chosen = pos_all
+        idx_parts.append(chosen)
+        counts.append(len(chosen))
+    return np.concatenate(idx_parts), np.array(counts, dtype=np.int32)
+
+
+def _incident_center_matrix(X: np.ndarray, event_ids: np.ndarray) -> np.ndarray:
+    """Subtract each incident's own valid mean per feature (removes cross-incident weather/size confounding)."""
+    Xc = X.copy()
+    for eid in np.unique(event_ids):
+        m = event_ids == eid
+        sub = X[m]
+        mu = np.nanmean(sub, axis=0)
+        mu = np.where(np.isfinite(mu), mu, 0.0)
+        Xc[m] = sub - mu[None, :]
+    return Xc
 
 
 def _fit_stats(X: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -348,11 +389,16 @@ def _run_tabular_cv_and_freeze(
     weight_mode: str = "uniform",
     wildfire_only: bool = False,
     freeze: bool = True,
+    inc_center: bool = False,
+    lgb_leaves: int = 15,
+    lgb_depth: int = 4,
+    lgb_reg_lambda: float = 20.0,
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """5-fold spatial CV on 2019 + monotone Platt calibration + optional full-2019 freeze."""
     _check_no_leakage_cols(feat_names)
     t0 = time.perf_counter()
-    X, y, fold, dt0, eids, itype = tab["X"], tab["y"], tab["fold"], tab["dist_t0"], tab["event_id"], tab["incid_type"]
+    X_raw, y, fold, dt0, eids, itype = tab["X"], tab["y"], tab["fold"], tab["dist_t0"], tab["event_id"], tab["incid_type"]
+    X = _incident_center_matrix(X_raw, eids) if inc_center else X_raw
     oof_z = np.full(len(y), np.nan, dtype=np.float32)
 
     for f in range(5):
@@ -362,13 +408,13 @@ def _run_tabular_cv_and_freeze(
         va = fold == f
         Xtr, ytr, dtr, etr = X[tr], y[tr], dt0[tr], eids[tr]
         Xva = X[va]
-        wtr = _exposure_weights(ytr, dtr, weight_mode)
+        wtr = _exposure_weights(ytr, dtr, weight_mode, event_ids=etr)
 
         if kind == "logistic":
             med, mean, std, _, _ = _fit_stats(Xtr)
             Xtr_s = np.clip((np.where(np.isfinite(Xtr), Xtr, med) - mean) / std, -8, 8)
             Xva_s = np.clip((np.where(np.isfinite(Xva), Xva, med) - mean) / std, -8, 8)
-            clf = LogisticRegression(C=0.2, max_iter=500)
+            clf = LogisticRegression(C=0.1, max_iter=500)
             clf.fit(Xtr_s, ytr, sample_weight=wtr)
             oof_z[va] = clf.decision_function(Xva_s).astype(np.float32)
 
@@ -378,13 +424,13 @@ def _run_tabular_cv_and_freeze(
             Xva_f = np.where(np.isfinite(Xva), Xva, med)
             # Subsample RF training rows deterministically for speed on large cubes
             rng = np.random.default_rng(SEED + f)
-            if len(Xtr_f) > 120_000:
-                sel = rng.choice(len(Xtr_f), 120_000, replace=False)
+            if len(Xtr_f) > 80_000:
+                sel = rng.choice(len(Xtr_f), 80_000, replace=False)
                 Xtr_f, ytr_s, wtr_s = Xtr_f[sel], ytr[sel], wtr[sel]
             else:
                 ytr_s, wtr_s = ytr, wtr
             rf = RandomForestClassifier(
-                n_estimators=160, max_depth=12, min_samples_leaf=30,
+                n_estimators=100, max_depth=10, min_samples_leaf=40,
                 max_features="sqrt", n_jobs=4, random_state=SEED + f,
             )
             rf.fit(Xtr_f, ytr_s, sample_weight=wtr_s)
@@ -396,15 +442,15 @@ def _run_tabular_cv_and_freeze(
             params = {
                 "objective": "binary",
                 "metric": "binary_logloss",
-                "learning_rate": 0.04,
-                "num_leaves": 31,
-                "max_depth": 6,
-                "min_child_samples": 60,
+                "learning_rate": 0.03,
+                "num_leaves": lgb_leaves,
+                "max_depth": lgb_depth,
+                "min_child_samples": 100,
                 "subsample": 0.8,
                 "subsample_freq": 1,
-                "colsample_bytree": 0.8,
-                "reg_alpha": 1.0,
-                "reg_lambda": 5.0,
+                "colsample_bytree": 0.75,
+                "reg_alpha": 2.0,
+                "reg_lambda": lgb_reg_lambda,
                 "seed": SEED + f,
                 "num_threads": 4,
                 "verbose": -1,
@@ -413,22 +459,22 @@ def _run_tabular_cv_and_freeze(
             oof_z[va] = bst.predict(Xva, raw_score=True, num_threads=4).astype(np.float32)
 
         elif kind == "lgbm_rank":
-            ord_tr, grp_tr = _rank_groups(etr)
+            ord_tr, grp_tr = _rank_groups_capped(etr, ytr, max_per_group=8000, seed=SEED)
             # Only keep training incidents with >= 1 pos and >= 1 neg for LambdaRank
             dtrain = lgb.Dataset(Xtr[ord_tr], label=ytr[ord_tr], group=grp_tr, feature_name=feat_names)
             params = {
                 "objective": "lambdarank",
                 "metric": "ndcg",
                 "ndcg_eval_at": [20],
-                "learning_rate": 0.04,
-                "num_leaves": 31,
-                "max_depth": 6,
-                "min_child_samples": 60,
+                "learning_rate": 0.03,
+                "num_leaves": lgb_leaves,
+                "max_depth": lgb_depth,
+                "min_child_samples": 100,
                 "subsample": 0.8,
                 "subsample_freq": 1,
-                "colsample_bytree": 0.8,
-                "reg_alpha": 1.0,
-                "reg_lambda": 5.0,
+                "colsample_bytree": 0.75,
+                "reg_alpha": 2.0,
+                "reg_lambda": lgb_reg_lambda,
                 "seed": SEED + f,
                 "num_threads": 4,
                 "verbose": -1,
@@ -442,13 +488,13 @@ def _run_tabular_cv_and_freeze(
             params = {
                 "objective": "binary:logistic",
                 "eval_metric": "logloss",
-                "learning_rate": 0.04,
-                "max_depth": 5,
-                "min_child_weight": 30,
+                "learning_rate": 0.03,
+                "max_depth": lgb_depth,
+                "min_child_weight": 50,
                 "subsample": 0.8,
-                "colsample_bytree": 0.8,
-                "reg_alpha": 1.0,
-                "reg_lambda": 5.0,
+                "colsample_bytree": 0.75,
+                "reg_alpha": 2.0,
+                "reg_lambda": lgb_reg_lambda,
                 "tree_method": "hist",
                 "device": "cpu",
                 "nthread": 4,
@@ -458,19 +504,19 @@ def _run_tabular_cv_and_freeze(
             oof_z[va] = bst.predict(dva_m, output_margin=True).astype(np.float32)
 
         elif kind == "xgb_rank":
-            ord_tr, grp_tr = _rank_groups(etr)
+            ord_tr, grp_tr = _rank_groups_capped(etr, ytr, max_per_group=8000, seed=SEED)
             dtr_m = xgb.DMatrix(Xtr[ord_tr], label=ytr[ord_tr], feature_names=feat_names)
             dtr_m.set_group(grp_tr)
             dva_m = xgb.DMatrix(Xva, feature_names=feat_names)
             params = {
                 "objective": "rank:pairwise",
-                "learning_rate": 0.04,
-                "max_depth": 5,
-                "min_child_weight": 30,
+                "learning_rate": 0.03,
+                "max_depth": lgb_depth,
+                "min_child_weight": 50,
                 "subsample": 0.8,
-                "colsample_bytree": 0.8,
-                "reg_alpha": 1.0,
-                "reg_lambda": 5.0,
+                "colsample_bytree": 0.75,
+                "reg_alpha": 2.0,
+                "reg_lambda": lgb_reg_lambda,
                 "tree_method": "hist",
                 "device": "cpu",
                 "nthread": 4,
@@ -490,41 +536,41 @@ def _run_tabular_cv_and_freeze(
     if freeze:
         tr_all = (itype == "Wildfire") if wildfire_only else np.ones(len(y), dtype=bool)
         Xtr, ytr, dtr, etr = X[tr_all], y[tr_all], dt0[tr_all], eids[tr_all]
-        wtr = _exposure_weights(ytr, dtr, weight_mode)
+        wtr = _exposure_weights(ytr, dtr, weight_mode, event_ids=etr)
         stats = _fit_stats(Xtr)
         mdir = MODEL_DIR / name
         mdir.mkdir(parents=True, exist_ok=True)
         if kind == "logistic":
             med, mean, std, _, _ = stats
             Xtr_s = np.clip((np.where(np.isfinite(Xtr), Xtr, med) - mean) / std, -8, 8)
-            clf = LogisticRegression(C=0.2, max_iter=500)
+            clf = LogisticRegression(C=0.1, max_iter=500)
             clf.fit(Xtr_s, ytr, sample_weight=wtr)
             (mdir / "dummy.txt").write_text("inline_coef", encoding="utf-8")
             _save_model_bundle(
                 name, "logistic", feat_names, "dummy.txt", (a, b), stats,
-                {"coef": [float(v) for v in clf.coef_[0]], "intercept": float(clf.intercept_[0]), "weight_mode": weight_mode, "wildfire_only": wildfire_only},
+                {"coef": [float(v) for v in clf.coef_[0]], "intercept": float(clf.intercept_[0]), "weight_mode": weight_mode, "wildfire_only": wildfire_only, "incident_center": inc_center},
             )
         elif kind == "lgbm_bin":
             dtrain = lgb.Dataset(Xtr, label=ytr, weight=wtr, feature_name=feat_names)
             bst = lgb.train({
-                "objective": "binary", "metric": "binary_logloss", "learning_rate": 0.04,
-                "num_leaves": 31, "max_depth": 6, "min_child_samples": 60, "subsample": 0.8,
-                "subsample_freq": 1, "colsample_bytree": 0.8, "reg_alpha": 1.0, "reg_lambda": 5.0,
+                "objective": "binary", "metric": "binary_logloss", "learning_rate": 0.03,
+                "num_leaves": lgb_leaves, "max_depth": lgb_depth, "min_child_samples": 100, "subsample": 0.8,
+                "subsample_freq": 1, "colsample_bytree": 0.75, "reg_alpha": 2.0, "reg_lambda": lgb_reg_lambda,
                 "seed": SEED, "num_threads": 4, "verbose": -1,
             }, dtrain, num_boost_round=240)
             bst.save_model(str(mdir / "model.txt"))
-            _save_model_bundle(name, "lightgbm", feat_names, "model.txt", (a, b), stats, {"objective": "binary", "weight_mode": weight_mode, "wildfire_only": wildfire_only})
+            _save_model_bundle(name, "lightgbm", feat_names, "model.txt", (a, b), stats, {"objective": "binary", "weight_mode": weight_mode, "wildfire_only": wildfire_only, "incident_center": inc_center})
         elif kind == "lgbm_rank":
-            ord_tr, grp_tr = _rank_groups(etr)
+            ord_tr, grp_tr = _rank_groups_capped(etr, ytr, max_per_group=8000, seed=SEED)
             dtrain = lgb.Dataset(Xtr[ord_tr], label=ytr[ord_tr], group=grp_tr, feature_name=feat_names)
             bst = lgb.train({
-                "objective": "lambdarank", "metric": "ndcg", "ndcg_eval_at": [20], "learning_rate": 0.04,
-                "num_leaves": 31, "max_depth": 6, "min_child_samples": 60, "subsample": 0.8,
-                "subsample_freq": 1, "colsample_bytree": 0.8, "reg_alpha": 1.0, "reg_lambda": 5.0,
+                "objective": "lambdarank", "metric": "ndcg", "ndcg_eval_at": [20], "learning_rate": 0.03,
+                "num_leaves": lgb_leaves, "max_depth": lgb_depth, "min_child_samples": 100, "subsample": 0.8,
+                "subsample_freq": 1, "colsample_bytree": 0.75, "reg_alpha": 2.0, "reg_lambda": lgb_reg_lambda,
                 "seed": SEED, "num_threads": 4, "verbose": -1,
             }, dtrain, num_boost_round=200)
             bst.save_model(str(mdir / "model.txt"))
-            _save_model_bundle(name, "lightgbm", feat_names, "model.txt", (a, b), stats, {"objective": "lambdarank", "weight_mode": weight_mode, "wildfire_only": wildfire_only})
+            _save_model_bundle(name, "lightgbm", feat_names, "model.txt", (a, b), stats, {"objective": "lambdarank", "weight_mode": weight_mode, "wildfire_only": wildfire_only, "incident_center": inc_center})
         elif kind == "xgb_bin":
             dtr_m = xgb.DMatrix(Xtr, label=ytr, weight=wtr, feature_names=feat_names)
             bst = xgb.train({
@@ -534,9 +580,9 @@ def _run_tabular_cv_and_freeze(
                 "nthread": 4, "seed": SEED,
             }, dtr_m, num_boost_round=240)
             bst.save_model(str(mdir / "model.ubj"))
-            _save_model_bundle(name, "xgboost", feat_names, "model.ubj", (a, b), stats, {"objective": "binary:logistic", "weight_mode": weight_mode, "wildfire_only": wildfire_only})
+            _save_model_bundle(name, "xgboost", feat_names, "model.ubj", (a, b), stats, {"objective": "binary:logistic", "weight_mode": weight_mode, "wildfire_only": wildfire_only, "incident_center": inc_center})
         elif kind == "xgb_rank":
-            ord_tr, grp_tr = _rank_groups(etr)
+            ord_tr, grp_tr = _rank_groups_capped(etr, ytr, max_per_group=8000, seed=SEED)
             dtr_m = xgb.DMatrix(Xtr[ord_tr], label=ytr[ord_tr], feature_names=feat_names)
             dtr_m.set_group(grp_tr)
             bst = xgb.train({
@@ -546,7 +592,7 @@ def _run_tabular_cv_and_freeze(
                 "nthread": 4, "seed": SEED,
             }, dtr_m, num_boost_round=200)
             bst.save_model(str(mdir / "model.ubj"))
-            _save_model_bundle(name, "xgboost", feat_names, "model.ubj", (a, b), stats, {"objective": "rank:pairwise", "weight_mode": weight_mode, "wildfire_only": wildfire_only})
+            _save_model_bundle(name, "xgboost", feat_names, "model.ubj", (a, b), stats, {"objective": "rank:pairwise", "weight_mode": weight_mode, "wildfire_only": wildfire_only, "incident_center": inc_center})
 
     return oof_z, oof_p, elapsed
 
@@ -640,26 +686,33 @@ def main() -> None:
         results.append(rb)
         print(f"[BASE] {bname:22s} | WF inc_auc={rb['wf_inc_auc']:.4f} (d={rb['wf_d_auc']:+.4f}) inc_ap={rb['wf_inc_ap']:.4f} cap20={rb['wf_cap20']:.4f} | exp1200_auc={rb['wf_exp1200_auc']:.4f} | RX auc={rb['rx_inc_auc']:.4f}", flush=True)
 
-    # Tabular model suite (CORE + EXTENDED)
+    # Tabular model suite (CORE + EXTENDED + incident-balanced + incident-centered + ranking!)
     specs = [
-        ("logistic_core_unw", "logistic", list(CORE_FEATURES), tab_core, "uniform", False, True),
-        ("logistic_core_exp", "logistic", list(CORE_FEATURES), tab_core, "exp_decay", False, True),
-        ("rf_core_unw", "rf", list(CORE_FEATURES), tab_core, "uniform", False, False),
-        ("lgbm_core_unw", "lgbm_bin", list(CORE_FEATURES), tab_core, "uniform", False, True),
-        ("lgbm_core_exp", "lgbm_bin", list(CORE_FEATURES), tab_core, "exp_decay", False, True),
-        ("lgbm_core_pu", "lgbm_bin", list(CORE_FEATURES), tab_core, "pu_ring", False, True),
-        ("lgbm_core_rank", "lgbm_rank", list(CORE_FEATURES), tab_core, "uniform", False, True),
-        ("lgbm_core_wf_only", "lgbm_bin", list(CORE_FEATURES), tab_core, "exp_decay", True, True),
-        ("xgb_core_exp", "xgb_bin", list(CORE_FEATURES), tab_core, "exp_decay", False, True),
-        ("xgb_core_rank", "xgb_rank", list(CORE_FEATURES), tab_core, "uniform", False, True),
-        ("lgbm_ext_unw", "lgbm_bin", list(ALL_FEATURES), tab_ext, "uniform", False, True),
-        ("lgbm_ext_exp", "lgbm_bin", list(ALL_FEATURES), tab_ext, "exp_decay", False, True),
-        ("lgbm_ext_rank", "lgbm_rank", list(ALL_FEATURES), tab_ext, "uniform", False, True),
-        ("xgb_ext_exp", "xgb_bin", list(ALL_FEATURES), tab_ext, "exp_decay", False, True),
+        ("logistic_core_unw", "logistic", list(CORE_FEATURES), tab_core, "uniform", False, True, False),
+        ("logistic_core_exp", "logistic", list(CORE_FEATURES), tab_core, "exp_decay", False, True, False),
+        ("logistic_core_inc", "logistic", list(CORE_FEATURES), tab_core, "inc_exp_bal", False, True, True),
+        ("logistic_ext_inc", "logistic", list(ALL_FEATURES), tab_ext, "inc_exp_bal", False, True, True),
+        ("rf_core_inc", "rf", list(CORE_FEATURES), tab_core, "inc_exp_bal", False, False, True),
+        ("lgbm_core_unw", "lgbm_bin", list(CORE_FEATURES), tab_core, "uniform", False, True, False),
+        ("lgbm_core_exp", "lgbm_bin", list(CORE_FEATURES), tab_core, "exp_decay", False, True, False),
+        ("lgbm_core_inc", "lgbm_bin", list(CORE_FEATURES), tab_core, "inc_exp_bal", False, True, True),
+        ("lgbm_core_pu", "lgbm_bin", list(CORE_FEATURES), tab_core, "pu_ring", False, True, False),
+        ("lgbm_core_rank", "lgbm_rank", list(CORE_FEATURES), tab_core, "uniform", False, True, True),
+        ("lgbm_core_wf_only", "lgbm_bin", list(CORE_FEATURES), tab_core, "inc_exp_bal", True, True, True),
+        ("xgb_core_exp", "xgb_bin", list(CORE_FEATURES), tab_core, "exp_decay", False, True, False),
+        ("xgb_core_inc", "xgb_bin", list(CORE_FEATURES), tab_core, "inc_exp_bal", False, True, True),
+        ("xgb_core_rank", "xgb_rank", list(CORE_FEATURES), tab_core, "uniform", False, True, True),
+        ("lgbm_ext_unw", "lgbm_bin", list(ALL_FEATURES), tab_ext, "uniform", False, True, False),
+        ("lgbm_ext_exp", "lgbm_bin", list(ALL_FEATURES), tab_ext, "exp_decay", False, True, False),
+        ("lgbm_ext_inc", "lgbm_bin", list(ALL_FEATURES), tab_ext, "inc_exp_bal", False, True, True),
+        ("lgbm_ext_rank", "lgbm_rank", list(ALL_FEATURES), tab_ext, "uniform", False, True, True),
+        ("xgb_ext_inc", "xgb_bin", list(ALL_FEATURES), tab_ext, "inc_exp_bal", False, True, True),
     ]
 
-    for name, kind, fnames, tab, wmode, wf_only, do_freeze in specs:
-        oz, op, el = _run_tabular_cv_and_freeze(name, kind, fnames, tab, wmode, wf_only, freeze=do_freeze)
+    for name, kind, fnames, tab, wmode, wf_only, do_freeze, ic in specs:
+        oz, op, el = _run_tabular_cv_and_freeze(
+            name, kind, fnames, tab, wmode, wf_only, freeze=do_freeze, inc_center=ic
+        )
         oof_store[name] = oz
         rc, _ = _summarize_cv(name, tab, op, True, el, ref_wf_pi)
         results.append(rc)
@@ -720,9 +773,11 @@ def main() -> None:
 
     # Check diversity blend on OOF (purely inside 2019 CV)
     blend_pairs = [
-        ("blend_core_lgbm_xgb_cnn", ["lgbm_core_exp", "xgb_core_exp", "dilated_net_core"]),
-        ("blend_ext_lgbm_xgb_cnn", ["lgbm_ext_exp", "xgb_ext_exp", "dilated_net_ext"]),
-        ("blend_ext_lgbm_rank_exp", ["lgbm_ext_exp", "lgbm_ext_rank"]),
+        ("blend_core_lr_lgbm_xgb", ["logistic_core_inc", "lgbm_core_inc", "xgb_core_inc"]),
+        ("blend_core_lgbm_xgb_cnn", ["lgbm_core_inc", "xgb_core_inc", "dilated_net_core"]),
+        ("blend_ext_lr_lgbm_xgb", ["logistic_ext_inc", "lgbm_ext_inc", "xgb_ext_inc"]),
+        ("blend_ext_lgbm_xgb_cnn", ["lgbm_ext_inc", "xgb_ext_inc", "dilated_net_ext"]),
+        ("blend_ext_inc_rank", ["lgbm_ext_inc", "lgbm_ext_rank"]),
     ]
     for bname, members in blend_pairs:
         if all(m in oof_store for m in members):

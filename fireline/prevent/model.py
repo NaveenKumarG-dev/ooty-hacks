@@ -60,6 +60,7 @@ class LearnedPreventModel:
         self.q01 = np.asarray(self.spec["train_p01"], dtype=np.float64)
         self.q99 = np.asarray(self.spec["train_p99"], dtype=np.float64)
         self.fill_medians = np.asarray(self.spec["train_medians"], dtype=np.float64)
+        self.incident_center: bool = bool(self.spec.get("incident_center", False))
 
         self._lgb = None
         self._xgb = None
@@ -108,6 +109,10 @@ class LearnedPreventModel:
         x = np.asarray(x_2d, dtype=np.float64)
         if x.ndim != 2 or x.shape[1] != len(self.features):
             raise ValueError(f"Expected (N, {len(self.features)}) matrix, got {x.shape}")
+        if self.incident_center:
+            mu = np.nanmean(x, axis=0)
+            mu = np.where(np.isfinite(mu), mu, 0.0)
+            x = x - mu[None, :]
         ood = self._compute_ood(x)
         if self.kind == "lightgbm":
             # LightGBM handles NaN natively
@@ -246,7 +251,7 @@ def select_prevent_model(
             dead_fm_1h_pct=grid_kwargs["dead_fm_1h_pct"],
             wind_speed_ms=grid_kwargs["wind_speed_ms"],
             temperature_c=grid_kwargs["temperature_c"],
-            precipitation_24h_mm=grid_kwargs["precipitation_24h_mm"],
+            precipitation_24h_mm=grid_kwargs.get("precipitation_24h_mm", grid_kwargs.get("precip_24h_mm")),
             valid_mask=grid_kwargs.get("valid_mask"),
         )
         return {

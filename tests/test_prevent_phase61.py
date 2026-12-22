@@ -134,7 +134,7 @@ def test_default_selector_preserves_within_grid_rank_v1():
 
 
 def test_learned_model_offline_inference_and_ood_if_present():
-    mdir = Path("artifacts/prevent_p61/models/lgbm_core_exp")
+    mdir = Path("artifacts/prevent_p61/models_clean/unet_core_sp")
     if not (mdir / "model_spec.json").is_file():
         pytest.skip("Experimental model not trained yet")
     mdl = LearnedPreventModel(mdir)
@@ -162,7 +162,7 @@ def test_learned_model_offline_inference_and_ood_if_present():
         mdl.predict_matrix(np.zeros((5, 3)))
 
     # Extended model must refuse 100 m core-only grids explicitly
-    ext_dir = Path("artifacts/prevent_p61/models/lgbm_ext_exp")
+    ext_dir = Path("artifacts/prevent_p61/models_clean/unet_ext_sp")
     if (ext_dir / "model_spec.json").is_file():
         mdl_ext = LearnedPreventModel(ext_dir)
         with pytest.raises(ValueError, match="extended sub-grid"):
@@ -170,7 +170,7 @@ def test_learned_model_offline_inference_and_ood_if_present():
 
 
 def test_phase6_json_example_if_present():
-    p = Path("integration/mocks/phase61/prevent_lgbm_core_exp_example.json")
+    p = Path("integration/mocks/phase61/prevent_unet_core_sp_example.json")
     if not p.is_file():
         pytest.skip("Release packaging not run yet")
     obj = json.loads(p.read_text(encoding="utf-8"))
