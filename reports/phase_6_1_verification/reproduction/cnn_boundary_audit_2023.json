@@ -1,0 +1,26 @@
+{
+  "dilated_net_core_sp": {
+    "crop_vs_full_interior_corr": 0.9583025167420409,
+    "crop_vs_full_interior_mae": 0.2554878563930591,
+    "corr_dist_center_full": -0.15946520427855526,
+    "corr_dist_center_interior_ge6px": -0.12034238943169225
+  },
+  "dilated_net_ext_sp": {
+    "crop_vs_full_interior_corr": 0.9568817016916447,
+    "crop_vs_full_interior_mae": 0.2686250393589338,
+    "corr_dist_center_full": -0.14928910494105835,
+    "corr_dist_center_interior_ge6px": -0.13090361991582827
+  },
+  "unet_core_sp": {
+    "crop_vs_full_interior_corr": 0.8691901807677156,
+    "crop_vs_full_interior_mae": 0.1666902412349979,
+    "corr_dist_center_full": -0.2561512557817979,
+    "corr_dist_center_interior_ge6px": -0.21459379221907957
+  },
+  "unet_ext_sp": {
+    "crop_vs_full_interior_corr": 0.9514377320280596,
+    "crop_vs_full_interior_mae": 0.1386103395993511,
+    "corr_dist_center_full": -0.20993664008499602,
+    "corr_dist_center_interior_ge6px": -0.21549346584905546
+  }
+}

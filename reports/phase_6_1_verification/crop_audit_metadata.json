@@ -1,0 +1,44 @@
+{
+  "sampled_2023_cubes": 30,
+  "models": [
+    "dilated_net_core_sp",
+    "unet_core_sp",
+    "unet_ext_sp"
+  ],
+  "crop_sides_cells": [
+    16,
+    20,
+    24,
+    "full"
+  ],
+  "crop_offsets_cells": [
+    [
+      0,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      -2,
+      0
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      -2
+    ]
+  ],
+  "padding_modes": [
+    "edge",
+    "reflect",
+    "constant_zero"
+  ],
+  "same_cell_values_held_fixed": true,
+  "feature_neighborhoods_recomputed": false,
+  "locked_2024_accessed": false
+}

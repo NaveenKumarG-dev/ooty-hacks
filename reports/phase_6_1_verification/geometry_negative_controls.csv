@@ -1,0 +1,16 @@
+model,control,n_incidents,within_incident_auc,correlation_with_bbox_center
+dilated_net_core_sp,model_full,25,0.5291179303235704,-0.08097191699691056
+dilated_net_core_sp,center_geometry,25,0.915000805617732,-1.0
+dilated_net_core_sp,edge_geometry,25,0.9156591151372665,-0.9039502733776664
+dilated_net_core_sp,constant_input_control,25,0.5,
+dilated_net_core_sp,permuted_feature_control,25,0.546959999487378,-0.10343526825352314
+unet_core_sp,model_full,25,0.5775505767361441,-0.22467771695764935
+unet_core_sp,center_geometry,25,0.915000805617732,-1.0
+unet_core_sp,edge_geometry,25,0.9156591151372665,-0.9039502733776664
+unet_core_sp,constant_input_control,25,0.4749908233869752,-0.059582899931674184
+unet_core_sp,permuted_feature_control,25,0.6143219839364249,-0.2717657383557706
+unet_ext_sp,model_full,25,0.5394596436806524,-0.20117026445956399
+unet_ext_sp,center_geometry,25,0.915000805617732,-1.0
+unet_ext_sp,edge_geometry,25,0.9156591151372665,-0.9039502733776664
+unet_ext_sp,constant_input_control,25,0.5102450762064167,0.057316885570393765
+unet_ext_sp,permuted_feature_control,25,0.5327194796629161,-0.1653164229965634

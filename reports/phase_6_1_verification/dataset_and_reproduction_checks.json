@@ -1,0 +1,103 @@
+{
+  "feature_count": 75,
+  "cohort_npz_checks": {
+    "2014": {
+      "inventory_ok": 399,
+      "npz_count": 399,
+      "missing": 0,
+      "extra": 0,
+      "structural_or_target_errors": 0,
+      "features": 75
+    },
+    "2019": {
+      "inventory_ok": 400,
+      "npz_count": 400,
+      "missing": 0,
+      "extra": 0,
+      "structural_or_target_errors": 0,
+      "features": 75
+    },
+    "2023": {
+      "inventory_ok": 322,
+      "npz_count": 322,
+      "missing": 0,
+      "extra": 0,
+      "structural_or_target_errors": 0,
+      "features": 75
+    }
+  },
+  "result_reproduction": {
+    "dev_2023": {
+      "wildfire_all": {
+        "models_compared": 28,
+        "max_abs_metric_delta": 0.0,
+        "models_missing_from_reproduction": 0
+      }
+    },
+    "fresh_2014": {
+      "wildfire_all": {
+        "models_compared": 28,
+        "max_abs_metric_delta": 0.0,
+        "models_missing_from_reproduction": 0
+      },
+      "wildfire_untouched_all": {
+        "models_compared": 28,
+        "max_abs_metric_delta": 0.0,
+        "models_missing_from_reproduction": 0
+      }
+    },
+    "cross_resolution_100m": {
+      "models_compared": 14,
+      "max_abs_metric_delta": 0.0,
+      "tiles_evaluated": 248
+    }
+  },
+  "locked_2024_raster_data_opened": false,
+  "spatial_folds": {
+    "deterministic_match": true,
+    "sizes": {
+      "0": 80,
+      "1": 80,
+      "2": 80,
+      "3": 80,
+      "4": 80
+    },
+    "minimum_cross_fold_edge_gap_m": 20012.519861080636,
+    "cross_fold_pairs_below_20km": 0
+  },
+  "2014_independence": {
+    "phase5_expanded_unique": 71,
+    "touched_union_ids": 80,
+    "touched_union_in_2014_inventory": 80,
+    "ok_wildfire_incidents": 204,
+    "ok_wildfire_touched": 79,
+    "ok_wildfire_untouched": 125,
+    "eligible_all_n": 178,
+    "eligible_untouched_n": 116
+  },
+  "source_manifest_sha256": "f981915521cf9f6114248fff2f2a855d113bad9b9ea43a86e35e9570a3c2a5d8",
+  "temporal_evaluation_geographic_overlap": {
+    "2023": {
+      "eval_incidents": 166,
+      "direct_overlap_eval_incidents": 23,
+      "within_20km_eval_incidents": 73,
+      "direct_train_eval_pairs": 29,
+      "pairs_within_20km": 171,
+      "minimum_edge_gap_m": 0.0
+    },
+    "2014": {
+      "eval_incidents": 178,
+      "direct_overlap_eval_incidents": 24,
+      "within_20km_eval_incidents": 78,
+      "direct_train_eval_pairs": 32,
+      "pairs_within_20km": 170,
+      "minimum_edge_gap_m": 0.0
+    },
+    "2014_untouched": {
+      "untouched_eval_incidents": 116,
+      "direct_overlap_eval_incidents": 16,
+      "within_20km_eval_incidents": 49,
+      "direct_training_pairs": 23
+    }
+  }
+}
