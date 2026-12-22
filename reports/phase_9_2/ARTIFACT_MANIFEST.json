@@ -1,0 +1,133 @@
+{
+  "phase": "9.2",
+  "branch": "research/phase-9-2-bayesian-stability",
+  "generated_utc": "2026-12-22T18:06:00.608337Z",
+  "blackout_bundle_used_for_training_or_tuning": false,
+  "locked_2024_accessed": false,
+  "d20_2014_accessed": false,
+  "prior_blackout_exposure_disclosed": true,
+  "pytest_passed": 280,
+  "pytest_failed": 0,
+  "mutation_checks_passed": "15/15",
+  "verdict": "CONDITIONAL GO",
+  "phase_9_2_files": {
+    "artifacts/phase_9_2/frozen_configuration.json": {
+      "bytes": 2840,
+      "sha256": "51674AE1CE295D265B034B614E0D8A6ACC1EA43A4E6C6E24C99A5C6C91D0F420"
+    },
+    "outputs/blackout_phase_9_2/blackout_submission.csv": {
+      "bytes": 1860280,
+      "sha256": "B6E56D884441E600978AF77119D9EFCC6C31DCB00AEBD07AC47DD6B733C90235"
+    },
+    "outputs/blackout_phase_9_2/BLIND01_predictions.csv": {
+      "bytes": 914442,
+      "sha256": "EBE7FC55F185A7B8F774CDBD9648B7612E06DFC0F119DDA67897A97DBAD6CFBC"
+    },
+    "outputs/blackout_phase_9_2/BLIND02_predictions.csv": {
+      "bytes": 945926,
+      "sha256": "DACDF0BC415F1C392D7D29DE3F0E99745C4E888F018544ABAA04999A1CBEC6FF"
+    },
+    "outputs/blackout_phase_9_2/manifest.json": {
+      "bytes": 9818,
+      "sha256": "6168820B99EC2BFB02505EE1575623EBB20ECB9CDD76915E5443D90D03FA22AF"
+    },
+    "reports/phase_9_2/BASELINE_REPRODUCTION.json": {
+      "bytes": 4092,
+      "sha256": "FF8F66D6A789804E0F1B1126F4EBEAAE4CEF9DB73885BB78F98368CAEFACEC88"
+    },
+    "reports/phase_9_2/BAYESIAN_INSTABILITY_DIAGNOSIS.md": {
+      "bytes": 4975,
+      "sha256": "BFE440ED0BEB77B35939784C090DD0362CCFCB45217AD80894974B6C12695E95"
+    },
+    "reports/phase_9_2/BLACKOUT_EVALUATION_REPORT.md": {
+      "bytes": 4189,
+      "sha256": "036FC03548BCC07C07A235B119131708406696B6079181DA2BB61AE893C2026B"
+    },
+    "reports/phase_9_2/blackout_p92_eval.json": {
+      "bytes": 9818,
+      "sha256": "6168820B99EC2BFB02505EE1575623EBB20ECB9CDD76915E5443D90D03FA22AF"
+    },
+    "reports/phase_9_2/contain_final_check.json": {
+      "bytes": 2234,
+      "sha256": "01D66E722082E5C351B66F63716FB995AB871E7DA7649727CB1C6132206C38A7"
+    },
+    "reports/phase_9_2/FINAL_JUDGE_SUMMARY.md": {
+      "bytes": 2293,
+      "sha256": "8E6EAB80ADC6D8F23173213F23CC478465AA380B5544E82E2A13A6D5B0AF195B"
+    },
+    "reports/phase_9_2/FROZEN_CONFIGURATION.json": {
+      "bytes": 2840,
+      "sha256": "51674AE1CE295D265B034B614E0D8A6ACC1EA43A4E6C6E24C99A5C6C91D0F420"
+    },
+    "reports/phase_9_2/HIGH_DENSITY_STRESS_TEST_RESULTS.csv": {
+      "bytes": 20678,
+      "sha256": "9B09DC9086ACFF888637D9D5E2673A8CA948C34448EE85CF270D7C28FD4A8097"
+    },
+    "reports/phase_9_2/HISTORICAL_METRIC_RECONCILIATION.md": {
+      "bytes": 2166,
+      "sha256": "8673C74D540D7BCF71F9EBFFC8487158FD6824C7D282B4F515CADB4A13A6CD83"
+    },
+    "reports/phase_9_2/INDEPENDENT_VALIDATION_REPORT.md": {
+      "bytes": 4881,
+      "sha256": "129C8F3FD2926048972B00E6A646D2170AC406E7D92E3086426E2B5F53B9F6F5"
+    },
+    "reports/phase_9_2/LIKELIHOOD_TRACE.csv": {
+      "bytes": 50034,
+      "sha256": "A38EC2CB2DA60FA9E6D8B73CA6810848C9A88C1DA076FA2598FBAE5C6AEF3EBC"
+    },
+    "reports/phase_9_2/MODEL_PROVENANCE_REGISTRY.json": {
+      "bytes": 2156,
+      "sha256": "82013D986C0BC3EB7D1049217A897B3B0F1C93D2EC6D302E6ED7F9D42C9F3FB0"
+    },
+    "reports/phase_9_2/OBSERVATION_EVIDENCE_AUDIT.md": {
+      "bytes": 2203,
+      "sha256": "1307A5EC0B90FBF63BD1DEE3993585D8C2BA877A0F9E5E87D3DB4C40852DB839"
+    },
+    "reports/phase_9_2/PHASE_9_2_FINAL_REPORT.md": {
+      "bytes": 6373,
+      "sha256": "AA37A739ED4FE5A8351D22A37B3380183A8DFE3EA4BCB50EA916B075373C4262"
+    },
+    "reports/phase_9_2/ROBUST_BAYESIAN_MATHEMATICS.md": {
+      "bytes": 5344,
+      "sha256": "D36A55EF9697DFEE49FB8625A8A007B3AFBA11FD357FB25E8F22476502501753"
+    },
+    "reports/phase_9_2/SUBMISSION_COMPARISON.md": {
+      "bytes": 2704,
+      "sha256": "1D4BF572582486B55F2A09AF146DF31B522EAA80C45733987AB6D326D1258A91"
+    },
+    "reports/phase_9_2/TEST_RESULTS.md": {
+      "bytes": 2610,
+      "sha256": "06CED2B9720B1E33F85D2F886646B95F830ED4106D8A558A847BD4AC94E2BEC6"
+    },
+    "reports/phase_9_2/validation_raw.json": {
+      "bytes": 13070,
+      "sha256": "EBF4969EF03FD64077EAD9A7741140AFA8C9908DC7C4F15A868EFE652F3CB880"
+    }
+  },
+  "preserved_external_artifacts": {
+    "releases/phase52_v4.zip": {
+      "bytes": 4127873,
+      "sha256": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346"
+    },
+    "releases/fireline_phase6_integration.zip": {
+      "bytes": 6142704,
+      "sha256": "50D53F0F25C70FC92A735CF900D5FD68565D44BE6D38CCE6CD15C07C2B1BE0C8"
+    },
+    "releases/phase3_v1.zip": {
+      "bytes": 2239595,
+      "sha256": "5EF7EB4B232168FA0734205EC364BC889F081111A33619C6C120BBCDB06B2DCF"
+    },
+    "outputs/blackout/blackout_submission.csv": {
+      "bytes": 1755302,
+      "sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A"
+    },
+    "outputs/blackout_generalized/blackout_submission.csv": {
+      "bytes": 1392762,
+      "sha256": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE"
+    },
+    "outputs/blackout_phase_9_1/blackout_submission.csv": {
+      "bytes": 1757930,
+      "sha256": "51B04E10AF2E8D12F222E06F777010A26ABBABBFCB8675554394663DEE76282E"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "blackout_fixed_fleet": {
+    "n_units": 6,
+    "unit_ids": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5",
+      "U6"
+    ],
+    "exact_six_units_ok": true
+  },
+  "synthetic_14": {
+    "none": {
+      "mean_burned_km2": 0.4321428571428572,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 0.004486309253912796
+    },
+    "rolling": {
+      "mean_burned_km2": 0.23142857142857137,
+      "contained": 0,
+      "violations": 1,
+      "mean_replan_ms": 15.298379166367905
+    },
+    "predictive_rollout_v1": {
+      "mean_burned_km2": 0.20500000000000002,
+      "contained": 4,
+      "violations": 0,
+      "mean_replan_ms": 153.84096964267195
+    },
+    "generalized_fast": {
+      "mean_burned_km2": 0.2542857142857143,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 19.49446190459033
+    },
+    "generalized_marginal": {
+      "mean_burned_km2": 0.25357142857142856,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 45.1377839286319
+    },
+    "generalized_strategic": {
+      "mean_burned_km2": 0.2521428571428571,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 50.471458333287856
+    }
+  },
+  "pyrostack_2023_val": {
+    "none": {
+      "mean_burned_km2": 3.1480000000000006,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 0.006157499986632804
+    },
+    "rolling": {
+      "mean_burned_km2": 3.01,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 30.66129749980367
+    },
+    "predictive_rollout_v1": {
+      "mean_burned_km2": 3.053,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 283.66866583367784
+    },
+    "generalized_fast": {
+      "mean_burned_km2": 2.984,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 31.85854484855195
+    },
+    "generalized_marginal": {
+      "mean_burned_km2": 3.043,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 56.8949166667456
+    },
+    "generalized_strategic": {
+      "mean_burned_km2": 3.043,
+      "contained": 0,
+      "violations": 0,
+      "mean_replan_ms": 62.25119999993088
+    }
+  }
+}

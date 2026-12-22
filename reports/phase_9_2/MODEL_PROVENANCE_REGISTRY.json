@@ -1,0 +1,52 @@
+{
+  "phase": "9.2",
+  "registry_utc": "2026-12-22T17:58:00Z",
+  "prior_blackout_exposure_disclosed": true,
+  "refinement_type": "defect_driven_high_density_bayesian_stability",
+  "models": [
+    {
+      "id": "fireline_phase1_blackout_calibrated",
+      "submission": "outputs/blackout/blackout_submission.csv",
+      "sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+      "training_or_calibration_data": ["BLACKOUT CAL01", "BLACKOUT historical_transitions.csv"],
+      "blackout_used": true,
+      "locked_2024_used": false,
+      "d20_used": false
+    },
+    {
+      "id": "fireline_phase9_generalized_v1",
+      "submission": "outputs/blackout_generalized/blackout_submission.csv",
+      "sha256_prefix": "5BEA649E3597E508",
+      "training_or_calibration_data": ["PyroStack 2019 wildfire_only (synthetic Phase 2.1 CA supervision)"],
+      "blackout_used": false,
+      "locked_2024_used": false,
+      "d20_used": false
+    },
+    {
+      "id": "fireline_phase9_1_multiregime_v1",
+      "submission": "outputs/blackout_phase_9_1/blackout_submission.csv",
+      "sha256": "51B04E10AF2E8D12F222E06F777010A26ABBABBFCB8675554394663DEE76282E",
+      "training_or_calibration_data": ["5 synthetic continuous-time hazard dev regimes"],
+      "blackout_used": false,
+      "locked_2024_used": false,
+      "d20_used": false
+    },
+    {
+      "id": "fireline_phase9_2_robust_bayes_v1",
+      "submission": "outputs/blackout_phase_9_2/blackout_submission.csv",
+      "config_path": "artifacts/phase_9_2/frozen_configuration.json",
+      "training_or_calibration_data": ["8 independent synthetic stress scenarios (DEV_SEED=8801)"],
+      "untouched_eval_data": ["5 independent untouched synthetic scenarios (EVAL_SEED=992026)"],
+      "blackout_used": false,
+      "locked_2024_used": false,
+      "d20_used": false,
+      "exact_bayes": false,
+      "inference_classification": "tempered Kish effective-sample-size power-posterior with tridiagonal Markov switching"
+    }
+  ],
+  "frozen_release_archives_untouched": [
+    "releases/phase52_v4.zip",
+    "releases/fireline_phase6_integration.zip",
+    "releases/phase3_v1.zip"
+  ]
+}

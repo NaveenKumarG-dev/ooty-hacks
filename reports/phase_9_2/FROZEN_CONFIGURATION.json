@@ -1,0 +1,99 @@
+{
+  "config_id": "fireline_phase9_2_robust_bayes_v1",
+  "selected_method_name": "E_effective_n_weighted",
+  "created_utc": "2026-12-22T17:51:40.452263Z",
+  "development_data": "8 independent synthetic stress scenarios (DEV_SEED=8801; zero BLACKOUT, zero 2024, zero D20)",
+  "untouched_eval_seed": 992026,
+  "blackout_bundle_used_for_training_or_tuning": false,
+  "locked_2024_accessed": false,
+  "d20_2014_accessed": false,
+  "prior_blackout_exposure_disclosed": true,
+  "regimes": [
+    {
+      "regime_id": "R1_slow",
+      "base_ros_m_per_min": 1.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 3.0,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.07,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R2_low_mod",
+      "base_ros_m_per_min": 2.5,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.8,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.08,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R3_moderate",
+      "base_ros_m_per_min": 5.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.5,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.09,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R4_high",
+      "base_ros_m_per_min": 9.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.2,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.1,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    },
+    {
+      "regime_id": "R5_rapid",
+      "base_ros_m_per_min": 15.0,
+      "fuel_exp": 1.0,
+      "moisture_coeff": 2.0,
+      "slope_coeff": 1.2,
+      "wind_coeff": 0.11,
+      "burn_duration_steps": 6,
+      "max_ros_m_per_min": 40.0
+    }
+  ],
+  "regime_prior": "uniform (1/5 each)",
+  "inference_kwargs": {
+    "fusion_mode": "E_effective_n_weighted",
+    "evidence_grouping": "kish_effective_grouped",
+    "transition_mode": "tridiagonal_markov",
+    "weight_temp": 0.25,
+    "p_stay": 0.9,
+    "n_ref_cells": 25.0
+  },
+  "is_exact_bayes": false,
+  "tempered_inference_note": "If fusion_mode in {B, C, E, F}, effective evidence strength tau is tempered/bounded (power-posterior or robust scoring), NOT exact Bayes.",
+  "obs_weight": 1.0,
+  "max_step_llr": 4.0,
+  "dt_min": 10.0,
+  "n_ensemble": 256,
+  "seed": 2026,
+  "sensor_model": {
+    "mu_unaff": 0.11,
+    "sig_unaff": 0.15,
+    "mu_burn": 0.78,
+    "sig_burn": 0.18,
+    "mu_cool": 0.24,
+    "sig_cool": 0.18,
+    "known_reliability": {
+      "SRC_ALPHA": 0.82,
+      "SRC_BETA": 0.68,
+      "SRC_GAMMA": 0.76
+    },
+    "r_unknown": 0.6,
+    "conflict_penalty": 0.65
+  },
+  "contain_planner_config": {
+    "opt_in_default": "generalized_fast",
+    "core_top": 18,
+    "safety_margin_extra_for_rollout": 1
+  }
+}
