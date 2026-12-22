@@ -6,7 +6,7 @@ Ooty Hacks 2026 | Offline-capable geospatial wildfire intelligence platform buil
 - **REACT:** Physics-based wildfire propagation (`64 × 64`, `100 m`, `Δt = 10 min`) and predictive AI.
 - **CONTAIN:** Multi-agent firefighting coordination, resource optimization, and adaptive containment.
 
-> **Status:** **Phase 3 Complete (2024 Holdout Locked)** — Offline issue-time `REACT` predictive suite (`logistic` growth gate + `guided_net` residual U-Net), `PREVENT` within-grid relative susceptibility fallback (ignition probability remains blocked by HTTP 403 / data limitations), native 300 m evaluation & audit, verified `releases/phase3_v1.zip` offline bundle, **67/67** passing tests, and consolidated report. Backend (`backend/`), frontend (`frontend/`), and multi-agent `CONTAIN` remain untouched pending Phase 4.
+> **Status:** **Phase 6 backend transport implemented** over the verified offline pipeline. `backend/` contains the FastAPI REST/WebSocket service; see the [backend runbook](backend/README.md). Frontend work remains separate.
 
 ---
 
