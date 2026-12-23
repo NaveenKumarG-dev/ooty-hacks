@@ -119,3 +119,6 @@ temp/
 
 # Official hackathon mission details & supplied raw bundles (never commit)
 hackathon_details/
+
+# Runtime geospatial PREVENT cache (regenerated on demand)
+artifacts/prevent_geospatial_cache/
