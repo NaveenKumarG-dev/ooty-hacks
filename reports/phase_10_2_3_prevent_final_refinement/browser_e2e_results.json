@@ -1,0 +1,336 @@
+{
+  "base_url": "http://127.0.0.1:5173",
+  "tests": {
+    "default_mudumalai": {
+      "status": "PASS",
+      "map_h": 560,
+      "scroll_h": 984
+    },
+    "layer_switching": {
+      "status": "PASS"
+    },
+    "cell_inspection": {
+      "status": "PASS"
+    },
+    "methodology_accordion": {
+      "status": "PASS"
+    },
+    "fullscreen_resize": {
+      "status": "PASS",
+      "fullscreen_h": 900,
+      "restored_h": 560
+    },
+    "forecast_horizon_24h": {
+      "status": "PASS"
+    },
+    "tile_provider_failure": {
+      "status": "PASS",
+      "honest_banner_shown": true
+    }
+  },
+  "layout_metrics": {
+    "after_1440x900": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scroll": {
+        "w": 1440,
+        "h": 984
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 1151,
+        "h": 612
+      },
+      "mapShell": {
+        "w": 795,
+        "h": 560
+      },
+      "leaflet": {
+        "w": 795,
+        "h": 560
+      },
+      "sidePanel": {
+        "w": 340,
+        "h": 450
+      }
+    }
+  },
+  "responsive": {
+    "1920x1080": {
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "scroll": {
+        "w": 1920,
+        "h": 1080
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 1562,
+        "h": 612
+      },
+      "mapShell": {
+        "w": 1206,
+        "h": 560
+      },
+      "leaflet": {
+        "w": 1206,
+        "h": 560
+      },
+      "sidePanel": {
+        "w": 340,
+        "h": 450
+      }
+    },
+    "1536x864": {
+      "viewport": {
+        "w": 1536,
+        "h": 864
+      },
+      "scroll": {
+        "w": 1536,
+        "h": 970
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 1242,
+        "h": 612
+      },
+      "mapShell": {
+        "w": 886,
+        "h": 560
+      },
+      "leaflet": {
+        "w": 886,
+        "h": 560
+      },
+      "sidePanel": {
+        "w": 340,
+        "h": 450
+      }
+    },
+    "1440x900": {
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scroll": {
+        "w": 1440,
+        "h": 984
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 1151,
+        "h": 612
+      },
+      "mapShell": {
+        "w": 795,
+        "h": 560
+      },
+      "leaflet": {
+        "w": 795,
+        "h": 560
+      },
+      "sidePanel": {
+        "w": 340,
+        "h": 450
+      }
+    },
+    "1366x768": {
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      },
+      "scroll": {
+        "w": 1366,
+        "h": 905
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 1080,
+        "h": 535
+      },
+      "mapShell": {
+        "w": 724,
+        "h": 483
+      },
+      "leaflet": {
+        "w": 724,
+        "h": 483
+      },
+      "sidePanel": {
+        "w": 340,
+        "h": 450
+      }
+    },
+    "1280x720": {
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "w": 1280,
+        "h": 855
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 999,
+        "h": 487
+      },
+      "mapShell": {
+        "w": 643,
+        "h": 435
+      },
+      "leaflet": {
+        "w": 643,
+        "h": 435
+      },
+      "sidePanel": {
+        "w": 340,
+        "h": 450
+      }
+    },
+    "1024x768": {
+      "viewport": {
+        "w": 1024,
+        "h": 768
+      },
+      "scroll": {
+        "w": 1024,
+        "h": 1362
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 902,
+        "h": 999
+      },
+      "mapShell": {
+        "w": 900,
+        "h": 483
+      },
+      "leaflet": {
+        "w": 900,
+        "h": 483
+      },
+      "sidePanel": {
+        "w": 902,
+        "h": 450
+      }
+    },
+    "768x1024": {
+      "viewport": {
+        "w": 768,
+        "h": 1024
+      },
+      "scroll": {
+        "w": 768,
+        "h": 1576
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 707,
+        "h": 1076
+      },
+      "mapShell": {
+        "w": 705,
+        "h": 560
+      },
+      "leaflet": {
+        "w": 705,
+        "h": 560
+      },
+      "sidePanel": {
+        "w": 707,
+        "h": 450
+      }
+    },
+    "390x844": {
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "scroll": {
+        "w": 390,
+        "h": 1657
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 359,
+        "h": 957
+      },
+      "mapShell": {
+        "w": 357,
+        "h": 365
+      },
+      "leaflet": {
+        "w": 357,
+        "h": 365
+      },
+      "sidePanel": {
+        "w": 359,
+        "h": 450
+      }
+    },
+    "320x700": {
+      "viewport": {
+        "w": 320,
+        "h": 700
+      },
+      "scroll": {
+        "w": 320,
+        "h": 1697
+      },
+      "overflowX": false,
+      "workspace": {
+        "w": 294,
+        "h": 957
+      },
+      "mapShell": {
+        "w": 292,
+        "h": 365
+      },
+      "leaflet": {
+        "w": 292,
+        "h": 365
+      },
+      "sidePanel": {
+        "w": 294,
+        "h": 450
+      }
+    }
+  },
+  "api_timestamp_audit": {
+    "status": 200,
+    "forecast_issue_time_utc": null,
+    "forecast_issue_time_note": "Upstream NWP issuance time is not supplied by Open-Meteo /v1/forecast; retrieved_utc records retrieval time only.",
+    "retrieved_utc": "2026-12-23T08:55:32.415188Z",
+    "valid_time_utc": "2026-12-23T07:00:00Z",
+    "valid_time_status": "elapsed_model_estimate",
+    "fwi_stats": {
+      "center": 27.963,
+      "min": 27.96,
+      "max": 34.98,
+      "mean": 29.21
+    },
+    "geom_area_km2": 41.1689,
+    "sum_severity_area_km2": 41.1689,
+    "warning_mentions_nearest_cell": true,
+    "native_cells_count": 2
+  },
+  "page_errors": [],
+  "console_errors": [],
+  "screenshots": [
+    "after_1440x900_empty.png",
+    "after_1440x900_fold.png",
+    "after_1440x900_full.png",
+    "after_1440x900_indices_tab.png",
+    "after_1440x900_weather_tab.png",
+    "after_1440x900_cell_inspect.png",
+    "after_1280x720_fold.png",
+    "after_390x844_mobile.png",
+    "after_tile_failure_notice.png"
+  ]
+}
