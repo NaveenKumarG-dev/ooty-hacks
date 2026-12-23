@@ -43,6 +43,7 @@ import {
 import Terrain from "./Terrain";
 import Blackout from "./Blackout";
 import PreventRegion from "./PreventRegion";
+import ReactForecast from "./ReactForecast";
 import "./style.css";
 const pages = [
   ["overview", "Overview", LayoutDashboard, "Operations overview"],
@@ -208,7 +209,7 @@ function Risk({ risk }) {
     </article>
   );
 }
-function Contain({ id, online, onFleet }) {
+function Contain({ id, online, onFleet, handover, onClearHandover }) {
   const [result, setResult] = useState(),
     [hours, setHours] = useState(12),
     [busy, setBusy] = useState(false),
@@ -234,6 +235,55 @@ function Contain({ id, online, onFleet }) {
   const m = result?.metrics;
   return (
     <>
+      {handover && (
+        <article className="panel rf-ho-banner">
+          <div className="rf-ho-head">
+            <h2>
+              REACT handover context <small>{handover.handover_id}</small>
+            </h2>
+            <button
+              aria-label="Dismiss handover"
+              onClick={() => onClearHandover?.()}
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <div className="rf-kv-list">
+            <div className="item">
+              Incident <b>{handover.display_name}</b>
+            </div>
+            <div className="item">
+              State semantics{" "}
+              <b>
+                {handover.state_semantics === "observed_initial_state"
+                  ? "Observed origin (t0)"
+                  : `Simulated (+${handover.selected_horizon_hours}h)`}
+              </b>
+            </div>
+            <div className="item">
+              Affected area <b>{area(handover.state_affected_area_km2)} km²</b>
+            </div>
+            <div className="item">
+              Weather causality{" "}
+              <b>
+                {handover.causal_weather_available
+                  ? "Causal persistence"
+                  : "Retrospective (non-causal)"}
+              </b>
+            </div>
+            <div className="item">
+              Ground-truth labels{" "}
+              <b>{handover.future_ground_truth_included ? "Yes" : "Excluded"}</b>
+            </div>
+          </div>
+          <p>
+            Validated Phase 10.4 handover reference is stored on the server
+            (model <code>{handover.model_id}</code>, 64×64 @ 100 m EPSG:5070).
+            Legacy Phase 6 optimization below runs on the selected workspace
+            scenario until interactive Phase 10.4 integration.
+          </p>
+        </article>
+      )}
       <article className="panel">
         <h2>Resource optimization</h2>
         <p>
@@ -476,7 +526,7 @@ function Simulation({ env, online }) {
     </div>
   );
 }
-function Dashboard({ page, data, online }) {
+function Dashboard({ page, data, online, handover, onClearHandover }) {
   const { env, forecast: f, risk } = data;
   const [index, setIndex] = useState(f?.horizons.length || 0),
     [fleet, setFleet] = useState([]);
@@ -601,7 +651,13 @@ function Dashboard({ page, data, online }) {
           {prevent ? (
             <Risk risk={risk} />
           ) : contain ? (
-            <Contain onFleet={setFleet} online={online} id={env.scenario_id} />
+            <Contain
+              onFleet={setFleet}
+              online={online}
+              id={env.scenario_id}
+              handover={handover}
+              onClearHandover={onClearHandover}
+            />
           ) : (
             <Chart forecast={f} index={index} select={setIndex} />
           )}
@@ -683,7 +739,38 @@ function App() {
       busy: false,
       hasBbox: true,
       subtitle: "Real geographical PREVENT v3 · Mudumalai (proposed BBOX) · CFFDRS/FWI",
+    }),
+    [reactRunSignal, setReactRunSignal] = useState(0),
+    [reactBrowseSignal, setReactBrowseSignal] = useState(0),
+    [reactMeta, setReactMeta] = useState({
+      subtitle: "Historical PyroStack forecasting (2019 / 2023) · production REACT",
+      canRun: false,
+      busy: false,
+      modePill: "Causal replay",
+      isRetrospective: false,
+      cachePill: null,
+    }),
+    [containHandover, setContainHandover] = useState(() => {
+      try {
+        const raw = sessionStorage.getItem("fireline_react_handover");
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
     });
+  const handleHandoverToContain = (ho) => {
+    setContainHandover(ho);
+    try {
+      sessionStorage.setItem("fireline_react_handover", JSON.stringify(ho));
+    } catch {}
+    location.hash = "#contain";
+  };
+  const clearHandover = () => {
+    setContainHandover(null);
+    try {
+      sessionStorage.removeItem("fireline_react_handover");
+    } catch {}
+  };
   useEffect(() => {
     const change = () => {
       setRoute(route());
@@ -778,6 +865,25 @@ function App() {
                   <Clock3 size={15} />
                   Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
                 </>
+              ) : page === "forecast" ? (
+                <>
+                  <Clock3 size={15} />
+                  {reactMeta.subtitle}
+                  <span>·</span>
+                  <span
+                    className={
+                      "pg-fresh-pill" +
+                      (reactMeta.isRetrospective ? " stale" : "")
+                    }
+                  >
+                    {reactMeta.modePill}
+                  </span>
+                  {reactMeta.cachePill && (
+                    <span className="pg-fresh-pill stale">
+                      {reactMeta.cachePill}
+                    </span>
+                  )}
+                </>
               ) : page === "risk" ? (
                 <>
                   <Clock3 size={15} />
@@ -809,7 +915,26 @@ function App() {
               )}
             </div>
           </div>
-          {page === "risk" ? (
+          {page === "forecast" ? (
+            <div className="row">
+              <button
+                className="rf-hdr-btn"
+                disabled={online !== true}
+                onClick={() => setReactBrowseSignal((n) => n + 1)}
+              >
+                <MapPin size={15} />
+                Incidents
+              </button>
+              <button
+                className="primary"
+                disabled={!reactMeta.canRun || reactMeta.busy || online !== true}
+                onClick={() => setReactRunSignal((n) => n + 1)}
+              >
+                <Play fill="currentColor" size={15} />
+                {reactMeta.busy ? "Running…" : "Run forecast"}
+              </button>
+            </div>
+          ) : page === "risk" ? (
             <div className="row">
               <button
                 className="primary"
@@ -848,6 +973,14 @@ function App() {
         </div>
         {page === "blackout" ? (
           <Blackout online={online === true} />
+        ) : page === "forecast" ? (
+          <ReactForecast
+            online={online === true}
+            runSignal={reactRunSignal}
+            browseSignal={reactBrowseSignal}
+            onStatusChange={setReactMeta}
+            onHandoverToContain={handleHandoverToContain}
+          />
         ) : page === "risk" ? (
           <PreventRegion
             online={online === true}
@@ -859,14 +992,21 @@ function App() {
             {error} <button onClick={() => location.reload()}>Retry</button>
           </article>
         ) : data ? (
-          <Dashboard key={id + page} page={page} data={data} online={online} />
+          <Dashboard
+            key={id + page}
+            page={page}
+            data={data}
+            online={online}
+            handover={containHandover}
+            onClearHandover={clearHandover}
+          />
         ) : (
           <div className="loading">
             <Activity />
             Loading scenario…
           </div>
         )}
-        {env && page !== "blackout" && page !== "risk" && (
+        {env && page !== "blackout" && page !== "risk" && page !== "forecast" && (
           <footer>
             <span>
               {env.scenario_id} ·{" "}
