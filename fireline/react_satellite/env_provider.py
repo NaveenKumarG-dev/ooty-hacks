@@ -13,6 +13,7 @@ ESA WorldCover 10 m, Simard 1968 EMC proxy) and adds:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from datetime import date, datetime, timedelta, timezone
@@ -328,8 +329,14 @@ def fetch_causal_weather_for_window(
     *,
     horizon_hours: int = 24,
     include_retrospective_hourly: bool = False,
+    cache_dir: Path | None = None,
+    offline_only: bool = False,
 ) -> dict[str, Any]:
-    """Fetch Open-Meteo weather causally up to `origin_utc` (plus optional retrospective hindcast)."""
+    """Fetch Open-Meteo weather causally up to `origin_utc` (plus optional retrospective hindcast).
+
+    Caches raw source weather JSON (NEVER forecast predictions!) under `cache_dir/weather/`
+    for offline demonstration reliability, and surfaces `weather_from_cache` explicitly.
+    """
     dt_origin = _parse_utc(origin_utc)
     # Round origin to nearest elapsed hour (never look ahead past acquisition timestamp!).
     dt_hour = dt_origin.replace(minute=0, second=0, microsecond=0)
@@ -373,11 +380,33 @@ def fetch_causal_weather_for_window(
             "&past_days=2&forecast_days=3&wind_speed_unit=ms&timezone=GMT"
         )
 
-    _assert_allowed_url(url)
-    with httpx.Client(timeout=25.0) as client:
-        resp = client.get(url)
-        resp.raise_for_status()
-        payload = resp.json()
+    wx_cache_path = None
+    wx_from_cache = False
+    if cache_dir is not None:
+        key_str = (
+            f"{origin_hour_str}|retro={int(include_retrospective_hourly)}|h={horizon_hours}|"
+            f"{','.join(f'{x:.4f}' for x in window['bounds_wgs84'])}"
+        )
+        wx_hash = hashlib.sha256(key_str.encode("utf-8")).hexdigest()[:20]
+        wx_cache_path = cache_dir / "weather" / f"{wx_hash}.json"
+
+    if wx_cache_path is not None and wx_cache_path.is_file():
+        payload = json.loads(wx_cache_path.read_text(encoding="utf-8"))
+        wx_from_cache = True
+    else:
+        if offline_only:
+            raise RuntimeError(
+                f"Weather source input not cached for origin {origin_hour_str} (offline_only=true)."
+            )
+        _assert_allowed_url(url)
+        with httpx.Client(timeout=25.0) as client:
+            resp = client.get(url)
+            resp.raise_for_status()
+            payload = resp.json()
+        if wx_cache_path is not None:
+            wx_cache_path.parent.mkdir(parents=True, exist_ok=True)
+            wx_cache_path.write_text(json.dumps(payload), encoding="utf-8")
+
     records = payload if isinstance(payload, list) else [payload]
     if len(records) != len(pts):
         raise RuntimeError("Unexpected Open-Meteo response batch length.")
@@ -455,6 +484,7 @@ def fetch_causal_weather_for_window(
         "grid_north_offset_deg": round(rotation_deg, 3),
         "origin_weather_timestamp_utc": f"{ref_times[idx_origin]}:00Z",
         "causal_cutoff_enforced": True,
+        "from_cache": wx_from_cache,
         "summary": {
             "temperature_c_mean": round(float(temp_g.mean()), 2),
             "relative_humidity_pct_mean": round(float(rh_g.mean()), 1),
@@ -470,6 +500,8 @@ def fetch_causal_weather_for_window(
         },
         "provenance": {
             "source": source_name,
+            "from_cache": wx_from_cache,
+            "cache_type": "raw_source_weather_only_not_predictions",
             "temporal_origin": "causal_reanalysis_at_or_before_acquisition" if age_days > 2.5 else "current_api_at_or_before_acquisition",
             "moisture_derivation": "dead_fm_1h = Simard (1968) EMC; 10h = +2%, 100h = +4% lag proxy; live_herb=90%, live_woody=110% reference defaults (NOT field observations).",
             "grid_north_offset_deg": round(rotation_deg, 3),

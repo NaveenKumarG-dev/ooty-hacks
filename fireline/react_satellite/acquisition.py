@@ -533,6 +533,18 @@ def acquire_scene_subset(
     return meta
 
 
+def find_cached_scene_metadata(cache_dir: Path, bbox: list[float], scene_id: str, apply_pb04_offset: bool = True) -> dict[str, Any] | None:
+    """Return cached raw Sentinel-2 scene metadata if already downloaded locally (never cached predictions)."""
+    geom = compute_satellite_bbox_geometry(bbox)
+    tif_path, scl_path, meta_path = _cache_paths(cache_dir, geom["bbox_wgs84"], scene_id, apply_pb04_offset)
+    if tif_path.is_file() and meta_path.is_file():
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        sc = dict(meta.get("scene") or {})
+        sc["is_cached"] = True
+        return sc
+    return None
+
+
 def list_local_demo_scenes() -> list[dict[str, Any]]:
     """Return optional read-only local Sentinel-2 6-band scenes registered via `D:\\Pyro Gaurd` cache.
 

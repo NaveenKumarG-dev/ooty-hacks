@@ -32,12 +32,19 @@ import {
 } from "lucide-react";
 import { api } from "./data";
 
-// Quick navigation presets (user can draw/edit ANY WGS84 BBOX freely).
+// Quick navigation presets — Kelly Fire (verified default replay) leads the list.
+const KELLY_BBOX = [-123.884, 41.829, -123.807, 41.887];
+const KELLY_DATE = "2023-08-15";
+const KELLY_SCENE_ID = "S2B_10TDM_20230815_0_L2A";
+
 const PRESETS = [
-  { label: "Custom / Draw BBOX", bbox: null, date: null },
-  { label: "Bandipur / Mudumalai (India)", bbox: [76.48, 11.52, 76.62, 11.66], date: "2023-03-10" },
-  { label: "Arizona 2023 (PyroStack domain)", bbox: [-111.58, 31.42, -111.46, 31.54], date: "2023-07-02" },
-  { label: "Uttarakhand Pines (India)", bbox: [79.02, 29.88, 79.16, 30.02], date: "2024-04-28" },
+  { label: "Kelly Fire — 2023-08-15 (Day 0, verified default)", bbox: KELLY_BBOX, date: "2023-08-15", sceneId: "S2B_10TDM_20230815_0_L2A" },
+  { label: "Kelly Fire — 2023-08-23 (Day 8, progression)", bbox: KELLY_BBOX, date: "2023-08-23", sceneId: "S2A_10TDM_20230823_0_L2A" },
+  { label: "Kelly Fire — 2023-08-30 (Day 15, multi-cluster)", bbox: KELLY_BBOX, date: "2023-08-30", sceneId: "S2A_10TDM_20230830_0_L2A" },
+  { label: "Kelly Fire — 2023-08-18 (cloud-obscured check)", bbox: KELLY_BBOX, date: "2023-08-18", sceneId: "S2B_10TDM_20230818_0_L2A" },
+  { label: "Bandipur / Mudumalai (India)", bbox: [76.48, 11.52, 76.62, 11.66], date: "2023-03-10", sceneId: "" },
+  { label: "Uttarakhand Pines (India)", bbox: [79.02, 29.88, 79.16, 30.02], date: "2024-04-28", sceneId: "" },
+  { label: "Custom / Draw BBOX", bbox: null, date: null, sceneId: "" },
 ];
 
 const BASEMAPS = {
@@ -91,8 +98,8 @@ const FUEL_LEGEND = [
   ["slash_blowdown", "SB", "#9c628e"],
 ];
 
-const DEFAULT_BBOX = [76.48, 11.52, 76.62, 11.66];
-const DEFAULT_DATE = "2023-03-10";
+const DEFAULT_BBOX = KELLY_BBOX;
+const DEFAULT_DATE = KELLY_DATE;
 
 const fmt = (v, d = 2) =>
   v === null || v === undefined || !Number.isFinite(Number(v)) ? "—" : Number(v).toFixed(d);
@@ -195,7 +202,7 @@ export default function SatelliteReact({
   // Scene search state
   const [searching, setSearching] = useState(false);
   const [searchResult, setSearchResult] = useState(null);
-  const [selectedSceneId, setSelectedSceneId] = useState("");
+  const [selectedSceneId, setSelectedSceneId] = useState(KELLY_SCENE_ID);
   const [selectedLocalId, setSelectedLocalId] = useState("");
 
   // Detection state
@@ -263,13 +270,22 @@ export default function SatelliteReact({
     };
   }, [bbox]);
 
-  // Load capabilities + local read-only Indian scenes
+  // Load capabilities + verified default scenario config + local read-only Indian scenes
   useEffect(() => {
     if (!online) return;
     let active = true;
     api("react/satellite/capabilities")
       .then((d) => {
-        if (active) setCaps(d);
+        if (!active) return;
+        setCaps(d);
+        const ds = d?.default_scenario;
+        if (ds?.bbox?.length === 4 && ds?.default_date) {
+          setBbox(ds.bbox);
+          setRequestedDate(ds.default_date);
+          if (ds.satellite_product_id) setSelectedSceneId(ds.satellite_product_id);
+          if (ds.recommended_default_model_id) setModelId(ds.recommended_default_model_id);
+          mapRef.current?.fitBounds(bboxToLatLng(ds.bbox), { padding: [26, 26], maxZoom: 13 });
+        }
       })
       .catch((e) => {
         if (active) setError(e.message);
@@ -281,20 +297,33 @@ export default function SatelliteReact({
   useEffect(() => {
     const detRunning = detJob && !["completed", "failed"].includes(detJob.status);
     const fcRunning = fcJob && !["completed", "failed"].includes(fcJob.status);
+    const isKelly =
+      bbox &&
+      Math.abs(bbox[0] - KELLY_BBOX[0]) < 1e-3 &&
+      Math.abs(bbox[1] - KELLY_BBOX[1]) < 1e-3;
     let sub = "Sentinel-2 L2A active-fire detection → compatible REACT spread forecast";
-    if (bbox && bboxDims) {
+    if (isKelly) {
+      sub = `Kelly Fire — Historical Satellite Replay · ${requestedDate}${selectedSceneId ? " · " + selectedSceneId : ""}`;
+    } else if (bbox && bboxDims) {
       sub = `BBOX ${bboxDims.widthKm.toFixed(1)}×${bboxDims.heightKm.toFixed(1)} km (${bboxDims.areaKm2.toFixed(1)} km²) · ${requestedDate}`;
     }
+    const cacheTag = detData
+      ? detData.source_imagery_from_cache || detData.from_cache
+        ? "Cached source · Live inference"
+        : "Live source · Live inference"
+      : caps?.default_scenario?.source_imagery_cached && isKelly
+        ? "Cached source ready"
+        : null;
     onStatusChange?.({
       subtitle: sub,
       canRun: false,
       busy: Boolean(detRunning || fcRunning || searching || compatBusy),
       modePill: "Satellite L2A",
       isRetrospective: weatherMode === "retrospective_historical_weather",
-      cachePill: detData?.from_cache ? "Cached scene" : null,
+      cachePill: cacheTag,
       hideHistoricalButtons: true,
     });
-  }, [bbox, bboxDims, requestedDate, detJob, fcJob, searching, compatBusy, weatherMode, detData, onStatusChange]);
+  }, [bbox, bboxDims, requestedDate, selectedSceneId, caps, detJob, fcJob, searching, compatBusy, weatherMode, detData, onStatusChange]);
 
   const applyBbox = useCallback((next, clearResults = true) => {
     if (!next) {
@@ -326,8 +355,8 @@ export default function SatelliteReact({
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return;
     const map = L.map(mapDivRef.current, {
-      center: [11.59, 76.55],
-      zoom: 11,
+      center: [41.858, -123.8455],
+      zoom: 12,
       zoomControl: false,
       attributionControl: true,
     });
@@ -667,8 +696,14 @@ export default function SatelliteReact({
       const cData = await api(`react/satellite/detections/${detId}/compatibility?${qs.toString()}`);
       setCompatData(cData);
       const compatibleOnes = (cData.engine_compatibility || []).filter((e) => e.compatible);
-      if (compatibleOnes.length && !compatibleOnes.some((e) => e.model_id === modelId)) {
-        setModelId(compatibleOnes[0].model_id);
+      const preferred =
+        compatibleOnes.find((e) => e.model_id === "logistic+guided_net") ||
+        compatibleOnes.find((e) => e.model_id === modelId) ||
+        compatibleOnes[0];
+      if (preferred && !compatibleOnes.some((e) => e.model_id === modelId)) {
+        setModelId(preferred.model_id);
+      } else if (preferred && preferred.model_id === "logistic+guided_net" && cData.environment_summary?.fuel_validated) {
+        setModelId("logistic+guided_net");
       }
     } catch (e) {
       setError(e.message);
@@ -853,6 +888,7 @@ export default function SatelliteReact({
             if (p?.bbox) {
               applyBbox(p.bbox, true);
               if (p.date) setRequestedDate(p.date);
+              if (p.sceneId) setSelectedSceneId(p.sceneId);
               fitBbox(p.bbox);
             }
           }}
@@ -902,7 +938,7 @@ export default function SatelliteReact({
           className="rf-tool-btn sr-detect-btn"
           disabled={!online || !bbox || detRunning || (!selectedSceneId && !searchResult)}
           onClick={() => runDetection(null)}
-          title="Acquire selected Sentinel-2 L2A scene and execute Pyro Gaurd active-fire detector"
+          title="Acquire selected Sentinel-2 L2A scene (or cached raw source) and run LIVE Pyro Gaurd detection"
         >
           <Satellite size={14} /> {detRunning ? "Detecting…" : "Run detection"}
         </button>
@@ -1072,10 +1108,21 @@ export default function SatelliteReact({
           <div className="pg-side-body">
             {sideTab === "scenes" && (
               <>
+                {caps?.default_scenario && bbox && Math.abs(bbox[0] - KELLY_BBOX[0]) < 1e-3 && (
+                  <div className="sr-avail-box" style={{ borderColor: "#ff794255" }}>
+                    <b style={{ color: "#ffb086" }}>{caps.default_scenario.label}</b>
+                    <small>
+                      Default: <code>{caps.default_scenario.satellite_product_id}</code> ({caps.default_scenario.default_date}, 0.0% local SCL cloud). 2023-08-18 was 100% locally obscured.
+                    </small>
+                    <small>
+                      Exposure: Det. <b>unexposed</b> (Aug 2020) · Spread <b>val_2023_wildfire</b> (not 2019 train, not 2024 holdout). Curated demo — not independent validation.
+                    </small>
+                  </div>
+                )}
                 {bboxDims?.oversized && (
                   <div className="rf-warn-item">
                     <AlertTriangle size={12} />
-                    <span>BBOX ({bboxDims.widthKm.toFixed(1)}×{bboxDims.heightKm.toFixed(1)} km) exceeds 6.4×6.4 km REACT window. Detection covers full BBOX via 256×256 tiled inference; forecasting centers on a selected fire region.</span>
+                    <span>BBOX ({bboxDims.widthKm.toFixed(2)}×{bboxDims.heightKm.toFixed(2)} km) exceeds 6.40×6.40 km REACT window. Detection covers full BBOX via 256×256 tiled inference; forecasting centers on a selected fire region.</span>
                   </div>
                 )}
                 {searchResult ? (

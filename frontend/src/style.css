@@ -2971,8 +2971,13 @@ code {
 .sr-wrap .rf-side-panel {
   max-height: max(630px, calc(100vh - 190px));
 }
+.sr-wrap .rf-chart {
+  padding-right: 14px;
+  overflow: hidden;
+}
 .sr-wrap .pg-side-body {
   overflow-y: auto;
+  overflow-x: hidden;
   padding-bottom: 14px;
 }
 .sr-wrap .rf-opacity input {

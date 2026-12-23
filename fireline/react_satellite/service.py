@@ -50,6 +50,7 @@ from .acquisition import (
     SatelliteAcquisitionError,
     acquire_scene_subset,
     compute_satellite_bbox_geometry,
+    find_cached_scene_metadata,
     list_local_demo_scenes,
     search_sentinel2_scenes,
 )
@@ -217,12 +218,29 @@ class SatelliteReactService:
 
     # ---------- Capabilities ----------
 
+    def default_scenario(self) -> dict[str, Any]:
+        path = Path(__file__).resolve().parent / "default_scenario.json"
+        if not path.is_file():
+            return {}
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["source_imagery_cached"] = bool(
+            find_cached_scene_metadata(
+                self.cache_dir,
+                data["bbox"],
+                data["satellite_product_id"],
+                bool(data.get("pb04_offset_applied", True)),
+            )
+            is not None
+        )
+        return data
+
     def capabilities(self) -> dict[str, Any]:
         from fireline.detection import load_manifest
 
         mf = load_manifest()
         return {
             "contract_version": "react_satellite_v1",
+            "default_scenario": self.default_scenario(),
             "detection_model": {
                 "manifest_id": mf.manifest_id,
                 "model_name": mf.model_name,
@@ -276,14 +294,25 @@ class SatelliteReactService:
                 {k: v for k, v in s.items() if k != "tif_path"}
                 for s in list_local_demo_scenes()
             ]
+            cached_scenes = []
+            ds = self.default_scenario()
+            for entry in ds.get("documented_sentinel2_dates", []):
+                cm = find_cached_scene_metadata(self.cache_dir, req.bbox, entry["scene_id"], True)
+                if cm is not None and cm.get("acquisition_date", "") <= req.requested_date:
+                    cached_scenes.append(cm)
             return {
                 "geometry": geom,
                 "requested_date": req.requested_date,
                 "offline_only": True,
                 "temporal_causality_enforced": True,
-                "availability_status": "offline_local_only",
-                "availability_message": "Offline mode enabled; showing read-only local Sentinel-2 subsets only.",
-                "scenes": [],
+                "availability_status": "cached_source_available" if cached_scenes else "offline_local_only",
+                "availability_message": (
+                    f"{len(cached_scenes)} cached raw Sentinel-2 L2A scene(s) available locally (live inference will run)."
+                    if cached_scenes
+                    else "Offline mode enabled; showing read-only local Sentinel-2 subsets only."
+                ),
+                "recommended_scene_id": cached_scenes[0]["scene_id"] if cached_scenes else None,
+                "scenes": cached_scenes,
                 "local_demo_scenes": local,
             }
         res = search_sentinel2_scenes(
@@ -421,6 +450,10 @@ class SatelliteReactService:
                 from_cache = True
             else:
                 scene_raw = self._find_cached_stac_scene(req.scene_id, req.bbox) if req.scene_id else None
+                if scene_raw is None and req.scene_id:
+                    scene_raw = find_cached_scene_metadata(
+                        self.cache_dir, req.bbox, req.scene_id, req.apply_pb04_offset
+                    )
                 if scene_raw is None:
                     if req.offline_only:
                         raise SatelliteAcquisitionError(
@@ -534,6 +567,8 @@ class SatelliteReactService:
                 "requested_date": req.requested_date,
                 "scene": scene_meta,
                 "from_cache": from_cache,
+                "source_imagery_from_cache": from_cache,
+                "prediction_is_cached": False,
                 "geometry": bbox_geom,
                 "bbox_geojson": bbox_geojson,
                 "default_model_window": default_window,
@@ -644,19 +679,18 @@ class SatelliteReactService:
         wx_available = False
         wx_error = None
         wx_bundle = None
-        if not offline_only:
-            try:
-                wx_bundle = fetch_causal_weather_for_window(
-                    window,
-                    origin_utc,
-                    horizon_hours=horizon_hours,
-                    include_retrospective_hourly=(weather_forcing_mode == "retrospective_historical_weather"),
-                )
-                wx_available = True
-            except Exception as exc:
-                wx_error = str(exc)
-        else:
-            wx_error = "Offline mode enabled; live weather acquisition skipped."
+        try:
+            wx_bundle = fetch_causal_weather_for_window(
+                window,
+                origin_utc,
+                horizon_hours=horizon_hours,
+                include_retrospective_hourly=(weather_forcing_mode == "retrospective_historical_weather"),
+                cache_dir=self.cache_dir,
+                offline_only=offline_only,
+            )
+            wx_available = True
+        except Exception as exc:
+            wx_error = str(exc)
 
         valid_mask = env_static["valid_mask"]
         burnable_mask = env_static["burnable_mask"]
@@ -725,6 +759,7 @@ class SatelliteReactService:
                 "seed_cells_100m": int(seed_100m.sum()),
                 "seed_on_burnable_cells": seed_on_burnable,
                 "weather_at_origin": wx_bundle["summary"] if wx_bundle else None,
+                "weather_from_cache": bool(wx_bundle.get("from_cache")) if wx_bundle else False,
                 "weather_error": wx_error,
                 "provenance": {
                     "terrain_and_fuel": env_static["provenance"],
@@ -975,6 +1010,11 @@ class SatelliteReactService:
                 "horizon_hours": req.horizon_hours,
                 "forecast_origin_utc": origin_dt.isoformat().replace("+00:00", "Z"),
                 "inference_duration_ms": round(infer_ms, 2),
+                "prediction_is_cached": False,
+                "source_data_cached": {
+                    "satellite_imagery": bool(det_rec["public"].get("from_cache")),
+                    "weather_inputs": bool(wx_b.get("from_cache")),
+                },
                 "window": win,
                 "aggregation": {k: v for k, v in prep["aggregation"].items() if not isinstance(v, np.ndarray)},
                 "environment_summary": prep["env_summary"],

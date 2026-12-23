@@ -236,6 +236,13 @@ def test_satellite_api_endpoints_and_validation(pipeline):
         body = caps.json()
         assert body["detection_model"]["manifest_id"] == "pyro_guard_react_stage1_v1_1"
         assert body["satellite_acquisition"]["temporal_causality_enforced"] is True
+        ds = body["default_scenario"]
+        assert ds["label"] == "Kelly Fire — Historical Satellite Replay"
+        assert ds["bbox"] == [-123.884, 41.829, -123.807, 41.887]
+        assert ds["default_date"] == "2023-08-15"
+        assert ds["satellite_product_id"] == "S2B_10TDM_20230815_0_L2A"
+        assert ds["exposure_status"]["locked_2024_holdout"] is False
+        assert ds["exposure_status"]["is_independent_validation"] is False
 
         # Inverted BBOX rejected with 422
         bad = client.post(

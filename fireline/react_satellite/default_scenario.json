@@ -1,0 +1,113 @@
+{
+  "scenario_id": "kelly_fire_smith_river_2023",
+  "label": "Kelly Fire — Historical Satellite Replay",
+  "name": "Kelly Fire (Smith River Complex, Del Norte County, California, USA)",
+  "incident_start_date": "2023-08-15",
+  "pyrostack_incident_id": "CA4185912384020230815",
+  "crs": "EPSG:4326",
+  "bbox": [-123.884, 41.829, -123.807, 41.887],
+  "wider_search_bbox": [-123.95, 41.79, -123.79, 42.02],
+  "default_date": "2023-08-15",
+  "primary_candidate_date": "2023-08-18",
+  "primary_candidate_rejected_reason": "Primary candidate 2023-08-18 (S2B_10TDM_20230818_0_L2A) had 81.21% scene cloud and 100.0% local SCL cloud/smoke obstruction (0.0% observable) inside the primary BBOX — correctly rejected as insufficient_usable_imagery.",
+  "satellite_product_id": "S2B_10TDM_20230815_0_L2A",
+  "satellite_collection": "sentinel-2-l2a",
+  "satellite_product": "Sentinel-2 L2A (BOA COG)",
+  "acquisition_timestamp_utc": "2023-08-15T19:13:02.783000Z",
+  "processing_baseline": "05.09",
+  "pb04_offset_applied": true,
+  "has_scl": true,
+  "local_scl_cloud_fraction": 0.0,
+  "observable_pixel_fraction": 1.0,
+  "bbox_coverage_fraction": 1.0,
+  "selection_rationale": "Selected Day 0 acquisition (2023-08-15) over 2023-08-23 and 2023-08-30 because it has 0.0% local SCL cloud, 100.0% observable coverage, 100.0% in-window fire coverage (0 clipped pixels outside 6.4x6.4 km), minimal missing cool interior burn scar (Day 0 active-fire proxy closely matches cumulative affected area), and unlocks validated US FBFM40 static layers for all 4 compatible engines including logistic+guided_net.",
+  "recommended_default_model_id": "logistic+guided_net",
+  "compatible_models": [
+    "logistic+guided_net",
+    "rothermel_travel_time",
+    "anisotropic_ca",
+    "isotropic_ca"
+  ],
+  "fuel_source_tier": "validated_conus_fbfm40",
+  "fuel_validated": true,
+  "exposure_status": {
+    "detection_model": "unexposed (Pyro Gaurd SegFormer-B0 v1.1 trained exclusively on August 2020 global scenes)",
+    "spread_hybrid_model": "val_2023_wildfire (PyroStack 2023 development validation split — NOT in 2019 training set, NOT locked 2024 holdout)",
+    "locked_2024_holdout": false,
+    "is_independent_validation": false,
+    "disclosure": "Curated historical demonstration replay selected for clear Day 0 imagery and verified pipeline compatibility — NOT independent scientific validation."
+  },
+  "documented_sentinel2_dates": [
+    {
+      "date": "2023-08-15",
+      "scene_id": "S2B_10TDM_20230815_0_L2A",
+      "acquisition_timestamp_utc": "2023-08-15T19:13:02.783000Z",
+      "scene_cloud_pct": 0.35,
+      "local_scl_cloud_pct": 0.0,
+      "observable_pct": 100.0,
+      "detection_status": "fire_detected",
+      "selected_default": true,
+      "note": "Day 0 ignition; 100% clear; 100% in-window; best active-fire≈cumulative match."
+    },
+    {
+      "date": "2023-08-18",
+      "scene_id": "S2B_10TDM_20230818_0_L2A",
+      "acquisition_timestamp_utc": "2023-08-18T19:22:58.511000Z",
+      "scene_cloud_pct": 81.21,
+      "local_scl_cloud_pct": 100.0,
+      "observable_pct": 0.0,
+      "detection_status": "insufficient_usable_imagery",
+      "selected_default": false,
+      "note": "Primary candidate date; completely obscured locally by cloud/smoke."
+    },
+    {
+      "date": "2023-08-23",
+      "scene_id": "S2A_10TDM_20230823_0_L2A",
+      "acquisition_timestamp_utc": "2023-08-23T19:22:59.379000Z",
+      "scene_cloud_pct": 4.06,
+      "local_scl_cloud_pct": 12.53,
+      "observable_pct": 84.28,
+      "detection_status": "fire_detected",
+      "selected_default": false,
+      "note": "Progression replay option (day 8; partial clipping across 6.4 km window)."
+    },
+    {
+      "date": "2023-08-25",
+      "scene_id": "S2B_10TDM_20230825_0_L2A",
+      "acquisition_timestamp_utc": "2023-08-25T19:13:01.405000Z",
+      "scene_cloud_pct": 11.29,
+      "local_scl_cloud_pct": 56.4,
+      "observable_pct": 30.09,
+      "detection_status": "no_fire_detected",
+      "selected_default": false,
+      "note": "Substantial cloud/smoke obstruction (56.4% SCL cloud)."
+    },
+    {
+      "date": "2023-08-28",
+      "scene_id": "S2B_10TDM_20230828_0_L2A",
+      "acquisition_timestamp_utc": "2023-08-28T19:22:57.825000Z",
+      "scene_cloud_pct": 16.47,
+      "local_scl_cloud_pct": 92.15,
+      "observable_pct": 3.22,
+      "detection_status": "insufficient_usable_imagery",
+      "selected_default": false,
+      "note": "Insufficient usable imagery (92.2% SCL cloud)."
+    },
+    {
+      "date": "2023-08-30",
+      "scene_id": "S2A_10TDM_20230830_0_L2A",
+      "acquisition_timestamp_utc": "2023-08-30T19:13:02.553000Z",
+      "scene_cloud_pct": 0.1,
+      "local_scl_cloud_pct": 0.86,
+      "observable_pct": 99.14,
+      "detection_status": "fire_detected",
+      "selected_default": false,
+      "note": "Late-stage multi-cluster progression replay option (day 15)."
+    }
+  ],
+  "references": [
+    "https://www.fire.ca.gov/incidents/2023/8/15/smith-river-complex",
+    "https://www.asi.it/wp-content/uploads/2025/06/Pergola_CNR-IMAA.pdf (page 12)"
+  ],
+  "caching_policy": "Original Sentinel-2 6-band/SCL GeoTIFFs and raw Open-Meteo source weather responses are cached locally under gitignored artifacts/react_satellite_cache/. Active-fire segmentation and REACT spread forecasting always execute genuine model inference live (never hardcoded masks or cached predictions)."
+}
