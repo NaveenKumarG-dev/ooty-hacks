@@ -64,16 +64,16 @@ try {
   summary.steps.tactical_planner = `passed (${tacTargets} targets, ${routeLines} routes)`;
   await page.screenshot({ path: resolve(shotsDir, "02_blackout_cal01_tactical_1440x900.png") });
 
-  // 3. Switch layers: +30m, +60m, Unobserved / stale, Entropy (bits), Conflicts
-  await page.locator(".bo-layer-tabs button", { hasText: "New spread +60m" }).click();
+  // 3. Switch layers: +30m, +60m, Unobserved, Entropy, Conflicts
+  await page.locator(".bo-layer-tabs button", { hasText: "New +60m" }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: resolve(shotsDir, "03_blackout_cal01_new60_1440x900.png") });
 
-  await page.locator(".bo-layer-tabs button", { hasText: "Unobserved / stale" }).click();
+  await page.locator(".bo-layer-tabs button", { hasText: "Unobserved" }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: resolve(shotsDir, "04_blackout_cal01_unobserved_1440x900.png") });
 
-  await page.locator(".bo-layer-tabs button", { hasText: "Entropy (bits)" }).click();
+  await page.locator(".bo-layer-tabs button", { hasText: "Entropy" }).click();
   await page.waitForTimeout(300);
   summary.steps.layers_verified = "passed";
 
@@ -83,7 +83,7 @@ try {
   await page.locator(".bo-land svg").waitFor({ timeout: 25000 });
   const blindEval = await page.locator(".bo-eval-card").innerText();
   assert.ok(!blindEval.includes("0.9199"), "CAL01 metrics leaked onto BLIND01!");
-  await page.locator(".bo-layer-tabs button", { hasText: "Inferred affected" }).click();
+  await page.locator(".bo-layer-tabs button", { hasText: "Affected" }).click();
   await page.waitForTimeout(400);
   summary.steps.blind01_hidden_label_isolation = "passed";
   await page.screenshot({ path: resolve(shotsDir, "05_blackout_blind01_ck42_1440x900.png"), fullPage: true });

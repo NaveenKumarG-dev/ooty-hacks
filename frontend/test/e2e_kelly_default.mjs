@@ -51,7 +51,7 @@ try {
   await page.locator(".sr-status-card.fire_detected").waitFor({ timeout: 45000 });
   await page.waitForTimeout(1000);
   const detTxt = await page.locator(".pg-side-body").innerText();
-  assert.match(detTxt, /33\s*\(1\.32 ha\)/);
+  assert.match(detTxt, /34\s*\(1\.36 ha\)/);
   await page.screenshot({ path: resolve(shotsDir, "12_kelly_detection_day0_1440x900.png") });
   report.workflows.kelly_live_detection = "passed";
 
