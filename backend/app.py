@@ -578,6 +578,10 @@ def create_app(
     from fireline.blackout.api import router as blackout_router
     app.include_router(blackout_router)
 
+    # Additive Phase 10.2: Real-world geospatial PREVENT router (preserves all existing endpoints/schemas).
+    from fireline.prevent_geospatial.api import router as prevent_geo_router
+    app.include_router(prevent_geo_router)
+
     @app.websocket("/api/v1/ws/simulations/{session_id}")
     async def simulation_socket(
         websocket: WebSocket,
