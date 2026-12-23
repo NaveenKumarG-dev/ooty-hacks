@@ -99,7 +99,8 @@ def test_api_routes_validate_and_offline_cached_mudumalai():
     dj = d.json()
     assert dj["bbox_wgs84"] == list(DEFAULT_MUDUMALAI_BBOX)
     assert dj["is_official_boundary"] is False
-    assert dj["compatibility_status"] == "experimental_geographically_unvalidated"
+    assert dj["model_id"] == "cffdrs_fwi_v3"
+    assert dj["legacy_model_id"] == "within_grid_rank_v1"
 
     # Invalid BBOX -> 422
     bad = client.post("/api/v1/prevent/region/validate", json={"bbox": [76.5, 11.5, 76.5, 11.6]})
@@ -112,8 +113,9 @@ def test_api_routes_validate_and_offline_cached_mudumalai():
     )
     assert miss.status_code == 404
 
-    # Offline cached Mudumalai -> executes PREVENT freshly when cached!
-    if describe_cached_region(DEFAULT_MUDUMALAI_BBOX, 64)["cached"]:
+    # Offline cached Mudumalai -> executes PREVENT v3 freshly when v3 cache exists!
+    cache_info = describe_cached_region(DEFAULT_MUDUMALAI_BBOX, 64)
+    if cache_info["cached"] and cache_info.get("cache_version") == "v3":
         r = client.post(
             "/api/v1/prevent/region/analyze",
             json={
@@ -125,19 +127,21 @@ def test_api_routes_validate_and_offline_cached_mudumalai():
         )
         assert r.status_code == 200
         rj = r.json()
-        assert rj["model_id"] == "within_grid_rank_v1"
+        assert rj["model_id"] == "cffdrs_fwi_v3"
+        assert rj["legacy_model_id"] == "within_grid_rank_v1"
         assert rj["data_origin"] == "cached_real_data"
         assert rj["inference_origin"] == "newly_executed"
+        assert rj["recomputed_cffdrs_from_raw"] is True
         assert rj["ignition_probability"] is None
         assert rj["valid_cell_count"] + rj["invalid_cell_count"] == 4096
-        assert sum(rj["risk_class_counts"].values()) == 4096
+        assert sum(rj["severity_class_counts"].values()) == 4096
 
         aid = rj["analysis_id"]
         lay = client.get(f"/api/v1/prevent/region/results/{aid}/layers")
         assert lay.status_code == 200
         lj = lay.json()
         assert lj["bounds_wgs84"] == [[DEFAULT_MUDUMALAI_BBOX[1], DEFAULT_MUDUMALAI_BBOX[0]], [DEFAULT_MUDUMALAI_BBOX[3], DEFAULT_MUDUMALAI_BBOX[2]]]
-        data_url = lj["rasters"]["susceptibility"]["url"]
+        data_url = lj["rasters"]["fwi_danger"]["url"]
         assert data_url.startswith("data:image/png;base64,")
         png_bytes = base64.b64decode(data_url.split(",", 1)[1])
         assert png_bytes[:8] == b"\x89PNG\r\n\x1a\n"
