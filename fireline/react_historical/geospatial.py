@@ -18,7 +18,7 @@ import zlib
 from typing import Any
 
 import numpy as np
-from pyproj import Transformer
+from pyproj import Geod, Transformer
 from rasterio.features import shapes
 from rasterio.transform import Affine
 from rasterio.warp import Resampling, calculate_default_transform, reproject
@@ -316,6 +316,9 @@ def colorize_evaluation_diff(
     return rgba
 
 
+_GEOD_WGS84 = Geod(ellps="WGS84")
+
+
 def build_wind_vectors_geojson(
     wind_speed_ms: np.ndarray,
     wind_dir_from_true_deg: np.ndarray,
@@ -324,7 +327,12 @@ def build_wind_vectors_geojson(
     src_crs: str = "EPSG:5070",
     step: int = 16,
 ) -> dict[str, Any]:
-    """Build sparse WGS84 GeoJSON wind arrow features showing direction wind blows TOWARD."""
+    """Build sparse WGS84 GeoJSON wind arrow features showing direction wind blows TOWARD.
+
+    Advances the arrow tip along the true WGS84 geodesic at azimuth ``(wind_dir_from + 180) % 360``
+    so projected-grid meridian convergence (e.g. ~17 deg in California for EPSG:5070) never skews
+    displayed arrow orientation relative to true north on Web Mercator maps.
+    """
     tr = src_transform if isinstance(src_transform, Affine) else Affine(*src_transform)
     proj_to_wgs = _TO_WGS_FROM_5070 if src_crs == "EPSG:5070" else Transformer.from_crs(src_crs, "EPSG:4326", always_xy=True)
     h, w = wind_speed_ms.shape
@@ -337,20 +345,19 @@ def build_wind_vectors_geojson(
                 continue
             cx, cy = tr * (c + 0.5, r + 0.5)
             lon0, lat0 = proj_to_wgs.transform(cx, cy, errcheck=True)
-            # Meteorological FROM true north -> vector blowing TO (east = -sin, north = -cos)
-            rad = math.radians(wd)
-            u_east = -math.sin(rad)
-            v_north = -math.cos(rad)
+            # Meteorological FROM true north -> direction wind blows TOWARD true north
+            wd_from = wd % 360.0
+            wind_to_deg = (wd_from + 180.0) % 360.0
             length_m = min(900.0, max(280.0, ws * 85.0))
-            lon1, lat1 = proj_to_wgs.transform(cx + u_east * length_m, cy + v_north * length_m, errcheck=True)
+            lon1, lat1, _ = _GEOD_WGS84.fwd(lon0, lat0, wind_to_deg, length_m)
             features.append(
                 {
                     "type": "Feature",
                     "geometry": {"type": "LineString", "coordinates": [[lon0, lat0], [lon1, lat1]]},
                     "properties": {
                         "wind_speed_ms": round(ws, 2),
-                        "wind_dir_from_deg": round(wd, 1),
-                        "wind_to_deg": round((wd + 180.0) % 360.0, 1),
+                        "wind_dir_from_deg": round(wd_from, 1),
+                        "wind_to_deg": round(wind_to_deg, 1),
                     },
                 }
             )

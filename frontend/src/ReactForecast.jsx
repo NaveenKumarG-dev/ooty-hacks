@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { api } from "./data";
 import SatelliteReact from "./SatelliteReact";
+import { WindArrowLegendIcon, renderWindVectors } from "./windVectors";
 
 const BASEMAPS = {
   satellite: {
@@ -938,36 +939,21 @@ function HistoricalReactWorkspace({
       }
     }
 
-    // 7. Wind vectors (origin weather FROM -> TO)
+    // 7. Wind vectors (directional arrows blowing FROM -> TO true north)
     const wg = windGroupRef.current;
-    wg.clearLayers();
-    if (showWind && envData?.overlays?.wind_vectors_geojson?.features?.length) {
-      for (const feat of envData.overlays.wind_vectors_geojson.features) {
-        const [[lon0, lat0], [lon1, lat1]] = feat.geometry.coordinates;
-        L.polyline(
-          [
-            [lat0, lon0],
-            [lat1, lon1],
-          ],
-          { color: "#7fd4ff", weight: 2, opacity: 0.85 },
-        )
-          .bindTooltip(
-            `Wind ${feat.properties.wind_speed_ms} m/s from ${feat.properties.wind_dir_from_deg}°`,
-          )
-          .addTo(wg);
-        L.circleMarker([lat1, lon1], {
-          radius: 3,
-          color: "#09111c",
-          weight: 1,
-          fillColor: "#7fd4ff",
-          fillOpacity: 0.95,
-        })
-          .bindTooltip(
-            `Wind tip (blowing TOWARD ${feat.properties.wind_to_deg}°, ${feat.properties.wind_speed_ms} m/s)`,
-          )
-          .addTo(wg);
-      }
-    }
+    const cleanupWind =
+      showWind && envData?.overlays?.wind_vectors_geojson?.features?.length
+        ? renderWindVectors(mapRef.current, wg, envData.overlays.wind_vectors_geojson.features, {
+            color: "#7fd4ff",
+            strokeColor: "#09111c",
+            weight: 2,
+            opacity: 0.9,
+          })
+        : (() => {
+            wg.clearLayers();
+            return () => {};
+          })();
+    return cleanupWind;
   }, [
     envData,
     envLayerKey,
@@ -1670,7 +1656,7 @@ function HistoricalReactWorkspace({
               )}
               {showWind && envData?.overlays?.wind_vectors_geojson?.features?.length > 0 && (
                 <span>
-                  <i style={{ background: "#7fd4ff" }} /> Wind (→)
+                  <WindArrowLegendIcon color="#7fd4ff" /> Wind (blowing toward)
                 </span>
               )}
               {forecastData && (

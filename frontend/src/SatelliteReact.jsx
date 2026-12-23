@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { api } from "./data";
 import SatelliteComparison from "./SatelliteComparison";
+import { WindArrowLegendIcon, renderWindVectors } from "./windVectors";
 
 // Quick navigation presets — Kelly Fire (verified default replay) leads the list.
 const KELLY_BBOX = [-123.884, 41.829, -123.807, 41.887];
@@ -368,9 +369,11 @@ export default function SatelliteReact({
     const vecPane = map.createPane("srVectorPane");
     vecPane.style.zIndex = "460";
     vecPane.style.pointerEvents = "auto";
+    const windPane = map.createPane("srWindPane");
+    windPane.style.zIndex = "620";
     mapRef.current = map;
     vectorGroupRef.current = L.layerGroup([], { pane: "srVectorPane" }).addTo(map);
-    windGroupRef.current = L.layerGroup([], { pane: "srVectorPane" }).addTo(map);
+    windGroupRef.current = L.layerGroup([], { pane: "srWindPane" }).addTo(map);
     regionGroupRef.current = L.layerGroup([], { pane: "srVectorPane" }).addTo(map);
 
     const ro = new ResizeObserver(() => map.invalidateSize(false));
@@ -641,25 +644,22 @@ export default function SatelliteReact({
       }
     }
 
-    // Wind vectors (FROM -> TO)
+    // Wind vectors (directional arrows blowing FROM -> TO true north)
     const wg = windGroupRef.current;
-    wg.clearLayers();
-    if (showWind && envOvs?.wind_vectors_geojson?.features?.length) {
-      for (const feat of envOvs.wind_vectors_geojson.features) {
-        const [[lon0, lat0], [lon1, lat1]] = feat.geometry.coordinates;
-        L.polyline([[lat0, lon0], [lat1, lon1]], { pane: "srVectorPane", color: "#7fd4ff", weight: 2.2, opacity: 0.92 })
-          .bindTooltip(`Wind ${feat.properties.wind_speed_ms} m/s FROM ${feat.properties.wind_dir_from_deg}° → TO ${feat.properties.wind_to_deg}°`)
-          .addTo(wg);
-        L.circleMarker([lat1, lon1], {
-          pane: "srVectorPane",
-          radius: 3.2,
-          color: "#09111c",
-          weight: 1,
-          fillColor: "#7fd4ff",
-          fillOpacity: 0.98,
-        }).addTo(wg);
-      }
-    }
+    const cleanupWind =
+      showWind && envOvs?.wind_vectors_geojson?.features?.length
+        ? renderWindVectors(mapRef.current, wg, envOvs.wind_vectors_geojson.features, {
+            pane: "srWindPane",
+            color: "#7fd4ff",
+            strokeColor: "#09111c",
+            weight: 2.2,
+            opacity: 0.94,
+          })
+        : (() => {
+            wg.clearLayers();
+            return () => {};
+          })();
+    return cleanupWind;
   }, [detData, compatData, fcData, activeFrame, s2Underlay, envUnderlay, opacity, showCloud, showProb, showLowConf, showPredCum, showPredNew, showDetFire, showWind, showBounds, selectedRegionId]);
 
   // Actions
@@ -1062,7 +1062,7 @@ export default function SatelliteReact({
               {showPredCum && fcData && <span><i style={{ background: "#ff921c" }} /> Pred. cum.</span>}
               {showPredNew && fcData && <span><i style={{ background: "#ffd648" }} /> Pred. new</span>}
               {showWind && (fcData?.env_overlays?.wind_vectors_geojson?.features?.length || compatData?.overlays?.wind_vectors_geojson?.features?.length) > 0 && (
-                <span><i style={{ background: "#7fd4ff" }} /> Wind (→)</span>
+                <span><WindArrowLegendIcon color="#7fd4ff" /> Wind (blowing toward)</span>
               )}
               {envUnderlay === "fuel_group" && (
                 <span className="rf-fuel-inline">

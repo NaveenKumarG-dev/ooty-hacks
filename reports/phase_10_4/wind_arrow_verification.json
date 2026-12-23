@@ -1,0 +1,33 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "historical": {
+    "arrowhead_count": 16,
+    "circle_tip_count": 0,
+    "has_legend_arrow_svg": true,
+    "sample_transforms": [
+      "rotate(-93.38) scale(0.780)",
+      "rotate(-66.35) scale(0.780)",
+      "rotate(-66.35) scale(0.780)",
+      "rotate(-11.15) scale(0.780)",
+      "rotate(-93.38) scale(0.780)",
+      "rotate(-66.33) scale(0.780)"
+    ],
+    "toggle_visibility_verified": true
+  },
+  "satellite": {
+    "arrowhead_count": 16,
+    "circle_tip_count": 0,
+    "has_legend_arrow_svg": true,
+    "sample_transforms": [
+      "rotate(30.09) scale(1.006)",
+      "rotate(30.09) scale(1.006)",
+      "rotate(30.09) scale(1.006)",
+      "rotate(30.09) scale(1.006)",
+      "rotate(30.09) scale(1.005)",
+      "rotate(30.09) scale(1.005)"
+    ],
+    "tooltip_visible_on_hover": true,
+    "tooltip_text": "Wind 2.78 m/s · FROM 300° → TO 120°"
+  }
+}
