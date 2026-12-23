@@ -3317,6 +3317,10 @@ code {
   display: grid;
   gap: 12px;
 }
+.ct-offline-card h2 {
+  justify-content: flex-start;
+  gap: 9px;
+}
 .ct-offline-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

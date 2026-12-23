@@ -4,7 +4,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const rootOut = resolve(here, "../../reports/phase_10_6_1_visual_audit");
+const rootOut = process.env.AUDIT_OUT_DIR
+  ? resolve(process.env.AUDIT_OUT_DIR)
+  : resolve(here, "../../reports/phase_10_6_1_visual_audit");
+const manifestName = process.env.MANIFEST_NAME || "screenshot_manifest.json";
 const base = process.env.FRONTEND_URL || "http://127.0.0.1:5173";
 
 const DIRS = [
@@ -609,10 +612,10 @@ try {
 
   // Key layers
   for (const [label, slug, rName] of [
-    ["New spread +30m", "new30", undefined],
-    ["New spread +60m", "new60", undefined],
-    ["Unobserved / stale", "unobserved", "30_blackout_unobserved_1920x1080.png"],
-    ["Entropy (bits)", "entropy", undefined],
+    ["New +30m", "new30", undefined],
+    ["New +60m", "new60", undefined],
+    ["Unobserved", "unobserved", "30_blackout_unobserved_1920x1080.png"],
+    ["Entropy", "entropy", undefined],
     ["Conflicts", "conflicts", undefined],
   ]) {
     await page.locator(".bo-layer-tabs button", { hasText: label }).click();
@@ -622,7 +625,7 @@ try {
       reviewName: rName,
     }, { waitMs: 350 });
   }
-  await page.locator(".bo-layer-tabs button", { hasText: "Inferred affected" }).click();
+  await page.locator(".bo-layer-tabs button", { hasText: "Affected" }).click();
 
   // BLIND01
   await page.locator(".bo-toolbar button", { hasText: /BLIND01/i }).click();
@@ -713,7 +716,7 @@ try {
     total_failed_api_requests: manifest.failed_api_requests.length,
   };
 
-  writeFileSync(resolve(rootOut, "screenshot_manifest.json"), JSON.stringify(manifest, null, 2));
+  writeFileSync(resolve(rootOut, manifestName), JSON.stringify(manifest, null, 2));
   console.log("VISUAL_AUDIT_CAPTURE_OK", JSON.stringify(manifest.summary, null, 2));
 } finally {
   await browser.close();
