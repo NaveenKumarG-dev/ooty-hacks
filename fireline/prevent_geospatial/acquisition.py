@@ -31,14 +31,15 @@ def _safe_rasterio_crs(crs_str: str) -> CRS:
         return CRS.from_proj4(f"+proj=utm +zone={zone} +south +datum=WGS84 +units=m +no_defs")
     return CRS.from_wkt(PyprojCRS.from_string(crs_str).to_wkt())
 
-HTTP_TIMEOUT = 20.0
+HTTP_TIMEOUT = 25.0
 GDAL_ENV = {
     "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
     "CPL_VSIL_CURL_USE_HEAD": "NO",
     "VSI_CACHE": True,
-    "GDAL_HTTP_TIMEOUT": "20",
-    "GDAL_HTTP_MAX_RETRY": "2",
+    "GDAL_HTTP_TIMEOUT": "30",
+    "GDAL_HTTP_MAX_RETRY": "3",
     "GDAL_HTTP_RETRY_DELAY": "1",
+    "GDAL_HTTP_MULTIRANGE": "NO",
 }
 
 
@@ -100,39 +101,52 @@ def _reproject_tiles_to_utm(
     used_tiles: list[str] = []
     missing_tiles: list[str] = []
 
+    import time as _time
+
     with Env(**GDAL_ENV):
         for url in urls:
-            try:
-                with rasterio.open(f"/vsicurl/{url}") as src:
-                    # Allocate a tile buffer and reproject only valid pixels onto dst.
-                    buf = np.full((dst_h, dst_w), nodata_val, dtype=dst_dtype)
-                    reproject(
-                        source=rasterio.band(src, 1),
-                        destination=buf,
-                        src_transform=src.transform,
-                        src_crs=src.crs,
-                        src_nodata=src.nodata,
-                        dst_transform=dst_transform,
-                        dst_crs=dst_crs,
-                        dst_nodata=nodata_val,
-                        resampling=resampling,
-                    )
-                    if np.issubdtype(dst_dtype, np.floating):
-                        valid = np.isfinite(buf) & (buf != nodata_val)
-                        dst = np.where(valid, buf, dst)
-                    else:
-                        valid = buf != nodata_val
-                        dst = np.where(valid, buf, dst)
-                    used_tiles.append(url)
-            except rasterio.errors.RasterioIOError as exc:
-                if "404" in str(exc) or "HTTP response code: 404" in str(exc):
-                    missing_tiles.append(url)
-                else:
-                    raise DataAcquisitionError(
-                        f"{label.upper()}_FETCH_FAILED",
-                        f"Failed to read {label} tile ({url}): {exc}",
-                        502,
-                    ) from exc
+            last_exc: Exception | None = None
+            for attempt in range(3):
+                try:
+                    with rasterio.open(f"/vsicurl/{url}") as src:
+                        # Allocate a tile buffer and reproject only valid pixels onto dst.
+                        buf = np.full((dst_h, dst_w), nodata_val, dtype=dst_dtype)
+                        reproject(
+                            source=rasterio.band(src, 1),
+                            destination=buf,
+                            src_transform=src.transform,
+                            src_crs=src.crs,
+                            src_nodata=src.nodata,
+                            dst_transform=dst_transform,
+                            dst_crs=dst_crs,
+                            dst_nodata=nodata_val,
+                            resampling=resampling,
+                        )
+                        if np.issubdtype(dst_dtype, np.floating):
+                            valid = np.isfinite(buf) & (buf != nodata_val)
+                            dst = np.where(valid, buf, dst)
+                        else:
+                            valid = buf != nodata_val
+                            dst = np.where(valid, buf, dst)
+                        used_tiles.append(url)
+                        last_exc = None
+                        break
+                except rasterio.errors.RasterioIOError as exc:
+                    if "404" in str(exc) or "HTTP response code: 404" in str(exc):
+                        missing_tiles.append(url)
+                        last_exc = None
+                        break
+                    last_exc = exc
+                    _time.sleep(1.0 * (attempt + 1))
+                except (rasterio.errors.WarpOperationError, rasterio._err.CPLE_BaseError) as exc:
+                    last_exc = exc
+                    _time.sleep(1.2 * (attempt + 1))
+            if last_exc is not None:
+                raise DataAcquisitionError(
+                    f"{label.upper()}_FETCH_FAILED",
+                    f"Failed to read {label} tile after 3 attempts ({url}): {last_exc}",
+                    502,
+                ) from last_exc
 
     if not used_tiles:
         raise DataAcquisitionError(
@@ -368,12 +382,12 @@ def fetch_open_meteo_weather(geom: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fetch_sentinel2_ndvi_optional(geom: dict[str, Any]) -> dict[str, Any]:
-    """Optional Sentinel-2 L2A STAC lookup + B04/B08 NDVI context layer (graceful degradation)."""
+def fetch_sentinel2_veg_indices_optional(geom: dict[str, Any]) -> dict[str, Any]:
+    """Optional Sentinel-2 L2A STAC lookup + SCL-masked B04/B08/B11 NDVI & NDMI context layers."""
     stac_url = "https://earth-search.aws.element84.com/v1/search"
     _assert_allowed_url(stac_url)
     try:
-        with httpx.Client(timeout=12.0) as client:
+        with httpx.Client(timeout=15.0) as client:
             r = client.post(
                 stac_url,
                 json={
@@ -387,27 +401,45 @@ def fetch_sentinel2_ndvi_optional(geom: dict[str, Any]) -> dict[str, Any]:
             r.raise_for_status()
             feats = r.json().get("features") or []
         if not feats:
-            return {"ndvi": None, "provenance": {"available": False, "reason": "No low-cloud (<25%) Sentinel-2 L2A scene found."}}
+            return {
+                "ndvi": None,
+                "ndmi": None,
+                "provenance": {"available": False, "reason": "No low-cloud (<25%) Sentinel-2 L2A scene found."},
+            }
 
         feat = feats[0]
         assets = feat.get("assets") or {}
         b04_url = (assets.get("red") or {}).get("href")
         b08_url = (assets.get("nir") or {}).get("href")
+        b11_url = (assets.get("swir16") or {}).get("href")
+        scl_url = (assets.get("scl") or {}).get("href")
         props = feat.get("properties") or {}
-        meta = {
+        scene_dt_str = props.get("datetime")
+        scene_age_days = None
+        if scene_dt_str:
+            try:
+                sdt = datetime.fromisoformat(str(scene_dt_str).replace("Z", "+00:00"))
+                scene_age_days = round((datetime.now(timezone.utc) - sdt).total_seconds() / 86400.0, 1)
+            except Exception:
+                scene_age_days = None
+        meta: dict[str, Any] = {
             "available": True,
-            "source": "Sentinel-2 L2A (Element84 Earth Search STAC, context only)",
+            "source": "Sentinel-2 L2A (Element84 Earth Search STAC, canopy context only)",
             "scene_id": feat.get("id"),
-            "datetime_utc": props.get("datetime"),
+            "datetime_utc": scene_dt_str,
+            "scene_age_days": scene_age_days,
             "cloud_cover_pct": props.get("eo:cloud_cover"),
-            "native_resolution_m": 10,
-            "role": "descriptive_vegetation_context_only (NOT substituted for dead_fm_1h_pct)",
+            "native_resolution_m": {"ndvi": 10, "ndmi": 20},
+            "scl_cloud_mask_applied": False,
+            "role": "descriptive_vegetation_context_only (NOT dead fine fuel moisture; NEVER multiplied into FWI)",
             "ndvi_computed": False,
+            "ndmi_computed": False,
         }
         if not b04_url or not b08_url:
-            return {"ndvi": None, "provenance": meta}
-        _assert_allowed_url(b04_url)
-        _assert_allowed_url(b08_url)
+            return {"ndvi": None, "ndmi": None, "provenance": meta}
+        for u in (b04_url, b08_url, b11_url, scl_url):
+            if u:
+                _assert_allowed_url(u)
 
         dst_crs = _safe_rasterio_crs(geom["projected_crs"])
         xmin, ymin, xmax, ymax = geom["projected_bounds"]
@@ -415,8 +447,13 @@ def fetch_sentinel2_ndvi_optional(geom: dict[str, Any]) -> dict[str, Any]:
         h, w = geom["grid_height"], geom["grid_width"]
         red = np.full((h, w), np.nan, dtype=np.float32)
         nir = np.full((h, w), np.nan, dtype=np.float32)
+        swir1 = np.full((h, w), np.nan, dtype=np.float32)
+        scl = np.zeros((h, w), dtype=np.uint8)
         with Env(**GDAL_ENV):
-            for arr, url in ((red, b04_url), (nir, b08_url)):
+            for arr, url, resamp in (
+                (red, b04_url, Resampling.bilinear),
+                (nir, b08_url, Resampling.bilinear),
+            ):
                 with rasterio.open(f"/vsicurl/{url}") as src:
                     reproject(
                         source=rasterio.band(src, 1),
@@ -426,19 +463,69 @@ def fetch_sentinel2_ndvi_optional(geom: dict[str, Any]) -> dict[str, Any]:
                         dst_transform=dst_transform,
                         dst_crs=dst_crs,
                         dst_nodata=np.nan,
+                        resampling=resamp,
+                    )
+            if b11_url:
+                with rasterio.open(f"/vsicurl/{b11_url}") as src:
+                    reproject(
+                        source=rasterio.band(src, 1),
+                        destination=swir1,
+                        src_transform=src.transform,
+                        src_crs=src.crs,
+                        dst_transform=dst_transform,
+                        dst_crs=dst_crs,
+                        dst_nodata=np.nan,
                         resampling=Resampling.bilinear,
                     )
-        valid = np.isfinite(red) & np.isfinite(nir) & ((nir + red) > 1e-6)
-        ndvi = np.where(valid, np.clip((nir - red) / (nir + red + 1e-8), -1.0, 1.0), np.nan).astype(np.float32)
-        meta["ndvi_computed"] = bool(valid.any())
-        if valid.any():
+            if scl_url:
+                with rasterio.open(f"/vsicurl/{scl_url}") as src:
+                    reproject(
+                        source=rasterio.band(src, 1),
+                        destination=scl,
+                        src_transform=src.transform,
+                        src_crs=src.crs,
+                        dst_transform=dst_transform,
+                        dst_crs=dst_crs,
+                        dst_nodata=0,
+                        resampling=Resampling.nearest,
+                    )
+
+        # Mask nodata (0), saturated/defective (1), cloud shadow (3), clouds (8,9,10), snow (11)
+        if scl_url and (scl > 0).any():
+            clear_mask = ~np.isin(scl, [0, 1, 3, 8, 9, 10, 11])
+            meta["scl_cloud_mask_applied"] = True
+            meta["clear_pixel_pct"] = round(100.0 * float(clear_mask.mean()), 1)
+        else:
+            clear_mask = np.ones((h, w), dtype=bool)
+
+        valid_ndvi = clear_mask & np.isfinite(red) & np.isfinite(nir) & ((nir + red) > 1e-6)
+        ndvi = np.where(valid_ndvi, np.clip((nir - red) / (nir + red + 1e-8), -1.0, 1.0), np.nan).astype(np.float32)
+        meta["ndvi_computed"] = bool(valid_ndvi.any())
+        if valid_ndvi.any():
             meta["ndvi_mean"] = round(float(np.nanmean(ndvi)), 3)
-        return {"ndvi": ndvi if valid.any() else None, "provenance": meta}
+
+        valid_ndmi = clear_mask & np.isfinite(nir) & np.isfinite(swir1) & ((nir + swir1) > 1e-6)
+        ndmi = np.where(valid_ndmi, np.clip((nir - swir1) / (nir + swir1 + 1e-8), -1.0, 1.0), np.nan).astype(np.float32)
+        meta["ndmi_computed"] = bool(valid_ndmi.any())
+        if valid_ndmi.any():
+            meta["ndmi_mean"] = round(float(np.nanmean(ndmi)), 3)
+
+        return {
+            "ndvi": ndvi if valid_ndvi.any() else None,
+            "ndmi": ndmi if valid_ndmi.any() else None,
+            "provenance": meta,
+        }
     except Exception as exc:
         return {
             "ndvi": None,
+            "ndmi": None,
             "provenance": {
                 "available": False,
                 "reason": f"Optional Sentinel-2 L2A fetch skipped: {str(exc)[:180]}",
             },
         }
+
+
+def fetch_sentinel2_ndvi_optional(geom: dict[str, Any]) -> dict[str, Any]:
+    """Backward-compatible wrapper returning Sentinel-2 NDVI (plus NDMI when available)."""
+    return fetch_sentinel2_veg_indices_optional(geom)

@@ -19,9 +19,15 @@ DEFAULT_MUDUMALAI_BBOX: tuple[float, float, float, float] = (
 )
 DEFAULT_REGION_NAME = "Mudumalai Forest Region (Proposed Selection, Tamil Nadu, India)"
 
-PREPROCESSING_VERSION = "prevent_geo_v1.0.0"
-DATA_SOURCES_VERSION = "copdem30+wc2021v200+openmeteo+s2l2a_opt"
-MODEL_ID = "within_grid_rank_v1"
+PREPROCESSING_VERSION = "prevent_geo_v2.0.0"
+DATA_SOURCES_VERSION = "copdem30+wc2021v200+om_cffdrs+s2l2a_ndmi"
+LEGACY_MODEL_ID = "within_grid_rank_v1"
+MODEL_ID = "cffdrs_fwi_v3"
+SUPPORTED_HORIZONS_HOURS: tuple[int, ...] = (0, 24, 48, 72, 96)
+DEFAULT_SPINUP_DAYS = 120
+MAX_SPINUP_DAYS = 365
+
+IGNITION_PROBABILITY_MESSAGE = "Calibrated ignition probability is not available for this region."
 
 MIN_SIDE_KM = 0.5
 MAX_AREA_KM2 = 2500.0
@@ -39,6 +45,8 @@ ALLOWED_HOSTS: frozenset[str] = frozenset({
     "copernicus-dem-30m.s3.amazonaws.com",
     "esa-worldcover.s3.eu-central-1.amazonaws.com",
     "api.open-meteo.com",
+    "archive-api.open-meteo.com",
+    "previous-runs-api.open-meteo.com",
     "earth-search.aws.element84.com",
     "sentinel-cogs.s3.us-west-2.amazonaws.com",
 })
@@ -76,10 +84,15 @@ WORLDCOVER_TO_FBFM40_PROVISIONAL: dict[int, tuple[int, str]] = {
 }
 
 INDIA_COMPATIBILITY_NOTICE = (
-    "EXPERIMENTAL / GEOGRAPHICALLY UNVALIDATED FOR INDIA: within_grid_rank_v1 is executed on "
-    "real Copernicus DEM GLO-30 terrain, real Open-Meteo weather (with Simard 1968 NFDRS EMC "
-    "proxy for 1-h dead fuel moisture), and a PROVISIONAL ESA WorldCover 10 m -> USDA FBFM40 "
-    "crosswalk. This is NOT a validated Indian fuel model map or an absolute ignition probability."
+    "SCIENTIFIC SCOPE & LIMITATIONS FOR INDIA: Primary fire-weather danger uses the independently "
+    "implemented Canadian Forest Fire Weather Index System (CFFDRS/FWI, Van Wagner 1987) driven by "
+    "Open-Meteo ERA5 reanalysis, previous-runs gap bridge, and forecast weather (~9–11 km native resolution) "
+    "at 12:00 local solar time with trailing 24 h precipitation, classified with fixed EFFIS/GWIS 2021 "
+    "thresholds. These externally established thresholds have NOT been locally calibrated for Indian "
+    "vegetation and climate, and FWI is NOT an ignition probability. Local landscape (DEM/slope, ESA "
+    "WorldCover 10 m, Sentinel-2 NDVI/NDMI) is presented separately without unvalidated multiplication. "
+    "Legacy relative susceptibility (within_grid_rank_v1) remains optional and uses a provisional, "
+    "unvalidated WorldCover -> USDA FBFM40 crosswalk."
 )
 
 BAND_NAMES = ("invalid", "low", "moderate", "high", "very_high", "extreme")
@@ -110,10 +123,25 @@ class RegionAnalyzeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     bbox: list[float] = Field(..., min_length=4, max_length=4, description="[west, south, east, north] in WGS84")
     grid_size: int | None = Field(default=DEFAULT_GRID_DIM, ge=MIN_GRID_DIM, le=MAX_GRID_DIM)
+    horizon_hours: int = Field(
+        default=0,
+        description="Requested forecast horizon in hours: 0 (current), 24, 48, 72, or 96.",
+    )
+    analysis_date: str | None = Field(
+        default=None,
+        description="Optional historical target date (YYYY-MM-DD) for causal historical assessment.",
+    )
+    spinup_days: int = Field(
+        default=DEFAULT_SPINUP_DAYS,
+        ge=15,
+        le=MAX_SPINUP_DAYS,
+        description="Historical spin-up days used to initialize FFMC/DMC/DC before target date.",
+    )
     include_sentinel_context: bool = Field(default=True)
+    include_legacy_relative: bool = Field(default=True)
     force_recompute_inference: bool = Field(
         default=False,
-        description="When true, re-execute PREVENT on cached/live inputs instead of returning cached inference output.",
+        description="When true, re-execute PREVENT v3 calculations on cached/live inputs.",
     )
     offline_only: bool = Field(
         default=False,
@@ -127,6 +155,22 @@ class RegionAnalyzeRequest(BaseModel):
         if any(not isinstance(x, (int, float)) or isinstance(x, bool) or not math.isfinite(x) for x in v):
             raise ValueError("Bounding box coordinates must be finite numbers.")
         return [float(x) for x in v]
+
+    @field_validator("horizon_hours")
+    @classmethod
+    def valid_horizon(cls, v: int) -> int:
+        if v not in SUPPORTED_HORIZONS_HOURS:
+            raise ValueError(f"Unsupported forecast horizon {v}h. Allowed: {list(SUPPORTED_HORIZONS_HOURS)}.")
+        return int(v)
+
+    @field_validator("analysis_date")
+    @classmethod
+    def valid_date(cls, v: str | None) -> str | None:
+        if v is None or v == "":
+            return None
+        from datetime import date as _date
+        _date.fromisoformat(v)
+        return v
 
 
 def select_utm_epsg(lat_center: float, lon_center: float) -> int:
@@ -229,7 +273,7 @@ def compute_grid_geometry(
     is_india = 6.0 <= lat_c <= 37.5 and 68.0 <= lon_c <= 97.5
     if is_india:
         warnings.append(
-            "India region detected: fuel codes use an experimental, unvalidated ESA WorldCover 10 m -> FBFM40 crosswalk."
+            "India region detected: EFFIS/GWIS fire-weather thresholds are externally established and NOT locally calibrated for Indian vegetation and climate."
         )
 
     is_default = all(
@@ -274,76 +318,86 @@ def compute_grid_geometry(
 
 
 def get_feature_compatibility_matrix() -> list[dict[str, str]]:
-    """Return authoritative PREVENT feature compatibility matrix for API & docs."""
+    """Return authoritative PREVENT v3 feature provenance & India compatibility matrix."""
     return [
         {
-            "feature": "fuel_model_40",
-            "original_source": "LANDFIRE FBFM40 (US CONUS, 30 m)",
-            "original_units": "Scott & Burgan (2005) code",
-            "proposed_source": "ESA WorldCover 10 m v200 (2021) provisional crosswalk",
-            "proposed_units": "Mapped FBFM40 code (provisional)",
-            "resampling": "nearest-neighbour (categorical)",
-            "verdict": "PROVISIONAL_UNVALIDATED",
-            "limitation": "Land cover != calibrated surface fuel model; unvalidated for Indian forests.",
+            "feature": "fwi_ffmc_dmc_dc_isi_bui",
+            "original_source": "Not computed in within_grid_rank_v1",
+            "original_units": "N/A",
+            "proposed_source": "Open-Meteo ERA5 archive + previous-runs gap bridge + forecast (12:00 LST, 24 h rain)",
+            "proposed_units": "CFFDRS dimensionless indices (Van Wagner 1987)",
+            "resampling": "native model cell (uniform when BBOX < 1 model cell; nearest cell otherwise)",
+            "verdict": "PHYSICS_BASED_UNLOCALIZED_THRESHOLDS",
+            "limitation": "EFFIS/GWIS thresholds are not locally calibrated for India; ~9–11 km coarse weather resolution.",
         },
         {
-            "feature": "slope_deg",
+            "feature": "slope_deg & aspect_deg",
             "original_source": "PyroStack / USGS DEM (30 m -> 100 m)",
             "original_units": "degrees [0, 90)",
             "proposed_source": "Copernicus DEM GLO-30 (30 m AWS Open Data COG)",
-            "proposed_units": "degrees [0, 90) derived in UTM meters",
+            "proposed_units": "degrees derived in UTM meters",
             "resampling": "bilinear elevation -> central-difference gradient",
-            "verdict": "COMPATIBLE",
-            "limitation": "DSM includes canopy top height offset (~5-20 m over dense forest).",
+            "verdict": "COMPATIBLE_LOCAL_LANDSCAPE",
+            "limitation": "DSM includes canopy top height offset (~5–20 m over dense forest).",
         },
         {
-            "feature": "dead_fm_1h_pct",
-            "original_source": "HRRR / NFDRS fuel moisture (~3 km)",
-            "original_units": "% dry weight",
-            "proposed_source": "Simard (1968) NFDRS Equilibrium Moisture Content proxy from Open-Meteo T/RH",
-            "proposed_units": "% dry weight (EMC proxy)",
-            "resampling": "bilinear weather -> point/grid EMC formula",
-            "verdict": "PROXY_APPROXIMATION",
-            "limitation": "Approximates equilibrium only; omits rain-saturation lag, solar heating, and canopy shading.",
+            "feature": "worldcover_class (land cover)",
+            "original_source": "LANDFIRE FBFM40 (US CONUS, 30 m)",
+            "original_units": "Scott & Burgan (2005) code",
+            "proposed_source": "ESA WorldCover 10 m v200 (2021) native classes (NOT treated as validated FBFM40)",
+            "proposed_units": "ESA WorldCover categorical code",
+            "resampling": "nearest-neighbour (categorical)",
+            "verdict": "COMPATIBLE_LAND_COVER_ONLY",
+            "limitation": "Used for non-burnable masks & WUI caution in v3; legacy FBFM40 mapping kept strictly in legacy layer.",
         },
         {
-            "feature": "wind_speed_ms",
-            "original_source": "HRRR / GridMET 10 m wind (~3-4 km)",
-            "original_units": "m/s",
-            "proposed_source": "Open-Meteo 10 m wind speed (~9-11 km IFS/ICON/GFS)",
-            "proposed_units": "m/s",
-            "resampling": "IDW interpolation across 5 BBOX sample points",
-            "verdict": "COMPATIBLE_COARSE_RES",
-            "limitation": "Coarser native grid (~9-11 km); not independent 100 m wind observations.",
-        },
-        {
-            "feature": "temperature_c",
-            "original_source": "GridMET / HRRR 2 m air temperature",
-            "original_units": "°C",
-            "proposed_source": "Open-Meteo 2 m temperature (~9-11 km)",
-            "proposed_units": "°C",
-            "resampling": "IDW interpolation across 5 BBOX sample points",
-            "verdict": "COMPATIBLE_COARSE_RES",
-            "limitation": "Uniform or near-uniform across small 6.4 km BBOX (midrank ~50).",
-        },
-        {
-            "feature": "precipitation_24h_mm",
-            "original_source": "GridMET / HRRR 24 h cumulative precip",
-            "original_units": "mm / 24 h",
-            "proposed_source": "Open-Meteo trailing 24 completed hourly precipitation sum",
-            "proposed_units": "mm / 24 h",
-            "resampling": "IDW interpolation across 5 BBOX sample points",
-            "verdict": "COMPATIBLE_COARSE_RES",
-            "limitation": "Coarse model reanalysis/nowcast precipitation, not local rain gauges.",
-        },
-        {
-            "feature": "ndvi (optional context)",
+            "feature": "ndmi (Sentinel-2 L2A)",
             "original_source": "Not used by within_grid_rank_v1",
             "original_units": "unitless [-1, 1]",
-            "proposed_source": "Sentinel-2 L2A (Element84 Earth Search STAC, B04/B08, cloud < 25%)",
+            "proposed_source": "Sentinel-2 L2A B08 (10 m) & B11 (20 m) via Element84 STAC (SCL cloud-masked)",
             "proposed_units": "unitless [-1, 1]",
             "resampling": "bilinear COG window",
-            "verdict": "CONTEXT_ONLY",
-            "limitation": "Displayed for vegetation context only; NEVER substituted for dead_fm_1h_pct.",
+            "verdict": "CANOPY_MOISTURE_CONTEXT",
+            "limitation": "Reflects optical canopy water at scene acquisition date only; NOT dead fine fuel moisture.",
+        },
+        {
+            "feature": "ndvi (Sentinel-2 L2A)",
+            "original_source": "Not used by within_grid_rank_v1",
+            "original_units": "unitless [-1, 1]",
+            "proposed_source": "Sentinel-2 L2A B04 (10 m) & B08 (10 m) via Element84 STAC (SCL cloud-masked)",
+            "proposed_units": "unitless [-1, 1]",
+            "resampling": "bilinear COG window",
+            "verdict": "VEGETATION_CONTEXT_ONLY",
+            "limitation": "Greenness context only; never multiplied into FWI or substituted for dead fuel moisture.",
+        },
+        {
+            "feature": "temperature_2m / RH_2m / wind_10m / precip_24h",
+            "original_source": "GridMET / HRRR (~3–4 km)",
+            "original_units": "°C, %, m/s, mm/24 h",
+            "proposed_source": "Open-Meteo ERA5 reanalysis (~25 km), previous-runs & forecast (~9–11 km)",
+            "proposed_units": "°C, %, km/h (display & CFFDRS) / m/s, mm/24 h trailing to 12:00 LST",
+            "resampling": "native weather cell (no micro-ripple IDW amplification)",
+            "verdict": "COMPATIBLE_COARSE_RES",
+            "limitation": "Coarse model weather does not resolve local ridge/valley winds or convective rain cells.",
+        },
+        {
+            "feature": "dead_fm_1h_pct (legacy layer only)",
+            "original_source": "HRRR / NFDRS fuel moisture (~3 km)",
+            "original_units": "% dry weight",
+            "proposed_source": "Simard (1968) EMC proxy (retained for legacy within_grid_rank_v1 only)",
+            "proposed_units": "% dry weight (EMC proxy)",
+            "resampling": "nearest/uniform from weather inputs",
+            "verdict": "LEGACY_PROXY_ONLY",
+            "limitation": "Approximates equilibrium only; primary v3 uses CFFDRS FFMC/DFMC instead.",
+        },
+        {
+            "feature": "ignition_probability",
+            "original_source": "Unavailable in Phase 10.2",
+            "original_units": "probability [0, 1]",
+            "proposed_source": "None (not enabled in Option A)",
+            "proposed_units": "null",
+            "resampling": "N/A",
+            "verdict": "UNAVAILABLE",
+            "limitation": "Calibrated ignition probability is not available for this region; FWI is NOT a probability.",
         },
     ]
