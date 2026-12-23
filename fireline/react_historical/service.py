@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from datetime import timedelta
 import hashlib
 import json
@@ -181,6 +182,30 @@ MODEL_REGISTRY: dict[str, dict[str, Any]] = {
         "description": "Rothermel (1972) + Scott & Burgan (2005) FBFM40 surface ROS with 16-neighbor wavefront solver.",
     },
 }
+
+
+@dataclass(frozen=True)
+class HistoricalContainHandoverContext:
+    """Read-only public server-side handover context for Phase 10.4 CONTAIN consumers."""
+
+    public_metadata: dict[str, Any]
+    state_mask_100m: np.ndarray
+    valid_mask_100m: np.ndarray
+    elevation_m: np.ndarray
+    slope_deg: np.ndarray
+    aspect_deg: np.ndarray
+    fuel_code_40: np.ndarray
+    canopy_cover_pct: np.ndarray | None
+    weather_issue: Any
+    weather_issue_raw_wd: np.ndarray
+    temperature_c: np.ndarray | None
+    precipitation_24h_mm: np.ndarray | None
+    frp_w_m2: np.ndarray
+    model_transform: tuple[float, float, float, float, float, float]
+    model_bounds_5070: tuple[float, float, float, float]
+    model_bounds_wgs84: list[float]
+    grid_north_offset_deg: float
+    environment_dict: dict[str, Any]
 
 
 def _utc_now() -> str:
@@ -1259,8 +1284,18 @@ class HistoricalReactService:
                 "_valid_mask_100m": hb["valid_domain_mask"],
                 "_elevation_m": hb["elevation_m"],
                 "_slope_deg": hb["slope_deg"],
+                "_aspect_deg": hb["aspect_deg"],
                 "_fuel_code_40": hb["fuel_code_40"],
+                "_canopy_cover_pct": hb["canopy_cover_pct"],
                 "_weather_issue": hb["weather_issue"],
+                "_weather_issue_raw_wd": hb["weather_issue_raw_wd"],
+                "_temperature_c": hb["temperature_c"],
+                "_precipitation_24h_mm": hb["precipitation_24h_mm"],
+                "_frp_w_m2": hb["frp_w_m2"],
+                "_model_transform": tuple(hb["model_transform"]),
+                "_model_bounds_5070": tuple(hb["model_bounds_5070"]),
+                "_model_bounds_wgs84": list(hb["model_bounds_wgs84"]),
+                "_grid_north_offset_deg": float(hb["grid_north_offset_deg"]),
             }
             self._handovers[handover_id] = server_record
             self._handover_owners[handover_id] = owner
@@ -1276,6 +1311,42 @@ class HistoricalReactService:
             if rec is None or self._handover_owners.get(handover_id) != owner:
                 raise KeyError("Unknown handover reference.")
             return dict(rec["public"])
+
+    def get_handover_context(self, handover_id: str, owner: str) -> HistoricalContainHandoverContext:
+        """Public validated read-only handover interface for Phase 10.4 CONTAIN consumers."""
+        validate_handover_id(handover_id)
+        with self._lock:
+            rec = self._handovers.get(handover_id)
+            if rec is None or self._handover_owners.get(handover_id) != owner:
+                raise KeyError("Unknown handover reference.")
+            return HistoricalContainHandoverContext(
+                public_metadata=dict(rec["public"]),
+                state_mask_100m=rec["_state_mask_100m"].copy(),
+                valid_mask_100m=rec["_valid_mask_100m"].copy(),
+                elevation_m=rec["_elevation_m"].copy(),
+                slope_deg=rec["_slope_deg"].copy(),
+                aspect_deg=rec["_aspect_deg"].copy(),
+                fuel_code_40=rec["_fuel_code_40"].copy(),
+                canopy_cover_pct=(
+                    rec["_canopy_cover_pct"].copy() if rec["_canopy_cover_pct"] is not None else None
+                ),
+                weather_issue=rec["_weather_issue"],
+                weather_issue_raw_wd=rec["_weather_issue_raw_wd"].copy(),
+                temperature_c=(
+                    rec["_temperature_c"].copy() if rec["_temperature_c"] is not None else None
+                ),
+                precipitation_24h_mm=(
+                    rec["_precipitation_24h_mm"].copy()
+                    if rec["_precipitation_24h_mm"] is not None
+                    else None
+                ),
+                frp_w_m2=rec["_frp_w_m2"].copy(),
+                model_transform=rec["_model_transform"],
+                model_bounds_5070=rec["_model_bounds_5070"],
+                model_bounds_wgs84=list(rec["_model_bounds_wgs84"]),
+                grid_north_offset_deg=rec["_grid_north_offset_deg"],
+                environment_dict=rec["_environment_dict"],
+            )
 
     def register_socket(self, forecast_id: str, ws: Any) -> None:
         with self._lock:
