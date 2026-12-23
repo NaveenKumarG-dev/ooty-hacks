@@ -1,0 +1,50 @@
+{
+  "base_url": "http://127.0.0.1:5173",
+  "tests": {
+    "test_a_default_mudumalai": {
+      "status": "PASS",
+      "bands": 5,
+      "weather_temp_sample": "27.5 °C",
+      "cell_inspect_verified": true,
+      "compat_matrix_rows": 7
+    },
+    "test_b_custom_bbox": {
+      "status": "PASS",
+      "mudumalai_temp": "27.5 °C",
+      "ooty_temp": "19.2 °C",
+      "stale_overlay_cleared": true,
+      "urban_water_masked_verified": true
+    },
+    "test_c_map_interactions": {
+      "status": "PASS"
+    },
+    "test_d_error_handling": {
+      "status": "PASS",
+      "error_shown": "Zero-area bounding box is invalid."
+    },
+    "test_e_offline_execution": {
+      "status": "PASS",
+      "badge": "Cached real data (newly executed)"
+    }
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "01_risk_default_mudumalai_empty.png",
+    "02_risk_mudumalai_susceptibility.png",
+    "03_risk_mudumalai_elevation_layer.png",
+    "04_risk_mudumalai_cell_inspect.png",
+    "05_risk_custom_ooty_bbox.png",
+    "06_risk_invalid_bbox_error.png",
+    "07_risk_mudumalai_offline_cached_run.png"
+  ],
+  "responsive_overflow": {
+    "320": false,
+    "768": false,
+    "1440": false
+  }
+}

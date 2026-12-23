@@ -1,0 +1,109 @@
+{
+  "geom": {
+    "bbox_wgs84": [
+      76.68,
+      11.38,
+      76.745,
+      11.44
+    ],
+    "center_wgs84": [
+      11.41,
+      76.7125
+    ],
+    "is_default_mudumalai": false,
+    "is_india_region": true,
+    "projected_crs": "EPSG:32643",
+    "projected_bounds": [
+      683276.44,
+      1258527.15,
+      690409.5,
+      1265206.26
+    ],
+    "width_m": 7133.05,
+    "height_m": 6679.12,
+    "area_km2": 47.6425,
+    "grid_height": 64,
+    "grid_width": 64,
+    "cell_count": 4096,
+    "resolution_x_m": 111.45,
+    "resolution_y_m": 104.36,
+    "cell_area_ha": 1.1631,
+    "dem_tiles": [
+      "N11_00_E076_00"
+    ],
+    "worldcover_tiles": [
+      "N09E075"
+    ],
+    "orientation": "row_0_north_col_0_west",
+    "warnings": [
+      "Weather fields from Open-Meteo (~9\u201311 km native resolution) are interpolated over this grid and do NOT represent independent 100 m measurements.",
+      "India region detected: fuel codes use an experimental, unvalidated ESA WorldCover 10 m -> FBFM40 crosswalk."
+    ],
+    "compatibility_status": "experimental_geographically_unvalidated",
+    "compatibility_notice": "EXPERIMENTAL / GEOGRAPHICALLY UNVALIDATED FOR INDIA: within_grid_rank_v1 is executed on real Copernicus DEM GLO-30 terrain, real Open-Meteo weather (with Simard 1968 NFDRS EMC proxy for 1-h dead fuel moisture), and a PROVISIONAL ESA WorldCover 10 m -> USDA FBFM40 crosswalk. This is NOT a validated Indian fuel model map or an absolute ignition probability."
+  },
+  "sources": {
+    "terrain": {
+      "source": "Copernicus DEM GLO-30 (AWS Open Data)",
+      "native_resolution_m": 30,
+      "resampling": "bilinear",
+      "derivative_method": "projected UTM central-difference gradient",
+      "tiles": [
+        "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E076_00_DEM/Copernicus_DSM_COG_10_N11_00_E076_00_DEM.tif"
+      ],
+      "retrieved_utc": "2026-12-23T07:46:27.847900Z",
+      "license": "Copernicus DEM \u2014 free public access with attribution"
+    },
+    "landcover": {
+      "source": "ESA WorldCover 10 m v200 (2021, AWS Open Data)",
+      "native_resolution_m": 10,
+      "resampling": "nearest",
+      "fuel_mapping": "provisional_worldcover_to_fbfm40_crosswalk (UNVALIDATED for India)",
+      "class_counts": {
+        "10:Tree cover": 2253,
+        "30:Grassland": 901,
+        "40:Cropland": 383,
+        "50:Built-up": 535,
+        "80:Permanent water bodies": 24
+      },
+      "tiles": [
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N09E075_Map.tif"
+      ],
+      "retrieved_utc": "2026-12-23T07:46:29.377163Z",
+      "license": "CC BY 4.0"
+    },
+    "weather": {
+      "source": "Open-Meteo Forecast/Nowcast API (model grid ~9-11 km)",
+      "native_resolution_km": 10,
+      "interpolation": "IDW squared across 5 BBOX sample points",
+      "temporal_origin": "current_model_estimate_and_trailing_24h_sum",
+      "observation_timestamp_utc": "2026-12-23T07:45:00Z",
+      "moisture_derivation": "Simard (1968) / USDA NFDRS EMC proxy from T and RH (NOT observed fm1)",
+      "sample_points_count": 5,
+      "retrieved_utc": "2026-12-23T07:46:30.505776Z",
+      "license": "Open-Meteo non-commercial / CC BY 4.0",
+      "summary": {
+        "temperature_c_mean": 19.19,
+        "relative_humidity_pct_mean": 50.4,
+        "wind_speed_ms_mean": 1.32,
+        "wind_dir_from_deg_mean": 29.0,
+        "precipitation_24h_mm_mean": 0.0,
+        "dead_fm_1h_pct_mean": 9.67
+      }
+    },
+    "vegetation_context": {
+      "available": true,
+      "source": "Sentinel-2 L2A (Element84 Earth Search STAC, context only)",
+      "scene_id": "S2A_43PFN_20261215_0_L2A",
+      "datetime_utc": "2026-12-15T05:25:51.462000Z",
+      "cloud_cover_pct": 24.262705,
+      "native_resolution_m": 10,
+      "role": "descriptive_vegetation_context_only (NOT substituted for dead_fm_1h_pct)",
+      "ndvi_computed": true,
+      "ndvi_mean": 0.671
+    }
+  },
+  "env_cache_key": "7bdcde25782ec2171ad6",
+  "spatial_key": "36444ceff19ea956c2cb",
+  "cached_at_utc": "2026-12-23T07:46:38.081296Z"
+}

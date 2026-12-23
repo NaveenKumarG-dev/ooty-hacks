@@ -1,0 +1,104 @@
+{
+  "geom": {
+    "bbox_wgs84": [
+      76.5407,
+      11.5512,
+      76.5993,
+      11.6088
+    ],
+    "center_wgs84": [
+      11.58,
+      76.57
+    ],
+    "is_default_mudumalai": true,
+    "is_india_region": true,
+    "projected_crs": "EPSG:32643",
+    "projected_bounds": [
+      667975.89,
+      1277379.41,
+      674402.01,
+      1283785.9
+    ],
+    "width_m": 6426.12,
+    "height_m": 6406.49,
+    "area_km2": 41.1689,
+    "grid_height": 64,
+    "grid_width": 64,
+    "cell_count": 4096,
+    "resolution_x_m": 100.41,
+    "resolution_y_m": 100.1,
+    "cell_area_ha": 1.0051,
+    "dem_tiles": [
+      "N11_00_E076_00"
+    ],
+    "worldcover_tiles": [
+      "N09E075"
+    ],
+    "orientation": "row_0_north_col_0_west",
+    "warnings": [
+      "Weather fields from Open-Meteo (~9\u201311 km native resolution) are interpolated over this grid and do NOT represent independent 100 m measurements.",
+      "India region detected: EFFIS/GWIS fire-weather thresholds are externally established and NOT locally calibrated for Indian vegetation and climate."
+    ],
+    "compatibility_status": "experimental_geographically_unvalidated",
+    "compatibility_notice": "SCIENTIFIC SCOPE & LIMITATIONS FOR INDIA: Primary fire-weather danger uses the independently implemented Canadian Forest Fire Weather Index System (CFFDRS/FWI, Van Wagner 1987) driven by Open-Meteo ERA5 reanalysis, previous-runs gap bridge, and forecast weather (~9\u201311 km native resolution) at 12:00 local solar time with trailing 24 h precipitation, classified with fixed EFFIS/GWIS 2021 thresholds. These externally established thresholds have NOT been locally calibrated for Indian vegetation and climate, and FWI is NOT an ignition probability. Local landscape (DEM/slope, ESA WorldCover 10 m, Sentinel-2 NDVI/NDMI) is presented separately without unvalidated multiplication. Legacy relative susceptibility (within_grid_rank_v1) remains optional and uses a provisional, unvalidated WorldCover -> USDA FBFM40 crosswalk."
+  },
+  "sources": {
+    "terrain": {
+      "source": "Copernicus DEM GLO-30 (AWS Open Data)",
+      "native_resolution_m": 30,
+      "resampling": "bilinear",
+      "derivative_method": "projected UTM central-difference gradient",
+      "tiles": [
+        "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N11_00_E076_00_DEM/Copernicus_DSM_COG_10_N11_00_E076_00_DEM.tif"
+      ],
+      "retrieved_utc": "2026-12-23T08:54:42.508962Z",
+      "license": "Copernicus DEM \u2014 free public access with attribution"
+    },
+    "landcover": {
+      "source": "ESA WorldCover 10 m v200 (2021, AWS Open Data)",
+      "native_resolution_m": 10,
+      "resampling": "nearest",
+      "fuel_mapping": "provisional_worldcover_to_fbfm40_crosswalk (UNVALIDATED for India)",
+      "class_counts": {
+        "10:Tree cover": 3655,
+        "30:Grassland": 436,
+        "40:Cropland": 1,
+        "50:Built-up": 1,
+        "60:Bare / sparse vegetation": 3
+      },
+      "tiles": [
+        "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N09E075_Map.tif"
+      ],
+      "retrieved_utc": "2026-12-23T08:54:45.178581Z",
+      "license": "CC BY 4.0"
+    },
+    "vegetation_context": {
+      "available": true,
+      "source": "Sentinel-2 L2A (Element84 Earth Search STAC, canopy context only)",
+      "scene_id": "S2A_43PFN_20261215_0_L2A",
+      "datetime_utc": "2026-12-15T05:25:51.462000Z",
+      "scene_age_days": 8.1,
+      "cloud_cover_pct": 24.262705,
+      "native_resolution_m": {
+        "ndvi": 10,
+        "ndmi": 20
+      },
+      "scl_cloud_mask_applied": true,
+      "role": "descriptive_vegetation_context_only (NOT dead fine fuel moisture; NEVER multiplied into FWI)",
+      "ndvi_computed": true,
+      "ndmi_computed": true,
+      "clear_pixel_pct": 100.0,
+      "ndvi_mean": 0.667,
+      "ndmi_mean": 0.07
+    }
+  },
+  "static_key": "53cce15e6390be03b1e7",
+  "bbox_wgs84": [
+    76.5407,
+    11.5512,
+    76.5993,
+    11.6088
+  ],
+  "grid_size": 64,
+  "cached_at_utc": "2026-12-23T08:55:32.398065Z"
+}

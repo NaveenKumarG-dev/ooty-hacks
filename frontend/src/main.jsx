@@ -42,6 +42,7 @@ import {
 } from "./data";
 import Terrain from "./Terrain";
 import Blackout from "./Blackout";
+import PreventRegion from "./PreventRegion";
 import "./style.css";
 const pages = [
   ["overview", "Overview", LayoutDashboard, "Operations overview"],
@@ -676,7 +677,13 @@ function App() {
     [id, setId] = useState(historical),
     [data, setData] = useState(),
     [error, setError] = useState(""),
-    [settings, setSettings] = useState(false);
+    [settings, setSettings] = useState(false),
+    [riskRunSignal, setRiskRunSignal] = useState(0),
+    [riskMeta, setRiskMeta] = useState({
+      busy: false,
+      hasBbox: true,
+      subtitle: "Real geographical PREVENT v3 · Mudumalai (proposed BBOX) · CFFDRS/FWI",
+    });
   useEffect(() => {
     const change = () => {
       setRoute(route());
@@ -771,6 +778,23 @@ function App() {
                   <Clock3 size={15} />
                   Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
                 </>
+              ) : page === "risk" ? (
+                <>
+                  <Clock3 size={15} />
+                  {riskMeta.subtitle || "Mudumalai (proposed BBOX) · CFFDRS/FWI v3"}
+                  {riskMeta.freshness && (
+                    <>
+                      <span>·</span>
+                      <span
+                        className={
+                          "pg-fresh-pill" + (riskMeta.isStale ? " stale" : "")
+                        }
+                      >
+                        {riskMeta.freshness}
+                      </span>
+                    </>
+                  )}
+                </>
               ) : (
                 env && (
                   <>
@@ -785,7 +809,18 @@ function App() {
               )}
             </div>
           </div>
-          {page !== "blackout" && (
+          {page === "risk" ? (
+            <div className="row">
+              <button
+                className="primary"
+                disabled={riskMeta.busy || !riskMeta.hasBbox || online !== true}
+                onClick={() => setRiskRunSignal((n) => n + 1)}
+              >
+                <Play fill="currentColor" size={15} />
+                {riskMeta.busy ? "Analyzing…" : "Run risk analysis"}
+              </button>
+            </div>
+          ) : page !== "blackout" && (
             <div className="row">
               <label className="picker">
                 <MapPin size={17} />
@@ -813,6 +848,12 @@ function App() {
         </div>
         {page === "blackout" ? (
           <Blackout online={online === true} />
+        ) : page === "risk" ? (
+          <PreventRegion
+            online={online === true}
+            runSignal={riskRunSignal}
+            onStatusChange={setRiskMeta}
+          />
         ) : error ? (
           <article role="alert" className="panel">
             {error} <button onClick={() => location.reload()}>Retry</button>
@@ -825,7 +866,7 @@ function App() {
             Loading scenario…
           </div>
         )}
-        {env && page !== "blackout" && (
+        {env && page !== "blackout" && page !== "risk" && (
           <footer>
             <span>
               {env.scenario_id} ·{" "}

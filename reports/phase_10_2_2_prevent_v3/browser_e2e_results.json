@@ -1,0 +1,290 @@
+{
+  "timestamp_utc": "2026-12-23T09:04:55.796Z",
+  "base_url": "http://127.0.0.1:5175",
+  "checks": {
+    "button_renamed": true,
+    "mudumalai_default_ok": true,
+    "not_forced_20pct": true,
+    "legacy_warning_visible": true,
+    "cell_inspection_separated": true,
+    "dynamic_subtitle_ooty": true,
+    "offline_recompute_ok": true,
+    "offline_miss_alert": "Offline mode requested, but no cached v3 static terrain/land-cover bundle exists for BBOX [78.0, 12.0, 78.06, 12.06].",
+    "backend_disconnect_handled": true
+  },
+  "horizons": {
+    "Current": {
+      "enabled": true,
+      "fwi": {
+        "value": "27.96",
+        "label": "High"
+      }
+    },
+    "24h": {
+      "enabled": true,
+      "fwi": {
+        "value": "24.42",
+        "label": "High"
+      }
+    },
+    "48h": {
+      "enabled": true,
+      "fwi": {
+        "value": "25.52",
+        "label": "High"
+      }
+    },
+    "72h": {
+      "enabled": true,
+      "fwi": {
+        "value": "26.46",
+        "label": "High"
+      }
+    },
+    "96h": {
+      "enabled": true,
+      "fwi": {
+        "value": "26.13",
+        "label": "High"
+      }
+    }
+  },
+  "layers_tested": [
+    {
+      "label": "Fire weather danger",
+      "enabled": true
+    },
+    {
+      "label": "FFMC",
+      "enabled": true
+    },
+    {
+      "label": "Drought (DC)",
+      "enabled": true
+    },
+    {
+      "label": "ISI",
+      "enabled": true
+    },
+    {
+      "label": "Veg. moisture (NDMI)",
+      "enabled": true
+    },
+    {
+      "label": "Local landscape",
+      "enabled": true
+    },
+    {
+      "label": "Relative (legacy)",
+      "enabled": true
+    }
+  ],
+  "regions": {
+    "mudumalai": {
+      "subtitle": "PREVENT v3 (CFFDRS/FWI) · Mudumalai (proposed BBOX)",
+      "indices": {
+        "FWI (12:00 LST)": {
+          "value": "27.96",
+          "label": "High"
+        },
+        "FFMC / DFMC": {
+          "value": "91.4",
+          "label": "9.3% fine FM"
+        },
+        "ISI": {
+          "value": "8.69",
+          "label": "Very High"
+        },
+        "DMC": {
+          "value": "85.1",
+          "label": "Extreme"
+        },
+        "DC (drought)": {
+          "value": "270",
+          "label": "Moderate"
+        },
+        "BUI": {
+          "value": "95.1",
+          "label": "Very High"
+        }
+      },
+      "severity_bars": {
+        "Very Extreme (≥ 70)": "0 (0.0% · 0.00 km²)",
+        "Extreme (50–70)": "0 (0.0% · 0.00 km²)",
+        "Very High (38–50)": "0 (0.0% · 0.00 km²)",
+        "High (21.3–38)": "4096 (100.0% · 41.17 km²)",
+        "Moderate (11.2–21.3)": "0 (0.0% · 0.00 km²)",
+        "Low (< 11.2)": "0 (0.0% · 0.00 km²)"
+      },
+      "ignition_notice": "Ignition probability: Unavailable — Calibrated ignition probability is not available for this region."
+    },
+    "ooty": {
+      "subtitle": "PREVENT v3 (CFFDRS/FWI) · Custom region (11.410°N, 76.713°E)",
+      "indices": {
+        "FWI (12:00 LST)": {
+          "value": "15.29",
+          "label": "Moderate"
+        },
+        "FFMC / DFMC": {
+          "value": "90.5",
+          "label": "10.3% fine FM"
+        },
+        "ISI": {
+          "value": "5.75",
+          "label": "High"
+        },
+        "DMC": {
+          "value": "41.9",
+          "label": "High"
+        },
+        "DC (drought)": {
+          "value": "182",
+          "label": "Low"
+        },
+        "BUI": {
+          "value": "53.2",
+          "label": "High"
+        }
+      },
+      "severity_bars": {
+        "Very Extreme (≥ 70)": "0 (0.0% · 0.00 km²)",
+        "Extreme (50–70)": "0 (0.0% · 0.00 km²)",
+        "Very High (38–50)": "0 (0.0% · 0.00 km²)",
+        "High (21.3–38)": "0 (0.0% · 0.00 km²)",
+        "Moderate (11.2–21.3)": "4072 (100.0% · 47.36 km²)",
+        "Low (< 11.2)": "0 (0.0% · 0.00 km²)"
+      }
+    },
+    "gadchiroli": {
+      "subtitle": "PREVENT v3 (CFFDRS/FWI) · Custom region (19.980°N, 80.252°E)",
+      "indices": {
+        "FWI (12:00 LST)": {
+          "value": "29.57",
+          "label": "High"
+        },
+        "FFMC / DFMC": {
+          "value": "92.4",
+          "label": "8.3% fine FM"
+        },
+        "ISI": {
+          "value": "6.59",
+          "label": "High"
+        },
+        "DMC": {
+          "value": "187.7",
+          "label": "Very Extreme"
+        },
+        "DC (drought)": {
+          "value": "562",
+          "label": "Very High"
+        },
+        "BUI": {
+          "value": "204.5",
+          "label": "Very Extreme"
+        }
+      },
+      "severity_bars": {
+        "Very Extreme (≥ 70)": "0 (0.0% · 0.00 km²)",
+        "Extreme (50–70)": "0 (0.0% · 0.00 km²)",
+        "Very High (38–50)": "0 (0.0% · 0.00 km²)",
+        "High (21.3–38)": "4096 (100.0% · 45.56 km²)",
+        "Moderate (11.2–21.3)": "0 (0.0% · 0.00 km²)",
+        "Low (< 11.2)": "0 (0.0% · 0.00 km²)"
+      }
+    }
+  },
+  "historical": {
+    "monsoon_peak_2026_06_03": {
+      "date": "2026-06-03",
+      "indices": {
+        "FWI (12:00 LST)": {
+          "value": "0.04",
+          "label": "Low"
+        },
+        "FFMC / DFMC": {
+          "value": "40.4",
+          "label": "89.3% fine FM"
+        },
+        "ISI": {
+          "value": "0.08",
+          "label": "Low"
+        },
+        "DMC": {
+          "value": "3.9",
+          "label": "Low"
+        },
+        "DC (drought)": {
+          "value": "326",
+          "label": "Moderate"
+        },
+        "BUI": {
+          "value": "7.6",
+          "label": "Low"
+        }
+      },
+      "severity_bars": {
+        "Very Extreme (≥ 70)": "0 (0.0% · 0.00 km²)",
+        "Extreme (50–70)": "0 (0.0% · 0.00 km²)",
+        "Very High (38–50)": "0 (0.0% · 0.00 km²)",
+        "High (21.3–38)": "0 (0.0% · 0.00 km²)",
+        "Moderate (11.2–21.3)": "0 (0.0% · 0.00 km²)",
+        "Low (< 11.2)": "4096 (100.0% · 41.17 km²)"
+      },
+      "future_72h_disabled": true
+    },
+    "dry_peak_2026_03_15": {
+      "date": "2026-03-15",
+      "indices": {
+        "FWI (12:00 LST)": {
+          "value": "58.63",
+          "label": "Extreme"
+        },
+        "FFMC / DFMC": {
+          "value": "95.8",
+          "label": "4.9% fine FM"
+        },
+        "ISI": {
+          "value": "19.75",
+          "label": "Extreme"
+        },
+        "DMC": {
+          "value": "131.3",
+          "label": "Extreme"
+        },
+        "DC (drought)": {
+          "value": "679",
+          "label": "Extreme"
+        },
+        "BUI": {
+          "value": "177.0",
+          "label": "Extreme"
+        }
+      },
+      "severity_bars": {
+        "Very Extreme (≥ 70)": "0 (0.0% · 0.00 km²)",
+        "Extreme (50–70)": "4096 (100.0% · 41.17 km²)",
+        "Very High (38–50)": "0 (0.0% · 0.00 km²)",
+        "High (21.3–38)": "0 (0.0% · 0.00 km²)",
+        "Moderate (11.2–21.3)": "0 (0.0% · 0.00 km²)",
+        "Low (< 11.2)": "0 (0.0% · 0.00 km²)"
+      },
+      "future_72h_disabled": true
+    }
+  },
+  "responsive_overflow": {
+    "1440x900": 0,
+    "768x1024": 0,
+    "320x568": 0
+  },
+  "page_errors": [],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ]
+}
