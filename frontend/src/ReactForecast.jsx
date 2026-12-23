@@ -21,6 +21,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Satellite,
   Scan,
   Search,
   ShieldCheck,
@@ -36,6 +37,7 @@ import {
   CloudRain,
 } from "lucide-react";
 import { api } from "./data";
+import SatelliteReact from "./SatelliteReact";
 
 const BASEMAPS = {
   satellite: {
@@ -204,7 +206,7 @@ function AreaChart({ frames, frameIndex, onSelect, evalHorizons }) {
   );
 }
 
-export default function ReactForecast({
+function HistoricalReactWorkspace({
   online,
   runSignal,
   browseSignal,
@@ -959,7 +961,11 @@ export default function ReactForecast({
           weight: 1,
           fillColor: "#7fd4ff",
           fillOpacity: 0.95,
-        }).addTo(wg);
+        })
+          .bindTooltip(
+            `Wind tip (blowing TOWARD ${feat.properties.wind_to_deg}°, ${feat.properties.wind_speed_ms} m/s)`,
+          )
+          .addTo(wg);
       }
     }
   }, [
@@ -1011,40 +1017,143 @@ export default function ReactForecast({
         </div>
       )}
 
-      {/* Quick Showcase & Searchable Incident Catalogue Drawer */}
-      <article className="rf-selector-bar">
-        <div className="rf-showcase-row">
-          <span className="rf-mini-label">Demo examples:</span>
-          <div className="rf-chip-strip">
-            {showcase.map((sc) => (
-              <button
-                key={sc.incident_id}
-                className={
-                  "rf-inc-chip" +
-                  (selectedIncident?.incident_id === sc.incident_id ? " active" : "")
+      {/* Compact Forecast Configuration Bar (demo examples moved into dropdown) */}
+      <article className="rf-selector-bar rf-selector-compact">
+        {/* Unified Forecast Configuration Row */}
+        <div className="rf-config-row rf-config-tight">
+          <label className="rf-cfg-field rf-cfg-inc">
+            <span>Incident example</span>
+            <select
+              aria-label="Select historical incident example"
+              value={selectedIncident?.incident_id || ""}
+              disabled={!showcase.length && !selectedIncident}
+              onChange={(e) => {
+                const pick = showcase.find((s) => s.incident_id === e.target.value);
+                if (pick) selectIncident(pick);
+              }}
+            >
+              {selectedIncident && !showcase.some((s) => s.incident_id === selectedIncident.incident_id) && (
+                <option value={selectedIncident.incident_id}>
+                  {selectedIncident.display_name} ({selectedIncident.year} · {selectedIncident.native_shape.join("×")})
+                </option>
+              )}
+              {showcase.map((sc) => (
+                <option key={sc.incident_id} value={sc.incident_id}>
+                  {sc.display_name} · {sc.year} {sc.fire_type === "Prescribed Fire" ? "Rx" : "WF"} · {sc.native_shape.join("×")}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="rf-cfg-field">
+            <span>Origin checkpoint</span>
+            <select
+              aria-label="Forecast origin checkpoint"
+              value={checkpointIndex}
+              disabled={!checkpointsData?.checkpoints?.length || isRunning}
+              onChange={(e) => handleCheckpointChange(Number(e.target.value))}
+            >
+              {(checkpointsData?.checkpoints || []).map((ck) => (
+                <option
+                  key={ck.checkpoint_index}
+                  value={ck.checkpoint_index}
+                  disabled={!ck.eligible_for_inference}
+                >
+                  #{ck.checkpoint_index} · {shortUtc(ck.timestamp_utc)}
+                  {!ck.eligible_for_inference
+                    ? " (Unavailable)"
+                    : ck.evaluation_available
+                      ? ` (eval: ${ck.evaluation_horizons_h.join("/")}h)`
+                      : " (no eval labels)"}
+                  {ck.prev_12h_available ? " · -12h ✓" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="rf-cfg-field">
+            <span>REACT engine</span>
+            <select
+              aria-label="Forecast model"
+              value={modelId}
+              disabled={!caps || isRunning}
+              onChange={(e) => setModelId(e.target.value)}
+            >
+              {(caps?.models || []).map((m) => {
+                const blocked =
+                  m.requires_prev_12h && selectedCk && !selectedCk.prev_12h_available;
+                return (
+                  <option key={m.model_id} value={m.model_id} disabled={blocked}>
+                    {m.label}
+                    {blocked ? " [needs -12h obs]" : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          <label className="rf-cfg-field rf-cfg-sm">
+            <span>Horizon</span>
+            <select
+              aria-label="Forecast horizon"
+              value={horizonHours}
+              disabled={isRunning}
+              onChange={(e) => setHorizonHours(Number(e.target.value))}
+            >
+              {(selectedModelSpec?.supported_horizons_h || [12, 24, 36, 48]).map((h) => {
+                const noRetro =
+                  weatherMode === "retrospective_historical_weather" &&
+                  selectedCk &&
+                  !selectedCk.retrospective_weather_horizons_h.includes(h);
+                return (
+                  <option key={h} value={h} disabled={noRetro}>
+                    +{h} h{noRetro ? " (no wx)" : ""}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+          <label className="rf-cfg-field">
+            <span>Weather forcing</span>
+            <select
+              aria-label="Weather forcing mode"
+              value={weatherMode}
+              disabled={isRunning}
+              onChange={(e) => setWeatherMode(e.target.value)}
+            >
+              <option value="issue_persistence">Causal (persistence)</option>
+              <option
+                value="retrospective_historical_weather"
+                disabled={
+                  !selectedModelSpec?.supports_retrospective_weather ||
+                  (selectedCk &&
+                    !selectedCk.retrospective_weather_horizons_h.includes(horizonHours))
                 }
-                onClick={() => selectIncident(sc)}
-                title={sc.showcase_note || sc.display_name}
               >
-                <b>{sc.display_name}</b>
-                <small>
-                  {sc.year} · {sc.fire_type === "Prescribed Fire" ? "Rx" : "WF"} ·{" "}
-                  {sc.native_shape.join("×")}
-                </small>
-              </button>
-            ))}
-          </div>
+                Retrospective weather
+                {!selectedModelSpec?.supports_retrospective_weather ? " [n/a]" : ""}
+              </option>
+            </select>
+          </label>
           <button
-            className="rf-browse-btn"
+            className="rf-browse-btn rf-browse-inline"
             onClick={() => setBrowserOpen((v) => !v)}
             aria-expanded={browserOpen}
           >
-            <Database size={14} />
-            {browserOpen ? "Hide catalogue" : "All incidents"}
-            {caps?.catalogue_summary?.total_catalogued
-              ? ` (${caps.catalogue_summary.total_catalogued})`
-              : ""}
+            <Database size={13} />
+            {browserOpen ? "Hide list" : `All (${caps?.catalogue_summary?.total_catalogued || 850})`}
           </button>
+          <label className="rf-check rf-cache-check" title="Return verified cached inference when inputs match">
+            <input
+              type="checkbox"
+              checked={useCache}
+              onChange={(e) => setUseCache(e.target.checked)}
+              disabled={isRunning}
+            />
+            Cache
+          </label>
+          {isRunning && (
+            <button className="rf-cancel-btn" onClick={cancelForecast}>
+              <Square size={13} /> Cancel
+            </button>
+          )}
         </div>
 
         {browserOpen && (
@@ -1229,116 +1338,6 @@ export default function ReactForecast({
             )}
           </div>
         )}
-
-        {/* Forecast Configuration Row */}
-        <div className="rf-config-row">
-          <label className="rf-cfg-field">
-            <span>Forecast origin checkpoint</span>
-            <select
-              aria-label="Forecast origin checkpoint"
-              value={checkpointIndex}
-              disabled={!checkpointsData?.checkpoints?.length || isRunning}
-              onChange={(e) => handleCheckpointChange(Number(e.target.value))}
-            >
-              {(checkpointsData?.checkpoints || []).map((ck) => (
-                <option
-                  key={ck.checkpoint_index}
-                  value={ck.checkpoint_index}
-                  disabled={!ck.eligible_for_inference}
-                >
-                  #{ck.checkpoint_index} · {shortUtc(ck.timestamp_utc)}
-                  {!ck.eligible_for_inference
-                    ? " (Unavailable)"
-                    : ck.evaluation_available
-                      ? ` (eval: ${ck.evaluation_horizons_h.join("/")}h)`
-                      : " (no eval labels)"}
-                  {ck.prev_12h_available ? " · -12h ✓" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="rf-cfg-field">
-            <span>REACT engine / model</span>
-            <select
-              aria-label="Forecast model"
-              value={modelId}
-              disabled={!caps || isRunning}
-              onChange={(e) => setModelId(e.target.value)}
-            >
-              {(caps?.models || []).map((m) => {
-                const blocked =
-                  m.requires_prev_12h && selectedCk && !selectedCk.prev_12h_available;
-                return (
-                  <option key={m.model_id} value={m.model_id} disabled={blocked}>
-                    {m.label}
-                    {blocked ? " [needs -12h obs]" : ""}
-                  </option>
-                );
-              })}
-            </select>
-          </label>
-          <label className="rf-cfg-field rf-cfg-sm">
-            <span>Horizon</span>
-            <select
-              aria-label="Forecast horizon"
-              value={horizonHours}
-              disabled={isRunning}
-              onChange={(e) => setHorizonHours(Number(e.target.value))}
-            >
-              {(selectedModelSpec?.supported_horizons_h || [12, 24, 36, 48]).map((h) => {
-                const noRetro =
-                  weatherMode === "retrospective_historical_weather" &&
-                  selectedCk &&
-                  !selectedCk.retrospective_weather_horizons_h.includes(h);
-                return (
-                  <option key={h} value={h} disabled={noRetro}>
-                    +{h} h{noRetro ? " (no wx)" : ""}
-                  </option>
-                );
-              })}
-            </select>
-          </label>
-          <label className="rf-cfg-field">
-            <span>Weather forcing</span>
-            <select
-              aria-label="Weather forcing mode"
-              value={weatherMode}
-              disabled={isRunning}
-              onChange={(e) => setWeatherMode(e.target.value)}
-            >
-              <option value="issue_persistence">
-                Causal replay (issue persistence)
-              </option>
-              <option
-                value="retrospective_historical_weather"
-                disabled={
-                  !selectedModelSpec?.supports_retrospective_weather ||
-                  (selectedCk &&
-                    !selectedCk.retrospective_weather_horizons_h.includes(horizonHours))
-                }
-              >
-                Retrospective historical weather
-                {!selectedModelSpec?.supports_retrospective_weather
-                  ? " [unsupported by model]"
-                  : ""}
-              </option>
-            </select>
-          </label>
-          <label className="rf-check rf-cache-check" title="Return verified cached inference when inputs match">
-            <input
-              type="checkbox"
-              checked={useCache}
-              onChange={(e) => setUseCache(e.target.checked)}
-              disabled={isRunning}
-            />
-            Cache
-          </label>
-          {isRunning && (
-            <button className="rf-cancel-btn" onClick={cancelForecast}>
-              <Square size={13} /> Cancel
-            </button>
-          )}
-        </div>
       </article>
 
       {/* Unavailable incident or execution warning/error */}
@@ -1377,8 +1376,9 @@ export default function ReactForecast({
         </div>
       )}
 
-      {/* Compact 5-card KPI Strip */}
-      <section className="rf-kpi-strip">
+      {/* Compact KPI Strip (rendered only once forecast data exists — frees map viewport!) */}
+      {forecastData && (
+      <section className="rf-kpi-strip rf-kpi-compact">
         <div className="pg-kpi">
           <small>
             <Flame size={14} color="#ff775d" /> Initial affected area
@@ -1463,6 +1463,7 @@ export default function ReactForecast({
           </span>
         </div>
       </section>
+      )}
 
       {/* Main Geospatial Workspace */}
       <div className="pg-workspace rf-workspace">
@@ -1653,10 +1654,25 @@ export default function ReactForecast({
               </button>
             </div>
 
-            <div className="rf-map-legend">
+            <div className="rf-map-legend" aria-label="Map legend">
               <span>
                 <i style={{ background: "#ff3b1f" }} /> Observed t0
               </span>
+              {showExtents && envData && (
+                <>
+                  <span>
+                    <i className="rf-sw-line slate" /> Native 300 m
+                  </span>
+                  <span>
+                    <i className="rf-sw-line orange" /> 6.4 km window
+                  </span>
+                </>
+              )}
+              {showWind && envData?.overlays?.wind_vectors_geojson?.features?.length > 0 && (
+                <span>
+                  <i style={{ background: "#7fd4ff" }} /> Wind (→)
+                </span>
+              )}
               {forecastData && (
                 <>
                   <span>
@@ -2236,6 +2252,41 @@ export default function ReactForecast({
           </div>
         )}
       </article>
+    </div>
+  );
+}
+
+export default function ReactForecast(props) {
+  const [mode, setMode] = useState("historical"); // historical | satellite
+  return (
+    <div className="rf-mode-shell">
+      <div className="rf-mode-bar" role="tablist" aria-label="Forecast mode">
+        <button
+          role="tab"
+          aria-selected={mode === "historical"}
+          className={mode === "historical" ? "active" : ""}
+          onClick={() => setMode("historical")}
+        >
+          <Database size={14} /> Historical incident
+        </button>
+        <button
+          role="tab"
+          aria-selected={mode === "satellite"}
+          className={mode === "satellite" ? "active" : ""}
+          onClick={() => setMode("satellite")}
+        >
+          <Satellite size={14} /> Satellite wildfire detection
+        </button>
+      </div>
+      {mode === "satellite" ? (
+        <SatelliteReact
+          online={props.online}
+          onStatusChange={props.onStatusChange}
+          onHandoverToContain={props.onHandoverToContain}
+        />
+      ) : (
+        <HistoricalReactWorkspace {...props} />
+      )}
     </div>
   );
 }

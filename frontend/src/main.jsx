@@ -257,9 +257,21 @@ function Contain({ id, online, onFleet, handover, onClearHandover }) {
               <b>
                 {handover.state_semantics === "observed_initial_state"
                   ? "Observed origin (t0)"
-                  : `Simulated (+${handover.selected_horizon_hours}h)`}
+                  : handover.state_semantics === "observed_active_fire_proxy"
+                    ? "Detected active-fire proxy (t0)"
+                    : `Simulated (+${handover.selected_horizon_hours}h)`}
               </b>
             </div>
+            {handover.satellite_product_id && (
+              <div className="item">
+                Satellite scene <b>{handover.satellite_product_id}</b>
+              </div>
+            )}
+            {handover.detection_model_id && (
+              <div className="item">
+                Detector <b>{handover.detection_model_id}</b>
+              </div>
+            )}
             <div className="item">
               Affected area <b>{area(handover.state_affected_area_km2)} km²</b>
             </div>
@@ -278,7 +290,8 @@ function Contain({ id, online, onFleet, handover, onClearHandover }) {
           </div>
           <p>
             Validated Phase 10.4 handover reference is stored on the server
-            (model <code>{handover.model_id}</code>, 64×64 @ 100 m EPSG:5070).
+            (model <code>{handover.forecast_model_id || handover.model_id}</code>, 64×64 @ 100 m{" "}
+            {handover.computation_domain?.crs || handover.crs || "EPSG:5070"}).
             Legacy Phase 6 optimization below runs on the selected workspace
             scenario until interactive Phase 10.4 integration.
           </p>
@@ -855,8 +868,8 @@ function App() {
           </div>
         </div>
       </header>
-      <main>
-        <div className="heading">
+      <main className={page === "forecast" ? "rf-main-compact" : ""}>
+        <div className={"heading" + (page === "forecast" ? " rf-heading-compact" : "")}>
           <div>
             <h1>{heading}</h1>
             <div className="meta">
@@ -916,24 +929,26 @@ function App() {
             </div>
           </div>
           {page === "forecast" ? (
-            <div className="row">
-              <button
-                className="rf-hdr-btn"
-                disabled={online !== true}
-                onClick={() => setReactBrowseSignal((n) => n + 1)}
-              >
-                <MapPin size={15} />
-                Incidents
-              </button>
-              <button
-                className="primary"
-                disabled={!reactMeta.canRun || reactMeta.busy || online !== true}
-                onClick={() => setReactRunSignal((n) => n + 1)}
-              >
-                <Play fill="currentColor" size={15} />
-                {reactMeta.busy ? "Running…" : "Run forecast"}
-              </button>
-            </div>
+            !reactMeta.hideHistoricalButtons && (
+              <div className="row">
+                <button
+                  className="rf-hdr-btn"
+                  disabled={online !== true}
+                  onClick={() => setReactBrowseSignal((n) => n + 1)}
+                >
+                  <MapPin size={15} />
+                  Incidents
+                </button>
+                <button
+                  className="primary"
+                  disabled={!reactMeta.canRun || reactMeta.busy || online !== true}
+                  onClick={() => setReactRunSignal((n) => n + 1)}
+                >
+                  <Play fill="currentColor" size={15} />
+                  {reactMeta.busy ? "Running…" : "Run forecast"}
+                </button>
+              </div>
+            )
           ) : page === "risk" ? (
             <div className="row">
               <button

@@ -2691,3 +2691,318 @@ code {
     width: 100%;
   }
 }
+
+/* Phase 10.3.5 — Compact Forecast Layout, Mode Selector, Persistent Legend & Satellite Workspace */
+.rf-main-compact {
+  padding-top: 14px;
+  padding-bottom: 18px;
+}
+.rf-heading-compact {
+  margin-bottom: 10px;
+  gap: 10px;
+}
+.rf-heading-compact h1 {
+  font-size: clamp(20px, 2.2vw, 25px);
+  margin: 0;
+}
+.rf-heading-compact .meta {
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+.rf-mode-shell {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.rf-mode-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #0d1724;
+  border: 1px solid var(--border);
+  width: fit-content;
+  max-width: 100%;
+}
+.rf-mode-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rf-mode-bar button.active {
+  background: #ff652720;
+  border-color: #ff794270;
+  color: #ffb086;
+}
+.rf-selector-compact {
+  padding: 8px 10px;
+  gap: 8px;
+}
+.rf-config-tight {
+  grid-template-columns: minmax(150px, 1.15fr) minmax(150px, 1.2fr) minmax(155px, 1.25fr) 78px minmax(130px, 0.95fr) auto auto auto;
+  gap: 7px;
+  align-items: end;
+}
+.rf-browse-inline {
+  height: 32px;
+  padding: 0 9px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.rf-kpi-compact {
+  gap: 8px;
+}
+.rf-sw-line {
+  display: inline-block;
+  width: 13px !important;
+  height: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.rf-sw-line.teal {
+  border-top: 2px dashed #6ae7d6;
+}
+.rf-sw-line.slate {
+  border-top: 2px dashed #cbd8e8;
+}
+.rf-sw-line.orange {
+  border-top: 2.5px solid #ff7942;
+}
+.rf-map-shell {
+  min-height: 520px;
+  height: max(520px, calc(100vh - 280px));
+}
+.sr-wrap {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.sr-toolbar select,
+.sr-toolbar input {
+  height: 32px;
+  background: #0d1723;
+  color: var(--ink);
+  border: 1px solid #293c50;
+  border-radius: 7px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.sr-preset {
+  min-width: 185px;
+}
+.sr-date,
+.sr-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.sr-num input {
+  width: 58px;
+}
+.sr-btn {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  gap: 5px;
+}
+.sr-detect-btn {
+  height: 32px;
+  border-color: #ff794266 !important;
+  color: #ffb086 !important;
+}
+.sr-detect-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sr-map-shell {
+  min-height: 540px;
+  height: max(540px, calc(100vh - 265px));
+}
+.sr-avail-box {
+  background: #0c1724;
+  border: 1px solid #263a4f;
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+}
+.sr-avail-box b {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #7fd4ff;
+}
+.sr-scene-list {
+  display: grid;
+  gap: 5px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+.sr-scene-item {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  background: #0c1622;
+  border: 1px solid #22354a;
+  border-radius: 8px;
+  padding: 7px 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sr-scene-item > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sr-scene-item.active {
+  border-color: #ff7942;
+  background: #ff652715;
+}
+.sr-scene-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sr-scene-item small {
+  font-size: 10px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sr-local-box {
+  border-top: 1px solid #1e2e40;
+  padding-top: 8px;
+  display: grid;
+  gap: 5px;
+}
+.sr-local-box select {
+  height: 32px;
+  background: #0d1723;
+  color: var(--ink);
+  border: 1px solid #293c50;
+  border-radius: 7px;
+  padding: 0 7px;
+  font-size: 11px;
+}
+.sr-status-card {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #284056;
+  background: #0d1724;
+}
+.sr-status-card.fire_detected {
+  border-color: #ff456766;
+  background: #ff2d5514;
+  color: #ff9cb0;
+}
+.sr-status-card.no_fire_detected {
+  border-color: #2cb99b66;
+  background: #2cb99b14;
+  color: #8ee8d4;
+}
+.sr-status-card.insufficient_usable_imagery,
+.sr-status-card.detection_failed {
+  border-color: #ffca4566;
+  background: #ffca4514;
+  color: #ffe28c;
+}
+.sr-status-card small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.sr-fc-form {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  background: #0b1521;
+  border: 1px solid #23374c;
+  border-radius: 8px;
+}
+.sr-warn-txt {
+  color: #ffd978;
+}
+@media (max-width: 1280px) {
+  .rf-config-tight {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sr-wrap .pg-top-bar {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sr-wrap .pg-top-bar .row {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.sr-wrap .pg-layer-select {
+  max-width: 150px;
+  min-width: 0;
+  font-size: 11px;
+}
+.sr-wrap .rf-side-panel {
+  max-height: max(630px, calc(100vh - 190px));
+}
+.sr-wrap .pg-side-body {
+  overflow-y: auto;
+  padding-bottom: 14px;
+}
+.sr-wrap .rf-opacity input {
+  width: 58px;
+}
+@media (max-width: 760px) {
+  .rf-mode-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .rf-mode-bar button {
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+  .rf-config-tight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sr-toolbar > * {
+    flex: 1 1 auto;
+  }
+  .sr-wrap .pg-layer-select {
+    max-width: calc(50% - 4px);
+    flex: 1 1 130px;
+  }
+  .sr-map-shell,
+  .rf-map-shell {
+    height: 360px;
+    min-height: 360px;
+    max-height: 360px;
+  }
+}
