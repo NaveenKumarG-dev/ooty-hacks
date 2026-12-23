@@ -1,0 +1,143 @@
+{
+  "manifest_version": "1.0.0",
+  "manifest_id": "pyro_guard_react_stage1_v1_1",
+  "model_name": "SegFormerWildfire (REACT Stage 1 v1.1)",
+  "experiment_name": "v1_1_exp02_skipv2_smallobj_hn",
+  "output_semantics": "active_fire_binary_segmentation",
+  "predicts": {
+    "active_fire": true,
+    "burned_area": false,
+    "cumulative_affected_area": false,
+    "smoke": false,
+    "cloud": false
+  },
+  "provenance": {
+    "source_repository": "D:\\Pyro Gaurd",
+    "source_commit_head_at_audit": "bcdca0c",
+    "source_training_commits": [
+      "4919528",
+      "368478c",
+      "98f3e3d",
+      "ba7610b",
+      "6c3d6a6",
+      "456c288"
+    ],
+    "original_author": "NaveenKumarG-dev <naveen13524g@gmail.com>",
+    "original_training_date": "2026-12-18",
+    "license_note": "No root LICENSE file in D:\\Pyro Gaurd; pyproject.toml declares MIT for fireline-dataset. Original authorship and development history preserved.",
+    "hackathon_compliance_note": "Previously developed by project author on 2026-12-18 prior to Phase 10.3.5 integration. Training history and weights are preserved verbatim without concealment."
+  },
+  "artifacts": {
+    "local_storage_dir": "artifacts/models/detection/pyro_guard_react_stage1_v1_1",
+    "checkpoint_filename": "best_checkpoint.pt",
+    "checkpoint_source_relpath": "models/react_stage1_v1_1/v1_1_exp02_skipv2_smallobj_hn/best_checkpoint.pt",
+    "checkpoint_size_bytes": 14983495,
+    "checkpoint_sha256": "4c295bae16a3e97dcb6794572ee6faf5ca6daf52f804ed7de9cfdc73d8ee7483",
+    "norm_stats_filename": "norm_stats.json",
+    "norm_stats_source_relpath": "models/react_stage1_v1_1/v1_1_exp02_skipv2_smallobj_hn/norm_stats.json",
+    "norm_stats_size_bytes": 466,
+    "norm_stats_sha256": "a7092fa4971483cfab331b2caeb62ce6a31cd3c85b2acc5b1764bd488986d659",
+    "git_storage_policy": "Binary weights are stored in gitignored artifacts/models/detection/ and verified against pinned SHA-256 before torch.load(weights_only=True)."
+  },
+  "architecture": {
+    "class_name": "SegFormerWildfire",
+    "backbone": "nvidia/mit-b0",
+    "parameter_count_measured": 3721782,
+    "parameter_count_note": "Measured from checkpoint model_state tensors (source MODEL_CARD_V1_1.md reported 3,724,146).",
+    "in_channels": 6,
+    "highres_skip": false,
+    "highres_skip_v2": true,
+    "derived_skip_features": [
+      "B12 - B11",
+      "B12 - B8A",
+      "B12 - avg_pool_5x5(B12)"
+    ],
+    "best_epoch": 16,
+    "offline_backbone_config": {
+      "architectures": ["SegformerForSemanticSegmentation"],
+      "num_encoder_blocks": 4,
+      "depths": [2, 2, 2, 2],
+      "sr_ratios": [8, 4, 2, 1],
+      "hidden_sizes": [32, 64, 160, 256],
+      "patch_sizes": [7, 3, 3, 3],
+      "strides": [4, 2, 2, 2],
+      "num_attention_heads": [1, 2, 5, 8],
+      "mlp_ratios": [4, 4, 4, 4],
+      "hidden_act": "gelu",
+      "hidden_dropout_prob": 0.0,
+      "attention_probs_dropout_prob": 0.0,
+      "classifier_dropout_prob": 0.1,
+      "drop_path_rate": 0.1,
+      "layer_norm_eps": 1e-6,
+      "decoder_hidden_size": 256,
+      "semantic_loss_ignore_index": 255
+    }
+  },
+  "input_spec": {
+    "satellite_product": "Sentinel-2 20 m multispectral 6-band stack (mixed L1C/L2A training scenes)",
+    "supported_stac_collections": ["sentinel-2-l2a"],
+    "offline_supported_products": ["sentinel-2-l1c", "sentinel-2-l2a"],
+    "band_names": ["B02", "B03", "B04", "B8A", "B11", "B12"],
+    "stac_asset_keys": ["blue", "green", "red", "nir08", "swir16", "swir22"],
+    "channels": [0, 1, 2, 3, 4, 5],
+    "native_resolution_m": [20.0, 20.0],
+    "patch_size": 256,
+    "tile_stride_default": 192,
+    "nodata_value": 0,
+    "clip_max": 25000.0,
+    "radiometric_scale": "Sentinel-2 integer DN (reflectance * 10000); PB04.00+ offset -1000 applied on valid pixels",
+    "norm_mean": [1946.4393, 2580.164, 2907.2467, 3138.1897, 2555.5367, 1748.8855],
+    "norm_std": [1554.7855, 1466.4718, 1520.0852, 1558.6197, 1348.3926, 1167.2596]
+  },
+  "postprocessing": {
+    "temperature": 1.0047,
+    "operating_threshold": 0.6,
+    "low_conf_threshold": 0.3,
+    "connected_component_structure": "8-connected (3x3 ones)",
+    "tiling_blend": "2D separable Hann window (floored at 1e-3)",
+    "calibration_note": "Temperature scaling (T=1.0047) fitted on source val split only; raw ECE=0.000158 heavily dominated by background negatives (2.85M zeros) with MCE=0.675. Do NOT present pixel probabilities as globally calibrated field confidences on out-of-distribution regions."
+  },
+  "reported_source_evaluation": {
+    "dataset": "sentinel2_manual_annotated_croped_and_scene (26 global scenes, August 2020, 12,584 raw / 11,962 eligible patches)",
+    "training_subset": "train_v1_1_hardneg_1099.csv (16 scenes: 221 fire + 350 mined hard-negatives + 528 diverse backgrounds)",
+    "validation_pooled_5_scenes_2305_patches": {
+      "fire_iou": 0.6774,
+      "fire_f1": 0.8077,
+      "fire_precision": 0.8647,
+      "fire_recall": 0.7577,
+      "pr_auc": 0.8518,
+      "pr_auc_model_card_discrepancy": 0.8512,
+      "object_recall": 0.5591,
+      "recall_1px": 0.1861,
+      "fp_per_100km2": 0.40,
+      "macro_scene_iou_mean": 0.5645,
+      "macro_scene_iou_std": 0.3147
+    },
+    "historical_locked_test_5_scenes_2330_patches": {
+      "fire_iou": 0.7361,
+      "fire_f1": 0.8480,
+      "fire_precision": 0.8129,
+      "fire_recall": 0.8862,
+      "pr_auc": 0.9009,
+      "object_recall": 0.6160,
+      "fp_per_100km2": 1.41,
+      "macro_scene_iou_mean": 0.5218,
+      "macro_scene_iou_std": 0.3630
+    },
+    "radiometric_regime_gap": {
+      "val_l1c_like_iou": 0.7136,
+      "val_l2a_like_iou": 0.5092,
+      "test_l1c_like_iou": 0.8129,
+      "test_l2a_like_iou": 0.2605,
+      "test_l2a_like_precision": 0.2900,
+      "test_l2a_like_recall": 0.7190
+    }
+  },
+  "limitations": [
+    "Trained exclusively on August 2020 global scenes (non-Indian evaluation splits); regional/seasonal transfer (including India) is unvalidated against manual pixel labels.",
+    "Training scenes mix L1C TOA-like and L2A BOA-like radiometry without embedded atmospheric tags; L2A-like scenes show higher false-positive sensitivity on bright non-fire surfaces.",
+    "Predicts instantaneous optical/SWIR active fire only — NOT cumulative burned area, cool burn scars, or smoke-obscured fire fronts.",
+    "5-day Sentinel-2 revisit and cloud obstruction mean absence of detection is NOT proof that no wildfire exists.",
+    "Single-pixel (20 m x 20 m = 400 m2) fire recall on validation is 18.6%; sub-pixel smoldering fires may be missed."
+  ]
+}

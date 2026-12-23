@@ -125,3 +125,6 @@ artifacts/prevent_geospatial_cache/
 
 # Runtime historical REACT cache (regenerated on demand)
 artifacts/react_historical_cache/
+
+# Runtime satellite REACT cache (regenerated on demand)
+artifacts/react_satellite_cache/
