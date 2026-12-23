@@ -1,0 +1,13 @@
+flowchart LR
+  Q["BBOX + Target Date<br/>(Default: Kelly Fire 2023-08-15)"] --> STAC["Element84 Earth Search STAC<br/>Causal query: acq_date <= target_date"]
+  STAC --> PICK["Select Sentinel-2 L2A Item<br/>(S2B_10TDM_20230815_0_L2A)"]
+  PICK --> COG["Acquire 6-Band COG + SCL<br/>[B02, B03, B04, B8A, B11, B12] @ 20 m<br/>Check earthsearch:boa_offset_applied"]
+  COG --> CACHE["Raw Source Cache<br/>(artifacts/react_satellite_cache/scenes/)<br/>Key versioned with rad=zbo1"]
+  CACHE --> MASK["SCL Masking & Quality Gate<br/>Mask cloud / shadow / snow / NoData<br/>Compute local cloud % & observable %"]
+  MASK -->|"< min observable<br/>(e.g. 2023-08-18: 0%)"| REJ["insufficient_usable_imagery<br/>Zero markings"]
+  MASK -->|"Sufficient"| PREP["Radiometric Preprocessing<br/>clip_max=25000, train norm_stats.json<br/>256x256 Hann-blended tiling (stride=192)"]
+  PREP --> MOD["SegFormerWildfire v1.1 (CPU)<br/>nvidia/mit-b0 + 6-band stem + highres_skip_v2<br/>3,721,782 params | weights_only=True<br/>T=1.0047 | confirmed p >= 0.60 | watch [0.30, 0.60)"]
+  MOD --> OUT1["Native 20 m Active-Fire Mask<br/>34 px (1.36 ha), 3 regions<br/>EPSG:32610, 8-connected components"]
+  COG --> RGB["Display-Only Natural RGB<br/>B04/B03/B02 (0-2500 DN, gamma 1/2.2)<br/>Exact 1:1 grid (324x326 px)"]
+  OUT1 --> COMP["Side-by-Side Comparison<br/>Zero-dilation inner-boundary overlay<br/>X-Prediction-Cached: false"]
+  RGB --> COMP

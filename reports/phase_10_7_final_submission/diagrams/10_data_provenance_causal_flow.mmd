@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph Train["Historical Training & Selection (Frozen)"]
+    T1["PyroStack 2019 (174 WF incidents)<br/>3-fold spatial CV"] --> M1["phase3_v1<br/>logistic + guided_net"]
+    T2["Aug 2020 Global S2 Dataset<br/>(Pyro Gaurd, 2026-12-18)"] --> M2["SegFormerWildfire v1.1<br/>(SHA-256 pinned)"]
+    T3["BLACKOUT CAL01<br/>(LOCO cross-checkpoint)"] --> M3["F_full_uncertainty<br/>(mission_calibrated_blackout)"]
+  end
+
+  subgraph Eval["Evaluation & Holdout Separation"]
+    E1["PyroStack 2023 Dev Val<br/>(178 WF incl. Kelly Fire)"]
+    E2["PyroStack 2014 D20<br/>(53 WF, >= 20.49 km gap)"]
+    E3["BLACKOUT BLIND01 / BLIND02<br/>(Labels hidden; CSV protected)"]
+    E4["PyroStack 2024 Holdout<br/>STRICTLY LOCKED & UNTOUCHED"]
+  end
+
+  subgraph Causal["Runtime Causal Guards"]
+    C1["Satellite: acq_date <= target_date"]
+    C2["Forecast: t0 weather persistence only"]
+    C3["Handover: future_gt_included = false"]
+    C4["BLACKOUT: available_step <= cutoff_step"]
+  end
+
+  M1 --> E1
+  M1 --> E2
+  M2 -->|"Unexposed to 2023"| E1
+  M3 -->|"Zero label access"| E3
+  E4 -.->|"BLOCKED BY GUARD"| C2
+  C1 --> C2 --> C3
+  C4 --> E3

@@ -1,0 +1,19 @@
+flowchart TB
+  SEED["Initial Fire State (64x64 @ 100 m)<br/>Any-hit aggregation from 20 m mask<br/>(34 px → 7 cells = 0.07 km²)"]
+  ENV["Static Terrain & Fuel<br/>CONUS: validated FBFM40 (EPSG:5070)<br/>Non-CONUS: provisional WorldCover crosswalk"]
+  WX["Causal Issue Weather (t0 persistence)<br/>Temp, RH, wind (u, v), 1h/10h/100h moisture"]
+  COMPAT{"Environment<br/>Compatibility Gate"}
+
+  SEED --> COMPAT
+  ENV --> COMPAT
+  WX --> COMPAT
+
+  COMPAT -->|"CONUS validated"| PHY["Physics Priors (T0 → +48h, Δt=10 min)<br/>16-neighbor continuous travel-time solver<br/>1. isotropic_ca<br/>2. anisotropic_ca<br/>3. rothermel_travel_time"]
+  COMPAT -->|"Non-CONUS provisional<br/>(user opt-in required)"| PHY_ONLY["Physics Engines Only<br/>(logistic+guided_net blocked)"]
+
+  PHY --> FEAT["28 Spatial Channels (23 DIRECT + 5 priors)<br/>23 Regional Summary Features"]
+  FEAT --> GATE["Growth Gate: logistic (24 params)<br/>Platt [0.4223, 0.5780], threshold=0.67"]
+  FEAT --> UNET["Spatial Head: guided_net (69,613 params)<br/>Residual U-Net + physics prior_logit<br/>Platt [0.8454, -0.1756], threshold=0.20"]
+  GATE --> FUSE["Monotonic History-Safe Fusion<br/>np.maximum.accumulate across 12/24/36/48 h<br/>Binary entropy uncertainty (bits)"]
+  UNET --> FUSE
+  FUSE --> OUT["Forecast Timeline<br/>Kelly Fire: 0.07 → 2.24 → 2.86 → 3.60 → 4.62 km²<br/>True-north wind arrows (geodesic corrected)"]

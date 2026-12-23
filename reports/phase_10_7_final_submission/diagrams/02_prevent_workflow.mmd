@@ -1,0 +1,11 @@
+flowchart LR
+  IN["User BBOX (WGS84)<br/>Default: Mudumalai proposed box"] --> VAL["Validate Geometry<br/>(POST /api/v1/prevent/geo/validate)"]
+  VAL -->|"Invalid"| ERR["HTTP 422<br/>Honest error message"]
+  VAL -->|"Valid"| WX["Causal Weather Acquisition<br/>Open-Meteo (~9-25 km native cells)<br/>Local cache: prevent_geospatial_cache/"]
+  VAL --> DEM["Landscape Layers<br/>Copernicus DEM GLO-30 +<br/>ESA WorldCover 10 m"]
+  WX --> FWI["CFFDRS / FWI v3 Engine<br/>(fireline/prevent_geospatial/cffdrs.py)<br/>FFMC, DMC, DC, ISI, BUI, FWI"]
+  FWI --> SEV["EFFIS / GWIS 2021<br/>Absolute Severity Thresholds<br/>(Very Low .. Extreme)"]
+  DEM --> OUT
+  SEV --> OUT["Aggregated Output<br/>Mean/Min/Max/Center FWI,<br/>Mixed-class indicator, exact area sum,<br/>DFMC estimate (from FFMC)"]
+  OUT --> NULLP["ignition_probability = null<br/>(Explicitly uncalibrated)"]
+  OUT --> UI["Leaflet Map + Cell Boundary<br/>Overlay + Tabbed Inspector<br/>(Summary, Indices, Weather, Region)"]

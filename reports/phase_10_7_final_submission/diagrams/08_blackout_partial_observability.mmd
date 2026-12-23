@@ -1,0 +1,20 @@
+flowchart TB
+  PKT["Incoming Sensor & Weather Packets<br/>event_step (measurement) | available_step (arrival)<br/>Sources: DRONE_A, DRONE_B, SAT_A, GROUND_A"]
+  GATE["Causal Packet Store<br/>(fireline/blackout/packet_store.py)<br/>Strict filter: available_step <= cutoff_step"]
+  QC["Quality Control & Conflict Flagging<br/>Unit normalization, delayed-packet replay,<br/>contradiction detection"]
+  REL["Empirical Sensor Reliability<br/>CAL01 LOCO confusion weights<br/>(Release profile isolated)"]
+  WX["Robust Vector Wind Reconstruction<br/>(causal persistence; wind shifts flagged)"]
+  BAYES["Bayesian State Assimilation<br/>F_full_uncertainty (age-structured filter)<br/>burn_duration=5, rate_scale=0.50, obs_weight=1.80"]
+  TRANS["8-Neighbor Noisy-OR Transition<br/>64x64 local Cartesian grid, row 0 = SOUTH"]
+  ENS["Paired Stochastic Forecast (M=256, seed=2026)<br/>Official Targets: burning_now, affected_now,<br/>new_affected_3 (+30m), new_affected_6 (+60m)<br/>Uncertainty: ensemble std + entropy (bits)"]
+  CON["Fixed U1-U6 Containment Planner<br/>0 replenishment | capacities [8,10,12,6,14,9]<br/>Tactical: v2_candidate_gen_only (60 min)<br/>Strategic: v2_marginal_expected (120 min)"]
+
+  PKT --> GATE
+  GATE --> QC
+  QC --> REL
+  GATE --> WX
+  REL --> BAYES
+  WX --> TRANS
+  TRANS --> BAYES
+  BAYES --> ENS
+  ENS --> CON
