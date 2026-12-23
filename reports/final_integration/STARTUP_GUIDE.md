@@ -62,6 +62,22 @@ curl.exe -s -X POST http://127.0.0.1:8000/api/v1/blackout/contain/plan `
 py -3.11 -m pytest -ra -q
 ```
 
-## 5. Frontend Startup
+## 5. Frontend Startup & Verification
 
-> **PENDING:** Actual React frontend source is not yet in `frontend/`. Once added, document `npm ci`, `.env` (`VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1`), `npm run dev` (port `5173`), and offline `npm run build` / `npm run preview`.
+```powershell
+# In a second terminal from frontend/ (Node >= 22.12; verified on Node v24.11.0)
+cd frontend
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open `http://127.0.0.1:5173`. Both `npm run dev` and `npm run preview` proxy `/api` to `http://127.0.0.1:8000` (override with `FIRELINE_BACKEND`).
+
+Run browser E2E checks (requires Chrome and both servers running):
+
+```powershell
+cd frontend
+node test/smoke.mjs --live
+node test/e2e_phase10_1.mjs
+```

@@ -28,6 +28,7 @@ import {
   Activity,
   Mountain,
   Map as MapIcon,
+  Radio,
 } from "lucide-react";
 import {
   api,
@@ -40,6 +41,7 @@ import {
   replay,
 } from "./data";
 import Terrain from "./Terrain";
+import Blackout from "./Blackout";
 import "./style.css";
 const pages = [
   ["overview", "Overview", LayoutDashboard, "Operations overview"],
@@ -47,6 +49,7 @@ const pages = [
   ["forecast", "Forecast", ChartSpline, "Spread forecast"],
   ["contain", "Containment", ShieldCheck, "Containment planning"],
   ["simulation", "Simulation", Play, "Fire simulation"],
+  ["blackout", "Blackout", Radio, "THE BLACKOUT mission"],
 ];
 const route = () =>
   pages.find((p) => p[0] === location.hash.slice(1)) || pages[0];
@@ -763,43 +766,54 @@ function App() {
           <div>
             <h1>{heading}</h1>
             <div className="meta">
-              {env && (
+              {page === "blackout" ? (
                 <>
                   <Clock3 size={15} />
-                  {time(env.forecast_issue_time_utc)}
-                  <span>·</span>
-                  {env.data_origin === "historical_observation"
-                    ? "Historical incident"
-                    : "Synthetic scenario"}
+                  Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
                 </>
+              ) : (
+                env && (
+                  <>
+                    <Clock3 size={15} />
+                    {time(env.forecast_issue_time_utc)}
+                    <span>·</span>
+                    {env.data_origin === "historical_observation"
+                      ? "Historical incident"
+                      : "Synthetic scenario"}
+                  </>
+                )
               )}
             </div>
           </div>
-          <div className="row">
-            <label className="picker">
-              <MapPin size={17} />
-              <select
-                aria-label="Scenario"
-                value={id}
-                onChange={(e) => setId(e.target.value)}
-              >
-                {catalog.map((k) => (
-                  <option key={k} value={k}>
-                    {title(k)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={16} />
-            </label>
-            {page !== "simulation" && data?.forecast && (
-              <a className="primary" href="#simulation">
-                <Play fill="currentColor" size={15} />
-                {online ? "Run simulation" : "Replay simulation"}
-              </a>
-            )}
-          </div>
+          {page !== "blackout" && (
+            <div className="row">
+              <label className="picker">
+                <MapPin size={17} />
+                <select
+                  aria-label="Scenario"
+                  value={id}
+                  onChange={(e) => setId(e.target.value)}
+                >
+                  {catalog.map((k) => (
+                    <option key={k} value={k}>
+                      {title(k)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} />
+              </label>
+              {page !== "simulation" && data?.forecast && (
+                <a className="primary" href="#simulation">
+                  <Play fill="currentColor" size={15} />
+                  {online ? "Run simulation" : "Replay simulation"}
+                </a>
+              )}
+            </div>
+          )}
         </div>
-        {error ? (
+        {page === "blackout" ? (
+          <Blackout online={online === true} />
+        ) : error ? (
           <article role="alert" className="panel">
             {error} <button onClick={() => location.reload()}>Retry</button>
           </article>
@@ -811,7 +825,7 @@ function App() {
             Loading scenario…
           </div>
         )}
-        {env && (
+        {env && page !== "blackout" && (
           <footer>
             <span>
               {env.scenario_id} ·{" "}

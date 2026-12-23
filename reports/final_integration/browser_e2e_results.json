@@ -1,0 +1,67 @@
+{
+  "base_url": "http://127.0.0.1:5173",
+  "workflows": {
+    "overview_live": {
+      "status": "PASS",
+      "connection_badge": "API connected"
+    },
+    "prevent": {
+      "status": "PASS",
+      "susceptibility_bands": 5,
+      "ignition_prob_notice": true
+    },
+    "react_forecast": {
+      "status": "PASS",
+      "horizons_rows": 4
+    },
+    "contain_core": {
+      "status": "PASS",
+      "units_rendered": 5,
+      "avoided_summary": "Area avoided 0.14 km² (9.40%)"
+    },
+    "simulation_playback": {
+      "status": "PASS",
+      "stepped_to": 2,
+      "rewound_to": 0
+    },
+    "blackout_live": {
+      "status": "PASS",
+      "ui_e_affected": 963.3,
+      "api_e_affected": 963.3,
+      "fast_v2_targets_plotted": 6,
+      "strategic_12tick_ran": true,
+      "blind02_ck66_wind_shift_visible": true,
+      "external_requests_live": []
+    },
+    "offline_mode": {
+      "status": "PASS",
+      "badge": "Recorded data",
+      "external_requests_attempted": 0,
+      "page_errors": [],
+      "blackout_honest_offline_message": true
+    }
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "external_requests_offline": [],
+  "responsive_overflow": {
+    "320": false,
+    "768": false,
+    "1024": false,
+    "1440": false
+  },
+  "screenshots": [
+    "01_overview_live.png",
+    "02_prevent_risk_analysis.png",
+    "03_react_forecast.png",
+    "04_contain_heterogeneous.png",
+    "05_simulation_playback.png",
+    "06_blackout_blind01_ck42_affected.png",
+    "07_blackout_conflicts_layer.png",
+    "08_blackout_forecast_60m.png",
+    "09_blackout_fast_v2_fixed6.png",
+    "10_blackout_strategic_12tick.png",
+    "11_blackout_blind02_ck66_coverage.png",
+    "12_offline_recorded_mode.png"
+  ]
+}

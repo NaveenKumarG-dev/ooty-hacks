@@ -38,6 +38,8 @@ Verified live against `uvicorn backend.app:app` (`contract_version: "1.1.0"`, Py
 |---|---|---|---|
 | `GET /api/v1/blackout/release-profiles` | `200` | `2.3` | Returns all 4 profiles, `selected_blackout_profile: "mission_calibrated_blackout"`, `generalized_research_profile: "generalized_observability"`, submission SHA-256. |
 | `GET /api/v1/blackout/scenarios` | `200` | `<5` | `CAL01` (calibration), `BLIND01` / `BLIND02` (blind); checkpoints `[18, 30, 42, 54, 66]`; grid `64×64 @ 100 m, 10 min`. |
+| `GET /api/v1/blackout/terrain` | `200` | `<5` | **Additive Phase 10.1 read-only route.** Exposes `64×64` `elevation_m`, `burnable`, `land_cover` with explicit `orientation: "row_0_south_col_0_west"`. |
+| `GET /api/v1/blackout/resources` | `200` | `<5` | **Additive Phase 10.1 read-only route.** Exposes official fixed `U1–U6` fleet (`replenishment_allowed: false`, `extra_units_allowed: false`). |
 | `GET /api/v1/blackout/checkpoints/{id}` | `200` | `<5` | Verified via route schema; checkpoints `{18, 30, 42, 54, 66}` with 3/6-step horizons (30/60 min). |
 | `GET /api/v1/blackout/state/{id}/{ck}` | `200` | `1382–2186` | Returns `64×64` grids: `burning_now`, `affected_now`, `uncertainty_affected_std`, `entropy_affected`, `observation_coverage_count`, `time_since_last_obs_steps`, `conflict_count`, plus `execution_profile`, `model_id`, `layer_origin: "reconstructed_probabilistic_inference"`. |
 | `GET /api/v1/blackout/forecast/{id}/{ck}` | `200` | `1051–2381` | Returns `64×64` grids: `new_affected_3` (30 min), `new_affected_6` (60 min), `uncertainty_new6_std`, `entropy_new6`, `sampled_trajectories_count: 256`, `execution_profile`, `model_id`. |
@@ -64,6 +66,6 @@ Verified live against `uvicorn backend.app:app` (`contract_version: "1.1.0"`, Py
 2. **`constraint_violations` type mismatch:** `list` (`[]`) on Core CONTAIN vs `int` (`0`) on BLACKOUT CONTAIN.
 3. **`assignments` shape on BLACKOUT CONTAIN:** `dict[str, str]` (e.g. `{"U1": "C1428", "U5": ..., "U6": ...}`), not an array.
 4. **No HTTP endpoint for synthetic complete-blackout injection:** `/api/v1/blackout/*` reads fixed packets from `datasets/blackout/raw/`. Complete-blackout fallback was verified directly against `assimilate_state` / `generate_paired_forecast` (see `END_TO_END_TEST_RESULTS.md`).
-5. **Uncached `_run_checkpoint` in `fireline/blackout/api.py`:** Each call to `/state`, `/forecast`, `/diagnostics`, or `/contain/plan` recomputes assimilation + `M=256` ensemble (`~1–2.4 s`). Avoid firing 3–4 concurrent requests for the same `(scenario_id, cutoff_step)` without frontend deduplication or backend memoization.
+5. **Memoized `_run_checkpoint` in `fireline/blackout/api.py` (fixed in Phase 10.1):** Added `@lru_cache(maxsize=32)` on immutable static checkpoint computation so repeated `/state`, `/forecast`, `/diagnostics`, and `/contain/plan` calls for the same `(scenario_id, cutoff_step)` reuse the computed result immediately instead of recomputing ~1–2.4 s each time.
 6. **Strategic 12-tick (`120 min`) planning** must be labeled distinctly in the UI from the official **30-min and 60-min** forecast targets.
 7. **Core `POST /api/v1/contain/optimize` strict validation:** Never send `policy` or `max_steps` (rejected `422 Extra inputs are not permitted`).

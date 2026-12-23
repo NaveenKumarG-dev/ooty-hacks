@@ -884,7 +884,7 @@ form input {
     left: 0;
     right: 0;
     z-index: 12;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     border-top: 1px solid var(--border);
     background: #0f1a28f7;
     backdrop-filter: blur(16px);
@@ -1072,5 +1072,134 @@ form input {
   }
   .status {
     font-size: 10px;
+  }
+}
+/* Phase 10.1 BLACKOUT view — matches existing design tokens */
+.bo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.bo-badge {
+  font:
+    600 11px "JetBrains Mono Variable",
+    monospace;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: #c3cfdf;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bo-badge.accent {
+  border-color: #ff794280;
+  color: #ff9c6e;
+  background: #ff703219;
+}
+.bo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: var(--gap);
+  align-items: center;
+  justify-content: space-between;
+}
+.bo-toolbar .tabs {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.bo-card-head {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.bo-layer-tabs {
+  flex-wrap: wrap;
+}
+.bo-map {
+  display: flex;
+  flex-direction: column;
+  background: #101d28;
+  padding: 52px 18px 54px;
+  min-height: 460px;
+}
+.bo-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.bo-land {
+  position: relative;
+  left: auto;
+  top: auto;
+  transform: none;
+  width: min(100%, 560px);
+  aspect-ratio: 1 / 1;
+  cursor: crosshair;
+  flex-shrink: 0;
+}
+.bo-land svg {
+  display: block;
+}
+.bo-map .legend {
+  bottom: 12px;
+  left: 12px;
+  gap: 10px;
+  padding: 7px 11px;
+  font-size: 11px;
+  max-width: calc(100% - 210px);
+}
+.bo-scale {
+  bottom: 14px;
+  right: 12px;
+  gap: 5px;
+}
+.bo-scale span {
+  margin-left: 4px;
+  padding: 0 4px 2px;
+}
+.bo-unit {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  background: #153f79;
+  pointer-events: auto;
+}
+.bo-target {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6ae7d6;
+  border: 1.5px solid #0e1825;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.bo-note {
+  font-size: 12px;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+code {
+  font-family: "JetBrains Mono Variable", monospace;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .bo-map {
+    padding: 50px 10px 76px;
+    min-height: 360px;
+  }
+  .bo-map .legend {
+    max-width: calc(100% - 20px);
+    bottom: 34px;
+  }
+  .bo-scale {
+    bottom: 8px;
+    right: 10px;
   }
 }

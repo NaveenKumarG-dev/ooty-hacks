@@ -1,8 +1,8 @@
 # FIRELINE — Phase 10.1 Integration Architecture & Dependency Map
 
-- **Branch:** `integration/phase-10.1-final-verification` (branched from `main` / `release/phase-10-final-integration` @ `29c9b4f`)
+- **Branch:** `integration/phase-10.1-frontend-integration` (branched from `main` @ `5c742ea`, which merged PR #4 `origin/frontend` @ `00bd686`)
 - **Date:** 2026-12-23
-- **Status:** Backend & AI Engine **VERIFIED**; Actual React Frontend **MISSING / BLOCKED** (only `frontend/.gitkeep` exists on all local and remote branches)
+- **Status:** Backend, AI Engine, AND Actual React Frontend **INTEGRATED & VERIFIED LIVE + OFFLINE**
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Layer | Location | Status | Notes |
 |---|---|---|---|
-| **React Frontend** | `frontend/.gitkeep` | **MISSING (BLOCKER)** | Zero `.tsx`, `.jsx`, `package.json`, `vite.config.*`, or `next.config.*` exist on `main`, `origin/main` (`2480a75`), `origin/frontend` (`5ddf82a`), `origin/feat/phase6-backend` (`94dc6cf`), `origin/revert-2-main` (`c5db5ae`), or in git history. |
+| **React Frontend** | [`frontend/`](../../frontend/) | **PRESENT, INTEGRATED & VERIFIED** | React 19.3 + Vite 6.4 (`src/main.jsx`, `src/Terrain.jsx`, `src/data.js`, `src/style.css`, plus added `src/Blackout.jsx`). Offline-first with bundled fonts, icons, and Phase 6 recordings. |
 | **FastAPI Transport** | [`backend/app.py`](../../backend/app.py) | **PRESENT & VERIFIED** | 673 lines, contract `1.1.0`, **38 OpenAPI routes** + 1 WebSocket route (`/api/v1/ws/simulations/{session_id}`). Boots in ~`6.6 s` on Python 3.11 CPU. |
-| **BLACKOUT FastAPI Router** | [`fireline/blackout/api.py`](../../fireline/blackout/api.py) | **PRESENT & VERIFIED** | Additive `/api/v1/blackout/*` router (7 routes), enforcing `fireline.release_profiles` compatibility guards. |
+| **BLACKOUT FastAPI Router** | [`fireline/blackout/api.py`](../../fireline/blackout/api.py) | **PRESENT & VERIFIED** | Additive `/api/v1/blackout/*` router (**9 routes**: 7 Phase 10 + additive read-only `/terrain` and `/resources` + `@lru_cache(maxsize=32)` memoization on `_run_checkpoint`). |
 | **Release Profile Registry** | [`fireline/release_profiles.py`](../../fireline/release_profiles.py) | **PRESENT & VERIFIED** | Authoritative registry separating `mission_calibrated_blackout`, `generalized_observability`, `production_core_fireline`, and `experimental_and_archived`. |
 | **Core Integration Pipeline** | [`fireline/integration/`](../../fireline/integration/) | **PRESENT & VERIFIED** | `pipeline.py`, `session.py`, `contracts.py`, `scenario.py`. Loads SHA-256-verified `releases/phase52_v4.zip`. |
 | **Frozen AI Artifacts** | `releases/`, `artifacts/blackout/`, `outputs/blackout/` | **INTACT (15/15 SHA-256)** | All Phase 1, Phase 3/5.2/6, and Phase 9–9.2 artifacts verified unchanged. |
@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart LR
-    UI["React Frontend (MISSING: frontend/.gitkeep)"] -. "HTTP /api/v1 + WS" .-> API["FastAPI Transport (backend/app.py)"]
+    UI["React Frontend (frontend/src/main.jsx + Blackout.jsx)"] -- "HTTP /api/v1 (Vite proxy)" --> API["FastAPI Transport (backend/app.py)"]
     API --> PIPE["fireline.integration.Pipeline"]
     API --> SESS["fireline.integration.Session (in-memory)"]
     API --> BO_API["fireline.blackout.api (APIRouter /api/v1/blackout)"]
@@ -58,7 +58,7 @@ flowchart LR
 | **Environment Template** | [`.env.example`](../../.env.example) | `FIRELINE_ARCHIVE`, `FIRELINE_INPUTS_DIR`, `FIRELINE_TORCH_THREADS`, `FIRELINE_CORS_ORIGINS`, `FIRELINE_API_TOKEN` (optional on loopback). |
 | **Auth Policy** | `authenticated_owner` in `backend/app.py` | Loopback (`127.0.0.1`, `::1`, `localhost`) allowed without token; non-loopback requires `FIRELINE_API_TOKEN` bearer token or `fireline_token` cookie. |
 | **CORS Origins** | `FIRELINE_CORS_ORIGINS` | Default: `http://localhost:5173,http://127.0.0.1:5173` (verified via preflight `OPTIONS`). |
-| **Frontend Entry Point** | *Not present* | Expected under `frontend/` once teammates deliver React source. |
+| **Frontend Entry Point** | [`frontend/src/main.jsx`](../../frontend/src/main.jsx) | `npm run dev` (5173) / `npm run build` + `npm run preview` (5173), proxies `/api` → `http://127.0.0.1:8000`. |
 
 ---
 
