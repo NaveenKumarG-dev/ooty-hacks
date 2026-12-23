@@ -8,7 +8,7 @@ from functools import partial
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .acquisition import SatelliteAcquisitionError
@@ -122,6 +122,64 @@ async def satellite_detection_result(
 ) -> dict[str, Any]:
     try:
         return _svc(request).get_detection_result(detection_id, owner)
+    except Exception as exc:
+        raise _map_exc(exc) from exc
+
+
+@router.get("/api/v1/react/satellite/detections/{detection_id}/comparison")
+async def satellite_detection_comparison(
+    detection_id: str, request: Request, owner: str = Depends(_owner)
+) -> dict[str, Any]:
+    try:
+        return _svc(request).get_detection_comparison(detection_id, owner)
+    except Exception as exc:
+        raise _map_exc(exc) from exc
+
+
+@router.get("/api/v1/react/satellite/detections/{detection_id}/images/original-rgb.png")
+async def satellite_detection_original_rgb(
+    detection_id: str,
+    request: Request,
+    download: bool = Query(default=False),
+    owner: str = Depends(_owner),
+):
+    try:
+        png, filename, headers = _svc(request).get_detection_image(detection_id, owner, "original_rgb")
+        if download:
+            headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return Response(content=png, media_type="image/png", headers=headers)
+    except Exception as exc:
+        raise _map_exc(exc) from exc
+
+
+@router.get("/api/v1/react/satellite/detections/{detection_id}/images/fire-overlay.png")
+async def satellite_detection_fire_overlay(
+    detection_id: str,
+    request: Request,
+    owner: str = Depends(_owner),
+):
+    try:
+        png, _filename, headers = _svc(request).get_detection_image(detection_id, owner, "fire_overlay")
+        return Response(content=png, media_type="image/png", headers=headers)
+    except Exception as exc:
+        raise _map_exc(exc) from exc
+
+
+@router.get("/api/v1/react/satellite/detections/{detection_id}/images/annotated-rgb.png")
+async def satellite_detection_annotated_rgb(
+    detection_id: str,
+    request: Request,
+    opacity: float = Query(default=0.72, ge=0.0, le=1.0),
+    download: bool = Query(default=False),
+    owner: str = Depends(_owner),
+):
+    try:
+        png, filename, headers = _svc(request).get_detection_image(
+            detection_id, owner, "annotated_rgb", opacity=opacity
+        )
+        if download:
+            headers["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return Response(content=png, media_type="image/png", headers=headers)
     except Exception as exc:
         raise _map_exc(exc) from exc
 

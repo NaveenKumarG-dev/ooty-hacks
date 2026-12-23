@@ -158,6 +158,16 @@ def _pb04_or_newer(props: dict[str, Any]) -> bool:
         return dt >= "2022-01-25"
 
 
+def _provider_boa_offset_already_applied(props: dict[str, Any]) -> bool:
+    """Return True when STAC provider already subtracted PB04 +1000 DN BOA offset from COGs.
+
+    Element84 Earth Search v1 (`sentinel-2-l2a`) sets `earthsearch:boa_offset_applied=True`
+    on PB >= 04.00 items whose COG pixels are already zero-baseline reflectance × 10000.
+    Subtracting 1000 a second time crushes dark conifer forest B02/B03/B04 pixels to 1.
+    """
+    return props.get("earthsearch:boa_offset_applied") is True
+
+
 def _parse_iso_utc(ts: str) -> datetime:
     dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
@@ -226,7 +236,8 @@ def summarize_stac_feature(
         "has_scl": has_scl,
         "native_resolution_m": S2_NATIVE_RES_M,
         "processing_baseline": pb,
-        "pb04_offset_required": _pb04_or_newer(props),
+        "provider_boa_offset_applied": _provider_boa_offset_already_applied(props),
+        "pb04_offset_required": _pb04_or_newer(props) and not _provider_boa_offset_already_applied(props),
         "proj_epsg": props.get("proj:epsg"),
         "mgrs_grid_code": props.get("grid:code"),
         "platform": props.get("platform"),
@@ -296,7 +307,7 @@ def search_sentinel2_scenes(
             continue
         sm = summarize_stac_feature(feat, geom["bbox_wgs84"], requested_date)
         if cache_dir is not None:
-            sm["is_cached"] = _cache_paths(cache_dir, geom["bbox_wgs84"], sm["scene_id"], True)[0].is_file()
+            sm["is_cached"] = _cache_paths(cache_dir, geom["bbox_wgs84"], sm["scene_id"], bool(sm["pb04_offset_required"]))[0].is_file()
         scenes.append(sm)
 
     # Rank strictly by documented data quality & temporal proximity (NEVER detection outcomes):
@@ -355,7 +366,7 @@ def search_sentinel2_scenes(
 
 
 def _cache_key(bbox: list[float], scene_id: str, apply_pb04: bool) -> str:
-    payload = f"{scene_id}|{','.join(f'{x:.5f}' for x in bbox)}|pb04={int(apply_pb04)}|res=20"
+    payload = f"{scene_id}|{','.join(f'{x:.5f}' for x in bbox)}|pb04={int(apply_pb04)}|rad=zbo1|res=20"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:20]
 
 
@@ -377,7 +388,8 @@ def acquire_scene_subset(
     """Stream-clip and reproject 6-band (B02,B03,B04,B8A,B11,B12) + SCL 20 m subset with disk caching."""
     geom = compute_satellite_bbox_geometry(bbox, res_m=res_m)
     scene_id = str(scene_meta["scene_id"])
-    tif_path, scl_path, meta_path = _cache_paths(cache_dir, geom["bbox_wgs84"], scene_id, apply_pb04_offset)
+    effective_pb04 = bool(scene_meta.get("pb04_offset_required")) and apply_pb04_offset
+    tif_path, scl_path, meta_path = _cache_paths(cache_dir, geom["bbox_wgs84"], scene_id, effective_pb04)
 
     if tif_path.is_file() and meta_path.is_file():
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -418,7 +430,7 @@ def acquire_scene_subset(
     dst_h, dst_w = geom["grid_height"], geom["grid_width"]
     dst_transform = from_origin(xmin, ymax, res_m, res_m)
 
-    is_pb04 = bool(scene_meta.get("pb04_offset_required")) and apply_pb04_offset
+    is_pb04 = effective_pb04
     stack = np.zeros((len(S2_ASSET_KEYS), dst_h, dst_w), dtype=np.uint16)
 
     with Env(**GDAL_ENV):
@@ -526,6 +538,12 @@ def acquire_scene_subset(
         "resolution_m": [res_m, res_m],
         "shape": [len(S2_ASSET_KEYS), dst_h, dst_w],
         "pb04_offset_applied": is_pb04,
+        "provider_boa_offset_applied": bool(scene_meta.get("provider_boa_offset_applied", False)),
+        "radiometric_offset_note": (
+            "Provider COG already zero-baseline (`earthsearch:boa_offset_applied=true`); no local -1000 DN subtraction applied."
+            if scene_meta.get("provider_boa_offset_applied")
+            else ("Applied local -1000 DN PB04+ offset subtraction on valid pixels." if is_pb04 else "Pre-PB04 zero-baseline product; no offset subtracted.")
+        ),
         "from_cache": False,
         "retrieved_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
@@ -536,12 +554,13 @@ def acquire_scene_subset(
 def find_cached_scene_metadata(cache_dir: Path, bbox: list[float], scene_id: str, apply_pb04_offset: bool = True) -> dict[str, Any] | None:
     """Return cached raw Sentinel-2 scene metadata if already downloaded locally (never cached predictions)."""
     geom = compute_satellite_bbox_geometry(bbox)
-    tif_path, scl_path, meta_path = _cache_paths(cache_dir, geom["bbox_wgs84"], scene_id, apply_pb04_offset)
-    if tif_path.is_file() and meta_path.is_file():
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        sc = dict(meta.get("scene") or {})
-        sc["is_cached"] = True
-        return sc
+    for flag in (False, apply_pb04_offset) if apply_pb04_offset else (False,):
+        tif_path, _scl_path, meta_path = _cache_paths(cache_dir, geom["bbox_wgs84"], scene_id, flag)
+        if tif_path.is_file() and meta_path.is_file():
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            sc = dict(meta.get("scene") or {})
+            sc["is_cached"] = True
+            return sc
     return None
 
 

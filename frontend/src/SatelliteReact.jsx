@@ -31,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "./data";
+import SatelliteComparison from "./SatelliteComparison";
 
 // Quick navigation presets — Kelly Fire (verified default replay) leads the list.
 const KELLY_BBOX = [-123.884, 41.829, -123.807, 41.887];
@@ -345,8 +346,10 @@ export default function SatelliteReact({
       setSearchResult(null);
       setSelectedSceneId("");
       setSelectedLocalId("");
+      setDetJob(null);
       setDetData(null);
       setCompatData(null);
+      setFcJob(null);
       setFcData(null);
     }
   }, []);
@@ -920,7 +923,19 @@ export default function SatelliteReact({
             aria-label="Target acquisition date"
             type="date"
             value={requestedDate}
-            onChange={(e) => setRequestedDate(e.target.value)}
+            onChange={(e) => {
+              const nextDate = e.target.value;
+              setRequestedDate(nextDate);
+              if (detData && detData.requested_date !== nextDate) {
+                setDetData(null);
+                setDetJob(null);
+                setCompatData(null);
+                setFcData(null);
+                setFcJob(null);
+                setSearchResult(null);
+                setSelectedSceneId("");
+              }
+            }}
           />
         </label>
         <label className="sr-num" title="Search earlier scenes up to N days back (never future!)">
@@ -1137,7 +1152,17 @@ export default function SatelliteReact({
                           key={sc.scene_id}
                           className={"sr-scene-item" + (selectedSceneId === sc.scene_id ? " active" : "")}
                           disabled={!sc.eligible}
-                          onClick={() => { setSelectedSceneId(sc.scene_id); setSelectedLocalId(""); }}
+                          onClick={() => {
+                            if (selectedSceneId !== sc.scene_id) {
+                              setDetData(null);
+                              setDetJob(null);
+                              setCompatData(null);
+                              setFcData(null);
+                              setFcJob(null);
+                            }
+                            setSelectedSceneId(sc.scene_id);
+                            setSelectedLocalId("");
+                          }}
                         >
                           <div>
                             <b>{sc.acquisition_date}</b>
@@ -1389,6 +1414,13 @@ export default function SatelliteReact({
           </div>
         </article>
       </div>
+
+      {/* Phase 10.3.7 — Authentic Sentinel-2 RGB & Native 20 m Active-Fire Segmentation Comparison */}
+      <SatelliteComparison
+        comparison={detData?.comparison || null}
+        detJob={detJob}
+        detError={error}
+      />
     </div>
   );
 }

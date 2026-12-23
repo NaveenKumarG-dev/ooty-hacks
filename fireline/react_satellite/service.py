@@ -66,7 +66,12 @@ from .env_provider import (
     fetch_global_terrain_and_provisional_fuel,
     try_match_conus_static_fbfm40,
 )
-from .overlays import build_detection_overlays
+from .overlays import (
+    DEFAULT_OVERLAY_OPACITY,
+    build_detection_overlays,
+    build_native_comparison_artifacts,
+    composite_annotated_rgb_png,
+)
 from .schemas import SatelliteDetectRequest, SatelliteForecastRequest, SatelliteSearchRequest
 
 DETECT_STAGE_LABELS = {
@@ -562,6 +567,111 @@ class SatelliteReactService:
                         layer="react_model_window",
                     )
 
+            # Build authentic native-CRS RGB & active-fire segmentation comparison artifacts.
+            # Wrapped in try/except so any visualization failure never invalidates detection inference.
+            viz_t0 = perf_counter()
+            comparison_assets: dict[str, Any] | None = None
+            comp_urls = {
+                "comparison": f"/api/v1/react/satellite/detections/{det_id}/comparison",
+                "original_rgb": f"/api/v1/react/satellite/detections/{det_id}/images/original-rgb.png",
+                "fire_overlay": f"/api/v1/react/satellite/detections/{det_id}/images/fire-overlay.png",
+                "annotated_rgb": f"/api/v1/react/satellite/detections/{det_id}/images/annotated-rgb.png",
+            }
+            comp_base = {
+                "detection_id": det_id,
+                "scene_id": scene_meta.get("scene_id"),
+                "bbox_wgs84": bbox_geom["bbox_wgs84"],
+                "acquisition_timestamp_utc": det_out.acquisition_timestamp_utc,
+                "requested_date": req.requested_date,
+                "platform": scene_meta.get("platform"),
+                "product_type": scene_meta.get("product"),
+                "collection": scene_meta.get("collection"),
+                "rgb_bands": ["B04", "B03", "B02"],
+                "native_rgb_resolution_m": [10.0, 10.0],
+                "display_rgb_resolution_m": list(det_out.pixel_resolution_m) if det_out.pixel_resolution_m else [20.0, 20.0],
+                "detection_resolution_m": list(det_out.pixel_resolution_m) if det_out.pixel_resolution_m else [20.0, 20.0],
+                "rgb_resampling_note": (
+                    "Source Sentinel-2 B02/B03/B04 are 10 m native; reused from the acquired 20 m "
+                    "6-band detection stack (bilinear) for exact 1:1 alignment with the 20 m mask."
+                ),
+                "crs": crs_str,
+                "transform": list(det_out.transform) if det_out.transform else None,
+                "image_shape": [int(det_out.image_shape[0]), int(det_out.image_shape[1])],
+                "observable_pixel_fraction": det_out.quality_indicators.get("observable_pixel_fraction"),
+                "valid_pixel_fraction": det_out.quality_indicators.get("valid_pixel_fraction"),
+                "local_scl_cloud_fraction": det_out.quality_indicators.get("cloud_fraction_scl"),
+                "scene_cloud_cover_pct": scene_meta.get("cloud_cover_pct"),
+                "bbox_coverage_fraction": scene_meta.get("bbox_coverage_fraction"),
+                "partial_coverage": bool(
+                    (scene_meta.get("bbox_coverage_fraction") is not None and scene_meta["bbox_coverage_fraction"] < 0.95)
+                    or (det_out.quality_indicators.get("valid_pixel_fraction", 1.0) < 0.95)
+                ),
+                "total_fire_pixels": det_out.total_fire_pixels,
+                "total_estimated_area_ha": det_out.total_estimated_area_ha,
+                "detected_region_count": len(det_out.detected_regions),
+                "detection_status": det_out.status.value,
+                "model_id": det_out.model_id,
+                "model_name": det_out.model_name,
+                "checkpoint_sha256": det_out.checkpoint_sha256,
+                "source_imagery_from_cache": from_cache,
+                "prediction_is_cached": False,
+                "radiometric_regime": det_out.radiometric_regime,
+                "provider_boa_offset_applied": bool(scene_meta.get("provider_boa_offset_applied", False)),
+                "local_pb04_offset_subtracted": bool(scene_meta.get("pb04_offset_applied", False)),
+                "urls": comp_urls,
+            }
+            try:
+                if arr.shape[0] < 3:
+                    raise ValueError("Missing required Sentinel-2 RGB bands (B02/B03/B04).")
+                rad_tag = (
+                    "pboa1"
+                    if scene_meta.get("provider_boa_offset_applied")
+                    else f"lpb{int(bool(scene_meta.get('pb04_offset_applied')))}"
+                )
+                comparison_assets = build_native_comparison_artifacts(
+                    arr6=arr,
+                    valid_mask=det_out.valid_mask,
+                    fire_mask=det_out.fire_mask,
+                    cache_dir=self.cache_dir,
+                    scene_id=str(scene_meta.get("scene_id") or "") or None,
+                    bbox_wgs84=bbox_geom["bbox_wgs84"],
+                    rad_tag=rad_tag,
+                )
+                comp_status = (
+                    "insufficient_usable_imagery"
+                    if det_out.status == DetectionStatus.INSUFFICIENT_USABLE_IMAGERY
+                    else ("no_fire_detected" if det_out.status == DetectionStatus.NO_FIRE_DETECTED else "ready")
+                )
+                comparison_summary = {
+                    **comp_base,
+                    "status": comp_status,
+                    "error": None,
+                    "segmentation_result_id": comparison_assets["segmentation_result_id"],
+                    "rgb_composite_from_cache": comparison_assets["rgb_composite_from_cache"],
+                    "image_config": comparison_assets["image_config"],
+                    "render_duration_ms": round((perf_counter() - viz_t0) * 1000.0, 2),
+                }
+            except Exception as viz_exc:
+                err_msg = str(viz_exc)
+                comp_err_status = (
+                    "missing_rgb_bands"
+                    if "missing required" in err_msg.lower() and "rgb" in err_msg.lower()
+                    else (
+                        "insufficient_usable_imagery"
+                        if det_out.status == DetectionStatus.INSUFFICIENT_USABLE_IMAGERY
+                        else "failed"
+                    )
+                )
+                comparison_summary = {
+                    **comp_base,
+                    "status": comp_err_status,
+                    "error": err_msg,
+                    "segmentation_result_id": None,
+                    "rgb_composite_from_cache": False,
+                    "image_config": None,
+                    "render_duration_ms": round((perf_counter() - viz_t0) * 1000.0, 2),
+                }
+
             public = {
                 "detection_id": det_id,
                 "requested_date": req.requested_date,
@@ -573,6 +683,7 @@ class SatelliteReactService:
                 "bbox_geojson": bbox_geojson,
                 "default_model_window": default_window,
                 "detection": det_out.to_summary_dict(),
+                "comparison": comparison_summary,
                 "overlays": overlays,
                 "completed_at_utc": _utc_now(),
             }
@@ -583,6 +694,8 @@ class SatelliteReactService:
                 "bbox_geom": bbox_geom,
                 "scene": scene_meta,
                 "requested_date": req.requested_date,
+                "comparison_summary": comparison_summary,
+                "comparison_assets": comparison_assets,
             }
             with self._lock:
                 self._detections[det_id] = record
@@ -617,6 +730,53 @@ class SatelliteReactService:
             if rec is None or rec["owner"] != owner:
                 raise KeyError(f"Unknown detection result: {det_id}")
             return rec["public"]
+
+    def get_detection_comparison(self, det_id: str, owner: str) -> dict[str, Any]:
+        with self._lock:
+            rec = self._detections.get(det_id)
+            if rec is None or rec["owner"] != owner:
+                raise KeyError(f"Unknown detection result: {det_id}")
+            return dict(rec["comparison_summary"])
+
+    def get_detection_image(
+        self,
+        det_id: str,
+        owner: str,
+        kind: str,
+        *,
+        opacity: float = DEFAULT_OVERLAY_OPACITY,
+    ) -> tuple[bytes, str, dict[str, str]]:
+        """Serve authentic native-CRS comparison PNGs for a completed detection job."""
+        with self._lock:
+            rec = self._detections.get(det_id)
+            if rec is None or rec["owner"] != owner:
+                raise KeyError(f"Unknown detection result: {det_id}")
+            assets = rec.get("comparison_assets")
+            summary = rec["comparison_summary"]
+            fire_mask = rec["output"].fire_mask
+        if assets is None:
+            raise FileNotFoundError(
+                summary.get("error") or f"Comparison imagery unavailable for {det_id} ({summary.get('status')})."
+            )
+        safe_scene = "".join(ch for ch in str(summary.get("scene_id") or det_id) if ch.isalnum() or ch in ("_", "-"))
+        headers = {
+            "Cache-Control": "private, max-age=300",
+            "X-Detection-Id": det_id,
+            "X-Scene-Id": str(summary.get("scene_id") or ""),
+            "X-Segmentation-Result-Id": str(summary.get("segmentation_result_id") or ""),
+            "X-Prediction-Cached": "false",
+            "X-Source-Cached": str(bool(summary.get("source_imagery_from_cache"))).lower(),
+        }
+        if kind == "original_rgb":
+            return assets["original_rgb_png"], f"{safe_scene}_original_rgb.png", headers
+        if kind == "fire_overlay":
+            return assets["fire_overlay_png"], f"{safe_scene}_active_fire_overlay.png", headers
+        if kind == "annotated_rgb":
+            if not (0.0 <= float(opacity) <= 1.0):
+                raise ValueError("opacity must be within [0.0, 1.0].")
+            png = composite_annotated_rgb_png(assets["rgb_rgba"], fire_mask, opacity=float(opacity))
+            return png, f"{safe_scene}_fire_detected_rgb.png", headers
+        raise ValueError(f"Unsupported image kind: {kind!r}")
 
     # ---------- Environmental Prep + Compatibility Preview + Forecast ----------
 

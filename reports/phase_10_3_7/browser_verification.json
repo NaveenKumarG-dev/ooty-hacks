@@ -1,0 +1,49 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "measurements": {
+    "day0_ui_detect_plus_render_ms": 1345,
+    "day0_fire_pixels": 34,
+    "day0_fire_area_ha": 1.36,
+    "day0_geometry": {
+      "origSize": [
+        552,
+        520
+      ],
+      "annSize": [
+        552,
+        520
+      ],
+      "origNat": [
+        324,
+        326
+      ],
+      "annBaseNat": [
+        324,
+        326
+      ],
+      "sameSrc": true,
+      "leftHasOverlay": false,
+      "rightHasOverlay": true,
+      "meanGreen": 118.31789176702264
+    },
+    "mobile_layout": {
+      "stackedVertically": true,
+      "overflowX": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  },
+  "workflows": {
+    "day0_alignment_and_authenticity": "passed",
+    "metadata_row_13_fields": "passed",
+    "client_controls_zero_refetch": "passed",
+    "fullscreen_and_reset": "passed",
+    "downloads": "passed",
+    "day0_hybrid_forecast_48h": "passed",
+    "switch_to_20230830_no_stale": "passed",
+    "cloud_obscured_20230818": "passed",
+    "mobile_responsive_390x844": "passed"
+  }
+}
