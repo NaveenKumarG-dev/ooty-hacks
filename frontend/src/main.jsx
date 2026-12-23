@@ -44,6 +44,7 @@ import Terrain from "./Terrain";
 import Blackout from "./Blackout";
 import PreventRegion from "./PreventRegion";
 import ReactForecast from "./ReactForecast";
+import ContainWorkspace from "./ContainWorkspace";
 import "./style.css";
 const pages = [
   ["overview", "Overview", LayoutDashboard, "Operations overview"],
@@ -878,6 +879,11 @@ function App() {
                   <Clock3 size={15} />
                   Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
                 </>
+              ) : page === "contain" ? (
+                <>
+                  <Clock3 size={15} />
+                  Autonomous multi-agent optimization · matched uncontrolled vs controlled simulation
+                </>
               ) : page === "forecast" ? (
                 <>
                   <Clock3 size={15} />
@@ -896,6 +902,11 @@ function App() {
                       {reactMeta.cachePill}
                     </span>
                   )}
+                </>
+              ) : page === "contain" ? (
+                <>
+                  <Clock3 size={15} />
+                  Autonomous multi-agent optimization · matched uncontrolled vs controlled simulation
                 </>
               ) : page === "risk" ? (
                 <>
@@ -960,7 +971,7 @@ function App() {
                 {riskMeta.busy ? "Analyzing…" : "Run risk analysis"}
               </button>
             </div>
-          ) : page !== "blackout" && (
+          ) : page !== "blackout" && page !== "contain" && (
             <div className="row">
               <label className="picker">
                 <MapPin size={17} />
@@ -988,6 +999,12 @@ function App() {
         </div>
         {page === "blackout" ? (
           <Blackout online={online === true} />
+        ) : page === "contain" ? (
+          <ContainWorkspace
+            online={online}
+            handover={containHandover}
+            onClearHandover={clearHandover}
+          />
         ) : page === "forecast" ? (
           <ReactForecast
             online={online === true}
@@ -1021,7 +1038,7 @@ function App() {
             Loading scenario…
           </div>
         )}
-        {env && page !== "blackout" && page !== "risk" && page !== "forecast" && (
+        {env && page !== "blackout" && page !== "risk" && page !== "forecast" && page !== "contain" && (
           <footer>
             <span>
               {env.scenario_id} ·{" "}
