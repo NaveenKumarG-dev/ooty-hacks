@@ -1,6 +1,6 @@
 # FIRELINE — Hackathon Demonstration Script (5–7 min)
 
-> **Prerequisite before running live:** Complete React frontend integration and capture offline verification (see [`FINAL_READINESS_CHECKLIST.md`](FINAL_READINESS_CHECKLIST.md)). Backend endpoints and timings below are already verified live.
+> **Status:** Full-stack React frontend + FastAPI backend verified live and offline (see [`FINAL_READINESS_CHECKLIST.md`](FINAL_READINESS_CHECKLIST.md)). All screenshots captured in [`screenshots/`](screenshots/).
 
 ## Act 1 — System Architecture & Profile Separation (45 s)
 1. Open the app landing view showing `GET /api/v1/health` (`is_mock: false`, `models_loaded: true`) and `GET /api/v1/blackout/release-profiles`.
