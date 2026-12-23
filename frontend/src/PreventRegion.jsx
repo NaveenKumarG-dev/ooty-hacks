@@ -54,35 +54,72 @@ const BASEMAPS = {
   },
 };
 
-const STAGE_LABELS = {
-  queued: "Queued analysis job…",
-  validating: "1/7 Validating selected region…",
-  acquiring_terrain: "2/7 Retrieving Copernicus DEM 30 m terrain…",
-  acquiring_landcover: "3/7 Retrieving ESA WorldCover 10 m land cover…",
-  acquiring_weather: "4/7 Retrieving Open-Meteo weather & 24h precip…",
-  acquiring_vegetation: "5/7 Checking Sentinel-2 L2A vegetation context…",
-  preparing_grid: "6/7 Preparing projected UTM metric grid…",
-  executing_prevent: "6/7 Executing within_grid_rank_v1 PREVENT model…",
-  building_overlay: "7/7 Generating georeferenced raster overlay…",
-  succeeded: "Analysis complete",
-  failed: "Analysis failed",
-};
-
-const BAND_META = [
-  ["extreme", "Extreme", "#e43822"],
-  ["very_high", "Very high", "#fa7926"],
-  ["high", "High", "#ffca45"],
-  ["moderate", "Moderate", "#c1d561"],
-  ["low", "Low", "#2cb99b"],
+// Required 7 selectable primary layers (PREVENT v3)
+const PRIMARY_LAYERS = [
+  { key: "fwi_danger", label: "Fire weather danger" },
+  { key: "ffmc", label: "FFMC" },
+  { key: "drought_dc", label: "Drought (DC)" },
+  { key: "isi", label: "ISI" },
+  { key: "veg_moisture_ndmi", label: "Veg. moisture (NDMI)" },
+  { key: "landscape", label: "Local landscape" },
+  { key: "legacy_relative", label: "Relative (legacy)" },
 ];
 
-const BAND_INDEX_NAME = [
+const HORIZONS = [
+  { hours: 0, label: "Current" },
+  { hours: 24, label: "24h" },
+  { hours: 48, label: "48h" },
+  { hours: 72, label: "72h" },
+  { hours: 96, label: "96h" },
+];
+
+const STAGE_LABELS = {
+  queued: "Queued fire-weather analysis…",
+  validating: "1/7 Validating selected BBOX…",
+  acquiring_terrain: "2/7 Retrieving Copernicus DEM 30 m terrain…",
+  acquiring_landcover: "3/7 Retrieving ESA WorldCover 10 m land cover…",
+  acquiring_vegetation: "4/7 Checking Sentinel-2 L2A NDVI / NDMI…",
+  acquiring_weather: "5/7 Acquiring 120d ERA5 history + gap bridge + forecast…",
+  executing_cffdrs: "6/7 Computing CFFDRS/FWI + separate landscape layers…",
+  building_overlay: "7/7 Rendering georeferenced overlays…",
+  succeeded: "Risk analysis complete",
+  failed: "Risk analysis failed",
+};
+
+const EFFIS_BAND_META = [
+  ["very_extreme", "Very Extreme (≥ 70)", "#8f1d5e"],
+  ["extreme", "Extreme (50–70)", "#e43822"],
+  ["very_high", "Very High (38–50)", "#fa7926"],
+  ["high", "High (21.3–38)", "#ffca45"],
+  ["moderate", "Moderate (11.2–21.3)", "#a8cc60"],
+  ["low", "Low (< 11.2)", "#2cb99b"],
+];
+
+const EFFIS_INDEX_NAME = [
   "Non-burnable / nodata",
-  "Low (0–20th pct)",
-  "Moderate (20–40th pct)",
-  "High (40–60th pct)",
-  "Very high (60–80th pct)",
-  "Extreme (80–100th pct)",
+  "Low (< 11.2)",
+  "Moderate (11.2–21.3)",
+  "High (21.3–38.0)",
+  "Very High (38.0–50.0)",
+  "Extreme (50.0–70.0)",
+  "Very Extreme (≥ 70.0)",
+];
+
+const LEGACY_BAND_META = [
+  ["extreme", "Extreme (80–100th pct)", "#e43822"],
+  ["very_high", "Very high (60–80th pct)", "#fa7926"],
+  ["high", "High (40–60th pct)", "#ffca45"],
+  ["moderate", "Moderate (20–40th pct)", "#c1d561"],
+  ["low", "Low (0–20th pct)", "#2cb99b"],
+];
+
+const LEGACY_INDEX_NAME = [
+  "Non-burnable / nodata",
+  "Low (0–20th pct, relative)",
+  "Moderate (20–40th pct, relative)",
+  "High (40–60th pct, relative)",
+  "Very high (60–80th pct, relative)",
+  "Extreme (80–100th pct, relative)",
 ];
 
 const fmt = (v, d = 1) =>
@@ -95,6 +132,22 @@ function bboxToLeaflet(b) {
     [b[1], b[0]],
     [b[3], b[2]],
   ];
+}
+
+function formatRegionSubtitle(geomInfo, bbox) {
+  if (!bbox) return "No region selected · Draw a WGS84 BBOX";
+  const lat = (bbox[1] + bbox[3]) / 2;
+  const lon = (bbox[0] + bbox[2]) / 2;
+  const isDefault = geomInfo?.is_default_mudumalai ?? (
+    Math.abs(bbox[0] - DEFAULT_BBOX[0]) < 1e-4 &&
+    Math.abs(bbox[1] - DEFAULT_BBOX[1]) < 1e-4 &&
+    Math.abs(bbox[2] - DEFAULT_BBOX[2]) < 1e-4 &&
+    Math.abs(bbox[3] - DEFAULT_BBOX[3]) < 1e-4
+  );
+  if (isDefault) return "PREVENT v3 (CFFDRS/FWI) · Mudumalai (proposed BBOX)";
+  const ns = lat >= 0 ? "N" : "S";
+  const ew = lon >= 0 ? "E" : "W";
+  return `PREVENT v3 (CFFDRS/FWI) · Custom region (${Math.abs(lat).toFixed(3)}°${ns}, ${Math.abs(lon).toFixed(3)}°${ew})`;
 }
 
 function makeHandleIcon(cls, text = "") {
@@ -135,7 +188,9 @@ export default function PreventRegion({
   const [drawing, setDrawing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [layerKey, setLayerKey] = useState("susceptibility");
+  const [layerKey, setLayerKey] = useState("fwi_danger");
+  const [horizonHours, setHorizonHours] = useState(0);
+  const [analysisDate, setAnalysisDate] = useState("");
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [opacity, setOpacity] = useState(0.78);
   const [offlineOnly, setOfflineOnly] = useState(false);
@@ -153,11 +208,20 @@ export default function PreventRegion({
   resultRef.current = result;
   drawingRef.current = drawing;
 
-  useEffect(() => {
-    onStatusChange?.({ busy, stage, hasBbox: !!bbox });
-  }, [busy, stage, bbox, onStatusChange]);
+  const regionSubtitle = useMemo(
+    () => formatRegionSubtitle(geomInfo, bbox),
+    [geomInfo, bbox],
+  );
 
-  // Clear stale overlay immediately whenever BBOX changes.
+  useEffect(() => {
+    onStatusChange?.({
+      busy,
+      stage,
+      hasBbox: !!bbox,
+      subtitle: regionSubtitle,
+    });
+  }, [busy, stage, bbox, regionSubtitle, onStatusChange]);
+
   const applyBbox = (next, { clearOverlay = true } = {}) => {
     if (!next) {
       setBbox(null);
@@ -183,7 +247,6 @@ export default function PreventRegion({
     }
   };
 
-  // Load default Mudumalai metadata on mount (NO fabricated scores!).
   useEffect(() => {
     if (!online) return;
     let active = true;
@@ -202,7 +265,6 @@ export default function PreventRegion({
     };
   }, [online]);
 
-  // Validate BBOX with backend whenever bbox changes.
   useEffect(() => {
     if (!online || !bbox) return;
     let active = true;
@@ -223,7 +285,6 @@ export default function PreventRegion({
     };
   }, [online, bbox]);
 
-  // Initialize Leaflet map once.
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return;
     const map = L.map(mapDivRef.current, {
@@ -325,7 +386,6 @@ export default function PreventRegion({
     };
   }, []);
 
-  // Resize Leaflet when fullscreen toggles.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -333,7 +393,6 @@ export default function PreventRegion({
     return () => clearTimeout(t);
   }, [expanded]);
 
-  // Swap basemap tiles cleanly.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -347,15 +406,12 @@ export default function PreventRegion({
         attribution: spec.attribution,
         maxZoom: spec.maxZoom,
       });
-      layer.on("tileerror", () => {
-        // Silent graceful degradation when offline.
-      });
+      layer.on("tileerror", () => {});
       layer.addTo(map);
       tileRef.current = layer;
     }
   }, [basemap]);
 
-  // Render editable BBOX rectangle + corner resize + center move handles.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -443,7 +499,6 @@ export default function PreventRegion({
     handlesRef.current.push(moveM);
   }, [bbox, !!result]);
 
-  // Render georeferenced PNG raster overlay cleanly on Leaflet.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -452,7 +507,7 @@ export default function PreventRegion({
       overlayRef.current = null;
     }
     if (!layers || !overlayVisible) return;
-    const raster = layers.rasters?.[layerKey] || layers.rasters?.susceptibility;
+    const raster = layers.rasters?.[layerKey] || layers.rasters?.fwi_danger;
     if (!raster?.url) return;
     const ov = L.imageOverlay(raster.url, layers.bounds_wgs84, {
       opacity,
@@ -462,7 +517,6 @@ export default function PreventRegion({
     overlayRef.current = ov;
   }, [layers, layerKey, overlayVisible, opacity]);
 
-  // Highlight clicked cell rectangle.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -479,10 +533,9 @@ export default function PreventRegion({
     }).addTo(map);
   }, [selectedCell]);
 
-  // Execute live PREVENT pipeline for current BBOX (triggered by Run simulation button or internal runSignal).
-  async function runAnalysis() {
+  async function runAnalysis(overrideHorizon = null, overrideDate = null) {
     if (!online) {
-      setError("Local backend is required to execute PREVENT on a geographical BBOX.");
+      setError("Local backend is required to execute PREVENT v3 on a geographical BBOX.");
       return;
     }
     if (!bbox) {
@@ -494,6 +547,10 @@ export default function PreventRegion({
       return;
     }
     if (busy) return;
+    const reqDate = overrideDate !== null ? overrideDate : analysisDate;
+    const reqHorizon = reqDate ? 0 : (overrideHorizon !== null ? overrideHorizon : horizonHours);
+    if (reqDate && horizonHours !== 0) setHorizonHours(0);
+
     abortRef.current = false;
     setBusy(true);
     setError("");
@@ -502,16 +559,21 @@ export default function PreventRegion({
     setStage("validating");
 
     try {
-      const job = await api("prevent/region/analyze", {
+      const payload = {
         bbox,
         grid_size: 64,
+        horizon_hours: reqHorizon,
+        analysis_date: reqDate ? reqDate.trim() : null,
+        spinup_days: 120,
         include_sentinel_context: !offlineOnly,
+        include_legacy_relative: true,
         force_recompute_inference: offlineOnly,
         offline_only: offlineOnly,
-      });
+      };
+      const job = await api("prevent/region/analyze", payload);
       const jobId = job.job_id;
       while (!abortRef.current) {
-        await new Promise((r) => setTimeout(r, 450));
+        await new Promise((r) => setTimeout(r, 400));
         if (abortRef.current) return;
         const st = await api(`prevent/region/jobs/${jobId}`);
         setStage(st.stage || st.status);
@@ -523,15 +585,17 @@ export default function PreventRegion({
           if (abortRef.current) return;
           setResult(res);
           setLayers(lay);
+          setHorizonHours(res.forecast_horizon_hours ?? 0);
+          if (layerKey && !lay.rasters?.[layerKey]) setLayerKey("fwi_danger");
           setCacheInfo({ cached: true, cached_at_utc: res.analysis_timestamp_utc });
           setStage("succeeded");
-          if (mapRef.current) {
+          if (overrideHorizon === null && mapRef.current) {
             mapRef.current.fitBounds(lay.bounds_wgs84, { padding: [26, 26] });
           }
           break;
         }
         if (st.status === "failed") {
-          throw new Error(st.error?.message || "PREVENT regional analysis failed.");
+          throw new Error(st.error?.message || "PREVENT v3 regional analysis failed.");
         }
       }
     } catch (e) {
@@ -542,7 +606,6 @@ export default function PreventRegion({
     }
   }
 
-  // Trigger runAnalysis whenever the shared top-right "Run simulation" button fires runSignal.
   const prevSignal = useRef(runSignal);
   useEffect(() => {
     if (runSignal !== prevSignal.current) {
@@ -556,50 +619,87 @@ export default function PreventRegion({
     const { row, col, lat, lon } = selectedCell;
     const c = result.cells;
     const wcCode = c.worldcover_class?.[row]?.[col];
-    const bandIdx = c.risk_class?.[row]?.[col] ?? 0;
+    const fwiCls = c.fwi_class?.[row]?.[col] ?? 0;
+    const lsCls = c.landscape_class?.[row]?.[col] ?? 0;
+    const legCls = c.legacy_risk_class?.[row]?.[col] ?? 0;
     return {
       id: `R${row}C${col}`,
       lat,
       lon,
-      percentile: c.relative_percentile?.[row]?.[col],
-      band: BAND_INDEX_NAME[bandIdx] || "Invalid",
-      valid: c.valid_mask?.[row]?.[col],
+      // Coarse fire weather
+      fwi: c.fwi?.[row]?.[col],
+      fwiBand: EFFIS_INDEX_NAME[fwiCls] || "Unavailable",
+      ffmc: c.ffmc?.[row]?.[col],
+      dmc: c.dmc?.[row]?.[col],
+      dc: c.dc?.[row]?.[col],
+      isi: c.isi?.[row]?.[col],
+      bui: c.bui?.[row]?.[col],
+      dfmc: c.dfmc_pct?.[row]?.[col],
+      vpd: c.vpd_kpa?.[row]?.[col],
+      temp: c.temperature_c?.[row]?.[col],
+      rh: c.relative_humidity_pct?.[row]?.[col],
+      windKmh: c.wind_speed_kmh?.[row]?.[col],
+      windDir: c.wind_dir_from_deg?.[row]?.[col],
+      rain: c.precipitation_24h_mm?.[row]?.[col],
+      // Fine landscape
       elev: c.elevation_m?.[row]?.[col],
       slope: c.slope_deg?.[row]?.[col],
       aspect: c.aspect_deg?.[row]?.[col],
       wcLabel: result.worldcover_labels?.[String(wcCode)] || `Class ${wcCode}`,
-      fbfm: c.fuel_model_40_provisional?.[row]?.[col],
-      temp: c.temperature_c?.[row]?.[col],
-      rh: c.relative_humidity_pct?.[row]?.[col],
-      wind: c.wind_speed_ms?.[row]?.[col],
-      windDir: c.wind_dir_from_deg?.[row]?.[col],
-      rain: c.precipitation_24h_mm?.[row]?.[col],
-      fm1: c.dead_fm_1h_pct?.[row]?.[col],
+      landscapeLabel: result.landscape_class_labels?.[String(lsCls)] || "Unknown",
+      burnable: c.burnable_mask?.[row]?.[col],
+      ndmi: c.ndmi?.[row]?.[col],
       ndvi: c.ndvi?.[row]?.[col],
+      // Legacy relative
+      legacyPct: c.legacy_relative_percentile?.[row]?.[col],
+      legacyBand: LEGACY_INDEX_NAME[legCls] || "N/A",
     };
   }, [selectedCell, result]);
 
   const wx = result?.weather_summary;
+  const fwiInfo = result?.raw_fwi_indices;
+  const lsSum = result?.landscape_summary;
+  const resMeta = result?.resolution_metadata;
   const availableRasters = layers ? Object.entries(layers.rasters || {}) : [];
+  const activeRaster = layers?.rasters?.[layerKey] || layers?.rasters?.fwi_danger;
+  const isLegacyView = layerKey === "legacy_relative";
+  const horizonAvail = result?.horizon_availability;
+
+  const isDefaultRegion = !!geomInfo?.is_default_mudumalai;
 
   return (
     <>
-      <section className="bo-badges" aria-label="PREVENT scientific compatibility badges">
-        <span className="bo-badge accent">Model: within_grid_rank_v1</span>
-        <span className="bo-badge warn">
-          Experimental · Unvalidated for India
+      <section className="bo-badges" aria-label="PREVENT v3 scientific provenance badges">
+        <span className="bo-badge accent">
+          Model: {isLegacyView ? "within_grid_rank_v1 (LEGACY)" : "cffdrs_fwi_v3"}
         </span>
-        <span className="bo-badge">Ignition prob: Unavailable (null)</span>
+        <span className="bo-badge warn">
+          EFFIS/GWIS Thresholds · Uncalibrated for India
+        </span>
         <span className="bo-badge">
-          Data:{" "}
+          Ignition prob: Unavailable (null)
+        </span>
+        <span className="bo-badge">
           {result
-            ? result.data_origin === "cached_real_data"
-              ? "Cached real data (newly executed)"
-              : "Live real data"
+            ? result.is_stale_forecast
+              ? `STALE cached forecast (${fmt(result.weather_cache_age_hours, 1)}h old)`
+              : result.data_origin === "cached_real_data"
+                ? `Cached real inputs (${result.analysis_mode === "historical_reanalysis" ? "historical" : "recomputed"})`
+                : result.analysis_mode === "historical_reanalysis"
+                  ? "Live historical ERA5"
+                  : "Live weather + forecast"
             : cacheInfo?.cached
-              ? "Cache ready"
+              ? cacheInfo.is_stale_forecast
+                ? "Cached (stale forecast)"
+                : "Cache ready"
               : "Pending acquisition"}
         </span>
+        {result && (
+          <span className="bo-badge">
+            Weather: {resMeta?.distinct_native_weather_cells || 1} native cell
+            {(resMeta?.distinct_native_weather_cells || 1) === 1 ? "" : "s"} (~9–25 km)
+          </span>
+        )}
       </section>
 
       <div className="layout">
@@ -607,10 +707,14 @@ export default function PreventRegion({
           <h2 className="bo-card-head">
             <span>
               <Navigation size={17} />
-              Geographical susceptibility map
-              {geomInfo?.is_default_mudumalai && (
-                <small style={{ marginLeft: 6 }}>Mudumalai (proposed BBOX)</small>
-              )}
+              Fire-weather &amp; landscape map
+              <small style={{ marginLeft: 6 }}>
+                {isDefaultRegion
+                  ? "Mudumalai (proposed BBOX)"
+                  : bbox
+                    ? `Custom BBOX · ${((bbox[1] + bbox[3]) / 2).toFixed(3)}°N, ${((bbox[0] + bbox[2]) / 2).toFixed(3)}°E`
+                    : "No BBOX"}
+              </small>
             </span>
             <div className="tabs bo-layer-tabs" role="group" aria-label="Basemap">
               {Object.entries(BASEMAPS).map(([k, spec]) => (
@@ -624,6 +728,67 @@ export default function PreventRegion({
               ))}
             </div>
           </h2>
+
+          <div className="pg-v3-bar" aria-label="Analysis layer and forecast horizon controls">
+            <div className="pg-layer-row">
+              <span className="pg-v3-label">Layer</span>
+              <div className="tabs" role="group" aria-label="Overlay layers">
+                {PRIMARY_LAYERS.map((ly) => {
+                  const hasLayer = !layers || !!layers.rasters?.[ly.key];
+                  return (
+                    <button
+                      key={ly.key}
+                      className={layerKey === ly.key ? "active" : ""}
+                      aria-pressed={layerKey === ly.key}
+                      disabled={!!layers && !hasLayer}
+                      title={
+                        !hasLayer
+                          ? `${ly.label} unavailable for this run (cloud mask or skipped)`
+                          : ly.key === "legacy_relative"
+                            ? "Relative susceptibility (within selected region) — NOT absolute danger"
+                            : ly.label
+                      }
+                      onClick={() => {
+                        setLayerKey(ly.key);
+                        setOverlayVisible(true);
+                      }}
+                    >
+                      {ly.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pg-horizon-row">
+              <span className="pg-v3-label">Horizon</span>
+              <div className="tabs" role="group" aria-label="Forecast horizon">
+                {HORIZONS.map((h) => {
+                  const avail = horizonAvail
+                    ? !!horizonAvail[String(h.hours)]?.available
+                    : !analysisDate || h.hours === 0;
+                  const reason = horizonAvail?.[String(h.hours)]?.reason || "Requires operational mode";
+                  return (
+                    <button
+                      key={h.hours}
+                      className={horizonHours === h.hours ? "active" : ""}
+                      aria-pressed={horizonHours === h.hours}
+                      disabled={busy || !avail}
+                      title={avail ? `${h.label} valid forecast/analysis` : reason}
+                      onClick={() => {
+                        setHorizonHours(h.hours);
+                        if (result && h.hours !== result.forecast_horizon_hours) {
+                          runAnalysis(h.hours);
+                        }
+                      }}
+                    >
+                      {h.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
 
           <div className={"map pg-map " + (expanded ? "expanded" : "")}>
             <div
@@ -683,7 +848,14 @@ export default function PreventRegion({
                         checked={layerKey === key}
                         onChange={() => setLayerKey(key)}
                       />
-                      {info.label}
+                      <span>
+                        {info.label}
+                        {info.resolution_tag && (
+                          <small style={{ display: "block", fontSize: 10 }}>
+                            {info.resolution_tag}
+                          </small>
+                        )}
+                      </span>
                     </label>
                   ))}
                   <label className="pg-opacity">
@@ -736,13 +908,25 @@ export default function PreventRegion({
               </button>
             </div>
 
+            {activeRaster?.legend && overlayVisible && result && (
+              <div className="pg-map-legend" aria-label="Active layer legend">
+                <b>{activeRaster.label}</b>
+                {activeRaster.legend.slice(0, 8).map((item) => (
+                  <div key={item.band}>
+                    <i style={{ background: item.color }} />
+                    <span>{item.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {!result && !busy && !error && (
               <div className="pg-empty-pill">
                 <Info size={14} />
                 {staleNotice
-                  ? "Region updated — previous results cleared. Click Run simulation."
+                  ? "Region updated — previous results cleared. Click Run risk analysis."
                   : bbox
-                    ? "BBOX ready — click Run simulation to run PREVENT on real environmental data."
+                    ? "BBOX ready — click Run risk analysis to compute CFFDRS/FWI and landscape layers."
                     : "Draw a BBOX or click Mudumalai to begin."}
               </div>
             )}
@@ -776,39 +960,70 @@ export default function PreventRegion({
                     <X size={14} />
                   </button>
                 </div>
+
+                <div className="pg-cell-sec">
+                  Fire weather (~9–25 km native · 12:00 LST)
+                </div>
                 <div className="pg-cell-grid">
-                  <span>Relative band</span>
-                  <b>{cellInfo.band}</b>
-                  <span>Within-grid pct</span>
-                  <b>{cellInfo.valid ? fmt(cellInfo.percentile, 1) + "%" : "N/A"}</b>
-                  <span>Elevation (30m)</span>
-                  <b>{fmt(cellInfo.elev, 1)} m</b>
-                  <span>Slope / Aspect</span>
+                  <span>FWI / EFFIS class</span>
                   <b>
-                    {fmt(cellInfo.slope, 1)}° / {fmt(cellInfo.aspect, 0)}°
+                    {fmt(cellInfo.fwi, 2)} · {cellInfo.fwiBand}
                   </b>
-                  <span>WorldCover (10m)</span>
-                  <b>{cellInfo.wcLabel}</b>
-                  <span>Fuel (provisional)</span>
-                  <b>FBFM40 #{cellInfo.fbfm}</b>
+                  <span>FFMC / DFMC</span>
+                  <b>
+                    {fmt(cellInfo.ffmc, 1)} / {fmt(cellInfo.dfmc, 1)}%
+                  </b>
+                  <span>DMC / DC / BUI</span>
+                  <b>
+                    {fmt(cellInfo.dmc, 1)} / {fmt(cellInfo.dc, 0)} / {fmt(cellInfo.bui, 1)}
+                  </b>
+                  <span>ISI / VPD</span>
+                  <b>
+                    {fmt(cellInfo.isi, 2)} / {fmt(cellInfo.vpd, 2)} kPa
+                  </b>
                   <span>Temp / RH</span>
                   <b>
                     {fmt(cellInfo.temp, 1)}°C / {fmt(cellInfo.rh, 0)}%
                   </b>
                   <span>Wind / Rain 24h</span>
                   <b>
-                    {fmt(cellInfo.wind, 1)} m/s ({fmt(cellInfo.windDir, 0)}°) ·{" "}
-                    {fmt(cellInfo.rain, 1)} mm
+                    {fmt(cellInfo.windKmh, 1)} km/h ({fmt(cellInfo.windDir, 0)}°) · {fmt(cellInfo.rain, 1)} mm
                   </b>
-                  <span>1h FM (EMC proxy)</span>
-                  <b>{fmt(cellInfo.fm1, 1)}%</b>
-                  {cellInfo.ndvi !== null && cellInfo.ndvi !== undefined && (
-                    <>
-                      <span>S2 NDVI (context)</span>
-                      <b>{fmt(cellInfo.ndvi, 3)}</b>
-                    </>
-                  )}
                 </div>
+
+                <div className="pg-cell-sec">
+                  Local landscape (10–30 m native · separate)
+                </div>
+                <div className="pg-cell-grid">
+                  <span>Landscape class</span>
+                  <b>{cellInfo.landscapeLabel}</b>
+                  <span>WorldCover (10 m)</span>
+                  <b>{cellInfo.wcLabel}</b>
+                  <span>Elevation (30 m)</span>
+                  <b>{fmt(cellInfo.elev, 1)} m</b>
+                  <span>Slope / Aspect</span>
+                  <b>
+                    {fmt(cellInfo.slope, 1)}° / {fmt(cellInfo.aspect, 0)}°
+                  </b>
+                  <span>S2 NDMI (20 m)</span>
+                  <b>{cellInfo.ndmi !== null && cellInfo.ndmi !== undefined ? fmt(cellInfo.ndmi, 3) : "Unavailable"}</b>
+                  <span>S2 NDVI (10 m)</span>
+                  <b>{cellInfo.ndvi !== null && cellInfo.ndvi !== undefined ? fmt(cellInfo.ndvi, 3) : "Unavailable"}</b>
+                </div>
+
+                {cellInfo.legacyPct !== null && cellInfo.legacyPct !== undefined && (
+                  <>
+                    <div className="pg-cell-sec">
+                      Legacy relative rank (NOT absolute danger)
+                    </div>
+                    <div className="pg-cell-grid">
+                      <span>Within-BBOX rank</span>
+                      <b>
+                        {fmt(cellInfo.legacyPct, 1)}% ({cellInfo.legacyBand})
+                      </b>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -822,10 +1037,10 @@ export default function PreventRegion({
           <div className="caption">
             <span>
               {geomInfo
-                ? `${geomInfo.grid_height}×${geomInfo.grid_width} (${geomInfo.cell_count}) · ${fmt(geomInfo.resolution_x_m, 1)}×${fmt(geomInfo.resolution_y_m, 1)} m · ${fmt(geomInfo.area_km2, 2)} km²`
+                ? `${geomInfo.grid_height}×${geomInfo.grid_width} display · ${fmt(geomInfo.resolution_x_m, 1)}×${fmt(geomInfo.resolution_y_m, 1)} m · ${fmt(geomInfo.area_km2, 2)} km²`
                 : "No valid region selected"}
             </span>
-            <span>{geomInfo?.projected_crs || "WGS84"} · North up</span>
+            <span>{geomInfo?.projected_crs || "WGS84"} · North up · {activeRaster?.resolution_tag || ""}</span>
           </div>
         </article>
 
@@ -856,28 +1071,62 @@ export default function PreventRegion({
                 </label>
               ))}
             </div>
+
+            <div className="pg-date-row">
+              <label>
+                Historical date (optional causal ERA5 replay)
+                <input
+                  type="date"
+                  value={analysisDate}
+                  aria-label="Historical analysis date"
+                  onChange={(e) => {
+                    setAnalysisDate(e.target.value);
+                    if (e.target.value) setHorizonHours(0);
+                  }}
+                />
+              </label>
+              {analysisDate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAnalysisDate("");
+                    setHorizonHours(0);
+                  }}
+                >
+                  Live
+                </button>
+              )}
+            </div>
+
             <label className="pg-check">
               <input
                 type="checkbox"
                 checked={offlineOnly}
                 onChange={() => setOfflineOnly(!offlineOnly)}
               />
-              Offline cache only (re-run PREVENT locally)
+              Offline cache only (recompute CFFDRS locally)
             </label>
+
             {geomInfo && (
               <div className="pg-meta-rows">
                 <div className="item">
                   Area <b>{fmt(geomInfo.area_km2, 2)} km²</b>
                 </div>
                 <div className="item">
-                  Resolution{" "}
+                  Display cell{" "}
                   <b>
                     {fmt(geomInfo.resolution_x_m, 1)} × {fmt(geomInfo.resolution_y_m, 1)} m
                   </b>
                 </div>
                 <div className="item">
                   Cache{" "}
-                  <b>{cacheInfo?.cached ? "Available" : "Not cached yet"}</b>
+                  <b>
+                    {cacheInfo?.cached
+                      ? cacheInfo.is_stale_forecast
+                        ? "Cached (stale)"
+                        : "Available"
+                      : "Not cached yet"}
+                  </b>
                 </div>
               </div>
             )}
@@ -890,52 +1139,141 @@ export default function PreventRegion({
 
           <article className="panel">
             <h2>
-              Susceptibility bands{" "}
+              {isLegacyView
+                ? "Relative susceptibility (legacy)"
+                : "Fire-weather severity (EFFIS fixed)"}{" "}
               <small>
                 {result
                   ? `${result.valid_cell_count} valid · ${result.invalid_cell_count} masked`
                   : "Awaiting run"}
               </small>
             </h2>
+
             {result ? (
               <>
-                {BAND_META.map(([key, label, color]) => {
-                  const cnt = result.risk_class_counts?.[key] ?? 0;
-                  const area = result.risk_class_areas_km2?.[key] ?? 0;
-                  const frac = result.valid_cell_count
-                    ? (100 * cnt) / result.valid_cell_count
-                    : 0;
-                  return (
-                    <div key={key} className="band">
-                      {label}{" "}
-                      <b>
-                        {cnt} ({frac.toFixed(1)}% · {fmt(area, 2)} km²)
-                      </b>
-                      <div>
-                        <i style={{ width: frac + "%", background: color }} />
+                {!isLegacyView ? (
+                  <>
+                    <div className="pg-index-grid" aria-label="Raw CFFDRS indices">
+                      <div className="pg-index-chip">
+                        <small>FWI (12:00 LST)</small>
+                        <b>{fmt(fwiInfo?.fwi, 2)}</b>
+                        <span>{fwiInfo?.fwi_class_label || "—"}</span>
+                      </div>
+                      <div className="pg-index-chip">
+                        <small>FFMC / DFMC</small>
+                        <b>{fmt(fwiInfo?.ffmc, 1)}</b>
+                        <span>{fmt(fwiInfo?.dfmc_pct, 1)}% fine FM</span>
+                      </div>
+                      <div className="pg-index-chip">
+                        <small>ISI</small>
+                        <b>{fmt(fwiInfo?.isi, 2)}</b>
+                        <span>{fwiInfo?.isi_class || "—"}</span>
+                      </div>
+                      <div className="pg-index-chip">
+                        <small>DMC</small>
+                        <b>{fmt(fwiInfo?.dmc, 1)}</b>
+                        <span>{fwiInfo?.dmc_class || "—"}</span>
+                      </div>
+                      <div className="pg-index-chip">
+                        <small>DC (drought)</small>
+                        <b>{fmt(fwiInfo?.dc, 0)}</b>
+                        <span>{fwiInfo?.dc_class || "—"}</span>
+                      </div>
+                      <div className="pg-index-chip">
+                        <small>BUI</small>
+                        <b>{fmt(fwiInfo?.bui, 1)}</b>
+                        <span>{fwiInfo?.bui_class || "—"}</span>
                       </div>
                     </div>
-                  );
-                })}
-                <p className="bo-note">
-                  Within-grid percentile bands (~20% each by construction).{" "}
-                  <strong>Not</strong> absolute wildfire ignition probability.
-                </p>
+
+                    {EFFIS_BAND_META.map(([key, label, color]) => {
+                      const cnt = result.severity_class_counts?.[key] ?? 0;
+                      const area = result.severity_class_areas_km2?.[key] ?? 0;
+                      const frac = result.valid_cell_count
+                        ? (100 * cnt) / result.valid_cell_count
+                        : 0;
+                      return (
+                        <div key={key} className="band">
+                          {label}{" "}
+                          <b>
+                            {cnt} ({frac.toFixed(1)}% · {fmt(area, 2)} km²)
+                          </b>
+                          <div>
+                            <i style={{ width: frac + "%", background: color }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    <div className="pg-ign-box">
+                      <strong>Ignition probability: Unavailable</strong> —{" "}
+                      {result.ignition_probability_message ||
+                        "Calibrated ignition probability is not available for this region."}
+                    </div>
+
+                    {lsSum && (
+                      <p className="bo-note">
+                        Local landscape (separate): <b>{lsSum.burnable_pct}%</b> burnable ·{" "}
+                        mean slope <b>{fmt(lsSum.slope_mean_deg, 1)}°</b> · S2 NDMI{" "}
+                        <b>{lsSum.ndmi?.available ? fmt(lsSum.ndmi.mean, 3) : "unavailable"}</b>
+                      </p>
+                    )}
+
+                    {result.warnings?.length > 0 && (
+                      <div className="pg-warn-box">
+                        <strong>Scientific &amp; resolution notices</strong>
+                        <ul>
+                          {result.warnings.slice(0, 4).map((w, idx) => (
+                            <li key={idx}>{w}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="pg-warn-box" style={{ marginBottom: 8 }}>
+                      <strong>Relative susceptibility (within selected region)</strong> — Legacy{" "}
+                      <code>within_grid_rank_v1</code> forces ~20% of valid cells into each band by
+                      construction. Do <strong>NOT</strong> interpret this as absolute fire danger.
+                    </div>
+                    {LEGACY_BAND_META.map(([key, label, color]) => {
+                      const cnt = result.legacy_relative_counts?.[key] ?? 0;
+                      const area = result.legacy_relative_areas_km2?.[key] ?? 0;
+                      const totalLeg = Object.entries(result.legacy_relative_counts || {})
+                        .filter(([k]) => k !== "invalid")
+                        .reduce((acc, [, v]) => acc + v, 0);
+                      const frac = totalLeg ? (100 * cnt) / totalLeg : 0;
+                      return (
+                        <div key={key} className="band">
+                          {label}{" "}
+                          <b>
+                            {cnt} ({frac.toFixed(1)}% · {fmt(area, 2)} km²)
+                          </b>
+                          <div>
+                            <i style={{ width: frac + "%", background: color }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </>
+                )}
               </>
             ) : (
               <p className="bo-note">
-                Click <strong>Run simulation</strong> to compute cell-level
-                relative susceptibility for the selected BBOX.
+                Click <strong>Run risk analysis</strong> to compute fixed CFFDRS/FWI
+                fire-weather danger and separate local landscape descriptors for the
+                selected BBOX.
               </p>
             )}
           </article>
 
           <article className="weather">
             <h2>
-              Weather conditions{" "}
+              Weather inputs{" "}
               <small>
                 {wx
-                  ? "Interpolated ~10 km model"
+                  ? `12:00 LST · ${result.forecast_horizon_hours > 0 ? "+" + result.forecast_horizon_hours + "h fcst" : result.analysis_mode === "historical_reanalysis" ? "ERA5 history" : "Current"}`
                   : "Not fetched yet"}
               </small>
             </h2>
@@ -951,7 +1289,7 @@ export default function PreventRegion({
                 <Wind className="blue" size={18} />
                 <small>Wind (10m)</small>
                 <b>
-                  {wx ? fmt(wx.wind_speed_ms_mean * 3.6, 1) : "—"}{" "}
+                  {wx ? fmt(wx.wind_speed_kmh_mean, 1) : "—"}{" "}
                   <em>km/h {wx ? `(${fmt(wx.wind_dir_from_deg_mean, 0)}°)` : ""}</em>
                 </b>
               </div>
@@ -971,11 +1309,24 @@ export default function PreventRegion({
               </div>
             </div>
             {wx && (
-              <p className="bo-note">
-                <Gauge size={13} /> 1h dead FM (Simard EMC proxy):{" "}
-                <b>{fmt(wx.dead_fm_1h_pct_mean, 1)}%</b> · Obs:{" "}
-                {wx.observation_timestamp_utc}
-              </p>
+              <>
+                <p className="bo-note">
+                  <Gauge size={13} /> Fine FM (FFMC):{" "}
+                  <b>{fmt(fwiInfo?.dfmc_pct, 1)}%</b> · VPD:{" "}
+                  <b>{fmt(wx.vpd_kpa, 2)} kPa</b> · Valid:{" "}
+                  {wx.observation_timestamp_utc} ({wx.day_data_origin})
+                </p>
+                {fwiInfo?.diag_afternoon_peak_fwi !== null &&
+                  fwiInfo?.diag_afternoon_peak_fwi !== undefined && (
+                    <p className="bo-note">
+                      Separate afternoon-peak diagnostic (T<sub>max</sub>{" "}
+                      {fmt(fwiInfo.diag_afternoon_peak_tmax_c, 1)}°C / RH<sub>min</sub>{" "}
+                      {fmt(fwiInfo.diag_afternoon_peak_rhmin_pct, 0)}%): FWI{" "}
+                      <b>{fmt(fwiInfo.diag_afternoon_peak_fwi, 2)}</b> (NOT substituted
+                      into primary 12:00 LST FWI).
+                    </p>
+                  )}
+              </>
             )}
           </article>
         </div>
@@ -983,14 +1334,43 @@ export default function PreventRegion({
 
       <article className="panel details">
         <h2 style={{ cursor: "pointer" }} onClick={() => setShowCompat(!showCompat)}>
-          <span>Data provenance &amp; India feature compatibility</span>
+          <span>Data provenance, spatial resolution &amp; India compatibility</span>
           <small>{showCompat ? "Hide" : "Show matrix"}</small>
         </h2>
         <p className="bo-note">
           Proposed Mudumalai BBOX is not an official protected-area boundary.{" "}
           {result?.compatibility_notice ||
-            "Uses Copernicus DEM GLO-30 (30 m), ESA WorldCover 10 m v200 (provisional FBFM40 crosswalk), Open-Meteo (~10 km + Simard EMC proxy), and optional Sentinel-2 L2A NDVI context."}
+            "PREVENT v3 uses independently implemented CFFDRS/FWI (Van Wagner 1987) with fixed EFFIS/GWIS 2021 thresholds (unvalidated for India), Copernicus DEM GLO-30 (30 m), ESA WorldCover 10 m v200, and optional Sentinel-2 L2A NDVI/NDMI canopy context."}
         </p>
+        {resMeta && (
+          <div className="pg-res-list">
+            <div>
+              <strong>Weather resolution:</strong> <code>{resMeta.weather_resolution}</code> · Mode:{" "}
+              <code>{resMeta.weather_spatial_mode}</code>
+            </div>
+            <div>
+              <strong>Landscape resolution:</strong> Terrain <code>{resMeta.terrain_resolution_m} m</code> · Land cover{" "}
+              <code>{resMeta.landcover_resolution_m} m</code> · Sentinel-2 NDVI{" "}
+              <code>{resMeta.vegetation_resolution_m?.ndvi ?? 10} m</code> / NDMI{" "}
+              <code>{resMeta.vegetation_resolution_m?.ndmi ?? 20} m</code>
+            </div>
+            <div>
+              <strong>Display grid:</strong>{" "}
+              <code>
+                {resMeta.output_visualization_resolution_m?.[0]} × {resMeta.output_visualization_resolution_m?.[1]} m
+              </code>{" "}
+              — Effective: {resMeta.effective_analysis_resolution}
+            </div>
+            {result?.sources?.weather?.forecast_issue_time_utc && (
+              <div>
+                <strong>Forecast issued:</strong>{" "}
+                <code>{result.sources.weather.forecast_issue_time_utc}</code> · Valid:{" "}
+                <code>{result.sources.weather.valid_time_utc}</code> · Spin-up:{" "}
+                <code>{result.spinup_metadata?.spinup_days} days</code>
+              </div>
+            )}
+          </div>
+        )}
         {showCompat && compatMatrix.length > 0 && (
           <div className="scroll">
             <table className="pg-compat-table">

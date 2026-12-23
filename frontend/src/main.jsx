@@ -679,7 +679,11 @@ function App() {
     [error, setError] = useState(""),
     [settings, setSettings] = useState(false),
     [riskRunSignal, setRiskRunSignal] = useState(0),
-    [riskMeta, setRiskMeta] = useState({ busy: false, hasBbox: true });
+    [riskMeta, setRiskMeta] = useState({
+      busy: false,
+      hasBbox: true,
+      subtitle: "Real geographical PREVENT v3 · Mudumalai (proposed BBOX) · CFFDRS/FWI",
+    });
   useEffect(() => {
     const change = () => {
       setRoute(route());
@@ -777,7 +781,7 @@ function App() {
               ) : page === "risk" ? (
                 <>
                   <Clock3 size={15} />
-                  Real geographical PREVENT · Mudumalai default · WGS84 BBOX
+                  {riskMeta.subtitle || "Real geographical PREVENT v3 · WGS84 BBOX · CFFDRS/FWI"}
                 </>
               ) : (
                 env && (
@@ -801,7 +805,7 @@ function App() {
                 onClick={() => setRiskRunSignal((n) => n + 1)}
               >
                 <Play fill="currentColor" size={15} />
-                {riskMeta.busy ? "Analyzing…" : "Run simulation"}
+                {riskMeta.busy ? "Analyzing…" : "Run risk analysis"}
               </button>
             </div>
           ) : page !== "blackout" && (
