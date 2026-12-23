@@ -1,5 +1,4 @@
 # Raw datasets (never commit)
-# Raw datasets (never commit)
 datasets/
 
 # Generated artifacts and large outputs
@@ -58,61 +57,7 @@ desktop.ini
 tmp/
 temp/
 
-# Generated artifacts and large outputs
-artifacts/processed/*
-!artifacts/processed/.gitkeep
-artifacts/models/*
-!artifacts/models/.gitkeep
-artifacts/benchmarks/*
-!artifacts/benchmarks/.gitkeep
-
-# Local caches and Python artifacts
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-*.egg-info/
-.eggs/
-build/
-dist/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
-
-# Virtual environments
-.venv/
-venv/
-env/
-.conda/
-
-# Jupyter / notebooks checkpoints
-.ipynb_checkpoints/
-
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-secrets/
-
-# OS and IDE files
-.DS_Store
-__MACOSX/
-Thumbs.db
-desktop.ini
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Logs and temporary files
-*.log
-tmp/
-temp/
+# Phase-specific generated artifacts
 /artifacts/phase5/
 /artifacts/prevent_p61/
 /artifacts/phase81/
@@ -120,11 +65,14 @@ temp/
 # Official hackathon mission details & supplied raw bundles (never commit)
 hackathon_details/
 
-# Runtime geospatial PREVENT cache (regenerated on demand)
+# Runtime geospatial caches (regenerated or kept locally for offline demos)
 artifacts/prevent_geospatial_cache/
-
-# Runtime historical REACT cache (regenerated on demand)
 artifacts/react_historical_cache/
-
-# Runtime satellite REACT cache (regenerated on demand)
 artifacts/react_satellite_cache/
+
+# Local visual audit archives & generated PNG screenshot directories
+/FIRELINE_Visual_Audit_FULL.zip
+/FIRELINE_Visual_Audit_REVIEW.zip
+/FIRELINE_UI_REFINEMENT_REVIEW.zip
+reports/phase_10_6_1_visual_audit/*/
+reports/phase_10_6_2_ui_refinement/*/
