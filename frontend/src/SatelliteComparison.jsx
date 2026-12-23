@@ -508,10 +508,10 @@ export default function SatelliteComparison({ comparison, detJob, detError }) {
       ? "Cached raw source · Live inference"
       : "Fresh COG download · Live inference";
     const items = [
-      ["Product ID", comparison.scene_id || "—", "mono"],
-      ["Acquired (UTC)", shortUtc(comparison.acquisition_timestamp_utc), ""],
+      ["Product ID", comparison.scene_id || "—", "mono wide"],
+      ["Acquired (UTC)", shortUtc(comparison.acquisition_timestamp_utc), "mono wide"],
+      ["Product type", comparison.product_type || "—", "wide"],
       ["Platform", comparison.platform || "—", ""],
-      ["Product type", comparison.product_type || "—", ""],
       ["RGB bands", (comparison.rgb_bands || ["B04", "B03", "B02"]).join("/"), "mono"],
       ["Native RGB res", `${natRes} m (${dispRes} m stack)`, ""],
       ["Detection res", `${detRes} m native`, ""],
@@ -534,9 +534,9 @@ export default function SatelliteComparison({ comparison, detJob, detError }) {
       [
         "Model",
         `${comparison.model_name || "SegFormerWildfire"} (${comparison.checkpoint_sha256 ? comparison.checkpoint_sha256.slice(0, 8) : "—"})`,
-        "mono",
+        "mono wide",
       ],
-      ["Source cache", cacheText, comparison.source_imagery_from_cache ? "warn" : "ok"],
+      ["Source cache", cacheText, (comparison.source_imagery_from_cache ? "warn" : "ok") + " wide"],
     ];
 
     return (
@@ -544,11 +544,7 @@ export default function SatelliteComparison({ comparison, detJob, detError }) {
         {items.map(([k, v, cls]) => (
           <div
             key={k}
-            className={
-              "sc-meta-item" +
-              (cls ? " " + cls : "") +
-              (k === "Product ID" || k === "Source cache" || k === "Model" ? " wide" : "")
-            }
+            className={"sc-meta-item" + (cls ? " " + cls : "")}
           >
             <dt>{k}</dt>
             <dd title={v}>{v}</dd>

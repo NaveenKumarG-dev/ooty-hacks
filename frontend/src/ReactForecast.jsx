@@ -797,7 +797,7 @@ function HistoricalReactWorkspace({
     tileRef.current = layer;
   }, [basemap]);
 
-  // Fit map helper
+  // Fit map helpers: full native incident vs tight 6.4x6.4 km REACT computation window
   const fitToIncident = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -814,15 +814,39 @@ function HistoricalReactWorkspace({
     );
   }, [envData, selectedIncident]);
 
-  // Auto-fit map when a new incident loads
+  const fitToModelWindow = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const gj = envData?.spatial?.model_extent_geojson;
+    if (gj) {
+      const bounds = L.geoJSON(gj).getBounds();
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+        return;
+      }
+    }
+    fitToIncident();
+  }, [envData, fitToIncident]);
+
+  // Auto-fit map when a new incident loads (prefer model window if native footprint is huge)
   useEffect(() => {
     const id = selectedIncident?.incident_id;
     if (!id || fittedForRef.current === id) return;
-    if (envData?.spatial?.native_bounds_wgs84 || selectedIncident?.bbox_wgs84) {
+    if (envData?.spatial?.model_extent_geojson) {
+      fitToModelWindow();
+      fittedForRef.current = id;
+    } else if (envData?.spatial?.native_bounds_wgs84 || selectedIncident?.bbox_wgs84) {
       fitToIncident();
       fittedForRef.current = id;
     }
-  }, [selectedIncident, envData, fitToIncident]);
+  }, [selectedIncident, envData, fitToIncident, fitToModelWindow]);
+
+  // Re-focus computation window once forecast completes so spread & wind arrows read clearly
+  useEffect(() => {
+    if (forecastData?.forecast_id) {
+      fitToModelWindow();
+    }
+  }, [forecastData?.forecast_id, fitToModelWindow]);
 
   // Synchronize ALL Leaflet image overlays & vector layers
   useEffect(() => {
@@ -1632,8 +1656,15 @@ function HistoricalReactWorkspace({
                 </button>
               </div>
               <button
-                aria-label="Fit to incident"
-                title="Fit to incident"
+                aria-label="Fit forecast window"
+                title="Fit 6.4×6.4 km forecast window"
+                onClick={fitToModelWindow}
+              >
+                <Scan size={16} />
+              </button>
+              <button
+                aria-label="Fit full incident"
+                title="Fit full native incident extent"
                 onClick={fitToIncident}
               >
                 <LocateFixed size={17} />

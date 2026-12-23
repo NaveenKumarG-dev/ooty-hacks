@@ -881,82 +881,87 @@ export default function SatelliteReact({
     <div className="sr-wrap">
       {/* Compact Region + Date + Search Toolbar */}
       <div className="sr-toolbar">
-        <select
-          className="sr-preset"
-          aria-label="Region preset"
-          value={presetIdx}
-          onChange={(e) => {
-            setPresetIdx(e.target.value);
-            const p = PRESETS[Number(e.target.value)];
-            if (p?.bbox) {
-              applyBbox(p.bbox, true);
-              if (p.date) setRequestedDate(p.date);
-              if (p.sceneId) setSelectedSceneId(p.sceneId);
-              fitBbox(p.bbox);
-            }
-          }}
-        >
-          {PRESETS.map((p, i) => (
-            <option key={p.label} value={i}>{p.label}</option>
-          ))}
-        </select>
-        <button
-          className={"rf-tool-btn" + (drawing ? " active" : "")}
-          onClick={() => setDrawing((v) => !v)}
-          title="Click and drag on the map to draw a bounding box"
-        >
-          <SquareDashedMousePointer size={14} />
-          {drawing ? "Drawing…" : "Draw BBOX"}
-        </button>
-        <button
-          className="rf-tool-btn"
-          aria-label="Clear BBOX"
-          disabled={!bbox}
-          onClick={() => applyBbox(null, true)}
-          title="Clear bounding box"
-        >
-          <Trash2 size={14} />
-        </button>
-        <label className="sr-date">
-          <span>Date</span>
-          <input
-            aria-label="Target acquisition date"
-            type="date"
-            value={requestedDate}
+        <div className="sr-tb-group">
+          <select
+            className="sr-preset"
+            aria-label="Region preset"
+            value={presetIdx}
             onChange={(e) => {
-              const nextDate = e.target.value;
-              setRequestedDate(nextDate);
-              if (detData && detData.requested_date !== nextDate) {
-                setDetData(null);
-                setDetJob(null);
-                setCompatData(null);
-                setFcData(null);
-                setFcJob(null);
-                setSearchResult(null);
-                setSelectedSceneId("");
+              setPresetIdx(e.target.value);
+              const p = PRESETS[Number(e.target.value)];
+              if (p?.bbox) {
+                applyBbox(p.bbox, true);
+                if (p.date) setRequestedDate(p.date);
+                if (p.sceneId) setSelectedSceneId(p.sceneId);
+                fitBbox(p.bbox);
               }
             }}
-          />
-        </label>
-        <label className="sr-num" title="Search earlier scenes up to N days back (never future!)">
-          <span>Lookback</span>
-          <input type="number" min="0" max="90" value={lookbackDays} onChange={(e) => setLookbackDays(e.target.value)} />
-        </label>
-        <label className="sr-num" title="Maximum scene cloud cover %">
-          <span>Cloud≤%</span>
-          <input type="number" min="0" max="100" value={maxCloud} onChange={(e) => setMaxCloud(e.target.value)} />
-        </label>
-        <button className="primary sr-btn" disabled={!online || !bbox || searching} onClick={searchScenes}>
-          <Search size={14} /> {searching ? "Searching…" : "Search S2"}
-        </button>
-        <button
-          className="rf-tool-btn sr-detect-btn"
-          disabled={!online || !bbox || detRunning || (!selectedSceneId && !searchResult)}
-          onClick={() => runDetection(null)}
-          title="Acquire selected Sentinel-2 L2A scene (or cached raw source) and run LIVE Pyro Gaurd detection"
-        >
-          <Satellite size={14} /> {detRunning ? "Detecting…" : "Run detection"}
-        </button>
+          >
+            {PRESETS.map((p, i) => (
+              <option key={p.label} value={i}>{p.label}</option>
+            ))}
+          </select>
+          <button
+            className={"rf-tool-btn" + (drawing ? " active" : "")}
+            onClick={() => setDrawing((v) => !v)}
+            title="Click and drag on the map to draw a bounding box"
+          >
+            <SquareDashedMousePointer size={14} />
+            {drawing ? "Drawing…" : "Draw BBOX"}
+          </button>
+          <button
+            className="rf-tool-btn"
+            aria-label="Clear BBOX"
+            disabled={!bbox}
+            onClick={() => applyBbox(null, true)}
+            title="Clear bounding box"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+
+        <div className="sr-tb-group">
+          <label className="sr-date">
+            <span>Date</span>
+            <input
+              aria-label="Target acquisition date"
+              type="date"
+              value={requestedDate}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setRequestedDate(nextDate);
+                if (detData && detData.requested_date !== nextDate) {
+                  setDetData(null);
+                  setDetJob(null);
+                  setCompatData(null);
+                  setFcData(null);
+                  setFcJob(null);
+                  setSearchResult(null);
+                  setSelectedSceneId("");
+                }
+              }}
+            />
+          </label>
+          <label className="sr-num" title="Search earlier scenes up to N days back (never future!)">
+            <span>Lookback</span>
+            <input type="number" min="0" max="90" value={lookbackDays} onChange={(e) => setLookbackDays(e.target.value)} />
+          </label>
+          <label className="sr-num" title="Maximum scene cloud cover %">
+            <span>Cloud≤%</span>
+            <input type="number" min="0" max="100" value={maxCloud} onChange={(e) => setMaxCloud(e.target.value)} />
+          </label>
+          <button className="primary sr-btn" disabled={!online || !bbox || searching} onClick={searchScenes}>
+            <Search size={14} /> {searching ? "Searching…" : "Search S2"}
+          </button>
+          <button
+            className="rf-tool-btn sr-detect-btn"
+            disabled={!online || !bbox || detRunning || (!selectedSceneId && !searchResult)}
+            onClick={() => runDetection(null)}
+            title="Acquire selected Sentinel-2 L2A scene (or cached raw source) and run LIVE Pyro Gaurd detection"
+          >
+            <Satellite size={14} /> {detRunning ? "Detecting…" : "Run detection"}
+          </button>
+        </div>
       </div>
 
       {/* Live pipeline status / error */}
@@ -1266,9 +1271,22 @@ export default function SatelliteReact({
                       <div key={i} className="rf-warn-item"><AlertTriangle size={12} /> <span>{w}</span></div>
                     ))}
                     {detData.detection.status === "fire_detected" && (
-                      <button className="primary" style={{ width: "100%", justifyContent: "center" }} onClick={() => setSideTab("env")}>
-                        Inspect env & compatibility <ArrowRight size={14} />
-                      </button>
+                      <div style={{ display: "grid", gap: 6 }}>
+                        <button className="primary" style={{ width: "100%", justifyContent: "center" }} onClick={() => setSideTab("env")}>
+                          Inspect env &amp; compatibility <ArrowRight size={14} />
+                        </button>
+                        {detData.comparison && (
+                          <button
+                            className="rf-tool-btn"
+                            style={{ width: "100%", justifyContent: "center" }}
+                            onClick={() => {
+                              document.getElementById("sr-rgb-comparison")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            }}
+                          >
+                            View RGB comparison ↓
+                          </button>
+                        )}
+                      </div>
                     )}
                   </>
                 )}
@@ -1416,11 +1434,13 @@ export default function SatelliteReact({
       </div>
 
       {/* Phase 10.3.7 — Authentic Sentinel-2 RGB & Native 20 m Active-Fire Segmentation Comparison */}
-      <SatelliteComparison
-        comparison={detData?.comparison || null}
-        detJob={detJob}
-        detError={error}
-      />
+      <div id="sr-rgb-comparison">
+        <SatelliteComparison
+          comparison={detData?.comparison || null}
+          detJob={detJob}
+          detError={error}
+        />
+      </div>
     </div>
   );
 }

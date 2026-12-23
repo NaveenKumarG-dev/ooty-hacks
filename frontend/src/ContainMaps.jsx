@@ -617,24 +617,46 @@ export default function ContainMaps({
   });
   ctrlMapHolder.current = ctrlRef.current;
 
-  // Invalidate map sizes when switching split vs single or fullscreen
+  // Invalidate map sizes & redraw basemap tiles cleanly when switching split vs single or fullscreen
   useEffect(() => {
-    const id = setTimeout(() => {
-      uncRef.current?.invalidateSize(false);
-      ctrlRef.current?.invalidateSize(false);
-      if (scenario?.grid?.bounds_wgs84) {
-        const [s, w, n, e] = scenario.grid.bounds_wgs84;
-        syncLockRef.current = true;
-        ctrlRef.current?.fitBounds([[s, w], [n, e]], { padding: [20, 20], animate: false });
-        if (viewMode === "split") {
-          uncRef.current?.fitBounds([[s, w], [n, e]], { padding: [20, 20], animate: false });
-        }
-        requestAnimationFrame(() => {
-          syncLockRef.current = false;
+    const syncLayout = () => {
+      const unc = uncRef.current;
+      const ctrl = ctrlRef.current;
+      syncLockRef.current = true;
+      if (viewMode === "split") {
+        unc?.invalidateSize({ animate: false, pan: false });
+      }
+      ctrl?.invalidateSize({ animate: false, pan: false });
+      // Force Leaflet tile layers to request newly exposed tiles after width doubles (split -> diff/avoided)
+      ctrl?.eachLayer((l) => {
+        if (typeof l.redraw === "function" && l._url) l.redraw();
+      });
+      if (viewMode === "split") {
+        unc?.eachLayer((l) => {
+          if (typeof l.redraw === "function" && l._url) l.redraw();
         });
       }
-    }, 80);
-    return () => clearTimeout(id);
+      if (scenario?.grid?.bounds_wgs84) {
+        const [s, w, n, e] = scenario.grid.bounds_wgs84;
+        ctrl?.fitBounds([[s, w], [n, e]], { padding: [20, 20], animate: false });
+        if (viewMode === "split") {
+          unc?.fitBounds([[s, w], [n, e]], { padding: [20, 20], animate: false });
+        }
+      }
+      requestAnimationFrame(() => {
+        syncLockRef.current = false;
+      });
+    };
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(syncLayout);
+    });
+    const t1 = setTimeout(syncLayout, 140);
+    return () => {
+      cancelAnimationFrame(r1);
+      if (r2) cancelAnimationFrame(r2);
+      clearTimeout(t1);
+    };
   }, [viewMode, expanded, scenario?.scenario_ref]);
 
   useEffect(() => {
@@ -658,79 +680,82 @@ export default function ContainMaps({
     <div className={`ct-map-card ${expanded ? "fullscreen" : ""}`}>
       {/* Toolbar */}
       <div className="rf-map-toolbar ct-toolbar">
-        <div className="ct-seg" role="tablist" aria-label="Comparison view mode">
-          <button
-            role="tab"
-            aria-selected={viewMode === "split"}
-            className={viewMode === "split" ? "active" : ""}
-            onClick={() => setViewMode("split")}
+        <div className="ct-toolbar-group">
+          <div className="ct-seg" role="tablist" aria-label="Comparison view mode">
+            <button
+              role="tab"
+              aria-selected={viewMode === "split"}
+              className={viewMode === "split" ? "active" : ""}
+              onClick={() => setViewMode("split")}
+            >
+              Side-by-side
+            </button>
+            <button
+              role="tab"
+              aria-selected={viewMode === "diff"}
+              className={viewMode === "diff" ? "active" : ""}
+              onClick={() => setViewMode("diff")}
+            >
+              Diff overlay
+            </button>
+            <button
+              role="tab"
+              aria-selected={viewMode === "avoided"}
+              className={viewMode === "avoided" ? "active" : ""}
+              onClick={() => setViewMode("avoided")}
+            >
+              Avoided area
+            </button>
+          </div>
+          <select
+            className="rf-mini-select"
+            value={envKey}
+            onChange={(e) => setEnvKey(e.target.value)}
+            aria-label="Environment underlay"
           >
-            Side-by-side
-          </button>
-          <button
-            role="tab"
-            aria-selected={viewMode === "diff"}
-            className={viewMode === "diff" ? "active" : ""}
-            onClick={() => setViewMode("diff")}
-          >
-            Diff overlay
-          </button>
-          <button
-            role="tab"
-            aria-selected={viewMode === "avoided"}
-            className={viewMode === "avoided" ? "active" : ""}
-            onClick={() => setViewMode("avoided")}
-          >
-            Avoided area
-          </button>
+            {ENV_UNDERLAYS.map(([k, l]) => (
+              <option
+                key={k}
+                value={k}
+                disabled={k !== "none" && !scenario?.available_overlays?.includes(k)}
+              >
+                {l}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <select
-          className="rf-mini-select"
-          value={envKey}
-          onChange={(e) => setEnvKey(e.target.value)}
-          aria-label="Environment underlay"
-        >
-          {ENV_UNDERLAYS.map(([k, l]) => (
-            <option
-              key={k}
-              value={k}
-              disabled={k !== "none" && !scenario?.available_overlays?.includes(k)}
-            >
-              {l}
-            </option>
-          ))}
-        </select>
+        <div className="ct-toolbar-group">
+          <button
+            className={`rf-tool-btn ${layersOpen ? "active" : ""}`}
+            onClick={() => setLayersOpen((v) => !v)}
+          >
+            <Layers size={14} /> Layers
+          </button>
 
-        <button
-          className={`rf-tool-btn ${layersOpen ? "active" : ""}`}
-          onClick={() => setLayersOpen((v) => !v)}
-        >
-          <Layers size={14} /> Layers
-        </button>
+          <label className="rf-opac">
+            <span>Opac.</span>
+            <input
+              type="range"
+              min="0.15"
+              max="1"
+              step="0.05"
+              value={opacity}
+              onChange={(e) => setOpacity(Number(e.target.value))}
+            />
+          </label>
 
-        <label className="rf-opac">
-          <span>Opac.</span>
-          <input
-            type="range"
-            min="0.15"
-            max="1"
-            step="0.05"
-            value={opacity}
-            onChange={(e) => setOpacity(Number(e.target.value))}
-          />
-        </label>
-
-        <div className="rf-basemaps">
-          {Object.entries(BASEMAPS).map(([k, cfg]) => (
-            <button
-              key={k}
-              className={basemap === k ? "active" : ""}
-              onClick={() => onBasemap(k)}
-            >
-              {cfg.label}
-            </button>
-          ))}
+          <div className="rf-basemaps">
+            {Object.entries(BASEMAPS).map(([k, cfg]) => (
+              <button
+                key={k}
+                className={basemap === k ? "active" : ""}
+                onClick={() => onBasemap(k)}
+              >
+                {cfg.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

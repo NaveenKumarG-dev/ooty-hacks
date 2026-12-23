@@ -201,6 +201,14 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
   // Tabs
   const [tab, setTab] = useState("resources");
   const [assignFilter, setAssignFilter] = useState("all");
+  const sideBodyRef = useRef(null);
+
+  // Reset side-panel scroll strictly to top whenever switching tabs or loading a new completed run
+  useEffect(() => {
+    if (sideBodyRef.current) {
+      sideBodyRef.current.scrollTop = 0;
+    }
+  }, [tab, runResult?.run_id]);
 
   // Load capabilities + synthetic list once
   useEffect(() => {
@@ -572,11 +580,21 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
     return (
       <article className="panel ct-offline-card">
         <h2><ShieldCheck size={18} /> Interactive CONTAIN requires the local API server</h2>
-        <p>
-          Start the FastAPI backend (<code>uvicorn backend.app:create_app --factory</code>) to run
-          actual autonomous multi-agent containment optimization and matched uncontrolled/controlled
-          wildfire simulations. No prerecorded animation is substituted.
-        </p>
+        <div className="ct-offline-grid">
+          <div>
+            <small>Unavailable</small>
+            <span>Autonomous multi-agent optimization and matched uncontrolled/controlled wildfire simulation.</span>
+          </div>
+          <div>
+            <small>Why</small>
+            <span>No connection to the local FastAPI backend. No prerecorded animation is substituted.</span>
+          </div>
+          <div>
+            <small>Next step</small>
+            <span>Start the local API server, then refresh or reconnect via Settings.</span>
+          </div>
+        </div>
+        <code className="ct-offline-cmd">py -3.11 -m uvicorn backend.app:create_app --factory --host 127.0.0.1 --port 8000</code>
       </article>
     );
   }
@@ -855,7 +873,7 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
             ))}
           </div>
 
-          <div className="ct-side-body">
+          <div className="ct-side-body" ref={sideBodyRef}>
             {/* TAB 1: RESOURCES */}
             {tab === "resources" && (
               <div className="ct-tab-pane">

@@ -465,7 +465,7 @@ function Simulation({ env, online }) {
           Simulation map <small>{time(state.simulation_timestamp_utc)}</small>
         </h2>
         <Terrain env={env} state={state} />
-        <div className="playback">
+        <div className="playback sim-playback">
           <button
             aria-label="Rewind"
             disabled={busy}
@@ -491,15 +491,21 @@ function Simulation({ env, online }) {
           >
             <StepForward size={17} />
           </button>
-          <input
-            aria-label="Replay calculated steps"
-            type="range"
-            value={index}
-            disabled={busy || playing}
-            max={frames.length - 1}
-            min="0"
-            onChange={(e) => setIndex(+e.target.value)}
-          />
+          <div className="sim-scrubber-wrap">
+            <input
+              aria-label="Replay calculated steps"
+              type="range"
+              value={index}
+              disabled={busy || playing}
+              max={Math.max(1, frames.length - 1)}
+              min="0"
+              onChange={(e) => setIndex(+e.target.value)}
+            />
+            <div className="sim-scrubber-meta">
+              <span>Rewind computed: {index} / {Math.max(0, frames.length - 1)}</span>
+              <span>Horizon: {frames.length - 1} / 72 ({(((frames.length - 1) / 72) * 100).toFixed(1)}%)</span>
+            </div>
+          </div>
           <select
             aria-label="Speed"
             value={speed}
@@ -511,6 +517,9 @@ function Simulation({ env, online }) {
               </option>
             ))}
           </select>
+        </div>
+        <div className="sim-horizon-bar" aria-label="Overall simulation horizon progress">
+          <i style={{ width: `${((frames.length - 1) / 72) * 100}%` }} />
         </div>
       </article>
       <div className="stack">
@@ -594,16 +603,9 @@ function Dashboard({ page, data, online, handover, onClearHandover }) {
               {h ? "By " + label : "Select a horizon"}
             </small>
             {h && (
-              <svg className="gauge" viewBox="0 0 40 40" aria-hidden="true">
-                <circle cx="20" cy="20" r="16" />
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="16"
-                  pathLength="100"
-                  strokeDasharray={100 * h.growth_probability + " 100"}
-                />
-              </svg>
+              <div className="metric-bar" aria-hidden="true">
+                <i style={{ width: `${Math.max(0, Math.min(100, 100 * h.growth_probability))}%` }} />
+              </div>
             )}
           </Metric>
           <Metric
@@ -902,11 +904,6 @@ function App() {
                       {reactMeta.cachePill}
                     </span>
                   )}
-                </>
-              ) : page === "contain" ? (
-                <>
-                  <Clock3 size={15} />
-                  Autonomous multi-agent optimization · matched uncontrolled vs controlled simulation
                 </>
               ) : page === "risk" ? (
                 <>

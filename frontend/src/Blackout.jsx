@@ -23,39 +23,39 @@ import { WindArrowLegendIcon } from "./windVectors";
 const PLANNER_MODES = [
   {
     id: "fast_v2",
-    label: "Tactical · v2_candidate_gen_only (6 ticks / 60 min)",
+    label: "Tactical · 60 min (v2_candidate_gen_only)",
     policy: "v2_candidate_gen_only",
     horizon_ticks: 6,
     allow_multiperiod: false,
-    note: "Official-horizon tactical planner (fixed U1–U6, 0 replenishment, 60-min horizon).",
+    note: "Official-horizon tactical planner (fixed U1–U6, 0 replenishment, 6 ticks / 60 min).",
   },
   {
     id: "strategic_v2",
-    label: "Strategic · v2_marginal_expected (12 ticks / 120 min)",
+    label: "Strategic · 120 min (v2_marginal_expected)",
     policy: "v2_marginal_expected",
     horizon_ticks: 12,
     allow_multiperiod: true,
-    note: "Multi-period 120-min planning horizon — DISTINCT from official 30/60-min forecast targets.",
+    note: "Multi-period 12 ticks / 120-min planning horizon — DISTINCT from official +30/+60-min forecast targets.",
   },
   {
     id: "default_compat",
-    label: "Default Compat · predictive_uncertainty_aware",
+    label: "Compat default (predictive_uncertainty_aware)",
     policy: "predictive_uncertainty_aware",
     horizon_ticks: 6,
     allow_multiperiod: false,
-    note: "Retained backend compatibility default (fixed U1–U6, 0 replenishment).",
+    note: "Retained backend compatibility default (fixed U1–U6, 0 replenishment, 60 min).",
   },
 ];
 
 const LAYERS = [
-  ["affected", "Inferred affected"],
-  ["burning", "Inferred burning"],
-  ["new3", "New spread +30m"],
-  ["new6", "New spread +60m"],
-  ["uncertainty", "Uncertainty (std)"],
-  ["entropy", "Entropy (bits)"],
-  ["observed", "Observed hits"],
-  ["unobserved", "Unobserved / stale"],
+  ["affected", "Affected"],
+  ["burning", "Burning"],
+  ["new3", "New +30m"],
+  ["new6", "New +60m"],
+  ["uncertainty", "Uncertainty"],
+  ["entropy", "Entropy"],
+  ["observed", "Observed"],
+  ["unobserved", "Unobserved"],
   ["conflicts", "Conflicts"],
 ];
 
@@ -513,15 +513,23 @@ export default function Blackout({ online }) {
 
   if (!online) {
     return (
-      <article className="panel" role="alert">
-        <h2>BLACKOUT live backend required</h2>
-        <p>
-          Start the local offline FastAPI server (
-          <code>py -3.11 -m uvicorn backend.app:create_app --factory --host 127.0.0.1 --port 8000</code>
-          ) to inspect live Phase 1 Bayesian assimilation, uncertainty forecasts,
-          wind-shift diagnostics, and Phase 2 fixed-6 containment plans. No mock
-          blind predictions are substituted.
-        </p>
+      <article className="panel ct-offline-card" role="alert">
+        <h2><Radio size={18} /> BLACKOUT live backend required</h2>
+        <div className="ct-offline-grid">
+          <div>
+            <small>Unavailable</small>
+            <span>Causal Bayesian assimilation, uncertainty forecasts, wind-shift diagnostics, and fixed-6 containment plans.</span>
+          </div>
+          <div>
+            <small>Why</small>
+            <span>Local FastAPI server is not reachable. No mock blind predictions are substituted.</span>
+          </div>
+          <div>
+            <small>Next step</small>
+            <span>Start the offline FastAPI backend, then refresh or reconnect via Settings.</span>
+          </div>
+        </div>
+        <code className="ct-offline-cmd">py -3.11 -m uvicorn backend.app:create_app --factory --host 127.0.0.1 --port 8000</code>
       </article>
     );
   }
@@ -676,10 +684,16 @@ export default function Blackout({ online }) {
             <Clock3 size={16} />
             E[new spread]
           </small>
-          <strong>
-            {forecastData ? `${num(eNew3, 1)} / ${num(eNew6, 1)}` : "—"}
+          <strong className="bo-spread-val">
+            {forecastData ? (
+              <>
+                <span>{num(eNew3, 1)} <em>+30m</em></span>
+                <span className="bo-sep">/</span>
+                <span>{num(eNew6, 1)} <em>+60m</em></span>
+              </>
+            ) : "—"}
           </strong>
-          <small className="note">Official +30m / +60m targets</small>
+          <small className="note">Expected new cells (official horizons)</small>
         </article>
         <article className="metric purple">
           <small>
@@ -729,17 +743,19 @@ export default function Blackout({ online }) {
               onSelectCell={setSelectedCell}
             />
           )}
-          <div className="caption">
+          <div className="caption bo-caption">
             <span>
               64 × 64 local Cartesian · 100 m · 10-min ticks · row 0 = SOUTH (flipped North-up)
             </span>
-            <span>
-              Observed ≠ Inferred ≠ Predicted · Unobserved ≠ Safe
+            <span className="bo-sem-line">
+              <span>Observed ≠ Inferred ≠ Predicted</span>
+              <span>·</span>
+              <span>Unobserved ≠ Safe</span>
             </span>
           </div>
         </article>
 
-        <div className="stack">
+        <div className="bo-right-stack">
           {/* Honest Evaluation Context Card */}
           <article className="panel bo-eval-card">
             <h2>
@@ -824,7 +840,7 @@ export default function Blackout({ online }) {
                   Assigned targets <b>{Object.keys(plan.assignments || {}).length} / 6 units</b>
                 </div>
                 <p className="bo-note">
-                  Counterfactual U1–U6 plan only; does NOT alter official blind forecast targets or
+                  Counterfactual U1–U6 plan only; does NOT alter official blind forecast targets or{" "}
                   <code>outputs/blackout/blackout_submission.csv</code>.
                 </p>
               </>
