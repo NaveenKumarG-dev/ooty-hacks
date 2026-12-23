@@ -460,7 +460,12 @@ def fetch_historical_and_forecast_weather(
         "mode": "historical_reanalysis" if is_historical else "operational_forecast",
         "target_date_local": d0.isoformat(),
         "retrieved_utc": retrieved_iso,
-        "forecast_issue_time_utc": None if is_historical else retrieved_iso,
+        "forecast_issue_time_utc": None,
+        "forecast_issue_time_note": (
+            "Historical ERA5 reanalysis does not have a forecast issuance time."
+            if is_historical
+            else "Upstream NWP model issuance time is not exposed by Open-Meteo /v1/forecast; retrieved_utc records retrieval time only."
+        ),
         "spinup_days": int(spinup_days),
         "spinup_start_date": series_start.isoformat(),
         "observation_time_convention": "12:00 LST (nearest UTC hour) with trailing 24h precipitation (Van Wagner 1987)",
@@ -599,6 +604,48 @@ def map_weather_cells_to_grid(
 
     c0 = resolved[center_idx]
     fwi_c = c0.get("fwi")
+    # Build native-cell metadata for inspection & optional boundary display.
+    native_cells_meta: list[dict[str, Any]] = []
+    for idx_n, r in enumerate(resolved):
+        fv = r.get("fwi")
+        cls_m = classify_fwi_effis(fv) if fv is not None else {"key": "missing", "label": "Unavailable"}
+        native_cells_meta.append({
+            "cell_id": idx_n,
+            "snapped_lat": round(float(r["snapped_lat"]), 4),
+            "snapped_lon": round(float(r["snapped_lon"]), 4),
+            "fwi": r.get("fwi"),
+            "fwi_class": cls_m["key"],
+            "fwi_class_label": cls_m["label"],
+            "ffmc": r.get("ffmc"),
+            "dmc": r.get("dmc"),
+            "dc": r.get("dc"),
+            "isi": r.get("isi"),
+            "bui": r.get("bui"),
+            "temp_c": r.get("temp_c"),
+            "rh_pct": r.get("rh_pct"),
+            "wind_kmh": r.get("wind_kmh"),
+            "precip_24h_mm": r.get("precip_24h_mm"),
+        })
+
+    # Compute exact valid-time status relative to retrieval time (never claim future valid times are observed).
+    valid_iso = c0.get("valid_time_utc")
+    ret_iso = weather_bundle.get("retrieved_utc")
+    is_future_valid = False
+    if valid_iso and ret_iso:
+        try:
+            vd = datetime.fromisoformat(str(valid_iso).replace("Z", "+00:00"))
+            rd = datetime.fromisoformat(str(ret_iso).replace("Z", "+00:00"))
+            is_future_valid = vd > rd
+        except ValueError:
+            is_future_valid = int(horizon_hours) > 0
+    else:
+        is_future_valid = int(horizon_hours) > 0
+    valid_time_status = (
+        "historical_reanalysis"
+        if weather_bundle.get("mode") == "historical_reanalysis"
+        else ("forecast_future" if is_future_valid else "elapsed_model_estimate")
+    )
+
     return {
         "grids": {
             "fwi": fwi_g,
@@ -615,13 +662,24 @@ def map_weather_cells_to_grid(
             "wind_speed_kmh": ws_kmh_g,
             "wind_dir_from_deg": wdir_g,
             "precipitation_24h_mm": rain_g,
+            "native_cell_index": assign.astype(np.int32),
         },
+        "native_cells": native_cells_meta,
+        "valid_time_status": valid_time_status,
+        "is_future_valid_time": is_future_valid,
         "center_summary": {
             "date": target_date,
             "horizon_hours": int(horizon_hours),
-            "valid_time_utc": c0.get("valid_time_utc"),
+            "valid_time_utc": valid_iso,
+            "valid_time_status": valid_time_status,
+            "is_future_valid_time": is_future_valid,
             "data_origin": c0.get("data_origin"),
             "fwi": c0.get("fwi"),
+            "fwi_aggregation": "center_native_cell",
+            "fwi_min": round(float(np.nanmin(fwi_g)), 2) if np.isfinite(fwi_g).any() else None,
+            "fwi_max": round(float(np.nanmax(fwi_g)), 2) if np.isfinite(fwi_g).any() else None,
+            "fwi_mean": round(float(np.nanmean(fwi_g)), 2) if np.isfinite(fwi_g).any() else None,
+            "fwi_median": round(float(np.nanmedian(fwi_g)), 2) if np.isfinite(fwi_g).any() else None,
             "fwi_class": classify_fwi_effis(fwi_c)["key"] if fwi_c is not None else "missing",
             "fwi_class_label": classify_fwi_effis(fwi_c)["label"] if fwi_c is not None else "Unavailable",
             "fwi_below_5_2_very_low": bool(fwi_c is not None and fwi_c < 5.2),

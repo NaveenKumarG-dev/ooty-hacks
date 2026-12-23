@@ -265,8 +265,8 @@ def run_region_analysis(
     wx_g = mapped["grids"]
     wx_sum = mapped["center_summary"]
 
-    # Local landscape assessment (strictly separate — NOT multiplied with FWI or NDMI!)
-    cell_area_km2 = (geom["resolution_x_m"] * geom["resolution_y_m"]) / 1e6
+    # Exact cell area derived from unrounded projected area to eliminate cumulative rounding drift.
+    cell_area_km2 = float(geom["area_km2"]) / float(geom["cell_count"])
     ndvi_grid = static_arrays.get("ndvi")
     ndmi_grid = static_arrays.get("ndmi")
     landscape = assess_local_landscape(
@@ -424,6 +424,23 @@ def run_region_analysis(
 
     analysis_id = "prevv3-" + uuid4().hex[:12]
     now_utc = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    # Compute native weather-cell boundary edge segments in WGS84 for optional map overlay.
+    nc_idx = wx_g["native_cell_index"]
+    native_boundary_segments: list[list[list[float]]] = []
+    if len(mapped.get("native_cells", [])) > 1:
+        gh, gw = geom["grid_height"], geom["grid_width"]
+        dlat = (north - south) / gh
+        dlon = (east - west) / gw
+        for r in range(gh):
+            for c in range(gw):
+                v = int(nc_idx[r, c])
+                if c + 1 < gw and int(nc_idx[r, c + 1]) != v:
+                    lon_e = west + (c + 1) * dlon
+                    native_boundary_segments.append([[north - r * dlat, lon_e], [north - (r + 1) * dlat, lon_e]])
+                if r + 1 < gh and int(nc_idx[r + 1, c]) != v:
+                    lat_e = north - (r + 1) * dlat
+                    native_boundary_segments.append([[lat_e, west + c * dlon], [lat_e, west + (c + 1) * dlon]])
+
     layers = {
         "analysis_id": analysis_id,
         "bounds_wgs84": leaflet_bounds,
@@ -433,6 +450,8 @@ def run_region_analysis(
         "grid_width": geom["grid_width"],
         "horizon_hours": int(horizon_hours),
         "default_layer": "fwi_danger",
+        "native_weather_boundaries": native_boundary_segments,
+        "native_cells": mapped.get("native_cells", []),
         "rasters": rasters,
     }
 
@@ -468,8 +487,14 @@ def run_region_analysis(
             "noon_utc_hour": wx_bundle.get("noon_utc_hour"),
             "exact_lst_utc_offset_hours": wx_bundle.get("exact_lst_utc_offset_hours"),
             "retrieved_utc": wx_bundle.get("retrieved_utc"),
-            "forecast_issue_time_utc": wx_bundle.get("forecast_issue_time_utc"),
+            "forecast_issue_time_utc": None,
+            "forecast_issue_time_note": (
+                wx_bundle.get("forecast_issue_time_note")
+                or "Upstream NWP issuance time is not supplied by Open-Meteo /v1/forecast; retrieved_utc records retrieval time only."
+            ),
             "valid_time_utc": wx_sum.get("valid_time_utc"),
+            "valid_time_status": mapped.get("valid_time_status"),
+            "is_future_valid_time": mapped.get("is_future_valid_time"),
             "day_data_origin": wx_sum.get("data_origin"),
             "spinup_days": wx_bundle.get("spinup_days"),
             "spinup_start_date": wx_bundle.get("spinup_start_date"),
@@ -543,6 +568,12 @@ def run_region_analysis(
         "legacy_relative_areas_km2": legacy_areas,
         "raw_fwi_indices": {
             "fwi": wx_sum.get("fwi"),
+            "fwi_aggregation": wx_sum.get("fwi_aggregation", "center_native_cell"),
+            "fwi_min": round(float(np.nanmin(wx_g["fwi"][land_valid])), 2) if np.isfinite(wx_g["fwi"][land_valid]).any() else None,
+            "fwi_max": round(float(np.nanmax(wx_g["fwi"][land_valid])), 2) if np.isfinite(wx_g["fwi"][land_valid]).any() else None,
+            "fwi_mean": round(float(np.nanmean(wx_g["fwi"][land_valid])), 2) if np.isfinite(wx_g["fwi"][land_valid]).any() else None,
+            "fwi_median": round(float(np.nanmedian(wx_g["fwi"][land_valid])), 2) if np.isfinite(wx_g["fwi"][land_valid]).any() else None,
+            "distinct_severity_classes": int(len([k for k, v in severity_counts.items() if k != "nodata" and v > 0])),
             "fwi_class": wx_sum.get("fwi_class"),
             "fwi_class_label": wx_sum.get("fwi_class_label"),
             "fwi_below_5_2_very_low": wx_sum.get("fwi_below_5_2_very_low"),
@@ -586,7 +617,11 @@ def run_region_analysis(
             "representation": mapped["spatial_mode"],
             "native_resolution_km": "9-25",
             "observation_timestamp_utc": wx_sum.get("valid_time_utc"),
-            "forecast_issue_time_utc": wx_bundle.get("forecast_issue_time_utc"),
+            "valid_time_status": mapped.get("valid_time_status"),
+            "is_future_valid_time": mapped.get("is_future_valid_time"),
+            "retrieved_utc": wx_bundle.get("retrieved_utc"),
+            "forecast_issue_time_utc": None,
+            "forecast_issue_time_note": "Upstream NWP issuance time is not supplied by Open-Meteo /v1/forecast.",
             "day_data_origin": wx_sum.get("data_origin"),
             "moisture_note": "Primary fine fuel moisture uses CFFDRS FFMC / DFMC (Van Wagner 1987) at 12:00 LST; legacy layer retains Simard (1968) EMC.",
         },
@@ -607,8 +642,10 @@ def run_region_analysis(
         "landscape_class_labels": {str(k): v[1] for k, v in LANDSCAPE_CLASSES.items()},
         "available_layer_keys": list(rasters.keys()),
         "default_layer": "fwi_danger",
+        "native_cells": mapped.get("native_cells", []),
         "cells": {
             "fwi": _safe_grid(wx_g["fwi"], 2),
+            "native_cell_index": wx_g["native_cell_index"].tolist(),
             "fwi_class": fwi_cls_grid.tolist(),
             "ffmc": _safe_grid(wx_g["ffmc"], 2),
             "dmc": _safe_grid(wx_g["dmc"], 2),

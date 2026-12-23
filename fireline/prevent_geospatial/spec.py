@@ -267,7 +267,7 @@ def compute_grid_geometry(
             f"Cell size ({dx_m:.1f} m × {dy_m:.1f} m) is finer than native 30 m Copernicus DEM GLO-30 resolution; terrain is bilinearly interpolated."
         )
     warnings.append(
-        "Weather fields from Open-Meteo (~9–11 km native resolution) are interpolated over this grid and do NOT represent independent 100 m measurements."
+        "Weather fields from Open-Meteo (~9–25 km native resolution) are assigned from the nearest native weather grid cell (never fabricated sub-grid ripples) and do NOT represent independent 100 m measurements."
     )
 
     is_india = 6.0 <= lat_c <= 37.5 and 68.0 <= lon_c <= 97.5
