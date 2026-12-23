@@ -177,10 +177,40 @@ def get_checkpoints(scenario_id: str) -> dict[str, Any]:
     }
 
 
+def _build_wind_vectors(u_grid: np.ndarray, v_grid: np.ndarray, step: int = 16) -> list[dict[str, float | int]]:
+    """Build sparse local-Cartesian wind vectors (+u East, +v North, row 0 = SOUTH)."""
+    vectors: list[dict[str, float | int]] = []
+    for r in range(step // 2, GRID_H, step):
+        for c in range(step // 2, GRID_W, step):
+            u = float(u_grid[r, c])
+            v = float(v_grid[r, c])
+            if not (np.isfinite(u) and np.isfinite(v)):
+                continue
+            spd = float(np.hypot(u, v))
+            # Azimuth FROM true north & TOWARD true north
+            to_deg = float((np.degrees(np.arctan2(u, v)) + 360.0) % 360.0)
+            from_deg = float((to_deg + 180.0) % 360.0)
+            vectors.append(
+                {
+                    "row": r,
+                    "col": c,
+                    "u_ms": round(u, 2),
+                    "v_ms": round(v, 2),
+                    "speed_ms": round(spd, 2),
+                    "to_deg": round(to_deg, 1),
+                    "from_deg": round(from_deg, 1),
+                }
+            )
+    return vectors
+
+
 @router.get("/state/{scenario_id}/{cutoff_step}")
 def get_state(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
     _check_req(scenario_id, cutoff_step)
-    assim, fc, _ = _run_checkpoint(scenario_id, cutoff_step)
+    assim, fc, rt = _run_checkpoint(scenario_id, cutoff_step)
+    burnable = rt["terrain"].burnable.astype(bool)
+    obs_pos = assim.obs_count_map > 0
+    w = assim.weather.history[cutoff_step]
     return {
         "scenario_id": scenario_id,
         "cutoff_step": cutoff_step,
@@ -193,6 +223,20 @@ def get_state(scenario_id: str, cutoff_step: int) -> dict[str, Any]:
         "observation_coverage_count": assim.obs_count_map.tolist(),
         "time_since_last_obs_steps": assim.time_since_obs.tolist(),
         "conflict_count": assim.conflict_map.tolist(),
+        "burnable_total_cells": int(burnable.sum()),
+        "burnable_observed_cells": int((burnable & obs_pos).sum()),
+        "burnable_unobserved_cells": int((burnable & ~obs_pos).sum()),
+        "wind_vectors": _build_wind_vectors(w.u_grid, w.v_grid, step=16),
+        "wind_summary": {
+            "u_ms": round(float(w.u_ms), 2),
+            "v_ms": round(float(w.v_ms), 2),
+            "speed_ms": round(float(w.speed_ms), 2),
+            "wind_from_deg": round(float(w.wind_from_deg), 1),
+            "sigma_uv_ms": round(float(w.sigma_uv_ms), 2),
+            "n_valid_packets": int(w.n_valid_packets),
+            "is_missing_fallback": bool(w.is_missing_fallback),
+            "shift_detected": bool(w.shift_detected),
+        },
         "diagnostics": assim.diagnostics,
         "execution_profile": "mission_calibrated_blackout",
         "model_id": "phase1_F_full_uncertainty",
