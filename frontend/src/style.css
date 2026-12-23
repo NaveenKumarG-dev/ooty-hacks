@@ -1187,7 +1187,10 @@ form input {
 }
 .bo-note strong,
 .panel p strong,
-.pg-note-inline strong {
+.pg-note-inline strong,
+.pg-ign-box strong,
+.pg-warn-box strong,
+.pg-res-list strong {
   display: inline;
   font-size: inherit;
   font-weight: 800;
