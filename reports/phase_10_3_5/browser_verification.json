@@ -1,0 +1,55 @@
+{
+  "base_url": "http://127.0.0.1:5173",
+  "timestamp_utc": "2026-12-23T13:02:30.237Z",
+  "workflows": {
+    "historical_refined_layout": "passed",
+    "historical_forecast_regression": "passed",
+    "switch_to_satellite_mode": "passed",
+    "live_stac_search": {
+      "status": "passed",
+      "excerpt": "EARLIER DATE AVAILABLE No eligible Sentinel-2 L2A scene exists on exact date 2023-03-10. Nearest earlier eligible scene: S2B_43PFN_20230309_0_L2A (2023-03-09, 1 day(s) earlier, 34."
+    },
+    "active_fire_detection_india": {
+      "status": "passed",
+      "excerpt": "FIRE DETECTED 2021-03-30 05:40 UTC · 1287.64 ms"
+    },
+    "env_acquisition_and_compat": "passed",
+    "satellite_spread_forecast": "passed",
+    "timeline_playback_scrub": "passed",
+    "layers_and_legend": "passed",
+    "contain_handover": "passed",
+    "responsive_mobile_390": "passed",
+    "other_modules_smoke": "passed"
+  },
+  "layout_metrics": {
+    "historical_1440": {
+      "headingH": 54,
+      "mapH": 540,
+      "mapW": 779,
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "emptyKpiVisible": false
+    },
+    "satellite_1440": {
+      "mapH": 560,
+      "mapW": 779,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    }
+  },
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "screenshots": [
+    "01_historical_refined_1440x900.png",
+    "02_historical_predicted_1440x900.png",
+    "03_satellite_mode_initial_1440x900.png",
+    "04_satellite_stac_search_1440x900.png",
+    "05_satellite_detection_india_1440x900.png",
+    "06_satellite_env_compat_1440x900.png",
+    "07_satellite_forecast_india_1440x900.png",
+    "08_satellite_layers_legend_1440x900.png",
+    "09_contain_satellite_handover_1440x900.png",
+    "10_satellite_mobile_390x844.png"
+  ]
+}
