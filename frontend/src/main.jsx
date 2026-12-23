@@ -781,7 +781,19 @@ function App() {
               ) : page === "risk" ? (
                 <>
                   <Clock3 size={15} />
-                  {riskMeta.subtitle || "Real geographical PREVENT v3 · WGS84 BBOX · CFFDRS/FWI"}
+                  {riskMeta.subtitle || "Mudumalai (proposed BBOX) · CFFDRS/FWI v3"}
+                  {riskMeta.freshness && (
+                    <>
+                      <span>·</span>
+                      <span
+                        className={
+                          "pg-fresh-pill" + (riskMeta.isStale ? " stale" : "")
+                        }
+                      >
+                        {riskMeta.freshness}
+                      </span>
+                    </>
+                  )}
                 </>
               ) : (
                 env && (
