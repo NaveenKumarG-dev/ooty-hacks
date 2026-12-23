@@ -122,3 +122,6 @@ hackathon_details/
 
 # Runtime geospatial PREVENT cache (regenerated on demand)
 artifacts/prevent_geospatial_cache/
+
+# Runtime historical REACT cache (regenerated on demand)
+artifacts/react_historical_cache/
