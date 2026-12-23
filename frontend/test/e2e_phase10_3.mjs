@@ -242,6 +242,9 @@ try {
 
   assert.deepEqual(report.page_errors, [], `Page errors: ${report.page_errors.join("; ")}`);
   assert.deepEqual(report.failed_api_requests, [], `Failed API requests: ${JSON.stringify(report.failed_api_requests)}`);
+  for (const [vp, r] of Object.entries(report.responsive)) {
+    assert.equal(r.overflow, false, `Horizontal overflow detected at ${vp}`);
+  }
 
   writeFileSync(resolve(outDir, "browser_e2e_results.json"), JSON.stringify(report, null, 2));
   console.log("E2E PASSED! Report written to reports/phase_10_3/browser_e2e_results.json");

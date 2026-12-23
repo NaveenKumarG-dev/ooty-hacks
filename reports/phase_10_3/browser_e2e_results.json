@@ -1,0 +1,67 @@
+{
+  "base_url": "http://127.0.0.1:5173",
+  "timestamp_utc": "2026-12-23T10:35:29.396Z",
+  "workflows": {
+    "load_and_auto_select": "passed",
+    "environment_causal_audit": "passed",
+    "live_react_inference": {
+      "status": "passed",
+      "kpi_excerpt": "Initial affected area 1.26 km² 126 cells (100 m) · native 1.26 km² Predicted cumulative 1.26 km² 126 cells @ +12h Newly affected area 0.00 km² +0 cells beyond t0 Horizon & growth prob. +12h · 63.4% Gate CLOSED (≥67.0%) E"
+    },
+    "timeline_playback_scrub": "passed",
+    "layers_and_underlay": "passed",
+    "retrospective_evaluation": "passed",
+    "contain_handover": "passed",
+    "catalogue_search_and_large_ca_incident": "passed",
+    "offline_grid_basemap": "passed",
+    "cross_module_navigation": "passed",
+    "offline_api_honest_banner": "passed"
+  },
+  "layout_metrics": {
+    "1440x900": {
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "scrollHeight": 1090,
+      "mapW": 779,
+      "mapH": 540
+    },
+    "1280x720": {
+      "scrollWidth": 1280,
+      "innerWidth": 1280,
+      "scrollHeight": 1004,
+      "mapW": 627,
+      "mapH": 410
+    }
+  },
+  "responsive": {
+    "1440x900": {
+      "overflow": false
+    },
+    "1280x720": {
+      "overflow": false
+    },
+    "1024x768": {
+      "overflow": false
+    },
+    "768x1024": {
+      "overflow": false
+    },
+    "390x844": {
+      "overflow": false
+    }
+  },
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "screenshots": [
+    "01_forecast_loaded_1440x900.png",
+    "02_forecast_1280x720_fold.png",
+    "03_forecast_predicted_1440x900.png",
+    "04_forecast_prob_fuel_1440x900.png",
+    "05_forecast_evaluation_1440x900.png",
+    "06_contain_handover_1440x900.png",
+    "07_forecast_ca_large_1440x900.png",
+    "08_forecast_offline_grid.png",
+    "09_forecast_mobile_390x844.png"
+  ]
+}

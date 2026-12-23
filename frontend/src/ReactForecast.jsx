@@ -860,15 +860,15 @@ export default function ReactForecast({
       clearOverlay("env");
     }
 
-    // 2. Model probability & entropy
+    // 2. Model probability & entropy (render cleanly above solid masks when explicitly toggled on)
     const ov = activeFrame?.overlays;
     if (showProb && ov?.new_burn_probability) {
-      putOverlay("prob", ov.new_burn_probability, opacity * 0.9, 230);
+      putOverlay("prob", ov.new_burn_probability, Math.min(0.95, opacity + 0.08), 278);
     } else {
       clearOverlay("prob");
     }
     if (showEntropy && ov?.entropy_bits) {
-      putOverlay("entropy", ov.entropy_bits, opacity * 0.85, 240);
+      putOverlay("entropy", ov.entropy_bits, Math.min(0.92, opacity + 0.05), 280);
     } else {
       clearOverlay("entropy");
     }
