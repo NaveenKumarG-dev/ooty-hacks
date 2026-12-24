@@ -1482,7 +1482,7 @@ export default function SatelliteReact({
                       <div className="rf-hb-text">
                         <b><ShieldCheck size={14} /> CONTAIN handover</b>
                         <small>
-                          Default uses <strong>T0 observed active-fire proxy</strong> (early intervention, no future ground truth).
+                          Default uses <span style={{ fontWeight: 600, color: "#f1f4f8" }}>T0 observed active-fire proxy</span> (early intervention, no future ground truth).
                         </small>
                         <div className="row" style={{ gap: 8, marginTop: 4, flexWrap: "wrap", fontSize: 11 }}>
                           <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
