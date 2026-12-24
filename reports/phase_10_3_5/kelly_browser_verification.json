@@ -1,0 +1,11 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "workflows": {
+    "kelly_default_loaded": "passed",
+    "kelly_live_detection": "passed",
+    "kelly_validated_fbfm40": "passed",
+    "kelly_hybrid_forecast_48h": "passed"
+  }
+}

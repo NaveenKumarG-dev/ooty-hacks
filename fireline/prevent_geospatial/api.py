@@ -11,11 +11,16 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
+from fireline.demo_scenario import get_unified_demo_scenario
+
 from .acquisition import DataAcquisitionError
 from .cache import describe_cached_region
 from .pipeline import run_region_analysis
 from .spec import (
     DEFAULT_GRID_DIM,
+    DEFAULT_KELLY_BBOX,
+    DEFAULT_KELLY_CENTER,
+    DEFAULT_KELLY_REGION_NAME,
     DEFAULT_MUDUMALAI_BBOX,
     DEFAULT_MUDUMALAI_CENTER,
     DEFAULT_REGION_NAME,
@@ -65,16 +70,30 @@ def _store_result(analysis_id: str, result: dict[str, Any], layers: dict[str, An
 
 @router.get("/default")
 def get_default_region() -> dict[str, Any]:
-    """Return proposed Mudumalai default region configuration & cache availability (no fabricated scores)."""
-    geom = compute_grid_geometry(DEFAULT_MUDUMALAI_BBOX, DEFAULT_GRID_DIM)
-    cache_info = describe_cached_region(DEFAULT_MUDUMALAI_BBOX, DEFAULT_GRID_DIM)
+    """Return canonical unified Kelly Fire default replay config (+ Mudumalai secondary preset)."""
+    unified = get_unified_demo_scenario()
+    kelly_bbox = unified["bbox_wgs84"]
+    prefire_date = unified["prevent_prefire_date"]
+    spinup = unified["prevent_spinup_days"]
+    geom = compute_grid_geometry(kelly_bbox, DEFAULT_GRID_DIM)
+    cache_info = describe_cached_region(
+        kelly_bbox,
+        DEFAULT_GRID_DIM,
+        analysis_date=prefire_date,
+        spinup_days=spinup,
+    )
+    mudumalai_cache = describe_cached_region(DEFAULT_MUDUMALAI_BBOX, DEFAULT_GRID_DIM)
     return {
-        "region_name": DEFAULT_REGION_NAME,
-        "center_wgs84": list(DEFAULT_MUDUMALAI_CENTER),
-        "bbox_wgs84": list(DEFAULT_MUDUMALAI_BBOX),
+        "scenario_id": unified["scenario_id"],
+        "region_name": DEFAULT_KELLY_REGION_NAME,
+        "label": unified["label"],
+        "center_wgs84": unified["center_wgs84"],
+        "bbox_wgs84": kelly_bbox,
         "bbox_convention": "[west, south, east, north] in WGS84",
         "is_official_boundary": False,
-        "boundary_note": "Proposed ~6.4 × 6.4 km forest-region selection, NOT an official protected-area boundary.",
+        "is_historical_replay": True,
+        "analysis_date": prefire_date,
+        "boundary_note": "Shared verified Kelly Fire WGS84 BBOX matching REACT Satellite default_scenario.json (PyroStack CA4185912384020230815).",
         "geometry": geom,
         "model_id": MODEL_ID,
         "legacy_model_id": LEGACY_MODEL_ID,
@@ -82,7 +101,7 @@ def get_default_region() -> dict[str, Any]:
         "classification_breakpoints": {k: list(v) for k, v in EFFIS_BREAKPOINTS.items()},
         "fwi_legend": effis_legend("fwi"),
         "supported_horizons_hours": list(SUPPORTED_HORIZONS_HOURS),
-        "default_spinup_days": DEFAULT_SPINUP_DAYS,
+        "default_spinup_days": spinup,
         "max_spinup_days": MAX_SPINUP_DAYS,
         "ignition_probability": None,
         "ignition_probability_availability": "unavailable",
@@ -96,7 +115,15 @@ def get_default_region() -> dict[str, Any]:
             "default_grid_dim": DEFAULT_GRID_DIM,
         },
         "cache": cache_info,
-        "compatibility_status": "physics_based_thresholds_unvalidated_for_india",
+        "unified_scenario": unified,
+        "secondary_presets": unified["secondary_presets"],
+        "mudumalai_preset": {
+            "region_name": DEFAULT_REGION_NAME,
+            "center_wgs84": list(DEFAULT_MUDUMALAI_CENTER),
+            "bbox_wgs84": list(DEFAULT_MUDUMALAI_BBOX),
+            "cache": mudumalai_cache,
+        },
+        "compatibility_status": "physics_based_effis_thresholds_historical_reanalysis",
         "compatibility_notice": INDIA_COMPATIBILITY_NOTICE,
         "feature_compatibility": get_feature_compatibility_matrix(),
     }

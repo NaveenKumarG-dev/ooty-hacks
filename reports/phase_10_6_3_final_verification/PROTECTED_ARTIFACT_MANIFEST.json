@@ -1,0 +1,127 @@
+{
+  "manifests": {
+    "reports/blackout/ARTIFACT_MANIFEST.json": {
+      "exact": 40,
+      "crlf_equiv": 17,
+      "legit_modified": [],
+      "unexpected_diff": [],
+      "missing": []
+    },
+    "reports/blackout_phase_2/ARTIFACT_MANIFEST.json": {
+      "exact": 15,
+      "crlf_equiv": 12,
+      "legit_modified": [],
+      "unexpected_diff": [],
+      "missing": []
+    },
+    "reports/phase_10/ARTIFACT_MANIFEST.json": {
+      "exact": 1,
+      "crlf_equiv": 5,
+      "legit_modified": [
+        {
+          "path": "fireline/blackout/api.py",
+          "expected_phase10": "375AF50762B58AC9AA22B9BCCD1A5378C6B0764872DF808EF3BDA31D4B1CEE22",
+          "actual_phase10_5": "3FEBFFF4533600FC9F207C8A0AA9421C43800CD09D8B731A16C57B84E4AE6A6F",
+          "reason": "Phase 10.5 additive wind_vectors/wind_summary/burnable counts (commit 14c5ea3)"
+        }
+      ],
+      "unexpected_diff": [],
+      "missing": []
+    },
+    "reports/phase_8_3/ARTIFACT_MANIFEST.json": {
+      "exact": 19,
+      "crlf_equiv": 17,
+      "legit_modified": [],
+      "unexpected_diff": [],
+      "missing": []
+    },
+    "reports/phase_9/ARTIFACT_MANIFEST.json": {
+      "exact": 15,
+      "crlf_equiv": 17,
+      "legit_modified": [],
+      "unexpected_diff": [],
+      "missing": []
+    },
+    "reports/phase_9_1/ARTIFACT_MANIFEST.json": {
+      "exact": 0,
+      "crlf_equiv": 0,
+      "legit_modified": [],
+      "unexpected_diff": [],
+      "missing": []
+    },
+    "reports/phase_9_2/ARTIFACT_MANIFEST.json": {
+      "exact": 0,
+      "crlf_equiv": 0,
+      "legit_modified": [],
+      "unexpected_diff": [],
+      "missing": []
+    }
+  },
+  "total_exact": 90,
+  "total_crlf_equiv": 68,
+  "total_legit_modified": [
+    "fireline/blackout/api.py"
+  ],
+  "total_missing": [],
+  "total_unexpected_diff": [],
+  "blackout_submission": {
+    "path": "outputs/blackout/blackout_submission.csv",
+    "bytes": 1755302,
+    "sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+    "expected_sha256": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+    "sha256_match": true,
+    "row_count": 40960,
+    "rows_by_scenario": {
+      "BLIND01": 20480,
+      "BLIND02": 20480
+    },
+    "cutoffs": [
+      18,
+      30,
+      42,
+      54,
+      66
+    ],
+    "unique_cells_per_cutoff": 4096,
+    "duplicate_keys": 0,
+    "prob_cols": [
+      "burning_now",
+      "affected_now",
+      "new_affected_3",
+      "new_affected_6"
+    ],
+    "invalid_probs": 0,
+    "min_prob": 0.0,
+    "max_prob": 1.0
+  },
+  "protected_model_files": {
+    "releases/fireline_integration_kit_v1.0.0.zip": {
+      "bytes": 1623158,
+      "sha256": "E8BC68D074BB137D7CB51D84902F8ABEAC8CB903D3D11B9648F7F164B5933C49"
+    },
+    "releases/fireline_phase6_integration.zip": {
+      "bytes": 6142704,
+      "sha256": "50D53F0F25C70FC92A735CF900D5FD68565D44BE6D38CCE6CD15C07C2B1BE0C8"
+    },
+    "releases/phase3_v1.zip": {
+      "bytes": 2239595,
+      "sha256": "5EF7EB4B232168FA0734205EC364BC889F081111A33619C6C120BBCDB06B2DCF"
+    },
+    "releases/phase51_v3.zip": {
+      "bytes": 3342237,
+      "sha256": "A3CD51DF0BB249F09B41CFBD704ADD20911078D90C9B4DE44B02315441CEEA88"
+    },
+    "releases/phase52_v4.zip": {
+      "bytes": 4127873,
+      "sha256": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346"
+    },
+    "releases/phase5_v2.zip": {
+      "bytes": 2654941,
+      "sha256": "031A19294D27E0E76C1C5841C8DACD3D7087F2143EF141502510D52D076A13B8"
+    },
+    "releases/phase61_prevent_v1.zip": {
+      "bytes": 2432906,
+      "sha256": "D34ED9740B7D7CDCFEE48B750461E727575C9C10EC966A0166167E926217088D"
+    }
+  }
+}

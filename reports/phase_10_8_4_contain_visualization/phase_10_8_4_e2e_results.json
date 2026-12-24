@@ -1,0 +1,34 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "scenarios": {
+    "synth_wind": "0.76 vs 0.11 km2 (+0.65 km2, 86.7%)",
+    "synth_no_intervention": "0.76 vs 0.76 km2 (0.0%)",
+    "synth_limited": "0.21 vs 0.08 km2 (+0.13 km2, 65.0%)",
+    "kelly_T0": "0.30 vs 0.17 km2 (+0.13 km2, 56.5%, viol=0)",
+    "kelly_12h_delayed": "3.56 vs 3.52 km2 (+0.04 km2, 3.0%, viol=1)"
+  },
+  "layout_overflow": {
+    "wind_split_1920x1080": {
+      "scrollW": 1920,
+      "clientW": 1920
+    },
+    "wind_split_1440x900": {
+      "scrollW": 1440,
+      "clientW": 1440
+    },
+    "wind_split_1366x768": {
+      "scrollW": 1366,
+      "clientW": 1366
+    }
+  },
+  "checks": {
+    "wind_pill_default_off": "Wind · 21.0 m/s · Toward E",
+    "sparse_wind_toggle": "passed (count=8, step preserved)",
+    "comparison_modes": "passed (split/difference/avoided preserve step, strip verified)",
+    "agent_selection": "passed (telemetry card + map ID badge + highlighted path)",
+    "playback_zero_json_api": "passed"
+  },
+  "offline_blocked": 42
+}

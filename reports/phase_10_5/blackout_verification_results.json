@@ -1,0 +1,98 @@
+{
+  "timings_ms": {
+    "runtime_cold_load_ms": 926.98,
+    "cal01_ck42_assim_plus_forecast_ms": 1503.07,
+    "blind01_ck42_assim_plus_forecast_ms": 1546.1,
+    "tactical_v2_candidate_gen_only_ms": 56.4,
+    "strategic_v2_marginal_expected_ms": 3731.42
+  },
+  "cal01_ck42_summary": {
+    "expected_burning": 248.72265625,
+    "expected_affected": 1007.578125,
+    "expected_new_3": 152.72265625,
+    "expected_new_6": 290.33203125,
+    "burnable_observed": 2654,
+    "burnable_total": 3890,
+    "assim_diagnostics": {
+      "mode": "full",
+      "burn_duration": 5,
+      "rate_scale": 0.5,
+      "obs_weight": 1.8,
+      "use_observations": true,
+      "use_reliability": true,
+      "use_delayed": true,
+      "use_robust_weather": true,
+      "n_thermal_available": 10666,
+      "n_thermal_valid_used": 9748,
+      "n_delayed_used": 7333,
+      "n_conflicts_seen": 93
+    },
+    "wind_ck42": {
+      "speed_ms": 7.87464322348116,
+      "wind_from_deg": 210.76041712001387,
+      "shift_detected": false
+    }
+  },
+  "tactical_plan": {
+    "policy": "v2_candidate_gen_only",
+    "assigned": 6,
+    "violations": 0,
+    "latency_ms": 56.08
+  },
+  "strategic_plan": {
+    "policy": "v2_marginal_expected",
+    "assigned": 6,
+    "violations": 0,
+    "latency_ms": 3729.92
+  },
+  "protected_hashes": {
+    "outputs/blackout/blackout_submission.csv": {
+      "exists": true,
+      "match": true,
+      "actual": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A",
+      "expected": "A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A"
+    },
+    "releases/phase52_v4.zip": {
+      "exists": true,
+      "match": true,
+      "actual": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346",
+      "expected": "5AC62CA1887BB03B753107E2E9577B1E42888D00A325C5F639A6D3B170A09346"
+    },
+    "reports/phase_3/training.json": {
+      "exists": true,
+      "match": true,
+      "actual": "B2F00B6A60A02743D6508035F9BB1C28FACB3CE0F080993BCB57C08D9544C9CC",
+      "expected": "B2F00B6A60A02743D6508035F9BB1C28FACB3CE0F080993BCB57C08D9544C9CC"
+    },
+    "artifacts/models/detection/pyro_guard_react_stage1_v1_1/best_checkpoint.pt": {
+      "exists": true,
+      "match": true,
+      "actual": "4C295BAE16A3E97DCB6794572EE6FAF5CA6DAF52F804ED7DE9CFDC73D8EE7483",
+      "expected": "4C295BAE16A3E97DCB6794572EE6FAF5CA6DAF52F804ED7DE9CFDC73D8EE7483"
+    },
+    "artifacts/models/detection/pyro_guard_react_stage1_v1_1/norm_stats.json": {
+      "exists": true,
+      "match": true,
+      "actual": "A7092FA4971483CFAB331B2CAEB62CE6A31CD3C85B2ACC5B1764BD488986D659",
+      "expected": "A7092FA4971483CFAB331B2CAEB62CE6A31CD3C85B2ACC5B1764BD488986D659"
+    },
+    "outputs/blackout_generalized/blackout_submission.csv": {
+      "exists": true,
+      "match": true,
+      "actual": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE",
+      "expected": "5BEA649E3597E5086AA349E5225B5324B4328B21F529C122F8230C7FD2A302BE"
+    },
+    "outputs/blackout_phase_9_1/blackout_submission.csv": {
+      "exists": true,
+      "match": true,
+      "actual": "51B04E10AF2E8D12F222E06F777010A26ABBABBFCB8675554394663DEE76282E",
+      "expected": "51B04E10AF2E8D12F222E06F777010A26ABBABBFCB8675554394663DEE76282E"
+    },
+    "outputs/blackout_phase_9_2/blackout_submission.csv": {
+      "exists": true,
+      "match": true,
+      "actual": "B6E56D884441E600978AF77119D9EFCC6C31DCB00AEBD07AC47DD6B733C90235",
+      "expected": "B6E56D884441E600978AF77119D9EFCC6C31DCB00AEBD07AC47DD6B733C90235"
+    }
+  }
+}

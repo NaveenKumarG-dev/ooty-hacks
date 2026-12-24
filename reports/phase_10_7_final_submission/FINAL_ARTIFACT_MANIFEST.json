@@ -1,0 +1,331 @@
+{
+  "phase": "10.7",
+  "title": "FIRELINE Final Documentation, Judge Demonstration & Submission Preparation",
+  "branch": "release/phase-10.6.3-final-verification",
+  "frozen_release_candidate_commit": "23bf740",
+  "development_status": "frozen",
+  "verdict": "CONDITIONAL GO",
+  "blackout_official_submission_check": {
+    "path": "outputs/blackout/blackout_submission.csv",
+    "bytes": 1755302,
+    "data_rows": 40960,
+    "sha256": "a47446a485c13558f7ced2c4a7c0d4cca0f9611d6fe61ccf96295e86c2d1150a",
+    "exact_match": true
+  },
+  "locked_2024_holdout_accessed": false,
+  "counts": {
+    "documents": 19,
+    "diagrams": 11,
+    "screenshots": 19,
+    "protected_artifacts_verified": 12
+  },
+  "documents": [
+    {
+      "path": "reports/phase_10_7_final_submission/CONSOLIDATED_SCIENTIFIC_RESULTS.md",
+      "bytes": 11080,
+      "sha256": "abcc4ee79637f09f2b765d7124af564176f722aaed66589fd2a50a888c15cb04"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/DATA_AND_MODEL_PROVENANCE.md",
+      "bytes": 5559,
+      "sha256": "e1e53fcc9ad298cabd8e80213c19f9415b422a6974912697e343112ea1b068c5"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/DEMONSTRATION_FAILURE_RECOVERY.md",
+      "bytes": 4398,
+      "sha256": "4e81c7ee5211bf19d60a71c0a5d5d94274c768ea8e5a2c09f1c9079dbd3f3a9a"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/DEMONSTRATION_STARTUP_CHECKLIST.md",
+      "bytes": 3777,
+      "sha256": "f4f2a4b5848a93fc5531e2ac85207753fd1713c4d1eb24824a38fdd9a6f85547"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/FINAL_SYSTEM_ARCHITECTURE.md",
+      "bytes": 21295,
+      "sha256": "febb5487445a9bcdfe510ec341f314accfb9cb246a0b038187032486c5df019e"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/FIRELINE_EXECUTIVE_SUMMARY.md",
+      "bytes": 6592,
+      "sha256": "de067f3cc531660a2e4797dbaa1f6df0b7eba8107d5f65563f02652df4fddeb9"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/JUDGE_DEMO_10MIN.md",
+      "bytes": 8683,
+      "sha256": "5f761857470956f5b3dad934c77de60d591e6029962679e86076b3f88b8b5361"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/JUDGE_DEMO_3MIN.md",
+      "bytes": 5079,
+      "sha256": "21db047754cd84ee4d218b24f443c11ff424107dd2e61d03953fd6e635419775"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/JUDGE_DEMO_5MIN.md",
+      "bytes": 7243,
+      "sha256": "df59a9fcd3c5d391034c9016d5bbbbbd00c8778271c0b9953d970e422b891ffa"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/JUDGE_TECHNICAL_QA.md",
+      "bytes": 12490,
+      "sha256": "f215b5ed4648ff7cf4c4fcf5947bfbf6389f1ec10293c5e744a74169ac3f2198"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/KNOWN_LIMITATIONS.md",
+      "bytes": 3843,
+      "sha256": "860f3ba43c249727ad66e459d8b03dbc46c89a7edb1027a61b473fbb0af1e843"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/MODEL_AND_ALGORITHM_INVENTORY.md",
+      "bytes": 10501,
+      "sha256": "4dbda5d3bb67a4203cf4d442823f948a32ec2b1af8c126db7002af64edaa2489"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md",
+      "bytes": 5264,
+      "sha256": "afecc5bfed502f74e40b9bad575f1d13a3448d45269a64c87ecc99310d813c4e"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/PRESENTATION_CONTENT.md",
+      "bytes": 7490,
+      "sha256": "72fdbc5058abeb3e13e7300317f4cb042bf2c48526cb19839fcb810d2dd4ff93"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/PRESENTATION_SPEAKER_NOTES.md",
+      "bytes": 5863,
+      "sha256": "017fc0ee33f845d68a7e88d5c7152194977cb78b1d43bbc70752298c33ea607c"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/PROBLEM_STATEMENT_COMPLIANCE_MATRIX.md",
+      "bytes": 15632,
+      "sha256": "795ccafee5d7b47a0731e106f93698100a692805994c0b7e25d20035ee9c7127"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/SUBMISSION_COMPLIANCE_CHECKLIST.md",
+      "bytes": 5195,
+      "sha256": "35d6faa8cffed80bb530ad8c57220af4ae1f6333cf1b2c7b6a9052c7a81ad412"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/TECHNICAL_INNOVATIONS.md",
+      "bytes": 5512,
+      "sha256": "e5ebbf09d272ca3dc224ffa31d8273814f7e5691c156919a5d12f26d0a707329"
+    }
+  ],
+  "diagrams": [
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/01_overall_fireline_architecture.mmd",
+      "bytes": 1695,
+      "sha256": "5741bd1870dbad9fc30a42b52ed006d91cd591d35e29631c5b29145a3a6794e7"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/02_prevent_workflow.mmd",
+      "bytes": 979,
+      "sha256": "8525a6b3764c70eb487f8dfb4bd68e907ef571eb33fd9c6bf0cfe68df701cdd0"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/03_satellite_acquisition_detection_pipeline.mmd",
+      "bytes": 1415,
+      "sha256": "dafc40d6f1920a1dd7795d72a51c86733682fe46510a766ca7291c2f6dbabaca"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/04_hybrid_spread_forecasting.mmd",
+      "bytes": 1407,
+      "sha256": "7211540d2fd1f42b39136bc87388e108e5c98ce8e913527a1632159fcf87b4fb"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/05_react_to_contain_handover.mmd",
+      "bytes": 995,
+      "sha256": "b524d904d04d790d38dd576ef8318930224d98227b3caa77a63a6864b661bccd"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/06_multi_agent_containment_optimization.mmd",
+      "bytes": 1107,
+      "sha256": "312b984b05385350f6af3da093501dcef67235f5258c7c7809fe1dfb89730d94"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/07_matched_controlled_vs_uncontrolled.mmd",
+      "bytes": 844,
+      "sha256": "5511c0ea5c9c699c556496107c1c2149025e7260074c5507ea79743524f6dadf"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/08_blackout_partial_observability.mmd",
+      "bytes": 1333,
+      "sha256": "f549336631be2aae119dfcc22db78bd7adb4778eed663ee85af52a2100685bc8"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/09_frontend_backend_communication.mmd",
+      "bytes": 1454,
+      "sha256": "ceef88cf79a952bb6024c14a7b9850da1abc8bccd4856fe658203d6425f0469f"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/10_data_provenance_causal_flow.mmd",
+      "bytes": 1139,
+      "sha256": "ed1d880eba673013537d39471c14af38124ebfcdc2b98090c38871fdd480b6bb"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/diagrams/README.md",
+      "bytes": 2573,
+      "sha256": "03e9ebbfcc4d164c827740d0bb9541a8c75dbbef6cab41b6c121e71496e8e568"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/01_overview_default_1920x1080.png",
+      "bytes": 1019343,
+      "sha256": "6a4670129ee2198e20d7e915873df7d578d56824e943b538d54992ceca0f3060"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/04_prevent_after_1920x1080.png",
+      "bytes": 1185423,
+      "sha256": "63d4b378b6b0deabe363e32de6a6ff0c39500ce6703ba580c760f0916ee32c46"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/08_react_hist_after_1920x1080.png",
+      "bytes": 1443556,
+      "sha256": "bd277eb33d28eba4198f1b9f01721a339fe8f97646ac3a7801d7d185ce5bd342"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/10_react_hist_eval_tab_1920x1080.png",
+      "bytes": 1403897,
+      "sha256": "0ba5b4ad025731d1009a256f98a16db684dd2b825e984cfbd83f5e8b64453247"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/13_react_sat_after_detect_1920x1080.png",
+      "bytes": 1532590,
+      "sha256": "1d01537816a596e7dc1625c55a86b3c283a80525af0a673715eefe87a9d6e92f"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/15_react_sat_rgb_close_1920x1080.png",
+      "bytes": 945808,
+      "sha256": "3126b06e3ac059923beaed64f3b9d8c91af593652c40753bf7cd39be3782a23b"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/16_react_sat_env_compat_1920x1080.png",
+      "bytes": 1449255,
+      "sha256": "ce980ec0b9475d1f63d5314dec1d2c3d40c4e40c04d548b282b4a1de586d6d2b"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/17_react_sat_forecast_48h_1920x1080.png",
+      "bytes": 1464405,
+      "sha256": "408c13fe11d0024b436585a6b274590ffdf38adf6e3567d0bda60ce6040370ea"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/20_contain_after_overview_1920x1080.png",
+      "bytes": 1035301,
+      "sha256": "6d005f54fb76624bf1f3192154e64322393e159ab8f940d3da7d2f2f3b2d3540"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/21_contain_diff_1920x1080.png",
+      "bytes": 1728595,
+      "sha256": "894fda054bb5f17ec3e71f52537a10380dab0c03c1547c6b5e063dc89a28f211"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/22_contain_agents_1920x1080.png",
+      "bytes": 1019838,
+      "sha256": "722922308b3ac0bddb100fda592e724e60e94cd6ed3c444a01371666173546aa"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/23_contain_effect_1920x1080.png",
+      "bytes": 1035594,
+      "sha256": "1244d7f4324d523ccc3d1b2a799cda32dce44f6610205f91415f5cf2c52295de"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/26_simulation_after_1920x1080.png",
+      "bytes": 921567,
+      "sha256": "03fb0cb6f85cc1e761871528864c0094f7f39eb560a2d56edb114c0844676c7c"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/27_blackout_cal01_1920x1080.png",
+      "bytes": 297754,
+      "sha256": "dc87928ccfd1ab29c70fba1d37d5f06b086dd5834c1dbf46c2bde32fb0d4152f"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/29_blackout_tactical_1920x1080.png",
+      "bytes": 301939,
+      "sha256": "f87dfdbbe82689adbf5891a7cf1ffa4166bba35c143263e843b739587391a8b6"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/30_blackout_unobserved_1920x1080.png",
+      "bytes": 329629,
+      "sha256": "b32231a1e2dc266bf86a65af5bb979d3ee45fac6deff87280f8126a22b71fa54"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/31_blackout_blind01_1920x1080.png",
+      "bytes": 292221,
+      "sha256": "b7b78b53e6e73d35fa901bd5f0615c3c692e1f7e5bedb741bd070fd530bae4e6"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/33_contain_offline_notice_1440x900.png",
+      "bytes": 89606,
+      "sha256": "bce8610c370f7b3ae3d82a964a214e1c55844b4141266327c76dc8d8668d9a76"
+    },
+    {
+      "path": "reports/phase_10_7_final_submission/screenshots/34_react_sat_cloud_rejected_20230818_1440x900.png",
+      "bytes": 416459,
+      "sha256": "f2bcd43b87b0732367bcf2e93361ed438b531d6b732328f3c3d246e689ea2ae0"
+    }
+  ],
+  "protected_artifacts_verified": [
+    {
+      "path": "outputs/blackout/blackout_submission.csv",
+      "bytes": 1755302,
+      "sha256": "a47446a485c13558f7ced2c4a7c0d4cca0f9611d6fe61ccf96295e86c2d1150a"
+    },
+    {
+      "path": "outputs/blackout_phase_9_2/blackout_submission.csv",
+      "bytes": 1860280,
+      "sha256": "b6e56d884441e600978af77119d9efcc6c31dcb00aebd07ac47dd6b733c90235"
+    },
+    {
+      "path": "outputs/blackout_generalized/blackout_submission.csv",
+      "bytes": 1392762,
+      "sha256": "5bea649e3597e5086aa349e5225b5324b4328b21f529c122f8230c7fd2a302be"
+    },
+    {
+      "path": "outputs/blackout_phase_9_1/blackout_submission.csv",
+      "bytes": 1757930,
+      "sha256": "51b04e10af2e8d12f222e06f777010a26abbabbfcb8675554394663dee76282e"
+    },
+    {
+      "path": "artifacts/models/detection/pyro_guard_react_stage1_v1_1/best_checkpoint.pt",
+      "bytes": 14983495,
+      "sha256": "4c295bae16a3e97dcb6794572ee6faf5ca6daf52f804ed7de9cfdc73d8ee7483"
+    },
+    {
+      "path": "artifacts/models/detection/pyro_guard_react_stage1_v1_1/norm_stats.json",
+      "bytes": 466,
+      "sha256": "a7092fa4971483cfab331b2caeb62ce6a31cd3c85b2acc5b1764bd488986d659"
+    },
+    {
+      "path": "artifacts/models/phase3_v1/guided_net.pt",
+      "bytes": 288610,
+      "sha256": "3828a8e65e9ca6203e9bce3af77519a1435a72137394505caa345e8d5b12e138"
+    },
+    {
+      "path": "artifacts/models/phase3_v1/logistic.json",
+      "bytes": 521,
+      "sha256": "59ce5bb4259d5d7ed2eb4d734195a25619b1d59e50fde2d07d63e1cad74c8291"
+    },
+    {
+      "path": "releases/phase3_v1.zip",
+      "bytes": 2239595,
+      "sha256": "5ef7eb4b232168fa0734205ec364bc889f081111a33619c6c120bbcdb06b2dcf"
+    },
+    {
+      "path": "releases/phase52_v4.zip",
+      "bytes": 4127873,
+      "sha256": "5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346"
+    },
+    {
+      "path": "releases/phase61_prevent_v1.zip",
+      "bytes": 2432906,
+      "sha256": "d34ed9740b7d7cdcfee48b750461e727575c9c10ec966a0166167e926217088d"
+    },
+    {
+      "path": "releases/fireline_phase6_integration.zip",
+      "bytes": 6142704,
+      "sha256": "50d53f0f25c70fc92a735cf900d5fd68565d44be6d38cce6cd15c07c2b1be0c8"
+    }
+  ],
+  "distributable_archive": "FIRELINE_JUDGE_DOCUMENTATION.zip"
+}

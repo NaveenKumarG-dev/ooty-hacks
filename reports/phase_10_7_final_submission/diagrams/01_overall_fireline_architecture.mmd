@@ -1,0 +1,43 @@
+flowchart TB
+  subgraph Sources["Data Sources & Caches"]
+    direction LR
+    PS["PyroStack v1<br/>(1,184 CONUS/AK incidents, EPSG:5070)"]
+    BM["BurnMD<br/>(616 SHPs, 243 incidents, read-only)"]
+    S2["Sentinel-2 L2A COGs<br/>(Element84 STAC, 6 bands + SCL)"]
+    ENV["Terrain, Fuels & Weather<br/>(Copernicus DEM, WorldCover, FBFM40, Open-Meteo)"]
+    BO_RAW["BLACKOUT Sensor Packets<br/>(DRONE_A, DRONE_B, SAT_A, GROUND_A, weather)"]
+  end
+
+  subgraph Core["FIRELINE Python Core (fireline/)"]
+    direction TB
+    PRE["PREVENT<br/>prevent_geospatial/ + prevent/<br/>CFFDRS/FWI v3 & within_grid_rank_v1"]
+    DET["REACT Stage 1 — Detection<br/>detection/ + react_satellite/<br/>SegFormerWildfire v1.1 (3.72M params)"]
+    SPR["REACT Stage 2 — Spread<br/>react/ + predictive/ + react_historical/<br/>Iso / Aniso / Rothermel + logistic+guided_net"]
+    CON["CONTAIN<br/>contain/ + contain_interactive/<br/>5 agent types, A*/Dijkstra, Rolling & Constrained"]
+    BLK["BLACKOUT<br/>blackout/ + observability/<br/>F_full_uncertainty Bayesian Filter + U1-U6"]
+  end
+
+  subgraph API["FastAPI Transport (backend/app.py)"]
+    REST["REST JSON + PNG Overlays + WebSocket<br/>(/api/v1/*)"]
+  end
+
+  subgraph UI["React 19 / Vite 6 Frontend (frontend/src/)"]
+    VIEWS["Overview | Risk Analysis | Forecast (Hist & Sat)<br/>Containment | Simulation | Blackout"]
+  end
+
+  PS --> SPR
+  PS --> PRE
+  BM -.->|"Cross-dataset audit only"| PRE
+  S2 --> DET
+  ENV --> PRE
+  ENV --> SPR
+  DET -->|"20 m active-fire mask → 100 m seed"| SPR
+  SPR -->|"ho-* / sho-* handover<br/>(no future GT)"| CON
+  BO_RAW --> BLK
+
+  PRE --> REST
+  DET --> REST
+  SPR --> REST
+  CON --> REST
+  BLK --> REST
+  REST <--> VIEWS

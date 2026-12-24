@@ -1,0 +1,18 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "steps": {
+    "cal01_loaded_with_wind_arrows": "passed (16 arrows)",
+    "tactical_planner": "passed (6 targets, 6 routes)",
+    "layers_verified": "passed",
+    "blind01_hidden_label_isolation": "passed",
+    "checkpoint_navigation": "passed",
+    "strategic_planner_120m": "passed",
+    "wind_toggle": "passed",
+    "cross_module_navigation": "passed"
+  },
+  "metrics": {
+    "mobile_overflow": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "steps": {
+    "wind_arrows_and_detection": "passed (16 arrows)",
+    "kelly_forecast_completed": "passed",
+    "handover_transfer": "passed",
+    "resource_validation_default": "passed",
+    "kelly_standard_simulation": "passed",
+    "timeline_playback_zero_json_api": "passed",
+    "rerun_with_limited_fleet": "passed",
+    "synthetic_infeasible_honest": "passed",
+    "cross_module_navigation": "passed"
+  },
+  "metrics": {
+    "kelly_standard_overview_text": "Initial proxy | 0.07 km² | Uncontrolled | 0.30 km² | Controlled | 0.17 km² | Net avoided | +0.13 km² | Growth red. | 56.5% | Interventions | 18 / 18 | Violations | 0 | Optimizer | 243 ms | Affected area over time (km²) | Uncontrolled | Controlled | 0.00 | 0.15 | 0.30 | t0 | +6.0h | +12.0h | Net simulated avoided area (km²) | +0.13 | 0.13 | 0 | t0 | +12.0h | Line built | 600 m | Water used | 6,400 L | Retardant | 8,00",
+    "kelly_limited_overview_text": "Initial proxy | 0.07 km² | Uncontrolled | 0.30 km² | Controlled | 0.22 km² | Net avoided | +0.08 km² | Growth red. | 34.8% | Interventions | 8 / 8 | Violations | 0 | Optimizer | 274 ms | Affected area over time (km²) | Uncontrolled | Controlled | 0.00 | 0.15 | 0.30 | t0 | +6.0h | +12.0h | Net simulated avoided area (km²) | +0.08 | 0.09 | 0 | t0 | +12.0h | Line built | 600 m | Water used | 2,000 L | Retardant | 0 L | ",
+    "mobile_overflow": false
+  }
+}

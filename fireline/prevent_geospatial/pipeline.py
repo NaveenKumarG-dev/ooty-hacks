@@ -172,14 +172,14 @@ def run_region_analysis(
     timings["validate_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
     t_acq = time.perf_counter()
-    static_cached = load_static_v3_bundle(geom["bbox_wgs84"], geom["grid_height"])
+    static_cached = load_static_v3_bundle(geom["bbox_wgs84"], geom["grid_height"], analysis_date=analysis_date)
     if static_cached is not None:
         static_arrays, static_meta = static_cached
         static_origin = "cached_real_data"
         static_sources = static_meta.get("sources") or {}
     elif offline_only:
         raise FileNotFoundError(
-            f"Offline mode requested, but no cached v3 static terrain/land-cover bundle exists for BBOX {geom['bbox_wgs84']}."
+            f"Offline mode requested, but no cached v3 static terrain/land-cover bundle exists for BBOX {geom['bbox_wgs84']} (date={analysis_date or 'operational'})."
         )
     else:
         stage("acquiring_terrain")
@@ -189,7 +189,9 @@ def run_region_analysis(
         s2: dict[str, Any] = {"ndvi": None, "ndmi": None, "provenance": {"available": False, "reason": "Skipped by request."}}
         if include_sentinel_context:
             stage("acquiring_vegetation")
-            s2 = fetch_sentinel2_veg_indices_optional(geom)
+            # Strictly enforce causal date cap on Sentinel-2 context for historical replays!
+            s2_cap = f"{analysis_date}T23:59:59Z" if analysis_date else None
+            s2 = fetch_sentinel2_veg_indices_optional(geom, max_datetime_utc=s2_cap)
         static_arrays = {
             "elevation_m": ter["elevation_m"],
             "slope_deg": ter["slope_deg"],
@@ -213,6 +215,7 @@ def run_region_analysis(
             geom["grid_height"],
             static_arrays,
             {"geom": geom, "sources": static_sources},
+            analysis_date=analysis_date,
         )
         static_origin = "live_acquired"
 
@@ -457,6 +460,13 @@ def run_region_analysis(
 
     # Combine warnings with honest stale-cache, threshold & resolution disclosures.
     warnings = list(geom["warnings"])
+    if geom.get("is_default_kelly"):
+        warnings = [
+            w for w in warnings if "NOT locally calibrated for Indian" not in w
+        ]
+        warnings.append(
+            "Kelly Fire historical replay: retrospective Open-Meteo ERA5 reanalysis (~25 km) for pre-fire conditions — NOT an archived operational forecast issued in August 2023."
+        )
     if wx_cache_meta.get("is_stale_forecast"):
         warnings.append(
             f"STALE CACHED FORECAST: Weather bundle is {wx_cache_meta['age_hours']:.1f} h old (retrieved {wx_bundle.get('retrieved_utc')}); do NOT treat as current forecast."
@@ -543,8 +553,22 @@ def run_region_analysis(
         "horizon_availability": wx_bundle.get("horizon_availability"),
         "classification_spec": EFFIS_SPEC_ID,
         "classification_breakpoints": {k: list(v) for k, v in EFFIS_BREAKPOINTS.items()},
-        "compatibility_status": "physics_based_thresholds_unvalidated_for_india",
-        "compatibility_notice": INDIA_COMPATIBILITY_NOTICE,
+        "compatibility_status": (
+            "physics_based_thresholds_unvalidated_for_india"
+            if geom.get("is_india_region")
+            else "physics_based_effis_thresholds"
+        ),
+        "compatibility_notice": (
+            INDIA_COMPATIBILITY_NOTICE
+            if geom.get("is_india_region")
+            else (
+                "Primary fire-weather danger uses the independently implemented Canadian Forest Fire "
+                "Weather Index System (CFFDRS/FWI, Van Wagner 1987) with fixed EFFIS/GWIS 2021 thresholds. "
+                "FWI is a fire-weather severity index, NOT an ignition probability. Local landscape "
+                "(Copernicus DEM 30 m, ESA WorldCover 10 m, causal Sentinel-2 NDVI/NDMI) is displayed "
+                "separately without unvalidated multiplication."
+            )
+        ),
         "ignition_probability": None,
         "ignition_probability_availability": "unavailable",
         "ignition_probability_message": IGNITION_PROBABILITY_MESSAGE,
@@ -553,7 +577,11 @@ def run_region_analysis(
         "interpretation_note": (
             "Fire-weather danger uses FIXED EFFIS/GWIS 2021 thresholds on Van Wagner (1987) CFFDRS/FWI — "
             "identical FWI values ALWAYS map to the same class regardless of BBOX size, neighbors, or zoom. "
-            "These thresholds are NOT locally calibrated for Indian ecosystems and are NOT ignition probabilities."
+            + (
+                "These thresholds are NOT locally calibrated for Indian ecosystems and are NOT ignition probabilities."
+                if geom.get("is_india_region")
+                else "FWI is NOT an ignition probability; historical replays use retrospective ERA5 reanalysis."
+            )
         ),
         "geometry": geom,
         "resolution_metadata": resolution_metadata,
@@ -603,7 +631,7 @@ def run_region_analysis(
             "spinup_days": wx_bundle.get("spinup_days"),
             "spinup_start_date": wx_bundle.get("spinup_start_date"),
             "init_defaults": {"ffmc": 85.0, "dmc": 6.0, "dc": 15.0},
-            "note": "120-day spin-up strongly converges FFMC and FWI; deep Drought Code (DC, ~52 d lag) may retain residual initialization bias during sustained dry seasons.",
+            "note": f"{wx_bundle.get('spinup_days')}-day spin-up strongly converges FFMC and FWI; deep Drought Code (DC, ~52 d lag) may retain residual initialization bias during sustained dry seasons.",
         },
         "weather_summary": {
             "temperature_c_mean": wx_sum.get("temperature_c_mean"),

@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph Browser["Chrome Client — React 19 / Vite 6 (:5173)"]
+    PAGES["Overview | PreventRegion | ReactForecast<br/>SatelliteReact + SatelliteComparison<br/>ContainWorkspace + ContainMaps | Blackout"]
+    PLAY["Client-Side Playback & Controls<br/>(Zero API calls for RGB opacity/zoom,<br/>CONTAIN scrubbing, or Grid basemap)"]
+  end
+
+  subgraph Server["FastAPI Backend (:8000, backend/app.py)"]
+    CORE_API["Core API & WebSocket<br/>/api/v1/health, /capabilities, /jobs,<br/>/scenarios, /prevent/*, /react/*, /simulations, /ws"]
+    ROUTERS["Mounted Module Routers<br/>prevent_geospatial | react_historical<br/>react_satellite | contain_interactive | blackout"]
+    ASYNC["Background Job Execution<br/>+ In-Memory LRU / Handover Stores"]
+    MODELS["Lazy / Startup Model Loader<br/>phase3_v1 | SegFormerWildfire v1.1 (CPU)<br/>F_full_uncertainty"]
+  end
+
+  subgraph Disk["Local Storage (Read-Only / Gitignored)"]
+    ARTIF["artifacts/models/ & releases/"]
+    CACHES["artifacts/react_satellite_cache/<br/>artifacts/prevent_geospatial_cache/<br/>artifacts/react_historical_cache/"]
+    BO_OUT["outputs/blackout/blackout_submission.csv<br/>(Read-only protected artifact)"]
+  end
+
+  PAGES <-->|"JSON / PNG Blobs / WS"| CORE_API
+  PAGES <-->|"JSON / PNG Blobs"| ROUTERS
+  PLAY -.->|"Offline fallback: Grid"| PAGES
+  ROUTERS --> ASYNC
+  CORE_API --> MODELS
+  ROUTERS --> MODELS
+  MODELS --> ARTIF
+  ROUTERS --> CACHES
+  ROUTERS --> BO_OUT

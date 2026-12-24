@@ -1,0 +1,9 @@
+flowchart LR
+  BASE["Identical Initial Conditions<br/>Same 64x64 grid, valid mask, fuel,<br/>DEM slope, t0 weather persistence,<br/>physics engine (aniso or roth), seed"]
+  BASE --> UNC["Uncontrolled Branch<br/>WildfireSimEnv (0 agents)<br/>72 ticks (12 h, Δt = 10 min)"]
+  BASE --> CTRL["Controlled Branch<br/>WildfireSimEnv + CONTAIN Fleet<br/>72 ticks (12 h, Δt = 10 min)"]
+  UNC --> U_OUT["Uncontrolled Affected Area<br/>Kelly Fire std: 0.30 km²"]
+  CTRL --> C_OUT["Controlled Affected Area<br/>Kelly Fire std: 0.17 km²"]
+  U_OUT --> DIFF["Matched Comparison & Metrics<br/>Net avoided: +0.13 km²<br/>New-growth red.: 56.5%<br/>Strict 3-tick settled check: NOT declared contained"]
+  C_OUT --> DIFF
+  DIFF --> VIZ["Synchronized Visualization<br/>Side-by-side / Diff overlay / Avoided area<br/>Zero-JSON frame playback (18/18 actions)"]

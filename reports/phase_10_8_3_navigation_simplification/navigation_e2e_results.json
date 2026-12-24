@@ -1,0 +1,35 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "checks": {
+    "fresh_launch_prevent_4_nav": "passed (4-item sidebar, #risk default, Mudumalai Current conditions)",
+    "system_diagnostics_popover": "passed (connectivity, engines, model, cache readiness)",
+    "legacy_redirects": "passed ('', #overview, #mission-control -> #risk; #simulation -> #contain)",
+    "prevent_current_mudumalai": "passed (Fire weather (mean FWI) 23.25 High Range 22.2–28.1 · 12:00 LST, +24h=true)",
+    "prevent_mode_isolation": "passed (Mudumalai <-> Kelly zero bleed)",
+    "kelly_lifecycle_and_decoupled_T0": "passed (57.82 -> 34 px/1.36 ha -> +48h -> T0 0.30 vs 0.17 km2, 56.5%, viol=0)",
+    "blackout_workspace": "passed",
+    "desktop_viewports": "passed (1920x1080, 1440x900, 1366x768, zero overflow)",
+    "offline_historical_lifecycle": "passed (external_blocked=57)"
+  },
+  "layout_overflow": {
+    "prevent_default_1920x1080": {
+      "scrollW": 1920,
+      "clientW": 1920
+    },
+    "blackout_1920x1080": {
+      "scrollW": 1920,
+      "clientW": 1920
+    },
+    "prevent_1440x900": {
+      "scrollW": 1440,
+      "clientW": 1440
+    },
+    "prevent_1366x768": {
+      "scrollW": 1366,
+      "clientW": 1366
+    }
+  },
+  "offline_blocked": 57
+}

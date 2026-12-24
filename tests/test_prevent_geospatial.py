@@ -97,10 +97,15 @@ def test_api_routes_validate_and_offline_cached_mudumalai():
     d = client.get("/api/v1/prevent/region/default")
     assert d.status_code == 200
     dj = d.json()
-    assert dj["bbox_wgs84"] == list(DEFAULT_MUDUMALAI_BBOX)
+    assert dj["scenario_id"] == "kelly_fire_smith_river_2023"
+    assert dj["bbox_wgs84"] == [-123.884, 41.829, -123.807, 41.887]
+    assert dj["analysis_date"] == "2023-08-14"
+    assert dj["is_historical_replay"] is True
     assert dj["is_official_boundary"] is False
     assert dj["model_id"] == "cffdrs_fwi_v3"
     assert dj["legacy_model_id"] == "within_grid_rank_v1"
+    assert dj["ignition_probability"] is None
+    assert dj["mudumalai_preset"]["bbox_wgs84"] == list(DEFAULT_MUDUMALAI_BBOX)
 
     # Invalid BBOX -> 422
     bad = client.post("/api/v1/prevent/region/validate", json={"bbox": [76.5, 11.5, 76.5, 11.6]})

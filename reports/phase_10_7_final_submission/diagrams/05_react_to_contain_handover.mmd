@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant UI as Frontend (REACT)
+  participant SAT as react_satellite / react_historical API
+  participant STORE as In-Memory Handover Store
+  participant CAPI as contain_interactive API
+  participant SIM as fireline.contain Engine
+
+  UI->>SAT: POST .../contain-handover (frame_index=0 or +12h..+48h)
+  SAT->>SAT: Extract 64x64 EPSG:5070 grid, masks, terrain, fuel, t0 weather
+  SAT->>SAT: Strip all future ground truth (future_gt_included = false)
+  SAT->>STORE: Persist handover record (ho-* or sho-*)
+  SAT-->>UI: { handover_id, state_semantics, crs, initial_area_km2 }
+  UI->>CAPI: Navigate to #contain & POST /scenarios/import-handover
+  CAPI->>STORE: Fetch via read-only get_handover_context(handover_id)
+  alt Invalid / Expired ID
+    CAPI-->>UI: HTTP 422 (recoverable by re-running REACT)
+  else Valid Handover
+    CAPI->>SIM: Construct terrain, fuels, valid mask, t0 weather persistence
+    CAPI-->>UI: { scenario_ref, bounds, compatibility, semantics badge }
+  end

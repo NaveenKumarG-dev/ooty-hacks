@@ -1,0 +1,17 @@
+flowchart TB
+  CFG["Fleet Configuration<br/>Presets: limited / standard / expanded / no_intervention / custom<br/>5 Canonical Types: hand_crew, dozer, engine, helicopter, air_tanker"]
+  DEP["Strict Placement & Terrain Validation<br/>Slope limit, burnable/passable cell check<br/>(No silent repositioning)"]
+  NAV["Terrain-Aware Navigation<br/>Ground: slope-penalized off-road pathing<br/>Aerial: direct flight pathing"]
+  PLAN["Rolling-Horizon Optimization<br/>(or Constrained / Predictive policy)<br/>Prioritize high-threat active front targets"]
+  EXEC["Agent Lifecycle FSM<br/>IDLE → DISPATCHED → EN_ROUTE → WORKING<br/>→ RETURNING → REFILLING → COOLDOWN"]
+  INT["Intervention Application<br/>control_line (obstruct spread)<br/>water (thermal suppression)<br/>retardant (rate damping)"]
+  CHK["Constraint & Conservation Checks<br/>Capacity, dose, cooldown, slope limits,<br/>mass-balance conservation_ok = true,<br/>0 violations"]
+
+  CFG --> DEP
+  DEP --> NAV
+  NAV --> PLAN
+  PLAN --> EXEC
+  EXEC --> INT
+  INT -->|"Next 10-min tick<br/>(72 ticks = 12 h)"| PLAN
+  EXEC --> CHK
+  INT --> CHK

@@ -1,0 +1,49 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "checks": {
+    "fresh_mission_control": "passed (5-item sidebar, empty session cards, 0/4 progress)",
+    "legacy_redirects": "passed (#simulation -> #contain, #overview -> #mission-control)",
+    "prevent_current_mudumalai": "passed (Fire weather (mean FWI) 24.74 High Range 23.5–30.3 · 12:00 LST, +24h_enabled=true)",
+    "prevent_historical_kelly": "passed (57.82 Extreme)",
+    "prevent_mode_isolation": "passed (zero BBOX/date/FWI bleed across mode switches)",
+    "current_prevent_to_react": "passed (BBOX-only, searchLatest banner, no fabricated future date)",
+    "kelly_unified_lifecycle": "passed (34 px / 1.36 ha -> +48h -> T0 CONTAIN 0.30 vs 0.17 km2, 56.5%, viol=0)",
+    "mission_control_populated": "passed (4/4 Kelly progress + real session results)",
+    "blackout_workspace": "passed",
+    "desktop_viewports": "passed (1920x1080, 1440x900, 1366x768, zero overflow)",
+    "offline_historical_lifecycle": "passed (external_blocked=42)"
+  },
+  "layout_overflow": {
+    "mission_control_1920x1080": {
+      "scrollW": 1920,
+      "clientW": 1920
+    },
+    "prevent_current_1920x1080": {
+      "scrollW": 1920,
+      "clientW": 1920
+    },
+    "blackout_1920x1080": {
+      "scrollW": 1920,
+      "clientW": 1920
+    },
+    "mission_control_1440x900": {
+      "scrollW": 1440,
+      "clientW": 1440
+    },
+    "prevent_1440x900": {
+      "scrollW": 1440,
+      "clientW": 1440
+    },
+    "mission_control_1366x768": {
+      "scrollW": 1366,
+      "clientW": 1366
+    },
+    "prevent_1366x768": {
+      "scrollW": 1366,
+      "clientW": 1366
+    }
+  },
+  "offline_blocked": 42
+}

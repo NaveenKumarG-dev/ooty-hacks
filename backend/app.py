@@ -149,8 +149,45 @@ def create_app(
             app.state.sockets = {}
             app.state.forecast_cache = {}
             app.state.forecast_lock = Lock()
+            # Additive Phase 10.3: Historical REACT forecasting service reusing single Pipeline instance.
+            from fireline.react_historical.service import HistoricalReactService
+
+            hist_service = HistoricalReactService(pipeline=service, repo_root=ROOT, max_workers=max_workers)
+            hist_service.bind_loop(loop)
+            app.state.react_historical = hist_service
+            # Additive Phase 10.3.5: Satellite-driven REACT detection & forecasting service.
+            from fireline.react_satellite.service import SatelliteReactService
+
+            sat_service = SatelliteReactService(
+                pipeline=service,
+                repo_root=ROOT,
+                max_workers=max_workers,
+                detection_device=os.getenv("FIRELINE_DETECTION_DEVICE", "cpu"),
+            )
+            sat_service.bind_loop(loop)
+            app.state.react_satellite = sat_service
+            # Additive Phase 10.4: Interactive CONTAIN service wrapping canonical Simulation engine.
+            from fireline.contain_interactive.service import InteractiveContainService
+
+            contain_service = InteractiveContainService(
+                repo_root=ROOT,
+                hist_service=hist_service,
+                sat_service=sat_service,
+                max_workers=max_workers,
+            )
+            contain_service.bind_loop(loop)
+            app.state.contain_interactive = contain_service
             yield
         finally:
+            if hasattr(app.state, "contain_interactive") and app.state.contain_interactive is not None:
+                app.state.contain_interactive.close()
+                app.state.contain_interactive = None
+            if hasattr(app.state, "react_satellite") and app.state.react_satellite is not None:
+                app.state.react_satellite.close()
+                app.state.react_satellite = None
+            if hasattr(app.state, "react_historical") and app.state.react_historical is not None:
+                app.state.react_historical.close()
+                app.state.react_historical = None
             if hasattr(app.state, "sockets"):
                 with app.state.state_lock:
                     app.state.sockets.clear()
@@ -581,6 +618,18 @@ def create_app(
     # Additive Phase 10.2: Real-world geospatial PREVENT router (preserves all existing endpoints/schemas).
     from fireline.prevent_geospatial.api import router as prevent_geo_router
     app.include_router(prevent_geo_router)
+
+    # Additive Phase 10.3: Historical interactive REACT forecasting router (preserves all existing endpoints/schemas).
+    from fireline.react_historical.api import router as react_hist_router
+    app.include_router(react_hist_router)
+
+    # Additive Phase 10.3.5: Satellite-driven REACT detection & forecasting router.
+    from fireline.react_satellite.api import router as react_sat_router
+    app.include_router(react_sat_router)
+
+    # Additive Phase 10.4: Interactive CONTAIN workspace router.
+    from fireline.contain_interactive.api import router as contain_interactive_router
+    app.include_router(contain_interactive_router)
 
     @app.websocket("/api/v1/ws/simulations/{session_id}")
     async def simulation_socket(
