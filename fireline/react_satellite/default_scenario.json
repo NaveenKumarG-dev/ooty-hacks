@@ -110,5 +110,14 @@
     "https://www.fire.ca.gov/incidents/2023/8/15/smith-river-complex",
     "https://www.asi.it/wp-content/uploads/2025/06/Pergola_CNR-IMAA.pdf (page 12)"
   ],
+  "prevent_unified_replay": {
+    "default_prefire_date": "2023-08-14",
+    "default_prefire_valid_time_utc": "2023-08-14T20:00:00Z",
+    "hours_before_satellite_overpass": 23.22,
+    "spinup_days": 120,
+    "evaluated_dates": ["2023-08-12", "2023-08-13", "2023-08-14", "2023-08-15"],
+    "selection_rationale": "Selected 2023-08-14 (12:00 LST = 20:00Z, 23.2 h strictly BEFORE the 2023-08-15T19:13:02Z Sentinel-2 overpass). All 120/180/240/365-day spin-ups converge identically (miss=0) to FWI=57.82 (Extreme). 2023-08-15 12:00 LST (20:00Z) falls 47 min AFTER the satellite overpass and is retained for historical context only.",
+    "retrospective_note": "Retrospective Open-Meteo ERA5 reanalysis (~25 km) replay with causal pre-date Sentinel-2 NDVI/NDMI (S2A_10TDM_20230813_0_L2A). NOT an archived operational forecast issued in August 2023."
+  },
   "caching_policy": "Original Sentinel-2 6-band/SCL GeoTIFFs and raw Open-Meteo source weather responses are cached locally under gitignored artifacts/react_satellite_cache/. Active-fire segmentation and REACT spread forecasting always execute genuine model inference live (never hardcoded masks or cached predictions)."
 }

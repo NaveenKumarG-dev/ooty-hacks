@@ -8,16 +8,24 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pyproj import Transformer
 
-DEFAULT_MUDUMALAI_CENTER: tuple[float, float] = (11.5800, 76.5700)  # (lat, lon)
+from fireline.demo_scenario import (
+    MUDUMALAI_BBOX,
+    MUDUMALAI_CENTER,
+    MUDUMALAI_REGION_NAME,
+    get_kelly_bbox,
+    get_kelly_center,
+)
+
+DEFAULT_MUDUMALAI_CENTER: tuple[float, float] = MUDUMALAI_CENTER  # (lat, lon)
 # [west, south, east, north] in WGS84 — proposed ~6.4 x 6.4 km forest-region selection,
 # NOT an official Mudumalai protected-area boundary.
-DEFAULT_MUDUMALAI_BBOX: tuple[float, float, float, float] = (
-    76.5407,
-    11.5512,
-    76.5993,
-    11.6088,
-)
-DEFAULT_REGION_NAME = "Mudumalai Forest Region (Proposed Selection, Tamil Nadu, India)"
+DEFAULT_MUDUMALAI_BBOX: tuple[float, float, float, float] = MUDUMALAI_BBOX
+DEFAULT_REGION_NAME = MUDUMALAI_REGION_NAME
+
+# Canonical Phase 10.8 unified historical replay BBOX sourced from default_scenario.json.
+DEFAULT_KELLY_BBOX: tuple[float, float, float, float] = get_kelly_bbox()
+DEFAULT_KELLY_CENTER: tuple[float, float] = get_kelly_center()
+DEFAULT_KELLY_REGION_NAME = "Kelly Fire (Smith River Complex, Del Norte County, California, USA)"
 
 PREPROCESSING_VERSION = "prevent_geo_v2.0.0"
 DATA_SOURCES_VERSION = "copdem30+wc2021v200+om_cffdrs+s2l2a_ndmi"
@@ -279,6 +287,10 @@ def compute_grid_geometry(
     is_default = all(
         abs(a - b) <= 1e-4 for a, b in zip((west, south, east, north), DEFAULT_MUDUMALAI_BBOX)
     )
+    is_default_kelly = all(
+        abs(a - b) <= 1e-4 for a, b in zip((west, south, east, north), DEFAULT_KELLY_BBOX)
+    )
+    is_conus = 24.0 <= lat_c <= 50.0 and -125.5 <= lon_c <= -66.0
 
     # Required tile identifiers for preflight validation & provenance.
     dem_tiles = [
@@ -296,7 +308,9 @@ def compute_grid_geometry(
         "bbox_wgs84": [west, south, east, north],
         "center_wgs84": [round(lat_c, 6), round(lon_c, 6)],
         "is_default_mudumalai": is_default,
+        "is_default_kelly": is_default_kelly,
         "is_india_region": is_india,
+        "is_conus_region": is_conus,
         "projected_crs": crs,
         "projected_bounds": [round(xmin, 2), round(ymin, 2), round(xmax, 2), round(ymax, 2)],
         "width_m": round(width_m, 2),
