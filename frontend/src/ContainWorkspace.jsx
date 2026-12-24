@@ -554,6 +554,8 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
   };
 
   const isRunning = runStatus && (runStatus.status === "queued" || runStatus.status === "running");
+  const isFinalFrame = !runResult || currentStep >= maxStep;
+  const elapsedHoursStr = `+${((currentStep * 10) / 60).toFixed(1)}h`;
   const curMetrics = runResult?.frames_metrics?.[currentStep] || null;
   const cmp = runResult?.comparison_summary || null;
   const curStepAgents = runResult?.timeline_agents?.[currentStep] || [];
@@ -928,14 +930,14 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
                   <>
                     <div className="ct-hero-kpis">
                       <article className={`ct-hero-card ${curMetrics.net_avoided_area_km2 < 0 ? "bad" : "good"}`}>
-                        <small>Simulated area avoided</small>
+                        <small>{isFinalFrame ? "Simulated area avoided" : "Net area avoided at this frame"}</small>
                         <strong>
                           {curMetrics.net_avoided_area_km2 >= 0 ? "+" : ""}{fmt(curMetrics.net_avoided_area_km2)} <em>km²</em>
                         </strong>
-                        <span>{(curMetrics.net_avoided_area_km2 * 100).toFixed(0)} ha net vs. baseline</span>
+                        <span>{(curMetrics.net_avoided_area_km2 * 100).toFixed(0)} ha · {isFinalFrame ? `Final (${elapsedHoursStr})` : `${elapsedHoursStr} · Step ${currentStep}/${maxStep}`}</span>
                       </article>
                       <article className={`ct-hero-card ${curMetrics.new_growth_reduction_pct < 0 ? "bad" : ""}`}>
-                        <small>New-growth reduction</small>
+                        <small>{isFinalFrame ? "New-growth reduction" : "New-growth reduction at this frame"}</small>
                         <strong>{pctFmt(curMetrics.new_growth_reduction_pct)}</strong>
                         <span>Init {fmt(cmp.initial_affected_area_km2)} km²</span>
                       </article>
@@ -943,26 +945,30 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
 
                     <div className="ct-sec-kpis">
                       <div>
-                        <small>Uncontrolled final</small>
+                        <small>{isFinalFrame ? "Uncontrolled final" : "Uncontrolled affected area"}</small>
                         <b style={{ color: CONTAIN_COLORS.activeFire }}>{fmt(curMetrics.uncontrolled_area_km2)} km²</b>
                       </div>
                       <div>
-                        <small>Controlled final</small>
+                        <small>{isFinalFrame ? "Controlled final" : "Controlled affected area"}</small>
                         <b style={{ color: CONTAIN_COLORS.avoided }}>{fmt(curMetrics.controlled_area_km2)} km²</b>
                       </div>
                     </div>
 
                     <div className="ct-status-strip">
-                      <span>Interventions <b>{curMetrics.interventions_so_far} / {cmp.intervention_count}</b></span>
-                      <span>Violations <b className={cmp.constraint_violations > 0 ? "red" : ""}>{cmp.constraint_violations}</b></span>
+                      <span title="Cumulative executed interventions up to selected frame / complete-run total">
+                        Interventions {isFinalFrame ? "(run)" : `(≤ ${elapsedHoursStr})`} <b>{curMetrics.interventions_so_far} / {cmp.intervention_count}</b>
+                      </span>
+                      <span title="Total constraint violations recorded across the complete run">
+                        Violations (run) <b className={cmp.constraint_violations > 0 ? "red" : ""}>{cmp.constraint_violations}</b>
+                      </span>
                     </div>
 
                     <DualTrajectoryChart frames={runResult.frames_metrics} currentStep={currentStep} onSeek={(s) => { setPlaying(false); setCurrentStep(s); }} />
 
-                    <div className="ct-mini-kpis">
-                      <div><small>Fireline</small><b>{curMetrics.line_built_m} m</b></div>
-                      <div><small>Water</small><b>{curMetrics.water_used_l.toLocaleString()} L</b></div>
-                      <div><small>Retardant</small><b>{curMetrics.retardant_used_l.toLocaleString()} L</b></div>
+                    <div className="ct-mini-kpis" title="Cumulative resources used up to selected playback frame">
+                      <div><small>Fireline {isFinalFrame ? "" : `(≤${elapsedHoursStr})`}</small><b>{curMetrics.line_built_m} m</b></div>
+                      <div><small>Water {isFinalFrame ? "" : `(≤${elapsedHoursStr})`}</small><b>{curMetrics.water_used_l.toLocaleString()} L</b></div>
+                      <div><small>Retardant {isFinalFrame ? "" : `(≤${elapsedHoursStr})`}</small><b>{curMetrics.retardant_used_l.toLocaleString()} L</b></div>
                     </div>
 
                     <div className={`ct-contain-status ${cmp.controlled_contained ? "ok" : "warn"}`}>
@@ -1112,11 +1118,11 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
                         <div className="ct-kv">
                           <span>Cell @ step {currentStep}</span><b>({selectedAgent.row}, {selectedAgent.col})</b>
                           <span>Assigned task</span><b>{selectedAgent.active_task ? `${selectedAgent.active_task.action.replace("_", " ")} (${selectedAgent.active_task.progress}/${selectedAgent.active_task.duration})` : "Idle"}</b>
-                          <span>Supplies</span><b>{selectedAgent.stock}/{selectedAgent.capacity} {selectedAgent.action === "control_line" ? "cells" : "L"}</b>
-                          <span>Travel distance</span><b>{selectedSummary.distance_km} km</b>
+                          <span>Supplies @ frame</span><b>{selectedAgent.stock}/{selectedAgent.capacity} {selectedAgent.action === "control_line" ? "cells" : "L"}</b>
+                          <span>Travel dist. (run)</span><b>{selectedSummary.distance_km} km</b>
                           <span>Cooldown</span><b>{selectedAgent.cooldown_remaining_min} min</b>
-                          <span>Interventions (≤ step)</span><b>{selectedAgentHistory.length} / {selectedSummary.interventions_executed}</b>
-                          <span>Tasks ok / aborted</span><b>{selectedSummary.tasks_completed} / {selectedSummary.tasks_aborted}</b>
+                          <span>Interventions (≤ {elapsedHoursStr})</span><b>{selectedAgentHistory.length} / {selectedSummary.interventions_executed} run</b>
+                          <span>Tasks ok / abort (run)</span><b>{selectedSummary.tasks_completed} / {selectedSummary.tasks_aborted}</b>
                         </div>
                         {selectedSummary.warnings?.length > 0 && (
                           <div className="ct-unit-err">{selectedSummary.warnings.join(" ")}</div>
@@ -1197,6 +1203,7 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
                   <>
                     <AvoidedAreaChart frames={runResult.frames_metrics} currentStep={currentStep} onSeek={(s) => { setPlaying(false); setCurrentStep(s); }} />
 
+                    <div className="ct-section-lbl">Complete-run summary (step {maxStep}/{maxStep})</div>
                     <div className="ct-kv">
                       <span>Gross avoided (unc-only)</span><b style={{ color: CONTAIN_COLORS.avoided }}>{fmt(cmp.spatially_avoided_area_km2)} km² ({(cmp.spatially_avoided_area_km2 * 100).toFixed(0)} ha)</b>
                       <span>Additional (ctrl-only)</span><b style={{ color: cmp.spatially_worse_area_km2 > 0 ? CONTAIN_COLORS.worse : undefined }}>{fmt(cmp.spatially_worse_area_km2)} km² ({(cmp.spatially_worse_area_km2 * 100).toFixed(0)} ha)</b>

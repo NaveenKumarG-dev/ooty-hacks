@@ -9,22 +9,34 @@ import React from "react";
 
 export const CONTAIN_COLORS = {
   activeFire: "#FF482D",
-  burned: "#713F35",
+  burned: "#717780",
+  burnedEdge: "#A1A1AA",
   avoided: "#28D9A0",
   fireline: "#31C9EA",
   water: "#3995FF",
   retardant: "#C084FC",
   worse: "#DB2777",
-  bothAffected: "#713F35",
+  bothAffected: "#717780",
   initialSlate: "#94A3B8",
 };
 
 export const RESOURCE_META = {
-  hand_crew: { label: "Hand crew", accent: "#28D9A0" },
-  dozer: { label: "Dozer", accent: "#F5B041" },
-  engine: { label: "Fire engine", accent: "#3995FF" },
-  helicopter: { label: "Helicopter", accent: "#C084FC" },
-  air_tanker: { label: "Air tanker", accent: "#FF7B9C" },
+  hand_crew: { label: "Hand crew", accent: "#34D399" },
+  dozer: { label: "Dozer", accent: "#FBBF24" },
+  engine: { label: "Fire engine", accent: "#60A5FA" },
+  helicopter: { label: "Helicopter", accent: "#A78BFA" },
+  air_tanker: { label: "Air tanker", accent: "#F472B6" },
+};
+
+export const LEGEND_TOOLTIPS = {
+  activeFire: "Cells currently burning in the simulation.",
+  burned: "Cells that have already burned and are no longer actively burning.",
+  fireline: "Modelled fuel barriers constructed by firefighting resources (cell-based mask).",
+  water: "Cells receiving simulated water suppression (cumulative footprint; effect decays).",
+  retardant: "Cells receiving simulated fire-retardant treatment (cumulative footprint; effect decays).",
+  avoided: "Cells affected in the uncontrolled simulation but not the controlled simulation.",
+  worse: "Cells affected in the controlled simulation but not the uncontrolled simulation.",
+  bothAffected: "Cells affected in both uncontrolled and controlled simulations.",
 };
 
 // Crisp recognizable silhouettes on a 24×24 viewBox (white foreground on dark backing badge)
@@ -163,16 +175,16 @@ export function summarizeWindField(features) {
 const EXACT_REMAP = [
   // [srcR, srcG, srcB, dstR, dstG, dstB, dstA, tag]
   // tag: 1=activeFire, 2=burned, 3=avoided, 4=worse, 5=fireline, 6=water, 7=retardant, 8=both, 9=init
-  [255, 62, 36, 255, 72, 45, 224, 1],     // active burning -> #FF482D
-  [158, 72, 42, 113, 63, 53, 180, 2],     // previously burned -> #713F35
-  [46, 230, 182, 40, 217, 160, 216, 3],   // avoided -> #28D9A0
+  [255, 62, 36, 255, 72, 45, 226, 1],     // active burning -> #FF482D
+  [158, 72, 42, 113, 119, 128, 178, 2],   // previously burned -> neutral ash-grey #717780
+  [46, 230, 182, 40, 217, 160, 214, 3],   // avoided -> #28D9A0
   [255, 86, 102, 219, 39, 119, 228, 4],   // controlled-only worse -> #DB2777
-  [56, 232, 198, 49, 201, 234, 245, 5],   // fireline -> #31C9EA
+  [56, 232, 198, 49, 201, 234, 242, 5],   // fireline -> #31C9EA
   [72, 186, 255, 57, 149, 255, 178, 6],   // water -> #3995FF
   [232, 92, 184, 192, 132, 252, 185, 7],  // retardant -> #C084FC
-  [180, 96, 56, 113, 63, 53, 170, 8],     // both affected -> muted #713F35
+  [180, 96, 56, 113, 119, 128, 168, 8],   // both affected -> ash-grey #717780
   [139, 156, 181, 148, 163, 184, 140, 9], // initial diff -> slate #94A3B8
-  [255, 52, 48, 255, 72, 45, 220, 1],     // initial fire preview -> #FF482D
+  [255, 52, 48, 255, 72, 45, 222, 1],     // initial fire preview -> #FF482D
 ];
 
 function classifyPixel(r, g, b, a) {
@@ -220,6 +232,7 @@ export async function getSemanticOverlayUrl(srcUrl, kind) {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(img, 0, 0);
   const id = ctx.getImageData(0, 0, w, h);
   const d = id.data;
@@ -276,14 +289,20 @@ export async function getSemanticOverlayUrl(srcUrl, kind) {
         // Active fire crisp high-contrast bright rim
         out[p] = 255; out[p + 1] = 170; out[p + 2] = 140; out[p + 3] = 255;
       } else if (tag === 2 && kind !== "diff") {
-        // Subtle dark ember perimeter on previously burned
-        out[p] = 185; out[p + 1] = 98; out[p + 2] = 74; out[p + 3] = 225;
+        // Crisp ash-grey boundary (#A1A1AA) around previously burned cells
+        out[p] = 161; out[p + 1] = 161; out[p + 2] = 170; out[p + 3] = 235;
+      } else if (tag === 5) {
+        // Crisp bright cyan edge on constructed fireline cells
+        out[p] = 125; out[p + 1] = 232; out[p + 2] = 250; out[p + 3] = 255;
       } else if (tag === 3) {
         // Crisp emerald rim around avoided cells
         out[p] = 167; out[p + 1] = 255; out[p + 2] = 225; out[p + 3] = 255;
       } else if (tag === 4) {
         // Crisp magenta-rose rim around worse controlled-only cells
         out[p] = 255; out[p + 1] = 140; out[p + 2] = 195; out[p + 3] = 255;
+      } else if (tag === 8) {
+        // Subtle ash-grey outline on both-affected cells in Difference mode
+        out[p] = 161; out[p + 1] = 161; out[p + 2] = 170; out[p + 3] = 215;
       }
     }
   }
@@ -316,6 +335,7 @@ export async function getMaskBoundaryUrl(srcUrl, rgb = [255, 72, 45], dashed = f
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
   ctx.drawImage(img, 0, 0);
   const d = ctx.getImageData(0, 0, w, h).data;
   const aff = new Uint8Array(w * h);

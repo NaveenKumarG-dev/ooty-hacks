@@ -2484,6 +2484,11 @@ code {
 .rf-crisp-overlay {
   image-rendering: pixelated;
 }
+.rf-crisp-img {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
 .rf-opacity {
   display: inline-flex;
   align-items: center;

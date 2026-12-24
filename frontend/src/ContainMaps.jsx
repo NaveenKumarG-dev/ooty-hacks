@@ -5,6 +5,7 @@ import { Layers, LocateFixed, Maximize2, Minus, Plus, Minimize2, Crosshair, Navi
 import { WindArrowLegendIcon, renderWindVectors } from "./windVectors";
 import {
   CONTAIN_COLORS,
+  LEGEND_TOOLTIPS,
   RESOURCE_META,
   bearingDeg,
   getMaskBoundaryUrl,
@@ -125,11 +126,13 @@ function useSynchronizedMap({
   showAgents,
   showRoutes,
   showTrajectories,
+  showTargets,
+  pathVisibility,
   showAllInterventions,
   showActiveInterventions,
   showAborted,
   agents,
-  unitTrajectories,
+  timelineAgents,
   interventions,
   assignments,
   currentStep,
@@ -214,6 +217,8 @@ function useSynchronizedMap({
     map.on("click", (e) => {
       if (deployModeRef.current && clickCbRef.current) {
         clickCbRef.current(e.latlng.lat, e.latlng.lng, deployKindRef.current);
+      } else if (isControlledSide && selectCbRef.current) {
+        selectCbRef.current(null);
       }
     });
 
@@ -309,7 +314,7 @@ function useSynchronizedMap({
       envOvRef.current = L.imageOverlay(envUrl, [[s, w], [n, e]], {
         opacity: Math.min(0.8, opacity),
         interactive: false,
-        className: "rf-crisp-img",
+        className: "rf-crisp-overlay",
       }).addTo(map);
     }
   }, [envUrl, scenario?.scenario_ref, opacity]);
@@ -327,7 +332,7 @@ function useSynchronizedMap({
       initOvRef.current = L.imageOverlay(showInitialUrl, [[s, w], [n, e]], {
         opacity: 0.72,
         interactive: false,
-        className: "rf-crisp-img",
+        className: "rf-crisp-overlay",
       }).addTo(map);
     }
   }, [showInitialUrl, scenario?.scenario_ref]);
@@ -351,7 +356,7 @@ function useSynchronizedMap({
       frameOvRef.current = L.imageOverlay(overlayUrl, [[s, w], [n, e]], {
         opacity,
         interactive: false,
-        className: "rf-crisp-img",
+        className: "rf-crisp-overlay",
       }).addTo(map);
     }
   }, [overlayUrl, scenario?.scenario_ref, opacity]);
@@ -369,7 +374,7 @@ function useSynchronizedMap({
       const layer = L.imageOverlay(ov.url, [[s, w], [n, e]], {
         opacity: ov.opacity ?? 0.95,
         interactive: false,
-        className: "rf-crisp-img",
+        className: "rf-crisp-overlay",
       }).addTo(map);
       extraOvRefs.current.push(layer);
     }
@@ -409,61 +414,99 @@ function useSynchronizedMap({
     if (!agents) return;
 
     const hasSelection = Boolean(selectedAgentId);
+    const shouldRenderAgentPaths = (agentId) => {
+      if (pathVisibility === "off") return false;
+      if (pathVisibility === "all") return true;
+      return hasSelection && agentId === selectedAgentId;
+    };
 
-    // Travelled trajectories — off by default; always highlight selected agent cleanly
-    if ((showTrajectories || hasSelection) && unitTrajectories) {
+    // Actual travelled trajectories — strictly built from timelineAgents[0..currentStep] (zero future leak!)
+    if (showTrajectories && pathVisibility !== "off" && Array.isArray(timelineAgents)) {
+      const endStep = Math.min(currentStep, timelineAgents.length - 1);
       for (const a of agents) {
+        if (!shouldRenderAgentPaths(a.id)) continue;
         const isSel = a.id === selectedAgentId;
-        if (!showTrajectories && !isSel) continue;
-        const full = unitTrajectories[a.id];
-        if (!full || full.length < 2) continue;
         const pts = [];
-        for (const p of full) {
-          pts.push(p);
-          if (Math.abs(p[0] - a.lat) < 1e-5 && Math.abs(p[1] - a.lon) < 1e-5 && currentStep > 0) {
-            break;
+        for (let s = 0; s <= endStep; s += 1) {
+          const snap = timelineAgents[s]?.find((u) => u.id === a.id);
+          if (!snap || !Number.isFinite(snap.lat) || !Number.isFinite(snap.lon)) continue;
+          const prev = pts[pts.length - 1];
+          if (!prev || Math.abs(prev[0] - snap.lat) > 1e-6 || Math.abs(prev[1] - snap.lon) > 1e-6) {
+            pts.push([snap.lat, snap.lon]);
           }
         }
         if (pts.length >= 2) {
           const accent = RESOURCE_META[a.kind]?.accent || a.color;
+          const dimmed = pathVisibility === "all" && hasSelection && !isSel;
+          // Subtle dark backing stroke for satellite contrast
+          L.polyline(pts, {
+            pane: "ctPathPane",
+            color: "#09111c",
+            weight: isSel ? 4.4 : 3.4,
+            opacity: dimmed ? 0.18 : 0.72,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }).addTo(pg);
+          // Crisp 2px solid travelled trajectory
           L.polyline(pts, {
             pane: "ctPathPane",
             color: accent,
-            weight: isSel ? 2.6 : 1.5,
-            opacity: isSel ? 0.92 : hasSelection ? 0.2 : 0.48,
-          }).addTo(pg);
+            weight: isSel ? 2.4 : 2.0,
+            opacity: dimmed ? 0.25 : 0.94,
+            lineCap: "round",
+            lineJoin: "round",
+          })
+            .bindTooltip(`${a.id} travelled path (≤ step ${currentStep})`)
+            .addTo(pg);
         }
       }
     }
 
-    // Planned routes & active targets — off by default; highlight selected agent
-    if (showRoutes || hasSelection) {
+    // Dashed planned routes & small assignment destination markers
+    if ((showRoutes || showTargets) && pathVisibility !== "off") {
       for (const a of agents) {
+        if (!shouldRenderAgentPaths(a.id)) continue;
         const isSel = a.id === selectedAgentId;
-        if (!showRoutes && !isSel) continue;
         const accent = RESOURCE_META[a.kind]?.accent || a.color;
-        if (a.planned_route_wgs84?.length) {
+        const dimmed = pathVisibility === "all" && hasSelection && !isSel;
+        if (showRoutes && a.planned_route_wgs84?.length) {
           const pts = [[a.lat, a.lon], ...a.planned_route_wgs84];
           L.polyline(pts, {
             pane: "ctPathPane",
+            color: "#09111c",
+            weight: isSel ? 3.8 : 3.0,
+            opacity: dimmed ? 0.14 : 0.55,
+            dashArray: "5 5",
+            interactive: false,
+          }).addTo(pg);
+          L.polyline(pts, {
+            pane: "ctPathPane",
             color: accent,
-            weight: isSel ? 2.4 : 1.5,
-            opacity: isSel ? 0.95 : hasSelection ? 0.22 : 0.65,
+            weight: isSel ? 2.2 : 1.8,
+            opacity: dimmed ? 0.22 : 0.92,
             dashArray: "5 5",
           })
             .bindTooltip(`${a.id} planned route (${a.planned_route_wgs84.length} cells)`)
             .addTo(pg);
         }
-        if (a.active_task && Number.isFinite(a.active_task.target_lat)) {
+        if (showTargets && a.active_task && Number.isFinite(a.active_task.target_lat)) {
           L.circleMarker([a.active_task.target_lat, a.active_task.target_lon], {
             pane: "ctIntPane",
-            radius: isSel ? 6.5 : 5,
+            radius: isSel ? 5.5 : 4.5,
+            color: "#09111c",
+            weight: 3,
+            fillColor: accent,
+            fillOpacity: dimmed ? 0.25 : 0.85,
+          }).addTo(ig);
+          L.circleMarker([a.active_task.target_lat, a.active_task.target_lon], {
+            pane: "ctIntPane",
+            radius: isSel ? 5.5 : 4.5,
             color: accent,
-            weight: isSel ? 2.2 : 1.6,
-            fillOpacity: 0.16,
-            dashArray: "2 2",
+            weight: 1.8,
+            fillOpacity: 0.15,
           })
-            .bindTooltip(`Assigned: ${a.id} → ${a.active_task.action} (${a.active_task.purpose})`)
+            .bindTooltip(`Target: ${a.id} → ${a.active_task.action.replace("_", " ")} (${a.active_task.purpose})`)
             .addTo(ig);
         }
       }
@@ -526,14 +569,17 @@ function useSynchronizedMap({
             `<b>${a.id}</b> · ${resLabel}<br/>State: ${a.state}${cdStr}${etaStr}<br/>Task: ${taskStr}<br/>Stock: ${a.stock}/${a.capacity} ${unitLabel}`,
             { direction: "top", offset: [0, -12] },
           )
-          .on("click", () => selectCbRef.current?.(a.id))
+          .on("click", (e) => {
+            L.DomEvent.stopPropagation(e);
+            selectCbRef.current?.(a.id);
+          })
           .addTo(ag);
       }
     }
   }, [
     isControlledSide,
     agents,
-    unitTrajectories,
+    timelineAgents,
     interventions,
     assignments,
     currentStep,
@@ -543,6 +589,8 @@ function useSynchronizedMap({
     showAgents,
     showRoutes,
     showTrajectories,
+    showTargets,
+    pathVisibility,
     showAllInterventions,
     showActiveInterventions,
     showAborted,
@@ -572,14 +620,16 @@ export default function ContainMaps({
   const [expanded, setExpanded] = useState(false);
   const [cursorLatLon, setCursorLatLon] = useState(null);
 
-  // Clean Phase 10.8.4 default layer profile
+  // Clean Phase 10.8.4+ default layer profile
   const [showBounds, setShowBounds] = useState(true);
-  const [showWind, setShowWind] = useState(false);            // OFF by default; compact pill shown!
+  const [showWind, setShowWind] = useState(false);            // OFF by default; compact pill shown
   const [showInitial, setShowInitial] = useState(false);
   const [showAgents, setShowAgents] = useState(true);         // ON by default
   const [showActiveInterventions, setShowActiveInterventions] = useState(true); // current-step only
-  const [showRoutes, setShowRoutes] = useState(false);        // OFF by default (shown on select)
-  const [showTrajectories, setShowTrajectories] = useState(false); // OFF by default (shown on select)
+  const [pathVisibility, setPathVisibility] = useState("selected"); // "off" | "selected" | "all"
+  const [showTrajectories, setShowTrajectories] = useState(true);   // independent toggle for travelled paths
+  const [showRoutes, setShowRoutes] = useState(true);               // independent toggle for planned routes
+  const [showTargets, setShowTargets] = useState(true);             // independent toggle for destination markers
   const [showAllInterventions, setShowAllInterventions] = useState(false); // OFF by default
   const [showAborted, setShowAborted] = useState(true);
   const [showUncBoundary, setShowUncBoundary] = useState(true);
@@ -681,11 +731,13 @@ export default function ContainMaps({
     showAgents: false,
     showRoutes: false,
     showTrajectories: false,
+    showTargets: false,
+    pathVisibility: "off",
     showAllInterventions: false,
     showActiveInterventions: false,
     showAborted: false,
     agents: null,
-    unitTrajectories: null,
+    timelineAgents: null,
     interventions: null,
     assignments: null,
     currentStep,
@@ -718,11 +770,13 @@ export default function ContainMaps({
     showAgents,
     showRoutes,
     showTrajectories,
+    showTargets,
+    pathVisibility,
     showAllInterventions,
     showActiveInterventions,
     showAborted,
     agents: stepAgents,
-    unitTrajectories: runResult?.unit_trajectories || null,
+    timelineAgents: runResult?.timeline_agents || null,
     interventions: runResult?.interventions || null,
     assignments: runResult?.assignments || null,
     currentStep,
@@ -838,6 +892,25 @@ export default function ContainMaps({
         </div>
 
         <div className="ct-toolbar-group">
+          <div className="ct-seg ct-path-seg" role="group" aria-label="Agent paths visibility">
+            {[
+              ["off", "Off"],
+              ["selected", "Selected"],
+              ["all", "All"],
+            ].map(([k, lbl]) => (
+              <button
+                key={k}
+                type="button"
+                data-testid={`ct-paths-${k}`}
+                title={`Agent paths: ${lbl}`}
+                className={pathVisibility === k ? "active" : ""}
+                onClick={() => setPathVisibility(k)}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+
           <button
             className={`rf-tool-btn ${layersOpen ? "active" : ""}`}
             data-testid="ct-layers-btn"
@@ -972,8 +1045,9 @@ export default function ContainMaps({
               <label><input type="checkbox" checked={showWind} onChange={(e) => setShowWind(e.target.checked)} /> Sparse wind arrows (t0)</label>
               <div className="rf-om-sep">Resources &amp; paths</div>
               <label><input type="checkbox" checked={showAgents} onChange={(e) => setShowAgents(e.target.checked)} /> Agent positions</label>
-              <label><input type="checkbox" checked={showRoutes} onChange={(e) => setShowRoutes(e.target.checked)} /> Planned routes &amp; targets</label>
-              <label><input type="checkbox" checked={showTrajectories} onChange={(e) => setShowTrajectories(e.target.checked)} /> Travelled trajectories</label>
+              <label><input type="checkbox" checked={showTrajectories} onChange={(e) => setShowTrajectories(e.target.checked)} /> Travelled paths (solid)</label>
+              <label><input type="checkbox" checked={showRoutes} onChange={(e) => setShowRoutes(e.target.checked)} /> Planned routes (dashed)</label>
+              <label><input type="checkbox" checked={showTargets} onChange={(e) => setShowTargets(e.target.checked)} /> Assignment targets</label>
               <div className="rf-om-sep">Intervention markers</div>
               <label><input type="checkbox" checked={showActiveInterventions} onChange={(e) => setShowActiveInterventions(e.target.checked)} /> Active step markers</label>
               <label><input type="checkbox" checked={showAllInterventions} onChange={(e) => setShowAllInterventions(e.target.checked)} /> Full history markers</label>
@@ -994,25 +1068,25 @@ export default function ContainMaps({
         </div>
       </div>
 
-      {/* Consistent Semantic Legend */}
+      {/* Consistent Semantic Legend with Tooltips */}
       <div className="ct-legend" aria-label="Containment map legend">
         {viewMode === "split" ? (
           <>
-            <span><i style={{ background: CONTAIN_COLORS.activeFire }} /> Active fire</span>
-            <span><i style={{ background: CONTAIN_COLORS.burned }} /> Previously burned</span>
+            <span title={LEGEND_TOOLTIPS.activeFire}><i style={{ background: CONTAIN_COLORS.activeFire }} /> Active fire</span>
+            <span title={LEGEND_TOOLTIPS.burned}><i style={{ background: CONTAIN_COLORS.burned, border: `1px solid ${CONTAIN_COLORS.burnedEdge}` }} /> Previously burned</span>
           </>
         ) : (
           <>
-            <span><i style={{ background: CONTAIN_COLORS.avoided }} /> Avoided (unc-only)</span>
-            <span><i style={{ background: CONTAIN_COLORS.worse }} /> Additional (ctrl-only)</span>
-            {viewMode === "diff" && <span><i style={{ background: CONTAIN_COLORS.bothAffected }} /> Both affected</span>}
+            <span title={LEGEND_TOOLTIPS.avoided}><i style={{ background: CONTAIN_COLORS.avoided }} /> Avoided (unc-only)</span>
+            <span title={LEGEND_TOOLTIPS.worse}><i style={{ background: CONTAIN_COLORS.worse }} /> Additional (ctrl-only)</span>
+            {viewMode === "diff" && <span title={LEGEND_TOOLTIPS.bothAffected}><i style={{ background: CONTAIN_COLORS.bothAffected, border: `1px solid ${CONTAIN_COLORS.burnedEdge}` }} /> Both affected</span>}
           </>
         )}
-        <span><i style={{ background: CONTAIN_COLORS.fireline }} /> Fireline</span>
-        <span><i style={{ background: CONTAIN_COLORS.water }} /> Water</span>
-        <span><i style={{ background: CONTAIN_COLORS.retardant }} /> Retardant</span>
+        <span title={LEGEND_TOOLTIPS.fireline}><i style={{ background: CONTAIN_COLORS.fireline }} /> Fireline</span>
+        <span title={LEGEND_TOOLTIPS.water}><i style={{ background: CONTAIN_COLORS.water }} /> Water</span>
+        <span title={LEGEND_TOOLTIPS.retardant}><i style={{ background: CONTAIN_COLORS.retardant }} /> Retardant</span>
         {showWind && scenario?.wind_vectors_geojson?.features?.length > 0 && (
-          <span><WindArrowLegendIcon color="#7fd4ff" /> Wind</span>
+          <span title="Wind blowing toward arrow direction (t0)"><WindArrowLegendIcon color="#7fd4ff" /> Wind</span>
         )}
         <span className="ct-coords-inline">
           {cursorLatLon ? `${cursorLatLon[0]}, ${cursorLatLon[1]} · ` : ""}
