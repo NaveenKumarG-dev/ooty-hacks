@@ -206,7 +206,7 @@ try {
   assert.match(t0Text, /0\.30/);
   assert.match(t0Text, /0\.17/);
   assert.match(t0Text, /56\.5%/);
-  assert.match(t0Text, /Violations\s*0/);
+  assert.match(t0Text, /Violations(?:\s*\(run\))?\s*0/);
   await p2.screenshot({ path: resolve(afterDir, "08_kelly_T0_split_1920x1080.png") });
   report.scenarios.kelly_T0 = "0.30 vs 0.17 km2 (+0.13 km2, 56.5%, viol=0)";
 
@@ -214,7 +214,7 @@ try {
   assert.match(d12Text, /3\.56/);
   assert.match(d12Text, /3\.52/);
   assert.match(d12Text, /3\.0%/);
-  assert.match(d12Text, /Violations\s*1/);
+  assert.match(d12Text, /Violations(?:\s*\(run\))?\s*1/);
   await p2.screenshot({ path: resolve(afterDir, "09_kelly_12h_delayed_viol1_1920x1080.png") });
   report.scenarios.kelly_12h_delayed = "3.56 vs 3.52 km2 (+0.04 km2, 3.0%, viol=1)";
   await ctx2.close();

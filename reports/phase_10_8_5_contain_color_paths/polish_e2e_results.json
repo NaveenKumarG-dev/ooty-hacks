@@ -1,0 +1,15 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "checks": {
+    "crisp_nearest_neighbor": "passed (pixelated, pixelated)",
+    "legend_tooltips": "passed (5 tooltip items)",
+    "backward_scrub_zero_api": "passed (zero JSON calls, intermediate labels verified)",
+    "agent_path_modes": "passed (off=0 paths, selected, all verified)"
+  },
+  "step43_vs_72": {
+    "step72": "SIMULATED AREA AVOIDED +0.13 km² 13 ha · Final (+12.0h) NEW-GROWTH REDUCTION 56.5% Init 0.07 km² UNCONTROLLED FINAL 0.30 km² CONTROLLED FINAL 0.17 km² Interventions (run) 18 / 18 Violations (run) 0 Affected area progression (km²) Uncontrolled Controlled 0.00 0.15 0.30 t0 +6.0h +12.0h Fireline 600 m Water 6,400 L Retard",
+    "step43": "NET AREA AVOIDED AT THIS FRAME +0.09 km² 9 ha · +7.2h · Step 43/72 NEW-GROWTH REDUCTION AT THIS FRAME 81.8% Init 0.07 km² UNCONTROLLED AFFECTED AREA 0.18 km² CONTROLLED AFFECTED AREA 0.09 km² Interventions (≤ +7.2h) 12 / 18 Violations (run) 0 Affected area progression (km²) Uncontrolled Controlled 0.00 0.15 0.30 t0 +6."
+  }
+}

@@ -186,7 +186,7 @@ try {
   assert.match(ctSide, /0\.30/);
   assert.match(ctSide, /0\.17/);
   assert.match(ctSide, /56\.5%/);
-  assert.match(ctSide, /Violations\s*0/);
+  assert.match(ctSide, /Violations(?:\s*\(run\))?\s*0/);
   await page.screenshot({ path: resolve(shotsDir, "05_contain_kelly_T0_1920x1080.png") });
   report.checks.kelly_lifecycle_and_decoupled_T0 = "passed (57.82 -> 34 px/1.36 ha -> +48h -> T0 0.30 vs 0.17 km2, 56.5%, viol=0)";
 

@@ -84,7 +84,7 @@ try {
   assert.match(side1, /0\.13/);
   assert.match(side1, /56\.5%/);
   assert.match(side1, /18\s*\/\s*18/);
-  assert.match(side1, /Violations\s*0/);
+  assert.match(side1, /Violations(?:\s*\(run\))?\s*0/);
   await p1.screenshot({ path: resolve(shotsDir, "02_contain_T0_from_12h_playback_1920x1080.png") });
   report.cases.playback_12h_checkpoint_T0 = "passed (0.07 -> 0.30 vs 0.17, +0.13 km2, 56.5%, 18/18, viol=0)";
 
