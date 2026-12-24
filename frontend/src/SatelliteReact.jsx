@@ -172,6 +172,8 @@ export default function SatelliteReact({
   onHandoverToContain,
   preventHandover,
   onConsumePreventHandover,
+  onDetectionComplete,
+  onForecastComplete,
 }) {
   const mapDivRef = useRef(null);
   const mapShellRef = useRef(null);
@@ -292,7 +294,7 @@ export default function SatelliteReact({
           setRequestedDate(ds.default_date);
           if (ds.satellite_product_id) setSelectedSceneId(ds.satellite_product_id);
           if (ds.recommended_default_model_id) setModelId(ds.recommended_default_model_id);
-          mapRef.current?.fitBounds(bboxToLatLng(ds.bbox), { padding: [26, 26], maxZoom: 13 });
+          mapRef.current?.fitBounds(bboxToLatLng(ds.bbox), { padding: [26, 26], maxZoom: 13, animate: false });
         }
       })
       .catch((e) => {
@@ -371,7 +373,7 @@ export default function SatelliteReact({
       attributionControl: true,
     });
     L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
-    map.fitBounds(bboxToLatLng(DEFAULT_BBOX), { padding: [26, 26] });
+    map.fitBounds(bboxToLatLng(DEFAULT_BBOX), { padding: [26, 26], animate: false });
     const vecPane = map.createPane("srVectorPane");
     vecPane.style.zIndex = "460";
     vecPane.style.pointerEvents = "auto";
@@ -382,7 +384,9 @@ export default function SatelliteReact({
     windGroupRef.current = L.layerGroup([], { pane: "srWindPane" }).addTo(map);
     regionGroupRef.current = L.layerGroup([], { pane: "srVectorPane" }).addTo(map);
 
-    const ro = new ResizeObserver(() => map.invalidateSize(false));
+    const ro = new ResizeObserver(() => {
+      if (mapRef.current === map) map.invalidateSize(false);
+    });
     if (mapShellRef.current) ro.observe(mapShellRef.current);
 
     map.on("mousemove", (e) => {
@@ -442,6 +446,7 @@ export default function SatelliteReact({
     return () => {
       ro.disconnect();
       window.removeEventListener("keydown", esc);
+      map.stop();
       map.remove();
       mapRef.current = null;
     };
@@ -516,7 +521,7 @@ export default function SatelliteReact({
   // Fit helper
   const fitBbox = useCallback((b = bbox) => {
     if (mapRef.current && b) {
-      mapRef.current.fitBounds(bboxToLatLng(b), { padding: [26, 26], maxZoom: 13 });
+      mapRef.current.fitBounds(bboxToLatLng(b), { padding: [26, 26], maxZoom: 13, animate: false });
     }
   }, [bbox]);
 
@@ -810,6 +815,20 @@ export default function SatelliteReact({
         async (st) => {
           const res = await api(`react/satellite/detections/${st.detection_id}/result`);
           setDetData(res);
+          const rb = res.geometry?.bbox_wgs84 || [];
+          const isKellyDet =
+            rb.length === 4 &&
+            Math.abs(rb[0] - KELLY_BBOX[0]) < 1e-3 &&
+            Math.abs(rb[1] - KELLY_BBOX[1]) < 1e-3;
+          onDetectionComplete?.({
+            isKelly: isKellyDet,
+            detection_id: res.detection_id,
+            scene_id: res.detection?.scene_id || res.scene_id || selectedSceneId,
+            acquisition_date: (res.detection?.acquisition_timestamp_utc || res.requested_date || "").slice(0, 10),
+            fire_pixels: res.detection?.total_fire_pixels ?? 0,
+            fire_area_ha: res.detection?.total_estimated_area_ha ?? 0,
+            status: res.detection?.status,
+          });
           fitBbox(res.geometry.bbox_wgs84);
           if (res.detection.status === "fire_detected" && res.detection.detected_regions?.length) {
             const firstId = res.detection.detected_regions[0].region_id;
@@ -850,6 +869,23 @@ export default function SatelliteReact({
         async (st) => {
           const res = await api(`react/satellite/forecasts/${st.forecast_id}/result`);
           setFcData(res);
+          const fFrames = res.frames || [];
+          const last = fFrames[fFrames.length - 1];
+          const first = fFrames[0];
+          const fb = detData?.geometry?.bbox_wgs84 || bbox || [];
+          const isKellyFc =
+            fb.length === 4 &&
+            Math.abs(fb[0] - KELLY_BBOX[0]) < 1e-3 &&
+            Math.abs(fb[1] - KELLY_BBOX[1]) < 1e-3;
+          onForecastComplete?.({
+            isKelly: isKellyFc,
+            forecast_id: res.forecast_id,
+            model_id: res.model_id,
+            origin_date: (first?.target_time_utc || detData?.detection?.acquisition_timestamp_utc || requestedDate || "").slice(0, 10),
+            horizon_hours: last?.horizon_hours ?? Number(horizonHours),
+            initial_area_km2: first?.cumulative_burned_area_km2 ?? null,
+            final_area_km2: last?.cumulative_burned_area_km2 ?? null,
+          });
           setFrameIndex(Math.min(1, res.frames.length - 1));
         },
         (st) => setError(st.error?.message || "Spread forecast failed."),
@@ -886,16 +922,30 @@ export default function SatelliteReact({
         satelliteAcquisitionUtc: preventHandover.satelliteAcquisitionUtc || "2023-08-15T19:13:02.783000Z",
         satelliteProductId: preventHandover.satelliteProductId || KELLY_SCENE_ID,
       });
-    } else {
-      // Generic region handover: transfer BBOX ONLY, never infer future dates!
+    } else if (preventHandover.searchLatest) {
+      // Current-day PREVENT -> REACT BBOX-only handover: search up to today UTC, never a future date!
+      const todayUtc = new Date().toISOString().slice(0, 10);
       setPresetIdx(String(PRESETS.length - 1));
+      setRequestedDate(todayUtc);
+      setSelectedSceneId("");
+      setLifecycleContext({
+        type: "current_bbox",
+        bbox: nextBbox,
+        requestedDate: todayUtc,
+      });
+    } else {
+      // Arbitrary historical region handover: transfer BBOX + explicit searchDate only (never infer future fire!)
+      setPresetIdx(String(PRESETS.length - 1));
+      if (preventHandover.searchDate) setRequestedDate(preventHandover.searchDate);
       setSelectedSceneId("");
       setLifecycleContext({
         type: "generic_bbox",
         bbox: nextBbox,
+        searchDate: preventHandover.searchDate || null,
       });
     }
-    mapRef.current?.fitBounds(bboxToLatLng(nextBbox), { padding: [26, 26], maxZoom: 13 });
+    mapRef.current?.stop();
+    mapRef.current?.fitBounds(bboxToLatLng(nextBbox), { padding: [26, 26], maxZoom: 13, animate: false });
     onConsumePreventHandover?.();
   }, [preventHandover, onConsumePreventHandover]);
 
@@ -1019,7 +1069,9 @@ export default function SatelliteReact({
           <span>
             {lifecycleContext.type === "kelly_replay"
               ? `Unified Kelly Fire Replay · PREVENT pre-fire assessment: ${lifecycleContext.assessmentDate} 12:00 LST (${lifecycleContext.prefireValidTimeUtc.slice(11, 16)} UTC, retrospective ERA5) → Curated recorded S2 observation: ${lifecycleContext.satelliteObservationDate} (${lifecycleContext.satelliteProductId}, ${lifecycleContext.satelliteAcquisitionUtc.slice(11, 16)} UTC). PREVENT did not predict exact ignition timing.`
-              : `Transferred BBOX from PREVENT (${lifecycleContext.bbox.map((v) => v.toFixed(3)).join(", ")}) — choose an acquisition date explicitly (no future date inferred).`}
+              : lifecycleContext.type === "current_bbox"
+                ? `Current BBOX from PREVENT (${lifecycleContext.bbox.map((v) => v.toFixed(3)).join(", ")}) · Search date set to today (${lifecycleContext.requestedDate} UTC). Click Search S2 to find the latest available Sentinel-2 scene within the lookback window (not continuous real-time monitoring; revisit ~5 days).`
+                : `Transferred BBOX from PREVENT (${lifecycleContext.bbox.map((v) => v.toFixed(3)).join(", ")})${lifecycleContext.searchDate ? ` · search date ${lifecycleContext.searchDate}` : " — choose an acquisition date explicitly"} (no future wildfire date inferred).`}
           </span>
           <button
             type="button"

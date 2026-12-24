@@ -148,7 +148,7 @@ function AvoidedAreaChart({ frames, currentStep, onSeek }) {
   );
 }
 
-export default function ContainWorkspace({ online, handover, onClearHandover }) {
+export default function ContainWorkspace({ online, handover, onClearHandover, onRunComplete }) {
   const [caps, setCaps] = useState(null);
   const [synthList, setSynthList] = useState([]);
   const [histList, setHistList] = useState([]);
@@ -490,6 +490,30 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
         const res = await api(`contain/interactive/runs/${runId}/result`);
         if (gen !== runGenRef.current) return;
         setRunResult(res);
+        const sCmp = res.comparison_summary || {};
+        const hLabel =
+          (scenario?.selected_horizon_hours ?? 0) > 0
+            ? `+${scenario.selected_horizon_hours}h simulated`
+            : scenario?.state_semantics === "active_fire_lower_bound_proxy"
+              ? "T0 observed proxy"
+              : scenario?.state_semantics_label || "Initial state";
+        const isKellyRun =
+          Boolean(scenario?.display_name?.toLowerCase().includes("kelly")) ||
+          Boolean(handover?.display_name?.toLowerCase().includes("kelly")) ||
+          Boolean(handover?.satellite_product_id?.includes("20230815_0_L2A"));
+        onRunComplete?.({
+          isKelly: isKellyRun,
+          handover_id: handover?.handover_id || null,
+          checkpoint_label: hLabel,
+          horizon_hours: Math.round(((res.frames_metrics?.length || 1) - 1) * 10 / 60),
+          engine: res.engine || engine,
+          unc_km2: sCmp.uncontrolled_area_km2,
+          ctrl_km2: sCmp.controlled_area_km2,
+          avoided_km2: sCmp.net_avoided_area_km2,
+          growth_red_pct: sCmp.new_growth_reduction_pct,
+          violations: sCmp.constraint_violations ?? 0,
+          strict_contained: Boolean(sCmp.controlled_contained),
+        });
         setCurrentStep(Math.max(0, (res.frames_metrics?.length || 1) - 1));
         setTab("overview");
       };

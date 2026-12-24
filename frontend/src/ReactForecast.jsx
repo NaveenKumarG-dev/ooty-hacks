@@ -2330,6 +2330,8 @@ export default function ReactForecast(props) {
           onHandoverToContain={props.onHandoverToContain}
           preventHandover={props.preventHandover}
           onConsumePreventHandover={props.onConsumePreventHandover}
+          onDetectionComplete={props.onDetectionComplete}
+          onForecastComplete={props.onForecastComplete}
         />
       ) : (
         <HistoricalReactWorkspace {...props} />

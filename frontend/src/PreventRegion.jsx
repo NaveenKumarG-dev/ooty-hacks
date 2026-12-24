@@ -25,16 +25,23 @@ import {
   WifiOff,
   ArrowRight,
   Satellite,
+  Clock3,
+  History,
 } from "lucide-react";
 import { api } from "./data";
 
-// Initial fallback mirrors backend canonical config (fireline/react_satellite/default_scenario.json).
+// Fallback coordinates mirror backend canonical config (`fireline/demo_scenario.py` & `default_scenario.json`).
+const MUDUMALAI_FALLBACK_BBOX = [76.5407, 11.5512, 76.5993, 11.6088];
+const MUDUMALAI_FALLBACK_CENTER = [11.58, 76.57];
 const KELLY_FALLBACK_BBOX = [-123.884, 41.829, -123.807, 41.887];
 const KELLY_FALLBACK_CENTER = [41.858, -123.8455];
 const KELLY_FALLBACK_PREFIRE_DATE = "2023-08-14";
-const MUDUMALAI_FALLBACK_BBOX = [76.5407, 11.5512, 76.5993, 11.6088];
-const DEFAULT_BBOX = KELLY_FALLBACK_BBOX;
-const DEFAULT_CENTER = KELLY_FALLBACK_CENTER;
+
+const KELLY_PREFIRE_DATES = [
+  { date: "2023-08-12", label: "2023-08-12 (T−3d)" },
+  { date: "2023-08-13", label: "2023-08-13 (T−2d)" },
+  { date: "2023-08-14", label: "2023-08-14 (T−1d, default)" },
+];
 
 const BASEMAPS = {
   satellite: {
@@ -75,10 +82,10 @@ const PRIMARY_LAYERS = [
 
 const HORIZONS = [
   { hours: 0, label: "Current" },
-  { hours: 24, label: "24h" },
-  { hours: 48, label: "48h" },
-  { hours: 72, label: "72h" },
-  { hours: 96, label: "96h" },
+  { hours: 24, label: "+24h" },
+  { hours: 48, label: "+48h" },
+  { hours: 72, label: "+72h" },
+  { hours: 96, label: "+96h" },
 ];
 
 const STAGE_LABELS = {
@@ -139,7 +146,7 @@ const GLOSSARY = [
   ["BUI", "Buildup Index combines DMC and DC to reflect total fuel available for combustion."],
   ["NDMI", "Normalized Difference Moisture Index (Sentinel-2, 20 m) measures canopy water content on the satellite scene date only."],
   ["Resolution", "Fire weather comes from coarse ~9–25 km model grids; local landscape uses 10–30 m terrain/land-cover. A 64×64 display grid does NOT imply 4,096 independent weather stations."],
-  ["Ignition prob.", "Absolute wildfire ignition probability is unavailable (null) because no locally calibrated Indian ignition dataset exists."],
+  ["Ignition prob.", "Absolute wildfire ignition probability is unavailable (null) because no locally calibrated ignition dataset exists."],
 ];
 
 const fmt = (v, d = 1) =>
@@ -157,27 +164,46 @@ function bboxToLeaflet(b) {
   ];
 }
 
-function formatRegionSubtitle(geomInfo, bbox, analysisDate, isKellyMode) {
-  if (!bbox) return "No region selected · Draw a WGS84 BBOX";
-  const isKelly =
-    geomInfo?.is_default_kelly ??
-    (Math.abs(bbox[0] - KELLY_FALLBACK_BBOX[0]) < 1e-4 &&
-      Math.abs(bbox[1] - KELLY_FALLBACK_BBOX[1]) < 1e-4 &&
-      Math.abs(bbox[2] - KELLY_FALLBACK_BBOX[2]) < 1e-4 &&
-      Math.abs(bbox[3] - KELLY_FALLBACK_BBOX[3]) < 1e-4);
-  if (isKelly) {
-    return `Kelly Fire — Historical Replay${analysisDate ? ` · Pre-fire ${analysisDate} (12:00 LST)` : ""} · CFFDRS/FWI v3`;
+function sameBbox(a, b) {
+  if (!a || !b || a.length !== 4 || b.length !== 4) return false;
+  return a.every((v, i) => Math.abs(v - b[i]) < 1e-4);
+}
+
+function makeInitialModeState(mode) {
+  const isHist = mode === "historical";
+  const bbox = isHist ? KELLY_FALLBACK_BBOX.slice() : MUDUMALAI_FALLBACK_BBOX.slice();
+  return {
+    bbox,
+    bboxDraft: bbox.map((x) => x.toFixed(4)),
+    geomInfo: null,
+    cacheInfo: null,
+    validationError: "",
+    layerKey: "fwi_danger",
+    horizonHours: 0,
+    analysisDate: isHist ? KELLY_FALLBACK_PREFIRE_DATE : "",
+    offlineOnly: false,
+    busy: false,
+    stage: "",
+    error: "",
+    result: null,
+    layers: null,
+    staleNotice: false,
+    selectedCell: null,
+  };
+}
+
+function formatRegionSubtitle(mode, geomInfo, bbox, analysisDate) {
+  const modeTag = mode === "historical" ? "Historical replay" : "Current conditions";
+  if (!bbox) return `${modeTag} · No region selected`;
+  if (sameBbox(bbox, KELLY_FALLBACK_BBOX) || geomInfo?.is_default_kelly) {
+    return `${modeTag} · Kelly Fire${analysisDate ? ` · ${analysisDate} (12:00 LST)` : ""} · CFFDRS/FWI v3`;
   }
-  const isMudumalai =
-    geomInfo?.is_default_mudumalai ??
-    (Math.abs(bbox[0] - MUDUMALAI_FALLBACK_BBOX[0]) < 1e-4 &&
-      Math.abs(bbox[1] - MUDUMALAI_FALLBACK_BBOX[1]) < 1e-4 &&
-      Math.abs(bbox[2] - MUDUMALAI_FALLBACK_BBOX[2]) < 1e-4 &&
-      Math.abs(bbox[3] - MUDUMALAI_FALLBACK_BBOX[3]) < 1e-4);
-  if (isMudumalai) return "Mudumalai (proposed BBOX) · CFFDRS/FWI v3";
+  if (sameBbox(bbox, MUDUMALAI_FALLBACK_BBOX) || geomInfo?.is_default_mudumalai) {
+    return `${modeTag} · Mudumalai (proposed BBOX)${analysisDate ? ` · ${analysisDate}` : ""} · CFFDRS/FWI v3`;
+  }
   const lat = (bbox[1] + bbox[3]) / 2;
   const lon = (bbox[0] + bbox[2]) / 2;
-  return `Custom BBOX (${Math.abs(lat).toFixed(3)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(3)}°${lon >= 0 ? "E" : "W"}) · CFFDRS/FWI v3${isKellyMode && analysisDate ? ` · ${analysisDate}` : ""}`;
+  return `${modeTag} · Custom (${Math.abs(lat).toFixed(3)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(3)}°${lon >= 0 ? "E" : "W"})${analysisDate ? ` · ${analysisDate}` : ""} · CFFDRS/FWI v3`;
 }
 
 function makeHandleIcon(cls, text = "") {
@@ -191,12 +217,20 @@ function makeHandleIcon(cls, text = "") {
 
 function validStatusLabel(status) {
   if (status === "forecast_future") return "Forecast (future valid time)";
-  if (status === "historical_reanalysis") return "Historical ERA5 reanalysis";
-  if (status === "elapsed_model_estimate") return "Elapsed 12:00 LST model estimate";
+  if (status === "historical_reanalysis") return "Retrospective ERA5 reanalysis";
+  if (status === "elapsed_model_estimate") return "Latest 12:00 LST model estimate";
   return "12:00 LST assessment";
 }
 
-export default function PreventRegion({ online, runSignal, onStatusChange, onContinueToSatellite }) {
+export default function PreventRegion({
+  online,
+  runSignal,
+  requestedMode,
+  onModeConsumed,
+  onStatusChange,
+  onContinueToSatellite,
+  onResultChange,
+}) {
   const mapDivRef = useRef(null);
   const mapShellRef = useRef(null);
   const mapRef = useRef(null);
@@ -208,83 +242,122 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
   const handlesRef = useRef([]);
   const drawStartRef = useRef(null);
   const dragRectRef = useRef(null);
-  const abortRef = useRef(false);
-  const bboxRef = useRef(DEFAULT_BBOX);
-  const resultRef = useRef(null);
   const drawingRef = useRef(false);
 
-  const [bbox, setBbox] = useState(DEFAULT_BBOX);
-  const [bboxDraft, setBboxDraft] = useState(DEFAULT_BBOX.map((x) => x.toFixed(4)));
-  const [geomInfo, setGeomInfo] = useState(null);
-  const [cacheInfo, setCacheInfo] = useState(null);
+  // Per-mode isolated async request tokens prevent stale responses crossing modes!
+  const reqGenRef = useRef({ current: 0, historical: 0 });
+  const valGenRef = useRef({ current: 0, historical: 0 });
+  const modeRef = useRef(requestedMode === "historical" ? "historical" : "current");
+
+  const [mode, setMode] = useState(requestedMode === "historical" ? "historical" : "current");
+  const [modeStates, setModeStates] = useState(() => ({
+    current: makeInitialModeState("current"),
+    historical: makeInitialModeState("historical"),
+  }));
+  const statesRef = useRef(modeStates);
+  statesRef.current = modeStates;
+  modeRef.current = mode;
+
+  // Shared UI preferences (not scientific state)
   const [compatMatrix, setCompatMatrix] = useState([]);
-  const [validationError, setValidationError] = useState("");
+  const [unifiedScenario, setUnifiedScenario] = useState(null);
+  const [mudumalaiPreset, setMudumalaiPreset] = useState(null);
   const [basemap, setBasemap] = useState("satellite");
   const [tileErrorCount, setTileErrorCount] = useState(0);
   const [drawing, setDrawing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [layerKey, setLayerKey] = useState("fwi_danger");
-  const [horizonHours, setHorizonHours] = useState(0);
-  const [analysisDate, setAnalysisDate] = useState(KELLY_FALLBACK_PREFIRE_DATE);
-  const [unifiedScenario, setUnifiedScenario] = useState(null);
-  const [mudumalaiPreset, setMudumalaiPreset] = useState(null);
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [showBboxBorder, setShowBboxBorder] = useState(true);
   const [showNativeBounds, setShowNativeBounds] = useState(true);
   const [showLegend, setShowLegend] = useState(true);
   const [opacity, setOpacity] = useState(0.76);
-  const [offlineOnly, setOfflineOnly] = useState(false);
   const [cursorLatLon, setCursorLatLon] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [stage, setStage] = useState("");
-  const [error, setError] = useState("");
-  const [result, setResult] = useState(null);
-  const [layers, setLayers] = useState(null);
-  const [staleNotice, setStaleNotice] = useState(false);
-  const [selectedCell, setSelectedCell] = useState(null);
-  const [sideTab, setSideTab] = useState("summary"); // summary | indices | weather | region
+  const [sideTab, setSideTab] = useState("summary");
   const [showAllClasses, setShowAllClasses] = useState(false);
   const [showMethodology, setShowMethodology] = useState(false);
   const [activeTip, setActiveTip] = useState(null);
 
-  bboxRef.current = bbox;
-  resultRef.current = result;
   drawingRef.current = drawing;
+
+  // Update a specific mode's state bucket atomically
+  const patchMode = (targetMode, patch) => {
+    setModeStates((prev) => {
+      const cur = prev[targetMode];
+      const next = typeof patch === "function" ? patch(cur) : { ...cur, ...patch };
+      return { ...prev, [targetMode]: next };
+    });
+  };
+
+  // Honor external mode launch from Mission Control
+  useEffect(() => {
+    if (!requestedMode) return;
+    if (requestedMode === "current" || requestedMode === "historical") {
+      setMode(requestedMode);
+      const targetBbox = statesRef.current[requestedMode].bbox;
+      if (targetBbox && mapRef.current) {
+        mapRef.current.stop();
+        mapRef.current.fitBounds(bboxToLeaflet(targetBbox), { padding: [28, 28], animate: false });
+      }
+      setDrawing(false);
+    }
+    onModeConsumed?.();
+  }, [requestedMode, onModeConsumed]);
+
+  // Active mode derived view
+  const ms = modeStates[mode];
+  const {
+    bbox,
+    bboxDraft,
+    geomInfo,
+    cacheInfo,
+    validationError,
+    layerKey,
+    horizonHours,
+    analysisDate,
+    offlineOnly,
+    busy,
+    stage,
+    error,
+    result,
+    layers,
+    staleNotice,
+    selectedCell,
+  } = ms;
 
   const isKellyRegion = useMemo(() => {
     if (!bbox) return false;
     const kb = unifiedScenario?.bbox_wgs84 || KELLY_FALLBACK_BBOX;
-    return (
-      geomInfo?.is_default_kelly ??
-      (Math.abs(bbox[0] - kb[0]) < 1e-4 &&
-        Math.abs(bbox[1] - kb[1]) < 1e-4 &&
-        Math.abs(bbox[2] - kb[2]) < 1e-4 &&
-        Math.abs(bbox[3] - kb[3]) < 1e-4)
-    );
+    return geomInfo?.is_default_kelly ?? sameBbox(bbox, kb);
   }, [bbox, geomInfo, unifiedScenario]);
 
+  const isMudumalaiRegion = useMemo(() => {
+    if (!bbox) return false;
+    const mb = mudumalaiPreset?.bbox_wgs84 || MUDUMALAI_FALLBACK_BBOX;
+    return geomInfo?.is_default_mudumalai ?? sameBbox(bbox, mb);
+  }, [bbox, geomInfo, mudumalaiPreset]);
+
   const regionSubtitle = useMemo(
-    () => formatRegionSubtitle(geomInfo, bbox, analysisDate, isKellyRegion),
-    [geomInfo, bbox, analysisDate, isKellyRegion]
+    () => formatRegionSubtitle(mode, geomInfo, bbox, analysisDate),
+    [mode, geomInfo, bbox, analysisDate]
   );
 
-  const freshnessLabel = result
-    ? result.is_stale_forecast
-      ? `Stale cache (${fmt(result.weather_cache_age_hours, 1)}h)`
-      : result.analysis_mode === "historical_reanalysis"
-        ? "Retrospective ERA5"
-        : result.data_origin === "cached_real_data"
-          ? "Cached real data"
-          : "Live data"
-    : analysisDate
-      ? "Historical replay ready"
-      : cacheInfo?.cached
-        ? "Cache ready"
-        : "Ready";
+  const freshnessLabel = useMemo(() => {
+    if (result) {
+      if (result.is_stale_forecast) return `Stale cache (${fmt(result.weather_cache_age_hours, 1)}h)`;
+      if (result.analysis_mode === "historical_reanalysis") return "Retrospective ERA5";
+      if ((result.forecast_horizon_hours ?? 0) > 0) return `Forecast (+${result.forecast_horizon_hours}h)`;
+      if (result.data_origin === "cached_real_data") return "Cached real data";
+      return "Live conditions";
+    }
+    if (mode === "historical") return "Historical replay ready";
+    if (cacheInfo?.cached) return cacheInfo.is_stale_forecast ? "Stale cache" : "Cache ready";
+    return "Ready";
+  }, [result, mode, cacheInfo]);
 
   useEffect(() => {
     onStatusChange?.({
+      mode,
       busy,
       stage,
       hasBbox: !!bbox,
@@ -292,99 +365,113 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       freshness: freshnessLabel,
       isStale: !!result?.is_stale_forecast,
     });
-  }, [busy, stage, bbox, regionSubtitle, freshnessLabel, result, onStatusChange]);
+  }, [mode, busy, stage, bbox, regionSubtitle, freshnessLabel, result, onStatusChange]);
 
-  const applyBbox = (next, { clearOverlay = true } = {}) => {
+  // Apply BBOX strictly within targetMode
+  const applyBbox = (targetMode, next, { clearOverlay = true } = {}) => {
+    valGenRef.current[targetMode] += 1;
     if (!next) {
-      setBbox(null);
-      setGeomInfo(null);
-      setValidationError("No region selected. Draw a bounding box or restore Kelly Fire / Mudumalai.");
-      if (clearOverlay) {
-        setResult(null);
-        setLayers(null);
-        setSelectedCell(null);
-        setStaleNotice(false);
-      }
+      patchMode(targetMode, (cur) => ({
+        ...cur,
+        bbox: null,
+        geomInfo: null,
+        validationError: `No region selected. Draw a bounding box or restore ${targetMode === "historical" ? "Kelly Fire" : "Mudumalai"}.`,
+        ...(clearOverlay ? { result: null, layers: null, selectedCell: null, staleNotice: false } : {}),
+      }));
       return;
     }
     const rounded = next.map((x) => Number(x.toFixed(6)));
-    setBbox(rounded);
-    setBboxDraft(rounded.map((x) => x.toFixed(4)));
-    setError("");
-    if (clearOverlay && resultRef.current) {
-      setResult(null);
-      setLayers(null);
-      setSelectedCell(null);
-      setStaleNotice(true);
-    }
+    patchMode(targetMode, (cur) => ({
+      ...cur,
+      bbox: rounded,
+      bboxDraft: rounded.map((x) => x.toFixed(4)),
+      error: "",
+      ...(clearOverlay && cur.result
+        ? { result: null, layers: null, selectedCell: null, staleNotice: true }
+        : {}),
+    }));
   };
 
+  // Load default metadata once from backend (without overwriting user selections!)
   useEffect(() => {
     if (!online) return;
     let active = true;
     api("prevent/region/default")
       .then((d) => {
         if (!active) return;
-        setGeomInfo(d.geometry);
-        setCacheInfo(d.cache);
         setCompatMatrix(d.feature_compatibility || []);
         if (d.unified_scenario) setUnifiedScenario(d.unified_scenario);
-        if (d.mudumalai_preset) setMudumalaiPreset(d.mudumalai_preset);
-        if (d.bbox_wgs84?.length === 4) {
-          const rounded = d.bbox_wgs84.map((x) => Number(x.toFixed(6)));
-          setBbox(rounded);
-          setBboxDraft(rounded.map((x) => x.toFixed(4)));
-          mapRef.current?.fitBounds(bboxToLeaflet(rounded), { padding: [28, 28] });
+        if (d.mudumalai_preset) {
+          setMudumalaiPreset(d.mudumalai_preset);
+          patchMode("current", (cur) =>
+            cur.cacheInfo ? cur : { ...cur, cacheInfo: d.mudumalai_preset.cache }
+          );
         }
-        if (d.analysis_date) {
-          setAnalysisDate(d.analysis_date);
-          setHorizonHours(0);
-        }
+        patchMode("historical", (cur) =>
+          cur.cacheInfo ? cur : { ...cur, cacheInfo: d.cache }
+        );
       })
-      .catch((e) => {
-        if (active) setValidationError(e.message);
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, [online]);
 
+  // Validate active mode's BBOX (scoped by mode + gen counter)
   useEffect(() => {
     if (!online || !bbox) return;
-    let active = true;
+    const targetMode = mode;
+    const gen = ++valGenRef.current[targetMode];
     api("prevent/region/validate", { bbox, grid_size: 64 })
       .then((d) => {
-        if (!active) return;
-        setGeomInfo(d.geometry);
-        setCacheInfo(d.cache);
-        setValidationError("");
+        if (valGenRef.current[targetMode] !== gen) return;
+        patchMode(targetMode, {
+          geomInfo: d.geometry,
+          cacheInfo: d.cache,
+          validationError: "",
+        });
       })
       .catch((e) => {
-        if (!active) return;
-        setGeomInfo(null);
-        setValidationError(e.message);
+        if (valGenRef.current[targetMode] !== gen) return;
+        patchMode(targetMode, {
+          geomInfo: null,
+          validationError: e.message,
+        });
       });
-    return () => {
-      active = false;
-    };
-  }, [online, bbox]);
+  }, [online, mode, bbox?.[0], bbox?.[1], bbox?.[2], bbox?.[3]]);
 
-  // Initialize Leaflet map + ResizeObserver (zero timeout hacks!).
+  // Fit map cleanly whenever switching between Current and Historical modes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const curBbox = statesRef.current[mode].bbox;
+    if (curBbox) {
+      map.stop();
+      map.fitBounds(bboxToLeaflet(curBbox), { padding: [28, 28], animate: false });
+    }
+    setDrawing(false);
+    setMenuOpen(false);
+    setActiveTip(null);
+  }, [mode]);
+
+  // Initialize Leaflet map once
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return;
+    const initBbox = statesRef.current[modeRef.current].bbox || MUDUMALAI_FALLBACK_BBOX;
+    const initCenter = modeRef.current === "historical" ? KELLY_FALLBACK_CENTER : MUDUMALAI_FALLBACK_CENTER;
     const map = L.map(mapDivRef.current, {
-      center: DEFAULT_CENTER,
+      center: initCenter,
       zoom: 12,
       zoomControl: false,
       attributionControl: true,
     });
     L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
-    map.fitBounds(bboxToLeaflet(DEFAULT_BBOX), { padding: [28, 28] });
+    map.fitBounds(bboxToLeaflet(initBbox), { padding: [28, 28], animate: false });
     mapRef.current = map;
     boundaryGroupRef.current = L.layerGroup().addTo(map);
 
     const ro = new ResizeObserver(() => {
-      map.invalidateSize({ animate: false });
+      if (mapRef.current === map) map.invalidateSize({ animate: false });
     });
     if (mapShellRef.current) ro.observe(mapShellRef.current);
 
@@ -432,13 +519,14 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       ];
       setDrawing(false);
       if (Math.abs(next[2] - next[0]) > 0.0005 && Math.abs(next[3] - next[1]) > 0.0005) {
-        applyBbox(next, { clearOverlay: true });
+        applyBbox(modeRef.current, next, { clearOverlay: true });
       }
     });
 
     map.on("click", (e) => {
       if (drawingRef.current) return;
-      const res = resultRef.current;
+      const activeMode = modeRef.current;
+      const res = statesRef.current[activeMode].result;
       if (!res) return;
       const [west, south, east, north] = res.geometry.bbox_wgs84;
       const { lat, lng } = e.latlng;
@@ -451,15 +539,17 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       const cNorth = north - (row / H) * (north - south);
       const cWest = west + (col / W) * (east - west);
       const cEast = west + ((col + 1) / W) * (east - west);
-      setSelectedCell({
-        row,
-        col,
-        lat: (cSouth + cNorth) / 2,
-        lon: (cWest + cEast) / 2,
-        bounds: [
-          [cSouth, cWest],
-          [cNorth, cEast],
-        ],
+      patchMode(activeMode, {
+        selectedCell: {
+          row,
+          col,
+          lat: (cSouth + cNorth) / 2,
+          lon: (cWest + cEast) / 2,
+          bounds: [
+            [cSouth, cWest],
+            [cNorth, cEast],
+          ],
+        },
       });
     });
 
@@ -475,22 +565,24 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
     return () => {
       ro.disconnect();
       window.removeEventListener("keydown", onEsc);
+      map.stop();
       map.remove();
       mapRef.current = null;
     };
   }, []);
 
-  // Re-fit bounds gracefully when fullscreen toggles.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    requestAnimationFrame(() => {
+    const raf = requestAnimationFrame(() => {
+      if (mapRef.current !== map) return;
       map.invalidateSize({ animate: false });
-      if (bboxRef.current) map.fitBounds(bboxToLeaflet(bboxRef.current), { padding: [28, 28] });
+      const b = statesRef.current[modeRef.current].bbox;
+      if (b) map.fitBounds(bboxToLeaflet(b), { padding: [28, 28], animate: false });
     });
+    return () => cancelAnimationFrame(raf);
   }, [expanded]);
 
-  // Swap basemap tiles + track provider failures honestly.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -505,15 +597,13 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
         attribution: spec.attribution,
         maxZoom: spec.maxZoom,
       });
-      layer.on("tileerror", () => {
-        setTileErrorCount((n) => n + 1);
-      });
+      layer.on("tileerror", () => setTileErrorCount((n) => n + 1));
       layer.addTo(map);
       tileRef.current = layer;
     }
   }, [basemap]);
 
-  // Draw editable BBOX rectangle + handles.
+  // Draw editable BBOX rectangle + handles
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -549,7 +639,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       }).addTo(map);
       m.on("drag", (ev) => {
         const p = ev.target.getLatLng();
-        let [w, s, e, n] = bboxRef.current;
+        let [w, s, e, n] = statesRef.current[modeRef.current].bbox;
         if (id.includes("w")) w = p.lng;
         if (id.includes("e")) e = p.lng;
         if (id.includes("s")) s = p.lat;
@@ -561,12 +651,12 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       });
       m.on("dragend", (ev) => {
         const p = ev.target.getLatLng();
-        let [w, s, e, n] = bboxRef.current;
+        let [w, s, e, n] = statesRef.current[modeRef.current].bbox;
         if (id.includes("w")) w = p.lng;
         if (id.includes("e")) e = p.lng;
         if (id.includes("s")) s = p.lat;
         if (id.includes("n")) n = p.lat;
-        applyBbox([Math.min(w, e), Math.min(s, n), Math.max(w, e), Math.max(s, n)]);
+        applyBbox(modeRef.current, [Math.min(w, e), Math.min(s, n), Math.max(w, e), Math.max(s, n)]);
       });
       handlesRef.current.push(m);
     }
@@ -577,7 +667,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       title: "Drag to move bounding box",
     }).addTo(map);
     moveM.on("dragstart", () => {
-      moveM._origBbox = bboxRef.current.slice();
+      moveM._origBbox = statesRef.current[modeRef.current].bbox.slice();
       moveM._origCenter = moveM.getLatLng();
     });
     moveM.on("drag", (ev) => {
@@ -595,12 +685,12 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       const dLat = p.lat - moveM._origCenter.lat;
       const dLng = p.lng - moveM._origCenter.lng;
       const [w, s, e, n] = moveM._origBbox;
-      applyBbox([w + dLng, s + dLat, e + dLng, n + dLat]);
+      applyBbox(modeRef.current, [w + dLng, s + dLat, e + dLng, n + dLat]);
     });
     handlesRef.current.push(moveM);
-  }, [bbox, !!result, showBboxBorder]);
+  }, [mode, bbox, !!result, showBboxBorder]);
 
-  // Render georeferenced PNG raster overlay.
+  // Render active mode's PNG raster overlay (never leaks across modes!)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -616,9 +706,8 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       className: "pg-raster-overlay",
       interactive: false,
     }).addTo(map);
-  }, [layers, layerKey, overlayVisible, opacity]);
+  }, [mode, layers, layerKey, overlayVisible, opacity]);
 
-  // Optional native weather-cell boundary overlay (coarse grid honesty!).
   useEffect(() => {
     const grp = boundaryGroupRef.current;
     if (!grp) return;
@@ -633,9 +722,8 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
         interactive: false,
       }).addTo(grp);
     }
-  }, [layers, showNativeBounds]);
+  }, [mode, layers, showNativeBounds]);
 
-  // Highlight clicked cell.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -650,65 +738,112 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       fillOpacity: 0,
       interactive: false,
     }).addTo(map);
-  }, [selectedCell]);
+  }, [mode, selectedCell]);
 
+  // Mode-scoped execution — writes strictly into targetMode's isolated state bucket!
   async function runAnalysis(overrideHorizon = null, overrideDate = null) {
+    const targetMode = modeRef.current;
+    const cur = statesRef.current[targetMode];
     if (!online) {
-      setError("Local backend is required to execute PREVENT v3 on a geographical BBOX.");
+      patchMode(targetMode, {
+        error: "Local backend is required to execute PREVENT v3 on a geographical BBOX.",
+      });
       return;
     }
-    if (!bbox) {
-      setError("Select or draw a bounding box first.");
+    if (!cur.bbox) {
+      patchMode(targetMode, { error: "Select or draw a bounding box first." });
       return;
     }
-    if (validationError) {
-      setError(validationError);
+    if (cur.validationError) {
+      patchMode(targetMode, { error: cur.validationError });
       return;
     }
-    if (busy) return;
-    const reqDate = overrideDate !== null ? overrideDate : analysisDate;
-    const reqHorizon = reqDate ? 0 : overrideHorizon !== null ? overrideHorizon : horizonHours;
-    if (reqDate && horizonHours !== 0) setHorizonHours(0);
+    if (targetMode === "historical" && !(overrideDate ?? cur.analysisDate)) {
+      patchMode(targetMode, { error: "Select a historical target date in Historical replay mode." });
+      return;
+    }
 
-    abortRef.current = false;
-    setBusy(true);
-    setError("");
-    setStaleNotice(false);
-    setSelectedCell(null);
-    setStage("validating");
+    const reqDate =
+      targetMode === "historical"
+        ? (overrideDate !== null ? overrideDate : cur.analysisDate).trim()
+        : null;
+    const reqHorizon =
+      targetMode === "historical"
+        ? 0
+        : overrideHorizon !== null
+          ? overrideHorizon
+          : cur.horizonHours;
+
+    const gen = ++reqGenRef.current[targetMode];
+    patchMode(targetMode, {
+      busy: true,
+      error: "",
+      staleNotice: false,
+      selectedCell: null,
+      stage: "validating",
+      ...(reqDate !== null ? { analysisDate: reqDate } : {}),
+      horizonHours: reqHorizon,
+    });
 
     try {
       const job = await api("prevent/region/analyze", {
-        bbox,
+        bbox: cur.bbox,
         grid_size: 64,
         horizon_hours: reqHorizon,
-        analysis_date: reqDate ? reqDate.trim() : null,
+        analysis_date: reqDate || null,
         spinup_days: 120,
-        include_sentinel_context: !offlineOnly,
+        include_sentinel_context: !cur.offlineOnly,
         include_legacy_relative: true,
-        force_recompute_inference: offlineOnly,
-        offline_only: offlineOnly,
+        force_recompute_inference: cur.offlineOnly,
+        offline_only: cur.offlineOnly,
       });
       const jobId = job.job_id;
-      while (!abortRef.current) {
+      while (reqGenRef.current[targetMode] === gen) {
         await new Promise((r) => setTimeout(r, 380));
-        if (abortRef.current) return;
+        if (reqGenRef.current[targetMode] !== gen) return;
         const st = await api(`prevent/region/jobs/${jobId}`);
-        setStage(st.stage || st.status);
+        if (reqGenRef.current[targetMode] !== gen) return;
+        patchMode(targetMode, { stage: st.stage || st.status });
         if (st.status === "succeeded") {
           const [res, lay] = await Promise.all([
             api(`prevent/region/results/${st.analysis_id}`),
             api(`prevent/region/results/${st.analysis_id}/layers`),
           ]);
-          if (abortRef.current) return;
-          setResult(res);
-          setLayers(lay);
-          setHorizonHours(res.forecast_horizon_hours ?? 0);
-          if (layerKey && !lay.rasters?.[layerKey]) setLayerKey("fwi_danger");
-          setCacheInfo({ cached: true, cached_at_utc: res.analysis_timestamp_utc });
-          setStage("succeeded");
-          if (overrideHorizon === null && mapRef.current) {
-            mapRef.current.fitBounds(lay.bounds_wgs84, { padding: [28, 28] });
+          if (reqGenRef.current[targetMode] !== gen) return;
+          patchMode(targetMode, (prev) => ({
+            ...prev,
+            result: res,
+            layers: lay,
+            horizonHours: res.forecast_horizon_hours ?? 0,
+            layerKey: lay.rasters?.[prev.layerKey] ? prev.layerKey : "fwi_danger",
+            cacheInfo: { cached: true, cached_at_utc: res.analysis_timestamp_utc },
+            stage: "succeeded",
+            busy: false,
+          }));
+          onResultChange?.({
+            mode: targetMode,
+            isKelly: !!res.geometry?.is_default_kelly || sameBbox(res.geometry?.bbox_wgs84, KELLY_FALLBACK_BBOX),
+            isMudumalai: !!res.geometry?.is_default_mudumalai || sameBbox(res.geometry?.bbox_wgs84, MUDUMALAI_FALLBACK_BBOX),
+            region_label:
+              sameBbox(res.geometry?.bbox_wgs84, KELLY_FALLBACK_BBOX)
+                ? "Kelly Fire (CA, USA)"
+                : sameBbox(res.geometry?.bbox_wgs84, MUDUMALAI_FALLBACK_BBOX)
+                  ? "Mudumalai (proposed BBOX, India)"
+                  : "Custom BBOX",
+            analysis_id: res.analysis_id,
+            analysis_date: res.analysis_date_local,
+            valid_time_utc: res.weather_summary?.observation_timestamp_utc,
+            horizon_hours: res.forecast_horizon_hours ?? 0,
+            fwi: res.raw_fwi_indices?.fwi_mean ?? res.raw_fwi_indices?.fwi,
+            fwi_class_label:
+              (res.raw_fwi_indices?.distinct_severity_classes || 0) > 1
+                ? "Mixed classes"
+                : res.raw_fwi_indices?.fwi_class_label || "—",
+            data_origin: res.weather_summary?.day_data_origin || res.data_origin,
+            analysis_mode: res.analysis_mode,
+          });
+          if (overrideHorizon === null && modeRef.current === targetMode && mapRef.current) {
+            mapRef.current.fitBounds(lay.bounds_wgs84, { padding: [28, 28], animate: false });
           }
           break;
         }
@@ -717,10 +852,9 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
         }
       }
     } catch (e) {
-      if (!abortRef.current) setError(e.message);
-      setStage("failed");
-    } finally {
-      if (!abortRef.current) setBusy(false);
+      if (reqGenRef.current[targetMode] === gen) {
+        patchMode(targetMode, { error: e.message, stage: "failed", busy: false });
+      }
     }
   }
 
@@ -731,6 +865,66 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       runAnalysis();
     }
   }, [runSignal]);
+
+  const handleCancelJob = () => {
+    reqGenRef.current[mode] += 1;
+    patchMode(mode, { busy: false, stage: "" });
+  };
+
+  const resetCurrentDefault = () => {
+    const mb = mudumalaiPreset?.bbox_wgs84 || MUDUMALAI_FALLBACK_BBOX;
+    patchMode("current", { analysisDate: "", horizonHours: 0, offlineOnly: false });
+    applyBbox("current", mb, { clearOverlay: true });
+    if (modeRef.current === "current") {
+      mapRef.current?.fitBounds(bboxToLeaflet(mb), { padding: [28, 28], animate: false });
+    }
+  };
+
+  const resetHistoricalKelly = (dateStr = null) => {
+    const kb = unifiedScenario?.bbox_wgs84 || KELLY_FALLBACK_BBOX;
+    const kd = dateStr || unifiedScenario?.prevent_prefire_date || KELLY_FALLBACK_PREFIRE_DATE;
+    patchMode("historical", { analysisDate: kd, horizonHours: 0 });
+    applyBbox("historical", kb, { clearOverlay: true });
+    if (modeRef.current === "historical") {
+      mapRef.current?.fitBounds(bboxToLeaflet(kb), { padding: [28, 28], animate: false });
+    }
+  };
+
+  const handleContinueToSatellite = () => {
+    if (!bbox) return;
+    if (mode === "historical" && isKellyRegion) {
+      onContinueToSatellite?.({
+        bbox: bbox.slice(),
+        isHistoricalReplay: true,
+        scenarioId: unifiedScenario?.scenario_id || "kelly_fire_smith_river_2023",
+        assessmentDate: analysisDate || unifiedScenario?.prevent_prefire_date || KELLY_FALLBACK_PREFIRE_DATE,
+        prefireValidTimeUtc:
+          result?.weather_summary?.observation_timestamp_utc ||
+          unifiedScenario?.prevent_prefire_valid_time_utc ||
+          "2023-08-14T20:00:00Z",
+        satelliteObservationDate: unifiedScenario?.satellite_observation_date || "2023-08-15",
+        satelliteProductId: unifiedScenario?.satellite_product_id || "S2B_10TDM_20230815_0_L2A",
+        satelliteAcquisitionUtc:
+          unifiedScenario?.satellite_acquisition_utc || "2023-08-15T19:13:02.783000Z",
+      });
+      return;
+    }
+    if (mode === "historical") {
+      // Arbitrary historical BBOX: transfer BBOX + explicit historical date only (never assume future fire!)
+      onContinueToSatellite?.({
+        bbox: bbox.slice(),
+        isHistoricalReplay: false,
+        searchDate: analysisDate || null,
+      });
+      return;
+    }
+    // Current conditions mode: transfer BBOX only and search latest suitable Sentinel-2 scene up to today
+    onContinueToSatellite?.({
+      bbox: bbox.slice(),
+      isHistoricalReplay: false,
+      searchLatest: true,
+    });
+  };
 
   const cellInfo = useMemo(() => {
     if (!selectedCell || !result?.cells) return null;
@@ -755,17 +949,10 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       isi: c.isi?.[row]?.[col],
       bui: c.bui?.[row]?.[col],
       dfmc: c.dfmc_pct?.[row]?.[col],
-      temp: c.temperature_c?.[row]?.[col],
-      rh: c.relative_humidity_pct?.[row]?.[col],
-      windKmh: c.wind_speed_kmh?.[row]?.[col],
-      rain: c.precipitation_24h_mm?.[row]?.[col],
-      elev: c.elevation_m?.[row]?.[col],
-      slope: c.slope_deg?.[row]?.[col],
       wcLabel: result.worldcover_labels?.[String(wcCode)] || `Class ${wcCode}`,
       landscapeLabel: result.landscape_class_labels?.[String(lsCls)] || "Unknown",
+      slope: c.slope_deg?.[row]?.[col],
       ndmi: c.ndmi?.[row]?.[col],
-      ndvi: c.ndvi?.[row]?.[col],
-      legacyPct: c.legacy_relative_percentile?.[row]?.[col],
       legacyBand: LEGACY_INDEX_NAME[legCls] || "N/A",
       nativeMeta,
     };
@@ -775,37 +962,9 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
   const fwiInfo = result?.raw_fwi_indices;
   const lsSum = result?.landscape_summary;
   const resMeta = result?.resolution_metadata;
-  const availableRasters = layers ? Object.entries(layers.rasters || {}) : [];
   const activeRaster = layers?.rasters?.[layerKey] || layers?.rasters?.fwi_danger;
   const isLegacyView = layerKey === "legacy_relative";
   const horizonAvail = result?.horizon_availability;
-  const isDefaultRegion = !!geomInfo?.is_default_mudumalai;
-
-  const handleContinueToSatellite = () => {
-    if (!bbox) return;
-    if (isKellyRegion) {
-      onContinueToSatellite?.({
-        bbox: bbox.slice(),
-        isHistoricalReplay: true,
-        scenarioId: unifiedScenario?.scenario_id || "kelly_fire_smith_river_2023",
-        assessmentDate: analysisDate || unifiedScenario?.prevent_prefire_date || KELLY_FALLBACK_PREFIRE_DATE,
-        prefireValidTimeUtc:
-          result?.weather_summary?.observation_timestamp_utc ||
-          unifiedScenario?.prevent_prefire_valid_time_utc ||
-          "2023-08-14T20:00:00Z",
-        satelliteObservationDate: unifiedScenario?.satellite_observation_date || "2023-08-15",
-        satelliteProductId: unifiedScenario?.satellite_product_id || "S2B_10TDM_20230815_0_L2A",
-        satelliteAcquisitionUtc:
-          unifiedScenario?.satellite_acquisition_utc || "2023-08-15T19:13:02.783000Z",
-      });
-    } else {
-      // Generic user-selected BBOX: transfer geographic context ONLY — never infer future dates!
-      onContinueToSatellite?.({
-        bbox: bbox.slice(),
-        isHistoricalReplay: false,
-      });
-    }
-  };
 
   const hasMultipleClasses = (fwiInfo?.distinct_severity_classes || 0) > 1;
   const primaryFwiValue = fwiInfo?.fwi_mean ?? fwiInfo?.fwi;
@@ -848,6 +1007,46 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
 
   return (
     <div className="pg-v3-page">
+      {/* Dual-mode segmented bar (mirrors REACT Historical / Satellite selector) */}
+      <div className="pg-mode-row">
+        <div className="rf-mode-bar" role="tablist" aria-label="PREVENT assessment mode">
+          <button
+            role="tab"
+            data-testid="pg-mode-current"
+            aria-selected={mode === "current"}
+            className={mode === "current" ? "active" : ""}
+            onClick={() => setMode("current")}
+          >
+            <Clock3 size={14} /> Current conditions
+          </button>
+          <button
+            role="tab"
+            data-testid="pg-mode-historical"
+            aria-selected={mode === "historical"}
+            className={mode === "historical" ? "active" : ""}
+            onClick={() => setMode("historical")}
+          >
+            <History size={14} /> Historical replay
+          </button>
+        </div>
+
+        {mode === "historical" && (
+          <div className="pg-hist-dates" aria-label="Kelly Fire pre-fire dates">
+            {KELLY_PREFIRE_DATES.map((d) => (
+              <button
+                key={d.date}
+                type="button"
+                className={analysisDate === d.date && isKellyRegion ? "active" : ""}
+                disabled={busy}
+                onClick={() => resetHistoricalKelly(d.date)}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* B. Compact 4-card Summary Strip */}
       <section className="pg-strip" aria-label="Current fire-weather summary">
         <article className="pg-kpi accent">
@@ -863,7 +1062,9 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
               ? fwiInfo?.fwi_max !== fwiInfo?.fwi_min
                 ? `Range ${fmt(fwiInfo.fwi_min, 1)}–${fmt(fwiInfo.fwi_max, 1)} · 12:00 LST`
                 : `Center cell · 12:00 LST`
-              : "Awaiting analysis"}
+              : mode === "historical"
+                ? `Awaiting ${analysisDate || "historical"} run`
+                : "Awaiting current-day run"}
           </span>
         </article>
         <article className="pg-kpi">
@@ -874,7 +1075,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
             {wx ? fmt(wx.temperature_c_mean, 1) : "—"} <em>°C</em>
           </strong>
           <span className="pg-kpi-sub">
-            {wx ? `${shortUtc(wx.observation_timestamp_utc)}` : "12:00 LST model"}
+            {wx ? shortUtc(wx.observation_timestamp_utc) : "12:00 LST model"}
           </span>
         </article>
         <article className="pg-kpi">
@@ -904,14 +1105,13 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       {/* C. Viewport-Bounded Main Geographical Workspace */}
       <div className="pg-workspace">
         <article className="mapCard pg-map-card">
-          {/* Compact single-row map toolbar */}
           <div className="pg-top-bar">
             <select
               className="pg-layer-select"
               aria-label="Analysis layer"
               value={layerKey}
               onChange={(e) => {
-                setLayerKey(e.target.value);
+                patchMode(mode, { layerKey: e.target.value });
                 setOverlayVisible(true);
               }}
             >
@@ -928,21 +1128,24 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
 
             <div className="tabs pg-horizon-tabs" role="group" aria-label="Forecast horizon">
               {HORIZONS.map((h) => {
-                const avail = horizonAvail
-                  ? !!horizonAvail[String(h.hours)]?.available
-                  : !analysisDate || h.hours === 0;
+                const avail =
+                  mode === "historical"
+                    ? h.hours === 0
+                    : horizonAvail
+                      ? !!horizonAvail[String(h.hours)]?.available
+                      : true;
+                const reason =
+                  mode === "historical" && h.hours > 0
+                    ? "Disabled in Historical replay to preserve strict temporal causality."
+                    : horizonAvail?.[String(h.hours)]?.reason || "Unavailable";
                 return (
                   <button
                     key={h.hours}
                     className={horizonHours === h.hours ? "active" : ""}
                     disabled={busy || !avail}
-                    title={
-                      avail
-                        ? `${h.label} (${h.hours === 0 ? "today 12:00 LST" : "forecast"})`
-                        : horizonAvail?.[String(h.hours)]?.reason || "Unavailable"
-                    }
+                    title={avail ? `${h.label} (${h.hours === 0 ? "12:00 LST" : "operational forecast"})` : reason}
                     onClick={() => {
-                      setHorizonHours(h.hours);
+                      patchMode(mode, { horizonHours: h.hours });
                       if (result && h.hours !== result.forecast_horizon_hours) {
                         runAnalysis(h.hours);
                       }
@@ -985,33 +1188,18 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                 <SquareDashedMousePointer size={14} />
                 {drawing ? "Cancel" : "Draw BBOX"}
               </button>
-              <button
-                onClick={() => {
-                  const kb = unifiedScenario?.bbox_wgs84 || KELLY_FALLBACK_BBOX;
-                  const kd = unifiedScenario?.prevent_prefire_date || KELLY_FALLBACK_PREFIRE_DATE;
-                  setAnalysisDate(kd);
-                  setHorizonHours(0);
-                  applyBbox(kb, { clearOverlay: true });
-                  mapRef.current?.fitBounds(bboxToLeaflet(kb), { padding: [28, 28] });
-                }}
-                title="Reset to Kelly Fire pre-fire historical replay (2023-08-14)"
-              >
-                <RotateCcw size={14} />
-                Kelly Fire
-              </button>
-              <button
-                onClick={() => {
-                  const mb = mudumalaiPreset?.bbox_wgs84 || MUDUMALAI_FALLBACK_BBOX;
-                  setAnalysisDate("");
-                  setHorizonHours(0);
-                  applyBbox(mb, { clearOverlay: true });
-                  mapRef.current?.fitBounds(bboxToLeaflet(mb), { padding: [28, 28] });
-                }}
-                title="Switch to Mudumalai secondary preset (India, proposed BBOX)"
-              >
-                Mudumalai
-              </button>
-              <button onClick={() => applyBbox(null, { clearOverlay: true })} title="Clear BBOX">
+              {mode === "current" ? (
+                <button onClick={resetCurrentDefault} title="Reset to Mudumalai proposed BBOX">
+                  <RotateCcw size={14} />
+                  Mudumalai
+                </button>
+              ) : (
+                <button onClick={() => resetHistoricalKelly()} title="Reset to Kelly Fire pre-fire historical replay">
+                  <RotateCcw size={14} />
+                  Kelly Fire
+                </button>
+              )}
+              <button onClick={() => applyBbox(mode, null, { clearOverlay: true })} title="Clear BBOX">
                 <Trash2 size={14} />
                 Clear
               </button>
@@ -1069,10 +1257,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
             </div>
 
             <div className="controls">
-              <button
-                aria-label="Toggle full map"
-                onClick={() => setExpanded(!expanded)}
-              >
+              <button aria-label="Toggle full map" onClick={() => setExpanded(!expanded)}>
                 {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
               </button>
               <div>
@@ -1087,7 +1272,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                 aria-label="Center map"
                 onClick={() => {
                   if (bbox) mapRef.current?.fitBounds(bboxToLeaflet(bbox), { padding: [28, 28] });
-                  else mapRef.current?.setView(DEFAULT_CENTER, 12);
+                  else mapRef.current?.setView(mode === "historical" ? KELLY_FALLBACK_CENTER : MUDUMALAI_FALLBACK_CENTER, 12);
                 }}
               >
                 <LocateFixed size={16} />
@@ -1109,11 +1294,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                     .slice()
                     .reverse()
                     .map((item) => (
-                      <i
-                        key={item.band}
-                        style={{ background: item.color }}
-                        title={item.label}
-                      />
+                      <i key={item.band} style={{ background: item.color }} title={item.label} />
                     ))}
                 </div>
                 <span>
@@ -1140,10 +1321,10 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                 {staleNotice
                   ? "BBOX changed — previous overlay cleared. Click Run risk analysis."
                   : bbox
-                    ? isKellyRegion
-                      ? `Kelly Fire pre-fire (${analysisDate}) ready — click Run risk analysis.`
-                      : "Selected BBOX ready — click Run risk analysis."
-                    : "Draw a BBOX or click Kelly Fire / Mudumalai."}
+                    ? mode === "historical"
+                      ? `Historical replay (${analysisDate}) ready — click Run risk analysis.`
+                      : `Current conditions (${isMudumalaiRegion ? "Mudumalai" : "selected BBOX"}) ready — click Run risk analysis.`
+                    : `Draw a BBOX or click ${mode === "historical" ? "Kelly Fire" : "Mudumalai"}.`}
               </div>
             )}
 
@@ -1151,15 +1332,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
               <div className="pg-progress-pill" role="status">
                 <Activity size={14} />
                 <span>{STAGE_LABELS[stage] || "Processing…"}</span>
-                <button
-                  onClick={() => {
-                    abortRef.current = true;
-                    setBusy(false);
-                    setStage("");
-                  }}
-                >
-                  Cancel
-                </button>
+                <button onClick={handleCancelJob}>Cancel</button>
               </div>
             )}
 
@@ -1169,24 +1342,20 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                   <b>
                     {cellInfo.id} · {cellInfo.lat.toFixed(4)}°N, {cellInfo.lon.toFixed(4)}°E
                   </b>
-                  <button aria-label="Close cell details" onClick={() => setSelectedCell(null)}>
+                  <button
+                    aria-label="Close cell details"
+                    onClick={() => patchMode(mode, { selectedCell: null })}
+                  >
                     <X size={14} />
                   </button>
                 </div>
                 <div className="pg-cell-grid">
                   <span>FWI / severity</span>
-                  <b>
-                    {fmt(cellInfo.fwi, 2)} · {cellInfo.fwiBand}
-                  </b>
+                  <b>{fmt(cellInfo.fwi, 2)} · {cellInfo.fwiBand}</b>
                   <span>FFMC / DFMC est.</span>
-                  <b>
-                    {fmt(cellInfo.ffmc, 1)} / {fmt(cellInfo.dfmc, 1)}%
-                  </b>
+                  <b>{fmt(cellInfo.ffmc, 1)} / {fmt(cellInfo.dfmc, 1)}%</b>
                   <span>DMC / DC / ISI / BUI</span>
-                  <b>
-                    {fmt(cellInfo.dmc, 0)} / {fmt(cellInfo.dc, 0)} / {fmt(cellInfo.isi, 1)} /{" "}
-                    {fmt(cellInfo.bui, 0)}
-                  </b>
+                  <b>{fmt(cellInfo.dmc, 0)} / {fmt(cellInfo.dc, 0)} / {fmt(cellInfo.isi, 1)} / {fmt(cellInfo.bui, 0)}</b>
                   <span>Native wx cell</span>
                   <b>
                     {cellInfo.nativeMeta
@@ -1196,15 +1365,9 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                   <span>Valid time</span>
                   <b>{shortUtc(wx?.observation_timestamp_utc)}</b>
                   <span>Landscape / slope</span>
-                  <b>
-                    {cellInfo.wcLabel} · {fmt(cellInfo.slope, 1)}°
-                  </b>
+                  <b>{cellInfo.wcLabel} · {fmt(cellInfo.slope, 1)}°</b>
                   <span>S2 NDMI (20 m)</span>
-                  <b>
-                    {cellInfo.ndmi !== null && cellInfo.ndmi !== undefined
-                      ? fmt(cellInfo.ndmi, 3)
-                      : "Unavailable"}
-                  </b>
+                  <b>{cellInfo.ndmi !== null && cellInfo.ndmi !== undefined ? fmt(cellInfo.ndmi, 3) : "Unavailable"}</b>
                 </div>
               </div>
             )}
@@ -1246,9 +1409,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
               <>
                 <div className="pg-area-stat">
                   <small>Selected area</small>
-                  <strong>
-                    {geomInfo ? `${fmt(geomInfo.area_km2, 2)} km²` : "—"}
-                  </strong>
+                  <strong>{geomInfo ? `${fmt(geomInfo.area_km2, 2)} km²` : "—"}</strong>
                   <span>
                     {result
                       ? `${result.valid_cell_count} valid · ${result.invalid_cell_count} masked`
@@ -1260,7 +1421,6 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
 
                 {result ? (
                   <>
-                    {/* Compact segmented severity bar */}
                     <div className="pg-seg-bar" aria-label="Severity distribution bar">
                       {activeBandRows
                         .filter((r) => r.pct > 0)
@@ -1280,9 +1440,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                             <i style={{ background: r.color }} />
                             {r.label} <small>({r.range})</small>
                           </span>
-                          <b>
-                            {r.pct.toFixed(1)}% · {fmt(r.area, 2)} km²
-                          </b>
+                          <b>{r.pct.toFixed(1)}% · {fmt(r.area, 2)} km²</b>
                         </div>
                         <div className="pg-sev-track">
                           <i style={{ width: r.pct + "%", background: r.color }} />
@@ -1291,10 +1449,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                     ))}
 
                     {activeBandRows.some((r) => r.cnt === 0) && (
-                      <button
-                        className="pg-link-btn"
-                        onClick={() => setShowAllClasses(!showAllClasses)}
-                      >
+                      <button className="pg-link-btn" onClick={() => setShowAllClasses(!showAllClasses)}>
                         {showAllClasses ? "Hide zero-count classes" : "Show all classes (incl. 0%)"}
                       </button>
                     )}
@@ -1302,23 +1457,20 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                     <div className="pg-meta-rows">
                       <div className="item">
                         Weather resolution{" "}
-                        <b>
-                          ~9–25 km ({resMeta?.distinct_native_weather_cells || 1} cell
-                          {(resMeta?.distinct_native_weather_cells || 1) === 1 ? "" : "s"})
-                        </b>
+                        <b>~9–25 km ({resMeta?.distinct_native_weather_cells || 1} cell{(resMeta?.distinct_native_weather_cells || 1) === 1 ? "" : "s"})</b>
                       </div>
                       <div className="item">
                         Valid time <b>{shortUtc(wx?.observation_timestamp_utc)}</b>
+                      </div>
+                      <div className="item">
+                        Source <b>{wx?.day_data_origin || result.data_origin}</b>
                       </div>
                       <div className="item">
                         Ignition prob. <b>Unavailable (null)</b>
                       </div>
                     </div>
 
-                    <button
-                      className="pg-more-link"
-                      onClick={() => setSideTab("indices")}
-                    >
+                    <button className="pg-more-link" onClick={() => setSideTab("indices")}>
                       View all details <ChevronRight size={14} />
                     </button>
                   </>
@@ -1326,8 +1478,8 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                   <p className="bo-note">
                     Click <strong>Run risk analysis</strong> to compute CFFDRS/FWI
                     fire-weather severity and separate 10–30 m landscape descriptors.
-                    PREVENT assesses conditions favorable to fire occurrence and spread —
-                    not whether ignition is guaranteed.
+                    PREVENT evaluates conditions favorable to wildfire occurrence and spread —
+                    not guaranteed ignition.
                   </p>
                 )}
 
@@ -1336,9 +1488,11 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                     <div className="rf-hb-text">
                       <b><Satellite size={14} /> Next stage · REACT</b>
                       <small>
-                        {isKellyRegion
-                          ? `Transfers shared Kelly BBOX & links curated recorded S2 observation (2023-08-15). PREVENT (${analysisDate || "2023-08-14"}) did not predict ignition timing.`
-                          : "Transfers geographic BBOX only (no future date inferred)."}
+                        {mode === "historical" && isKellyRegion
+                          ? `Links shared Kelly BBOX & curated recorded S2 observation (2023-08-15). PREVENT (${analysisDate}) did not predict ignition timing.`
+                          : mode === "historical"
+                            ? `Transfers selected BBOX & date (${analysisDate}). No future wildfire assumed.`
+                            : "Transfers current BBOX to search latest suitable Sentinel-2 imagery (no future date fabricated)."}
                       </small>
                     </div>
                     <button
@@ -1350,6 +1504,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                     </button>
                   </div>
                 )}
+
                 {(validationError || error) && (
                   <p role="alert" className="pg-alert">
                     <AlertTriangle size={14} /> {error || validationError}
@@ -1392,8 +1547,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
 
                     {activeTip && (
                       <div className="pg-tip-box">
-                        <b>{activeTip}:</b>{" "}
-                        {GLOSSARY.find(([g]) => g === activeTip)?.[1]}
+                        <b>{activeTip}:</b> {GLOSSARY.find(([g]) => g === activeTip)?.[1]}
                       </div>
                     )}
 
@@ -1405,22 +1559,14 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                         Center / min <b>{fmt(fwiInfo?.fwi, 2)} / {fmt(fwiInfo?.fwi_min, 2)}</b>
                       </div>
                       <div className="item">
-                        Afternoon peak (diag.){" "}
-                        <b>{fmt(fwiInfo?.diag_afternoon_peak_fwi, 2)}</b>
+                        Afternoon peak (diag.) <b>{fmt(fwiInfo?.diag_afternoon_peak_fwi, 2)}</b>
                       </div>
                       {lsSum && (
                         <div className="item">
-                          Local landscape{" "}
-                          <b>
-                            {lsSum.burnable_pct}% burnable · {fmt(lsSum.slope_mean_deg, 1)}°
-                          </b>
+                          Local landscape <b>{lsSum.burnable_pct}% burnable · {fmt(lsSum.slope_mean_deg, 1)}°</b>
                         </div>
                       )}
                     </div>
-                    <p className="bo-note">
-                      Each index uses its own EFFIS/GWIS 2021 threshold table (NOT calibrated for India).
-                      Afternoon peak (T<sub>max</sub>/RH<sub>min</sub>) is diagnostic only.
-                    </p>
                   </>
                 ) : (
                   <p className="bo-note">Run risk analysis to inspect individual CFFDRS indices.</p>
@@ -1432,72 +1578,50 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
               <>
                 {wx ? (
                   <div className="pg-meta-rows">
+                    <div className="item">Status <b>{validStatusLabel(wx.valid_time_status)}</b></div>
+                    <div className="item">Valid (12:00 LST) <b>{shortUtc(wx.observation_timestamp_utc)}</b></div>
+                    <div className="item">Data retrieved <b>{shortUtc(wx.retrieved_utc)}</b></div>
+                    <div className="item">Analysis computed <b>{shortUtc(result.analysis_timestamp_utc)}</b></div>
+                    <div className="item">Upstream issuance <b>Not supplied</b></div>
+                    <div className="item">Source origin <b>{wx.day_data_origin}</b></div>
                     <div className="item">
-                      Status <b>{validStatusLabel(wx.valid_time_status)}</b>
+                      Temp / RH / VPD <b>{fmt(wx.temperature_c_mean, 1)}°C · {fmt(wx.relative_humidity_pct_mean, 0)}% · {fmt(wx.vpd_kpa, 2)} kPa</b>
                     </div>
                     <div className="item">
-                      Valid (12:00 LST) <b>{shortUtc(wx.observation_timestamp_utc)}</b>
+                      Wind / 24h rain <b>{fmt(wx.wind_speed_kmh_mean, 1)} km/h ({fmt(wx.wind_dir_from_deg_mean, 0)}°) · {fmt(wx.precipitation_24h_mm_mean, 1)} mm</b>
                     </div>
-                    <div className="item">
-                      Data retrieved <b>{shortUtc(wx.retrieved_utc)}</b>
-                    </div>
-                    <div className="item">
-                      Analysis computed <b>{shortUtc(result.analysis_timestamp_utc)}</b>
-                    </div>
-                    <div className="item">
-                      Upstream issuance <b>Not supplied</b>
-                    </div>
-                    <div className="item">
-                      Source origin <b>{wx.day_data_origin}</b>
-                    </div>
-                    <div className="item">
-                      Temp / RH / VPD{" "}
-                      <b>
-                        {fmt(wx.temperature_c_mean, 1)}°C · {fmt(wx.relative_humidity_pct_mean, 0)}% · {fmt(wx.vpd_kpa, 2)} kPa
-                      </b>
-                    </div>
-                    <div className="item">
-                      Wind / 24h rain{" "}
-                      <b>
-                        {fmt(wx.wind_speed_kmh_mean, 1)} km/h ({fmt(wx.wind_dir_from_deg_mean, 0)}°) · {fmt(wx.precipitation_24h_mm_mean, 1)} mm
-                      </b>
-                    </div>
-                    <div className="item">
-                      Fine FM (FFMC est.) <b>{fmt(fwiInfo?.dfmc_pct, 1)}%</b>
-                    </div>
+                    <div className="item">Fine FM (FFMC est.) <b>{fmt(fwiInfo?.dfmc_pct, 1)}%</b></div>
                   </div>
                 ) : (
                   <p className="bo-note">Weather inputs appear after running analysis.</p>
                 )}
 
-                <div className="pg-date-row">
-                  <label>
-                    Historical ERA5 date (optional causal replay)
-                    <input
-                      type="date"
-                      value={analysisDate}
-                      aria-label="Historical analysis date"
-                      onChange={(e) => {
-                        setAnalysisDate(e.target.value);
-                        if (e.target.value) setHorizonHours(0);
-                      }}
-                    />
-                  </label>
-                  {analysisDate && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAnalysisDate("");
-                        setHorizonHours(0);
-                      }}
-                    >
-                      Live
-                    </button>
-                  )}
-                </div>
+                {mode === "historical" && (
+                  <div className="pg-date-row">
+                    <label>
+                      Historical ERA5 target date
+                      <input
+                        type="date"
+                        value={analysisDate}
+                        aria-label="Historical analysis date"
+                        onChange={(e) => {
+                          patchMode("historical", {
+                            analysisDate: e.target.value,
+                            horizonHours: 0,
+                            result: null,
+                            layers: null,
+                            staleNotice: true,
+                          });
+                        }}
+                      />
+                    </label>
+                  </div>
+                )}
                 <p className="bo-note">
                   {wx?.forecast_issue_time_note ||
-                    "Upstream NWP issuance time is not supplied by Open-Meteo /v1/forecast; retrieval time is recorded separately."}
+                    (mode === "historical"
+                      ? "Retrospective ERA5 reanalysis does not have an archived forecast issuance time."
+                      : "Upstream NWP issuance time is not supplied by Open-Meteo /v1/forecast; retrieval time is recorded separately.")}
                 </p>
               </>
             )}
@@ -1515,12 +1639,12 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                         onChange={(e) => {
                           const next = bboxDraft.slice();
                           next[i] = e.target.value;
-                          setBboxDraft(next);
+                          patchMode(mode, { bboxDraft: next });
                         }}
                         onBlur={() => {
                           const parsed = bboxDraft.map(Number);
                           if (parsed.every(Number.isFinite))
-                            applyBbox(parsed, { clearOverlay: true });
+                            applyBbox(mode, parsed, { clearOverlay: true });
                         }}
                       />
                     </label>
@@ -1530,24 +1654,14 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                   <input
                     type="checkbox"
                     checked={offlineOnly}
-                    onChange={() => setOfflineOnly(!offlineOnly)}
+                    onChange={() => patchMode(mode, { offlineOnly: !offlineOnly })}
                   />
                   Offline cache only (recompute locally)
                 </label>
                 {geomInfo && (
                   <div className="pg-meta-rows">
-                    <div className="item">
-                      Area / CRS{" "}
-                      <b>
-                        {fmt(geomInfo.area_km2, 2)} km² · {geomInfo.projected_crs}
-                      </b>
-                    </div>
-                    <div className="item">
-                      Display cell{" "}
-                      <b>
-                        {fmt(geomInfo.resolution_x_m, 1)} × {fmt(geomInfo.resolution_y_m, 1)} m
-                      </b>
-                    </div>
+                    <div className="item">Area / CRS <b>{fmt(geomInfo.area_km2, 2)} km² · {geomInfo.projected_crs}</b></div>
+                    <div className="item">Display cell <b>{fmt(geomInfo.resolution_x_m, 1)} × {fmt(geomInfo.resolution_y_m, 1)} m</b></div>
                     <div className="item">
                       Cache{" "}
                       <b>
@@ -1575,9 +1689,11 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
       <div className="pg-notice-bar">
         <Info size={14} />
         <span>
-          {isKellyRegion
-            ? `Kelly Fire historical replay (${analysisDate || "2023-08-14"} 12:00 LST) · Retrospective ERA5 reanalysis (~25 km), not an archived operational forecast · FWI is not ignition probability (null) · Pre-fire conditions do not guarantee ignition`
-            : `Research assessment · ${geomInfo?.is_india_region ? "EFFIS/GWIS thresholds not locally calibrated for India · " : ""}FWI is not ignition probability (null) · Weather (~9–25 km) is coarser than display grid${isDefaultRegion ? " · Proposed Mudumalai BBOX (not official boundary)" : ""}`}
+          {mode === "historical"
+            ? isKellyRegion
+              ? `Historical replay (${analysisDate || "2023-08-14"} 12:00 LST) · Retrospective ERA5 reanalysis (~25 km), not an archived operational forecast · FWI is not ignition probability (null) · Pre-fire conditions do not guarantee ignition`
+              : `Historical replay (${analysisDate}) · Retrospective ERA5 reanalysis (~25 km) · FWI is not ignition probability (null)`
+            : `Current conditions · ${geomInfo?.is_india_region ? "EFFIS/GWIS thresholds not locally calibrated for India · " : ""}FWI is not ignition probability (null) · Weather (~9–25 km) is coarser than display grid${isMudumalaiRegion ? " · Proposed Mudumalai BBOX (not official boundary)" : ""}`}
         </span>
       </div>
 
@@ -1597,19 +1713,13 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
             {result && (
               <div className="pg-res-list">
                 <div>
-                  <strong>Weather resolution:</strong> <code>{resMeta?.weather_resolution}</code> ·{" "}
-                  Mode: <code>{resMeta?.weather_spatial_mode}</code>
+                  <strong>Weather resolution:</strong> <code>{resMeta?.weather_resolution}</code> · Mode: <code>{resMeta?.weather_spatial_mode}</code>
                 </div>
                 <div>
-                  <strong>Landscape resolution:</strong> DEM <code>{resMeta?.terrain_resolution_m} m</code> ·{" "}
-                  WorldCover <code>{resMeta?.landcover_resolution_m} m</code> · S2 NDVI{" "}
-                  <code>{resMeta?.vegetation_resolution_m?.ndvi ?? 10} m</code> / NDMI{" "}
-                  <code>{resMeta?.vegetation_resolution_m?.ndmi ?? 20} m</code>
+                  <strong>Landscape resolution:</strong> DEM <code>{resMeta?.terrain_resolution_m} m</code> · WorldCover <code>{resMeta?.landcover_resolution_m} m</code> · S2 NDVI <code>{resMeta?.vegetation_resolution_m?.ndvi ?? 10} m</code> / NDMI <code>{resMeta?.vegetation_resolution_m?.ndmi ?? 20} m</code>
                 </div>
                 <div>
-                  <strong>Timestamps:</strong> Valid <code>{wx?.observation_timestamp_utc}</code> ·{" "}
-                  Retrieved <code>{wx?.retrieved_utc}</code> · Computed{" "}
-                  <code>{result.analysis_timestamp_utc}</code> · Upstream issue: <em>not supplied</em>
+                  <strong>Timestamps:</strong> Valid <code>{wx?.observation_timestamp_utc}</code> · Retrieved <code>{wx?.retrieved_utc}</code> · Computed <code>{result.analysis_timestamp_utc}</code> · Upstream issue: <em>not supplied</em>
                 </div>
               </div>
             )}
@@ -1637,14 +1747,10 @@ export default function PreventRegion({ online, runSignal, onStatusChange, onCon
                   <tbody>
                     {compatMatrix.map((row) => (
                       <tr key={row.feature}>
-                        <td>
-                          <code>{row.feature}</code>
-                        </td>
+                        <td><code>{row.feature}</code></td>
                         <td>{row.proposed_source}</td>
                         <td>{row.resampling}</td>
-                        <td>
-                          <code>{row.verdict}</code>
-                        </td>
+                        <td><code>{row.verdict}</code></td>
                         <td>{row.limitation}</td>
                       </tr>
                     ))}
