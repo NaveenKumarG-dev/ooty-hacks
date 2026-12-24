@@ -36,20 +36,11 @@
 4. [`MODEL_AND_ALGORITHM_INVENTORY.md`](MODEL_AND_ALGORITHM_INVENTORY.md)
 5. [`CONSOLIDATED_SCIENTIFIC_RESULTS.md`](CONSOLIDATED_SCIENTIFIC_RESULTS.md)
 6. [`TECHNICAL_INNOVATIONS.md`](TECHNICAL_INNOVATIONS.md)
-7. [`JUDGE_DEMO_3MIN.md`](JUDGE_DEMO_3MIN.md)
-8. [`JUDGE_DEMO_5MIN.md`](JUDGE_DEMO_5MIN.md)
-9. [`JUDGE_DEMO_10MIN.md`](JUDGE_DEMO_10MIN.md)
-10. [`JUDGE_TECHNICAL_QA.md`](JUDGE_TECHNICAL_QA.md)
-11. [`PRESENTATION_CONTENT.md`](PRESENTATION_CONTENT.md)
-12. [`PRESENTATION_SPEAKER_NOTES.md`](PRESENTATION_SPEAKER_NOTES.md)
-13. [`DEMONSTRATION_STARTUP_CHECKLIST.md`](DEMONSTRATION_STARTUP_CHECKLIST.md)
-14. [`DEMONSTRATION_FAILURE_RECOVERY.md`](DEMONSTRATION_FAILURE_RECOVERY.md)
-15. [`DATA_AND_MODEL_PROVENANCE.md`](DATA_AND_MODEL_PROVENANCE.md)
-16. [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md)
-17. [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md)
-18. [`FINAL_ARTIFACT_MANIFEST.json`](FINAL_ARTIFACT_MANIFEST.json)
-19. [`PHASE_10_7_CONSOLIDATED_REPORT.md`](PHASE_10_7_CONSOLIDATED_REPORT.md)
-- Plus [`diagrams/`](diagrams/) (`10` editable `.mmd` files + `README.md`)
+7. [`DATA_AND_MODEL_PROVENANCE.md`](DATA_AND_MODEL_PROVENANCE.md)
+8. [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md)
+9. [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md)
+10. [`PHASE_10_7_CONSOLIDATED_REPORT.md`](PHASE_10_7_CONSOLIDATED_REPORT.md)
+- Plus [`diagrams/`](diagrams/) (`10` editable `.mmd` files)
 - Plus [`screenshots/`](screenshots/) (`19` curated judge-facing PNGs)
 - Plus `FIRELINE_JUDGE_DOCUMENTATION.zip` (at repo root, gitignored; docs + diagrams + curated screenshots only, no datasets/caches/restricted files)
 
@@ -58,10 +49,9 @@
 ## 4. Required Remaining User Actions (Before Submission)
 
 1. Confirm main Ooty Hacks 2026 portal details (deadline, slide limit, video length, and repo visibility).
-3. Assemble final slide deck from `PRESENTATION_CONTENT.md` + `screenshots/` + `diagrams/` (and record a backup video if requested).
+3. Assemble the final slide deck from `screenshots/` + `diagrams/` (and record a backup video if requested).
 4. Decide which BLACKOUT CSV to submit (`outputs/blackout/blackout_submission.csv` if `CAL01` calibration is allowed, or `outputs/blackout_phase_9_2/blackout_submission.csv` if zero-BLACKOUT-fitting is mandated).
 5. Explicitly approve merging `release/phase-10.6.3-final-verification` into `main`, pushing to GitHub (`origin`), tagging/releasing, and submitting competition artifacts.
-6. Run the `DEMONSTRATION_STARTUP_CHECKLIST.md` rehearsal once on the presentation laptop before judging begins.
 
 ---
 

@@ -26,13 +26,11 @@ Was the observed `3.0%` effectiveness (`2.24 → 3.56 vs 3.52 km²`, `+0.04 km²
 ---
 
 ## 3. Deliverables (`reports/phase_10_8_1_contain_verification/`)
-1. [`HANDOVER_ROOT_CAUSE_ANALYSIS.md`](HANDOVER_ROOT_CAUSE_ANALYSIS.md)
-2. [`CACHE_AND_STATE_VERIFICATION.md`](CACHE_AND_STATE_VERIFICATION.md)
-3. [`REACT_CONTAIN_MODEL_COMPATIBILITY.md`](REACT_CONTAIN_MODEL_COMPATIBILITY.md)
-4. [`EARLY_VS_DELAYED_INTERVENTION.md`](EARLY_VS_DELAYED_INTERVENTION.md)
+1. Handover root-cause analysis
+2. Cache and state verification
+3. React-to-CONTAIN model compatibility
+4. Early-versus-delayed intervention
 5. [`CONTAIN_VERIFICATION_MATRIX.csv`](CONTAIN_VERIFICATION_MATRIX.csv)
-6. [`REGRESSION_REPORT.md`](REGRESSION_REPORT.md)
-7. [`PHASE_10_8_1_CONSOLIDATED_REPORT.md`](PHASE_10_8_1_CONSOLIDATED_REPORT.md)
 - Supporting raw evidence: `verification_matrix_raw.json`, `handover_e2e_results.json`
 - Screenshots (`5` captures): `screenshots/01_react_playback_12h_checkpoint_T0_1920x1080.png` through `05_offline_contain_T0_grid_1440x900.png`
 

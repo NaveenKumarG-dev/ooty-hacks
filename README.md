@@ -152,14 +152,10 @@ ooty-hacks/
 
 ## Provenance, Limitations & Documentation Pack
 
-- **Phase 11.0 Backend Modularization Report:** [`reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md`](reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md) · [`Backend README`](backend/README.md)
-- **Phase 10.8.4 CONTAIN Visualization Refinement Report:** [`reports/phase_10_8_4_contain_visualization/PHASE_10_8_4_CONSOLIDATED_REPORT.md`](reports/phase_10_8_4_contain_visualization/PHASE_10_8_4_CONSOLIDATED_REPORT.md)
-- **Phase 10.8.3 Final Navigation Simplification Report:** [`reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md`](reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md)
-- **Phase 10.8.2 Workspace Refinement Report:** [`reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md`](reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md)
+- **Backend Architecture:** [`reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md`](reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md) · [`Backend README`](backend/README.md)
 - **Phase 10.8.1 CONTAIN Handover Audit:** [`reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md`](reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md)
-- **Phase 10.8 Unified Kelly Lifecycle Report & Script:** [`reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md`](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md) · [`Updated Judge Demo Script`](reports/phase_10_8_unified_demo/UPDATED_JUDGE_DEMO_SCRIPT.md)
-- **Full Phase 10.7 Final Judge & Submission Pack:** [`reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md`](reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md)
+- **Unified Lifecycle Verification:** [`reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md`](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md)
+- **Final Submission Pack:** [`reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md`](reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md)
 - **Model & Data Provenance:** [`DATA_AND_MODEL_PROVENANCE.md`](reports/phase_10_7_final_submission/DATA_AND_MODEL_PROVENANCE.md)
 - **Known Limitations:** [`KNOWN_LIMITATIONS.md`](reports/phase_10_7_final_submission/KNOWN_LIMITATIONS.md)
-- **Judge Demo Scripts:** [`3-min`](reports/phase_10_7_final_submission/JUDGE_DEMO_3MIN.md) · [`5-min`](reports/phase_10_7_final_submission/JUDGE_DEMO_5MIN.md) · [`10-min`](reports/phase_10_7_final_submission/JUDGE_DEMO_10MIN.md) · [`Technical Q&A`](reports/phase_10_7_final_submission/JUDGE_TECHNICAL_QA.md)
 - **Evaluation Limitations:** Active-fire detection ≠ cumulative burned area; `ignition_probability` intentionally `null`; `t0` weather persistence; synthetic counterfactual CONTAIN; single-fire `CAL01` calibration (no blind accuracy claimed); `2024` PyroStack holdout strictly locked and untouched.

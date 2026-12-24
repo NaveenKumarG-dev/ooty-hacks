@@ -8,7 +8,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 
 ## 1. Dataset Quality Audit (Phase 1)
 
-- **Source Report:** [`reports/phase_1/data_quality_report.md`](../phase_1/data_quality_report.md)
+- **Source:** [`docs/dataset_card_pyrostack.md`](../../docs/dataset_card_pyrostack.md) and [`docs/dataset_card_burnmd.md`](../../docs/dataset_card_burnmd.md)
 - **PyroStack (`1,184` incidents, `30,672` GeoTIFFs, `11.44 GB`):** `0` corrupt files; `1,184/1,184` decode as `EPSG:5070` after `configure_proj_env()`; `100% NaN` in RTMA high-res weather for all **`119` Alaska incidents** (flagged via `conus_weather_ready = 750`); ERA5-Land sentinel anomalies (e.g., `t2m = -6060.89`) and LANDFIRE `-10000` sentinels masked via physical range checks; `45.3%` (`536/1,184`) are Prescribed Fires (`63.8%` in 2024); `1` sub-box mismatch (`AZ3338011031820240727`).
 - **BurnMD (`616` shapefiles, `243` unique incidents, `1.11 GB`):** `0` read failures; `125` missing `.prj` sidecars; `270` invalid geometries; `37` overlaps with PyroStack 2019 isolated strictly inside `train`.
 - **Limitation:** Resolution gap vs. `100 m` / `10 min` solver (`FEDS` `300 m` / `12 h`, `RTMA` `600 m` / `1 h`, `ERA5` `9 km`).
@@ -36,7 +36,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 
 ## 3. Independent 2014 Evaluation (`D20` Strict Holdout Cohort)
 
-- **Source Report:** [`reports/phase_8_1/JUDGE_SUMMARY_1PAGE.md`](../phase_8_1/JUDGE_SUMMARY_1PAGE.md)
+- **Source:** [`reports/phase_8_1/PHASE_8_1_CONSOLIDATED_REPORT.md`](../phase_8_1/PHASE_8_1_CONSOLIDATED_REPORT.md)
 - **Split & Conditions:** **Strictly independent evaluation** — `releases/phase52_v4.zip` (zero retraining) on `2014` `D20` wildfires (**`53` wildfires, `≥ 20.49 km` verified edge-to-edge gap from every 2019 & 2023 incident**; native `300 m`).
 
 | Module | Metric | Result | Comparison vs. Baseline |
@@ -56,7 +56,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 
 ## 4. SegFormer Extraction & Numerical-Equivalence Verification
 
-- **Source Reports:** [`reports/phase_10_3_5/MODEL_EXTRACTION_VERIFICATION.md`](../phase_10_3_5/MODEL_EXTRACTION_VERIFICATION.md), [`DETECTION_MODEL_CARD.md`](../phase_10_3_5/DETECTION_MODEL_CARD.md)
+- **Source Reports:** [`DETECTION_MODEL_CARD.md`](../phase_10_3_5/DETECTION_MODEL_CARD.md), [`PYRO_GUARD_MODEL_AUDIT.md`](../phase_10_3_5/PYRO_GUARD_MODEL_AUDIT.md)
 - **Source-reported evaluation:**
   - Validation (`5` scenes, `2,305` patches): Fire IoU **`0.6774`**, F1 **`0.8077`**, Precision `0.8647`, Recall `0.7577`, PR-AUC `0.8518`.
   - Locked test (`5` scenes, `2,330` patches): Fire IoU **`0.7361`**, F1 **`0.8480`**, Precision `0.8129`, Recall `0.8862`, PR-AUC `0.9009`.
@@ -71,7 +71,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 
 ## 5. Kelly Fire Demonstration Replay (Curated — NOT Independent Validation)
 
-- **Source Reports:** [`reports/phase_10_3_7/SATELLITE_RGB_VISUALIZATION_REPORT.md`](../phase_10_3_7/SATELLITE_RGB_VISUALIZATION_REPORT.md), [`reports/phase_10_4/PHASE_10_4_CONSOLIDATED_REPORT.md`](../phase_10_4/PHASE_10_4_CONSOLIDATED_REPORT.md)
+- **Source:** [`reports/phase_10_4/PHASE_10_4_CONSOLIDATED_REPORT.md`](../phase_10_4/PHASE_10_4_CONSOLIDATED_REPORT.md)
 - **Scenario:** `S2B_10TDM_20230815_0_L2A`, BBOX `[-123.8840, 41.8290, -123.8070, 41.8870]`. Detection model unexposed; spread hybrid model classifies Kelly Fire as `val_2023_wildfire`.
 - **Satellite Detection (authentic zero-baseline `rad=zbo1`, live CPU inference):**
   - `2023-08-15` (default): **`34 px (1.36 ha)`**, `3` regions, `0.0%` local SCL cloud, `100.0%` observable (`108 ms`).
@@ -96,7 +96,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 
 ## 6. BLACKOUT Calibration Results (`CAL01` Only)
 
-- **Source Reports:** [`reports/blackout/CAL01_EVALUATION.md`](../blackout/CAL01_EVALUATION.md), [`reports/phase_9_2/FINAL_JUDGE_SUMMARY.md`](../phase_9_2/FINAL_JUDGE_SUMMARY.md)
+- **Source:** [`reports/blackout/CAL01_EVALUATION.md`](../blackout/CAL01_EVALUATION.md), [`reports/phase_9_2/PHASE_9_2_FINAL_REPORT.md`](../phase_9_2/PHASE_9_2_FINAL_REPORT.md)
 - **Conditions:** `CAL01` (`19,450` burnable cell-checkpoints across `ck=[18, 30, 42, 54, 66]`, `LOCO` cross-checkpoint sensor fitting, `M=128`).
 
 | Configuration | Mean Brier | Mean Log Loss | Mean AP | Mean ROC-AUC |
@@ -117,7 +117,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 
 ## 7. Full Application Regression Verification (Phase 10.6.3)
 
-- **Source Report:** [`reports/phase_10_6_3_final_verification/FINAL_REGRESSION_REPORT.md`](../phase_10_6_3_final_verification/FINAL_REGRESSION_REPORT.md)
+- **Source:** Consolidated full-application verification in this release pack.
 - **`py -3.11 -m pytest -q`:** **`330 / 330` passed** (`2m 42s`, exit `0`, 2 benign SWIG warnings).
 - **`npm --prefix frontend run build`:** **PASS** (`4.57 s`, `2,277` modules, `0` errors).
 - **Playwright E2E (`5/5` passed):** `verify_wind_arrows`, `e2e_phase10_4`, `e2e_phase10_5`, `e2e_phase10_3_7`, `e2e_kelly_default`.

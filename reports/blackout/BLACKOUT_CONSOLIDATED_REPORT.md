@@ -30,19 +30,19 @@ Reconstruct hidden evolving wildfire states from sparse, delayed, noisy, and con
 Ten official CSVs extracted untouched from `PS1_THE_BLACKOUT_Wind_Shift_Datasets.zip` (`ECC1ED79...`). Key findings verified independently: `4,186 → 4,096` terrain cells (`90` exact dups, `0` conflicts, `186` `ft→m`, `206` rock cells matching `CAL01` `burnable==0` identically), `60,533` thermal packets (`1,354` dups, `1,977` null, `2,102` `-999`, `3,168` OOB, `27,778` `pct`, delay `0–12`), `4,087` weather packets (`171` dups, `2,063` `km/h`, extreme outliers up to `342`/`721°`), `12,120` historical transition rows (`120` scenarios, `303` null moisture, 8-neighbor distances `{100.0, 141.42} m`), and empirical `CAL01` active burn duration `~5–6` steps (`50–60 min`). Details: [`DATA_QUALITY_REPORT.md`](DATA_QUALITY_REPORT.md).
 
 ## 4. Mathematical Formulation & Justification
-Full equations in [`STATE_ASSIMILATION_MATHEMATICS.md`](STATE_ASSIMILATION_MATHEMATICS.md): `(D+2)`-state age-structured Bayesian filter (`D=5`), 8-neighbor noisy-OR using grouped-CV `logistic_linear` edge probabilities scaled by `rate_scale=0.50`, robust `(u, v)` wind fields with MAD gating and shift segmentation, 10-bin smoothed thermal histograms mixed with `Uniform(0,1)` outlier density weighted by empirical `r_source × (0.45 + 0.55 q)` (`conflict × 0.65`, `max_step_llr=4.0`), and `M=256` paired stochastic trajectories guaranteeing exact probabilistic coherence.
+Full state-assimilation equations: `(D+2)`-state age-structured Bayesian filter (`D=5`), 8-neighbor noisy-OR using grouped-CV `logistic_linear` edge probabilities scaled by `rate_scale=0.50`, robust `(u, v)` wind fields with MAD gating and shift segmentation, 10-bin smoothed thermal histograms mixed with `Uniform(0,1)` outlier density weighted by empirical `r_source × (0.45 + 0.55 q)` (`conflict × 0.65`, `max_step_llr=4.0`), and `M=256` paired stochastic trajectories guaranteeing exact probabilistic coherence.
 
 ## 5. Temporal Leakage Prevention
 `CausalPacketStore.get_available_packets()` enforces `scenario_id == s AND event_step <= t AND available_step <= t`. Both corrupting and dropping every unavailable packet produced **bit-identical** outputs across all **15/15 checkpoints**. Details: [`TEMPORAL_LEAKAGE_AUDIT.md`](TEMPORAL_LEAKAGE_AUDIT.md).
 
 ## 6. Weather Modelling & Wind Shifts
-Physical vector `(u, v)` reconstruction (never averaging angles) detected two causal wind shifts each in `CAL01` (steps `23, 44`), `BLIND01` (`26, 50`), and `BLIND02` (`20, 44`). Removing robust weather hurt all four `CAL01` metrics (`Brier 0.0512 → 0.0530`). Details: [`WEATHER_RECONSTRUCTION_REPORT.md`](WEATHER_RECONSTRUCTION_REPORT.md).
+Physical vector `(u, v)` reconstruction (never averaging angles) detected two causal wind shifts each in `CAL01` (steps `23, 44`), `BLIND01` (`26, 50`), and `BLIND02` (`20, 44`). Removing robust weather hurt all four `CAL01` metrics (`Brier 0.0512 → 0.0530`).
 
 ## 7. Transition Model Selection (`GroupKFold`, 120 Scenarios)
-`logistic_linear` beat `logistic_physics`, `xgboost`, and `hist_gbdt` on log loss (`0.37139`), Brier (`0.11657`), and AP (`0.57615`), matching total ignitions (`2386.14 / 2386.00`) and passing **5/5** physical monotonicity checks. Details: [`TRANSITION_MODEL_REPORT.md`](TRANSITION_MODEL_REPORT.md).
+`logistic_linear` beat `logistic_physics`, `xgboost`, and `hist_gbdt` on log loss (`0.37139`), Brier (`0.11657`), and AP (`0.57615`), matching total ignitions (`2386.14 / 2386.00`) and passing **5/5** physical monotonicity checks.
 
 ## 8. Multi-Source Thermal Sensor Fusion (`CAL01`)
-Empirical reliability ordering: `GROUND_A` (`0.834`, TPR `1.000`, FPR `0.075`, cooled FA `0.078`) > `DRONE_A` (`0.797`) > `SAT_A` (`0.784`, cooled FA `0.181`) > `DRONE_B` (`0.755`, FPR `0.139`). Details: [`SENSOR_RELIABILITY_REPORT.md`](SENSOR_RELIABILITY_REPORT.md).
+Empirical reliability ordering: `GROUND_A` (`0.834`, TPR `1.000`, FPR `0.075`, cooled FA `0.078`) > `DRONE_A` (`0.797`) > `SAT_A` (`0.784`, cooled FA `0.181`) > `DRONE_B` (`0.755`, FPR `0.139`).
 
 ## 9. `CAL01` Evaluation — Baselines, Ablations & Four Targets (`LOCO`, `M=128`)
 
@@ -68,17 +68,17 @@ Per-target (`F_full_uncertainty`, burnable `n=19,450`):
 Every component strictly improved every aggregate metric over its ablation. Full per-checkpoint breakdown (`ck 18..66`): [`CAL01_EVALUATION.md`](CAL01_EVALUATION.md).
 
 ## 10. Stress Tests & Uncertainty Response (`CAL01`)
-Duplicate packets yielded identical metrics (`0.0511`); 15% corrupted weather outliers (`0.0509`) and 80% missing weather (`0.0510`) were neutralized; total thermal blackout degraded smoothly to `0.0549` (AUC `0.9733`). Adversarial 20% flipped readings degraded Brier to `0.0661` while raising entropy `+13.3%` (`0.1432 → 0.1622`). Details: [`ROBUSTNESS_REPORT.md`](ROBUSTNESS_REPORT.md).
+Duplicate packets yielded identical metrics (`0.0511`); 15% corrupted weather outliers (`0.0509`) and 80% missing weather (`0.0510`) were neutralized; total thermal blackout degraded smoothly to `0.0549` (AUC `0.9733`). Adversarial 20% flipped readings degraded Brier to `0.0661` while raising entropy `+13.3%` (`0.1432 → 0.1622`).
 
 ## 11. Fixed 6-Unit Containment (`U1`–`U6`, Persistent State)
-Zero constraint violations across all policies. Against `1,285.58` cumulative 60-min new burned cells (`±19.81` std): `rolling_milp_fixed6` avoided `+0.17` cells (`9.0 ms`), `predictive_single_state` avoided `+0.92` (`18.5 ms`), and `predictive_uncertainty_aware` avoided `+0.79` (`71.6 ms`). Six corner-staged single-cell units without replenishment are severely resource-constrained against a fire of this scale; differences are well within ensemble variance. Details: [`CONTAINMENT_EVALUATION.md`](CONTAINMENT_EVALUATION.md).
+Zero constraint violations across all policies. Against `1,285.58` cumulative 60-min new burned cells (`±19.81` std): `rolling_milp_fixed6` avoided `+0.17` cells (`9.0 ms`), `predictive_single_state` avoided `+0.92` (`18.5 ms`), and `predictive_uncertainty_aware` avoided `+0.79` (`71.6 ms`). Six corner-staged single-cell units without replenishment are severely resource-constrained against a fire of this scale; differences are well within ensemble variance.
 
 ## 12. Runtime, Verification, Tests & Integration
-- **Runtime:** `19.09 s` end-to-end offline for all 15 checkpoints (`M=256`, `0.80–1.58 s/checkpoint`, CPU-only). Details: [`RUNTIME_BENCHMARKS.md`](RUNTIME_BENCHMARKS.md).
-- **Independent Verification:** `11/11 PASS` ([`INDEPENDENT_VERIFICATION.md`](INDEPENDENT_VERIFICATION.md)).
-- **Regression Suite:** **`262/262 PASSED`** (`238` existing + `24` new BLACKOUT tests; [`TEST_RESULTS.md`](TEST_RESULTS.md)).
-- **Blind Outputs:** `outputs/blackout/blackout_submission.csv` (`40,960` rows, SHA-256 `A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A`; [`SUBMISSION_VALIDATION.md`](SUBMISSION_VALIDATION.md)).
-- **API Integration:** Additive `/api/v1/blackout/...` router mounted in `backend/app.py`; zero breaking changes ([`FRONTEND_HANDOVER.md`](FRONTEND_HANDOVER.md)).
+- **Runtime:** `19.09 s` end-to-end offline for all 15 checkpoints (`M=256`, `0.80–1.58 s/checkpoint`, CPU-only).
+- **Independent Verification:** `11/11 PASS`.
+- **Regression Suite:** **`262/262 PASSED`** (`238` existing + `24` new BLACKOUT tests).
+- **Blind Outputs:** `outputs/blackout/blackout_submission.csv` (`40,960` rows, SHA-256 `A47446A485C13558F7CED2C4A7C0D4CCA0F9611D6FE61CCF96295E86C2D1150A`).
+- **API Integration:** Additive `/api/v1/blackout/...` router mounted in `backend/app.py`; zero breaking changes.
 - **Frozen Releases:** `phase52_v4.zip`, `fireline_phase6_integration.zip`, and `phase3_v1.zip` SHA-256 verified intact.
 
 ## 13. Scientific Limitations & Reproducibility

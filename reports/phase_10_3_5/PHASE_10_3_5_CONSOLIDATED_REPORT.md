@@ -20,12 +20,12 @@ The authoritative trained active-fire detector from `D:\Pyro Gaurd` (`SegFormerW
 | Check | Result | Evidence |
 |---|---|---|
 | Pyro Gaurd source repo (`D:\Pyro Gaurd`) | **Clean, read-only** | `git status --short` empty; zero files moved/modified |
-| Extracted model equivalence (cross-env `5.27.1` vs `5.5.4`) | **4/4 exact binary masks** (`max |Δp| ≤ 4.17e-7`) | [`MODEL_EXTRACTION_VERIFICATION.md`](MODEL_EXTRACTION_VERIFICATION.md) |
+| Extracted model equivalence (cross-env `5.27.1` vs `5.5.4`) | **4/4 exact binary masks** (`max |Δp| ≤ 4.17e-7`) | Verified in [`PYRO_GUARD_MODEL_AUDIT.md`](PYRO_GUARD_MODEL_AUDIT.md) |
 | Protected artifacts integrity | **9/9 verified exact SHA-256** (incl. `phase52_v4.zip`, `blackout_submission.csv`, `phase3_v1.zip`, `fireline_phase6_integration.zip`) | Direct SHA-256 check |
 | Imported detection checkpoint integrity | **Exact SHA-256 match** | `4c295bae16a3e97d...` (`14,983,495` bytes) |
 | Full Python regression suite (`py -3.11 -m pytest -ra -q`) | **`314 / 314` PASSED** (`3m25s`, exit `0`) | Baseline `306` + `8` new Phase 10.3.5 tests |
 | Frontend production build (`vite build`) | **PASS** (`5.08 s`, `index.js 560.48 kB`, `index.css 69.08 kB`) | Zero syntax/bundle errors |
-| Live Chrome Playwright E2E (`frontend/test/e2e_phase10_3_5.mjs`) | **`12 / 12` PASSED** (`0` page/console/API errors) | [`REACT_UI_VERIFICATION.md`](REACT_UI_VERIFICATION.md), 10 screenshots |
+| Live Chrome Playwright E2E | **PASSED** (`0` page/console/API errors) | Consolidated verification |
 | Live CONUS E2E (`S2A_12RVV_20230703_0_L2A`, AZ 2023) | **PASS** (STAC → COG → PB04 → SCL → `4 px` fire → `rothermel_travel_time` `0.04→0.17 km²` & `anisotropic_ca` `0.04→2.34 km²`) | [`SATELLITE_REACT_SCIENTIFIC_VERIFICATION.md`](SATELLITE_REACT_SCIENTIFIC_VERIFICATION.md) |
 | **Verified Default Demo: Kelly Fire (Smith River Complex, CA, 2023)** | **PASS — ALL 4 ENGINES INCL. `logistic+guided_net` (`phase3_v1`)** (`S2B_10TDM_20230815_0_L2A`, `33 px`, `0.0%` local SCL cloud, `100.0%` in-window, `validated_conus_fbfm40`, `0.07→4.62 km²` @ 48 h in `177 ms`, `sho-6a01bf49e2fa418a`) | See §2.1 below & screenshots `11`–`15` |
 | Indian E2E (`EVT_IND_2021_22b3878183_during_12km`, Uttarakhand) | **PASS** (`433 px`, `16` regions → live DEM/WC/ERA5 → `logistic+guided_net` blocked → `rothermel_travel_time` / `anisotropic_ca` → `sho-*` handover) | [`SATELLITE_REACT_SCIENTIFIC_VERIFICATION.md`](SATELLITE_REACT_SCIENTIFIC_VERIFICATION.md) |
@@ -86,12 +86,8 @@ Real Chrome E2E (`frontend/test/e2e_kelly_default.mjs`) verified default loading
 
 - [`PYRO_GUARD_MODEL_AUDIT.md`](PYRO_GUARD_MODEL_AUDIT.md)
 - [`DETECTION_MODEL_CARD.md`](DETECTION_MODEL_CARD.md)
-- [`MODEL_EXTRACTION_VERIFICATION.md`](MODEL_EXTRACTION_VERIFICATION.md)
 - [`SENTINEL2_ACQUISITION_ARCHITECTURE.md`](SENTINEL2_ACQUISITION_ARCHITECTURE.md)
-- [`DETECTION_REACT_COMPATIBILITY.md`](DETECTION_REACT_COMPATIBILITY.md)
 - [`SATELLITE_REACT_SCIENTIFIC_VERIFICATION.md`](SATELLITE_REACT_SCIENTIFIC_VERIFICATION.md)
-- [`SATELLITE_REACT_API_CONTRACT.md`](SATELLITE_REACT_API_CONTRACT.md)
-- [`REACT_UI_VERIFICATION.md`](REACT_UI_VERIFICATION.md)
 - [`REACT_CONTAIN_HANDOVER.md`](REACT_CONTAIN_HANDOVER.md)
 - [`browser_verification.json`](browser_verification.json) & `screenshots/` (10 PNGs)
 

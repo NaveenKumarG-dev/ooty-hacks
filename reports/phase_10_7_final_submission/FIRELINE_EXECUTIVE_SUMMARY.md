@@ -49,10 +49,10 @@ Wildfire response suffers from three compounding bottlenecks: **(1) fragmented s
 
 1. **Research prototype only:** FIRELINE is **not** a validated operational firefighting command, dispatch, or life-safety system.
 3. **Curated demo vs. independent validation:** Kelly Fire (`2023-08-15`) is unexposed to the detection model, belongs to `val_2023_wildfire` for the spread model, and was chosen for clear Day 0 imagery. It demonstrates end-to-end integration rather than blind generalization accuracy.
-4. **External runtime artifacts:** A fresh Git clone does **not** include gitignored model weights, raw datasets, or local satellite/weather caches. Exact external requirements are documented in the root [`README.md`](../../README.md) and [`DEMONSTRATION_STARTUP_CHECKLIST.md`](DEMONSTRATION_STARTUP_CHECKLIST.md).
+4. **External runtime artifacts:** A fresh Git clone does **not** include gitignored model weights, raw datasets, or local satellite/weather caches. Exact external requirements are documented in the root [`README.md`](../../README.md).
 
 ---
 
 ## 4. Document Index
 
-See [`PHASE_10_7_CONSOLIDATED_REPORT.md`](PHASE_10_7_CONSOLIDATED_REPORT.md) for the complete index of all 19 deliverables, 10 architecture diagrams (`diagrams/`), and 19 curated screenshots (`screenshots/`).
+See [`PHASE_10_7_CONSOLIDATED_REPORT.md`](PHASE_10_7_CONSOLIDATED_REPORT.md) for the consolidated architecture, scientific evidence, provenance, limitations, and compliance index.
