@@ -3,8 +3,8 @@
 **Ooty Hacks 2026** (including Bonus Mission PS 01: *THE BLACKOUT*)  
 Offline-capable, full-stack geospatial wildfire intelligence platform uniting **environmental risk assessment**, **real Sentinel-2 active-fire detection**, **hybrid spread forecasting**, **autonomous multi-agent containment simulation**, and **partial-observability reasoning**.
 
-> **Status:** **Release Candidate Frozen** — Phase 10.8 unified Kelly Fire lifecycle on branch `feat/phase-10.8-unified-kelly-demo` (rollback release: `release/phase-10.6.3-final-verification` at `b6a520e`).  
-> **Verification:** `337/337` pytest passed · `6/6` Playwright E2E suites passed (incl. unified lifecycle + strict offline rehearsal) · `vite build` passed · `8/8` protected SHA-256 exact matches · Zero P0/P1 blockers.  
+> **Status:** **Release Candidate Frozen** — Phase 10.8.2 workspace refinement & dual-mode PREVENT on branch `feat/phase-10.8.2-workspace-refinement` (rollback release: `release/phase-10.6.3-final-verification` at `b6a520e`).  
+> **Verification:** Final 5-workspace navigation (`Mission Control`, `Risk analysis`, `Forecast`, `Containment`, `BLACKOUT`) · dual-mode PREVENT (`Current conditions` Mudumalai + `Historical replay` Kelly `2023-08-14`) · Phase 10.8.1 decoupled REACT→CONTAIN handover · `vite build` passed · `8/8` protected SHA-256 exact matches · offline Kelly rehearsal passed (`42` blocked external requests, `0` errors) · Zero P0/P1 blockers.  
 > **Disclaimer:** *Research simulation and decision-support prototype — **not** validated operational firefighting, dispatch, or life-safety software.*
 
 ---
@@ -21,19 +21,27 @@ Offline-capable, full-stack geospatial wildfire intelligence platform uniting **
 
 ---
 
-## Application Screenshots (Verified Phase 10.6.2 Captures)
+## Application Workspaces (Final 5-Item Navigation)
 
-| Overview | PREVENT (Mudumalai) |
-|---|---|
-| ![Overview](reports/phase_10_7_final_submission/screenshots/01_overview_default_1920x1080.png) | ![PREVENT](reports/phase_10_7_final_submission/screenshots/04_prevent_after_1920x1080.png) |
+1. **Mission Control** (`#mission-control`, default) — Launch current Mudumalai assessment or historical Kelly Fire replay, live backend/model/cache availability tiles, Kelly 4-step session progress tracker, genuine session-only result cards (no synthetic placeholders), and independent BLACKOUT card.
+2. **Risk analysis (PREVENT)** (`#risk`) — Dual-mode segmented workspace: **`Current conditions`** (default Mudumalai, live/cached `0–96 h` horizons) and **`Historical replay`** (Kelly Fire `2023-08-14`, retrospective ERA5 `FWI 57.82 Extreme`), strictly isolated state + async race guards.
+3. **Forecast (REACT)** (`#forecast`) — Historical PyroStack incidents and **Satellite wildfire detection** (`SegFormerWildfire v1.1`, `validated_conus_fbfm40`, `logistic+guided_net`), with decoupled `T0` / `+12h` / `+24h` / `+36h` / `+48h` CONTAIN checkpoint selector.
+4. **Containment (CONTAIN)** (`#contain`) — Matched uncontrolled vs. controlled multi-agent simulation (legacy `#simulation` redirects here cleanly).
+5. **BLACKOUT** (`#blackout`) — Independent synthetic partial-observability bonus mission (`U1–U6` fixed fleet).
 
-| REACT Satellite RGB & Active-Fire Comparison | REACT Hybrid `+48h` Spread Forecast |
-|---|---|
-| ![RGB Comparison](reports/phase_10_7_final_submission/screenshots/15_react_sat_rgb_close_1920x1080.png) | ![Forecast 48h](reports/phase_10_7_final_submission/screenshots/17_react_sat_forecast_48h_1920x1080.png) |
+## Application Screenshots (Verified Phase 10.8.2 & 10.6.2 Captures)
 
-| CONTAIN Matched Comparison (Diff Overlay) | BLACKOUT Partial Observability (`CAL01 ck42`) |
+| Mission Control (Populated 4/4 Kelly Session) | PREVENT Current Conditions (Mudumalai +24h) |
 |---|---|
-| ![CONTAIN Diff](reports/phase_10_7_final_submission/screenshots/21_contain_diff_1920x1080.png) | ![BLACKOUT CAL01](reports/phase_10_7_final_submission/screenshots/27_blackout_cal01_1920x1080.png) |
+| ![Mission Control](reports/phase_10_8_2_workspace_refinement/screenshots/after_05_mission_control_populated_1920x1080.png) | ![PREVENT Current](reports/phase_10_8_2_workspace_refinement/screenshots/after_02_prevent_current_mudumalai_1920x1080.png) |
+
+| PREVENT Historical Replay (Kelly 2023-08-14) | CONTAIN Matched Comparison (T0 Proxy) |
+|---|---|
+| ![PREVENT Kelly](reports/phase_10_8_2_workspace_refinement/screenshots/after_03_prevent_historical_kelly_1920x1080.png) | ![CONTAIN T0](reports/phase_10_8_2_workspace_refinement/screenshots/after_04_contain_kelly_T0_1920x1080.png) |
+
+| REACT Satellite RGB & Active-Fire Comparison | BLACKOUT Partial Observability (`CAL01 ck42`) |
+|---|---|
+| ![RGB Comparison](reports/phase_10_7_final_submission/screenshots/15_react_sat_rgb_close_1920x1080.png) | ![BLACKOUT CAL01](reports/phase_10_7_final_submission/screenshots/27_blackout_cal01_1920x1080.png) |
 
 ---
 
@@ -141,6 +149,8 @@ ooty-hacks/
 
 ## Provenance, Limitations & Documentation Pack
 
+- **Phase 10.8.2 Final Workspace Refinement Report:** [`reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md`](reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md)
+- **Phase 10.8.1 CONTAIN Handover Audit:** [`reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md`](reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md)
 - **Phase 10.8 Unified Kelly Lifecycle Report & Script:** [`reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md`](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md) · [`Updated Judge Demo Script`](reports/phase_10_8_unified_demo/UPDATED_JUDGE_DEMO_SCRIPT.md)
 - **Full Phase 10.7 Final Judge & Submission Pack:** [`reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md`](reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md)
 - **Model & Data Provenance:** [`DATA_AND_MODEL_PROVENANCE.md`](reports/phase_10_7_final_submission/DATA_AND_MODEL_PROVENANCE.md) *(includes honest disclosure of author-trained pre-event `SegFormerWildfire` v1.1 dated `2026-12-18`)*
