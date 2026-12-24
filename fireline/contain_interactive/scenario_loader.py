@@ -43,7 +43,7 @@ class InteractiveScenario:
     incident_id: str
     handover_id: str | None
     forecast_id: str | None
-    origin_timestamp_utc: str | None
+    origin_timestamp_utc: str | None  # Effective simulation start time (t0 for T0, +12h/+24h timestamp for forecast frame)
     selected_horizon_hours: int | None
     state_semantics: str
     state_semantics_label: str
@@ -63,6 +63,7 @@ class InteractiveScenario:
     causal_weather_available: bool = True
     satellite_meta: dict[str, Any] | None = None
     fuel_validated: bool = True
+    observation_timestamp_utc: str | None = None  # Underlying observation/issue timestamp before forecast lead offset
 
     def public_summary(self) -> dict[str, Any]:
         init_cells = int(self.initial_fire_mask.sum())
@@ -75,6 +76,8 @@ class InteractiveScenario:
             "handover_id": self.handover_id,
             "forecast_id": self.forecast_id,
             "origin_timestamp_utc": self.origin_timestamp_utc,
+            "observation_timestamp_utc": self.observation_timestamp_utc or self.origin_timestamp_utc,
+            "effective_start_timestamp_utc": self.origin_timestamp_utc,
             "selected_horizon_hours": self.selected_horizon_hours,
             "state_semantics": self.state_semantics,
             "state_semantics_label": self.state_semantics_label,
@@ -262,7 +265,8 @@ def load_from_historical_handover(
         incident_id=str(meta.get("incident_id", "")),
         handover_id=handover_id,
         forecast_id=str(meta.get("forecast_id", "")),
-        origin_timestamp_utc=meta.get("forecast_origin_utc"),
+        origin_timestamp_utc=meta.get("selected_frame_timestamp_utc") or meta.get("forecast_origin_utc"),
+        observation_timestamp_utc=meta.get("forecast_origin_utc"),
         selected_horizon_hours=int(h) if h is not None else 0,
         state_semantics=sem,
         state_semantics_label=_semantics_label(sem, h),
@@ -343,7 +347,8 @@ def load_from_satellite_handover(
         incident_id=str(meta.get("scenario_id", handover_id)),
         handover_id=handover_id,
         forecast_id=str(meta.get("forecast_id", "")),
-        origin_timestamp_utc=meta.get("forecast_origin_utc"),
+        origin_timestamp_utc=meta.get("selected_frame_timestamp_utc") or meta.get("forecast_origin_utc"),
+        observation_timestamp_utc=meta.get("forecast_origin_utc"),
         selected_horizon_hours=int(h) if h is not None else 0,
         state_semantics=sem,
         state_semantics_label=_semantics_label(sem, h),

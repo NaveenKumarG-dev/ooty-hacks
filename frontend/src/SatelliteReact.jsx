@@ -246,7 +246,8 @@ export default function SatelliteReact({
   const [error, setError] = useState("");
   const [hoBusy, setHoBusy] = useState(false);
   const [hoMsg, setHoMsg] = useState("");
-  const [hoFrameMode, setHoFrameMode] = useState("t0"); // t0 | selected
+  // Explicitly decoupled from playback `frameIndex` — defaults strictly to T0 observed (0).
+  const [handoverFrameIndex, setHandoverFrameIndex] = useState(0);
   const [lifecycleContext, setLifecycleContext] = useState(null);
 
   drawingRef.current = drawing;
@@ -902,12 +903,13 @@ export default function SatelliteReact({
     if (!fcData?.forecast_id) return;
     setHoBusy(true);
     setHoMsg("");
-    const targetFrame = hoFrameMode === "selected" ? frameIndex : 0;
+    const maxIdx = Math.max(0, (fcData.frames?.length || 1) - 1);
+    const targetFrame = Math.min(Math.max(0, Number(handoverFrameIndex) || 0), maxIdx);
     try {
       const ho = await api(`react/satellite/forecasts/${fcData.forecast_id}/contain-handover`, {
         frame_index: targetFrame,
       }, "POST");
-      setHoMsg(`Handover ${ho.handover_id} ready (frame #${targetFrame})`);
+      setHoMsg(`Handover ${ho.handover_id} ready (frame #${targetFrame}, ${fmt(ho.state_affected_area_km2)} km²)`);
       onHandoverToContain?.(ho);
     } catch (e) {
       setError(e.message);
@@ -1482,30 +1484,35 @@ export default function SatelliteReact({
                       <div className="rf-hb-text">
                         <b><ShieldCheck size={14} /> CONTAIN handover</b>
                         <small>
-                          Default uses <span style={{ fontWeight: 600, color: "#f1f4f8" }}>T0 observed active-fire proxy</span> (early intervention, no future ground truth).
+                          Independent of timeline playback (currently viewing{" "}
+                          {frames[frameIndex]?.horizon_hours ? `+${frames[frameIndex].horizon_hours}h` : "T0"}).
+                          Default deploys at <span style={{ fontWeight: 600, color: "#f1f4f8" }}>T0 observed</span> (no future ground truth).
                         </small>
-                        <div className="row" style={{ gap: 8, marginTop: 4, flexWrap: "wrap", fontSize: 11 }}>
-                          <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
-                            <input
-                              type="radio"
-                              name="sr-ho-mode"
-                              checked={hoFrameMode === "t0"}
-                              onChange={() => setHoFrameMode("t0")}
-                            />
-                            T0 observed ({fmt(frames[0]?.cumulative_burned_area_km2)} km²)
-                          </label>
-                          {frameIndex > 0 && (
-                            <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
-                              <input
-                                type="radio"
-                                name="sr-ho-mode"
-                                checked={hoFrameMode === "selected"}
-                                onChange={() => setHoFrameMode("selected")}
-                              />
-                              +{frames[frameIndex]?.horizon_hours}h simulated ({fmt(frames[frameIndex]?.cumulative_burned_area_km2)} km²)
-                            </label>
-                          )}
-                        </div>
+                        <label style={{ display: "grid", gap: 3, marginTop: 4, fontSize: 11 }}>
+                          <span style={{ color: "#9db0c6" }}>Initialization checkpoint</span>
+                          <select
+                            aria-label="CONTAIN initialization checkpoint"
+                            data-testid="sr-handover-checkpoint"
+                            value={Math.min(handoverFrameIndex, Math.max(0, frames.length - 1))}
+                            onChange={(e) => setHandoverFrameIndex(Number(e.target.value))}
+                            style={{
+                              background: "#0d1621",
+                              color: "#f1f4f8",
+                              border: "1px solid #2b3c52",
+                              borderRadius: 6,
+                              padding: "4px 6px",
+                              fontSize: 11,
+                            }}
+                          >
+                            {frames.map((fr) => (
+                              <option key={fr.frame_index} value={fr.frame_index}>
+                                {fr.horizon_hours === 0
+                                  ? `T0 observed — early intervention (${fmt(fr.cumulative_burned_area_km2)} km², ${fr.cumulative_burned_cells_100m} cells)`
+                                  : `+${fr.horizon_hours}h simulated — delayed (${fmt(fr.cumulative_burned_area_km2)} km², ${fr.cumulative_burned_cells_100m} cells)`}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                       </div>
                       <button className="primary rf-ho-btn" disabled={hoBusy} onClick={triggerHandover}>
                         {hoBusy ? "Preparing…" : "Open in CONTAIN"} <ArrowRight size={14} />

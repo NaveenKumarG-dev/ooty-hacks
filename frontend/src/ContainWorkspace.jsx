@@ -615,8 +615,25 @@ export default function ContainWorkspace({ online, handover, onClearHandover }) 
               </span>
             )}
             {scenario?.origin_timestamp_utc && (
-              <span className="ct-origin-tag">t0: {scenario.origin_timestamp_utc.replace("T", " ").slice(0, 16)} UTC</span>
+              <span className="ct-origin-tag" title="Effective simulation start timestamp">
+                {scenario.selected_horizon_hours > 0
+                  ? `start (+${scenario.selected_horizon_hours}h): ${scenario.origin_timestamp_utc.replace("T", " ").slice(0, 16)} UTC`
+                  : `t0: ${scenario.origin_timestamp_utc.replace("T", " ").slice(0, 16)} UTC`}
+              </span>
             )}
+            {scenario?.observation_timestamp_utc && scenario?.selected_horizon_hours > 0 && (
+              <span className="ct-origin-tag" style={{ opacity: 0.78 }} title="Underlying satellite/issue observation timestamp">
+                obs: {scenario.observation_timestamp_utc.replace("T", " ").slice(0, 16)} UTC
+              </span>
+            )}
+            {scenario?.initial_state && (
+              <span className="ct-origin-tag" data-testid="ct-init-summary" title="Selected initial fire state passed to CONTAIN (no REACT probability field consumed)">
+                init: {fmt(scenario.initial_state.affected_area_km2)} km² ({scenario.initial_state.affected_cells_100m} cells)
+              </span>
+            )}
+            <span className="ct-origin-tag" title="Selected simulation setup">
+              {engine === "aniso" ? "aniso" : "grouped"} · {strategy} · {fleet.preset} · {(horizonTicks / 6).toFixed(0)}h
+            </span>
             {scenario?.source_type === "react_satellite_handover" && (
               <span className="ct-sem-pill teal">Satellite handover · {scenario.handover_id}</span>
             )}

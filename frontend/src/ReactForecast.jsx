@@ -265,6 +265,7 @@ function HistoricalReactWorkspace({
   const [error, setError] = useState("");
   const [handoverBusy, setHandoverBusy] = useState(false);
   const [handoverStatus, setHandoverStatus] = useState("");
+  const [handoverFrameIndex, setHandoverFrameIndex] = useState(0);
 
   // Timeline state
   const [frameIndex, setFrameIndex] = useState(0);
@@ -713,9 +714,11 @@ function HistoricalReactWorkspace({
     setHandoverBusy(true);
     setHandoverStatus("");
     try {
+      const maxIdx = Math.max(0, (forecastData.frames?.length || 1) - 1);
+      const targetFrame = Math.min(Math.max(0, Number(handoverFrameIndex) || 0), maxIdx);
       const ho = await api(
         `react/historical/forecasts/${forecastData.forecast_id}/contain-handover`,
-        { frame_index: frameIndex },
+        { frame_index: targetFrame },
         "POST",
       );
       setHandoverStatus(`Handover ${ho.handover_id} ready (${ho.state_semantics})`);
@@ -1897,12 +1900,32 @@ function HistoricalReactWorkspace({
                           <ShieldCheck size={14} /> CONTAIN handover (Phase 10.4)
                         </b>
                         <small>
-                          Transfers validated{" "}
-                          {frameIndex === 0
-                            ? "observed origin (t0)"
-                            : `simulated +${activeFrame?.horizon_hours}h state`}{" "}
-                          with zero future labels.
+                          Independent of timeline playback (default{" "}
+                          <span style={{ fontWeight: 600, color: "#f1f4f8" }}>T0 observed origin</span>
+                          , zero future labels).
                         </small>
+                        <select
+                          aria-label="Historical CONTAIN initialization checkpoint"
+                          value={Math.min(handoverFrameIndex, Math.max(0, (forecastData.frames?.length || 1) - 1))}
+                          onChange={(e) => setHandoverFrameIndex(Number(e.target.value))}
+                          style={{
+                            marginTop: 4,
+                            background: "#0d1621",
+                            color: "#f1f4f8",
+                            border: "1px solid #2b3c52",
+                            borderRadius: 6,
+                            padding: "4px 6px",
+                            fontSize: 11,
+                          }}
+                        >
+                          {(forecastData.frames || []).map((fr) => (
+                            <option key={fr.frame_index} value={fr.frame_index}>
+                              {fr.horizon_hours === 0
+                                ? `T0 observed (${fmt(fr.cumulative_burned_area_km2)} km²)`
+                                : `+${fr.horizon_hours}h simulated (${fmt(fr.cumulative_burned_area_km2)} km²)`}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                       <button
                         className="primary rf-ho-btn"
