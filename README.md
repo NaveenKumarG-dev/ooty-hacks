@@ -3,8 +3,8 @@
 **Ooty Hacks 2026** (including Bonus Mission PS 01: *THE BLACKOUT*)  
 Offline-capable, full-stack geospatial wildfire intelligence platform uniting **environmental risk assessment**, **real Sentinel-2 active-fire detection**, **hybrid spread forecasting**, **autonomous multi-agent containment simulation**, and **partial-observability reasoning**.
 
-> **Status:** **Release Candidate Frozen** on branch `release/phase-10.6.3-final-verification` (`23bf740`).  
-> **Verification:** `330/330` pytest passed · `7/7` workflows verified · `5/5` Playwright E2E suites passed · `vite build` passed · `159/159` protected manifest entries verified · `OFFLINE_REHEARSAL_OK` (`114` blocked external requests, `0` errors) · Zero P0/P1 blockers.  
+> **Status:** **Release Candidate Frozen** — Phase 10.8 unified Kelly Fire lifecycle on branch `feat/phase-10.8-unified-kelly-demo` (rollback release: `release/phase-10.6.3-final-verification` at `b6a520e`).  
+> **Verification:** `337/337` pytest passed · `6/6` Playwright E2E suites passed (incl. unified lifecycle + strict offline rehearsal) · `vite build` passed · `8/8` protected SHA-256 exact matches · Zero P0/P1 blockers.  
 > **Disclaimer:** *Research simulation and decision-support prototype — **not** validated operational firefighting, dispatch, or life-safety software.*
 
 ---
@@ -141,6 +141,7 @@ ooty-hacks/
 
 ## Provenance, Limitations & Documentation Pack
 
+- **Phase 10.8 Unified Kelly Lifecycle Report & Script:** [`reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md`](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md) · [`Updated Judge Demo Script`](reports/phase_10_8_unified_demo/UPDATED_JUDGE_DEMO_SCRIPT.md)
 - **Full Phase 10.7 Final Judge & Submission Pack:** [`reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md`](reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md)
 - **Model & Data Provenance:** [`DATA_AND_MODEL_PROVENANCE.md`](reports/phase_10_7_final_submission/DATA_AND_MODEL_PROVENANCE.md) *(includes honest disclosure of author-trained pre-event `SegFormerWildfire` v1.1 dated `2026-12-18`)*
 - **Known Limitations:** [`KNOWN_LIMITATIONS.md`](reports/phase_10_7_final_submission/KNOWN_LIMITATIONS.md)

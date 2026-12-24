@@ -1,0 +1,23 @@
+{
+  "page_errors": [],
+  "console_errors": [],
+  "failed_api_requests": [],
+  "steps": {
+    "prevent_kelly_default": "passed",
+    "prevent_responsive_desktop": "passed",
+    "prevent_to_react_handover": "passed",
+    "react_live_detection": "passed (34 px / 1.36 ha)",
+    "react_hybrid_forecast_48h": "passed (0.07 -> 4.62 km2)",
+    "contain_matched_simulation": "passed (0.07 -> 0.30 vs 0.17, +0.13 km2, 56.5%, 18/18)",
+    "mudumalai_generic_handover": "passed"
+  },
+  "metrics": {
+    "contain_overview": "Initial proxy | 0.07 km² | Uncontrolled | 0.30 km² | Controlled | 0.17 km² | Net avoided | +0.13 km² | Growth red. | 56.5% | Interventions | 18 / 18 | Violations | 0 | Optimizer | 467 ms | Affected area over time (km²) | Uncontrolled | Controlled | 0.00 | 0.15 | 0.30 | t0 | +6.0h | +12.0h | Net simulated avoided area (km²) | +0.13 | 0.13 | 0 | t0 | +12.0h | Line built | 600 m | Water used | 6,400 L | Retardant | 8,00"
+  },
+  "offline_rehearsal": {
+    "page_errors": [],
+    "console_errors": [],
+    "failed_api_requests": [],
+    "blocked_external": 60
+  }
+}
