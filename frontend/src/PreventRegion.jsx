@@ -225,11 +225,8 @@ function validStatusLabel(status) {
 export default function PreventRegion({
   online,
   runSignal,
-  requestedMode,
-  onModeConsumed,
   onStatusChange,
   onContinueToSatellite,
-  onResultChange,
 }) {
   const mapDivRef = useRef(null);
   const mapShellRef = useRef(null);
@@ -247,9 +244,9 @@ export default function PreventRegion({
   // Per-mode isolated async request tokens prevent stale responses crossing modes!
   const reqGenRef = useRef({ current: 0, historical: 0 });
   const valGenRef = useRef({ current: 0, historical: 0 });
-  const modeRef = useRef(requestedMode === "historical" ? "historical" : "current");
+  const modeRef = useRef("current");
 
-  const [mode, setMode] = useState(requestedMode === "historical" ? "historical" : "current");
+  const [mode, setMode] = useState("current");
   const [modeStates, setModeStates] = useState(() => ({
     current: makeInitialModeState("current"),
     historical: makeInitialModeState("historical"),
@@ -288,21 +285,6 @@ export default function PreventRegion({
       return { ...prev, [targetMode]: next };
     });
   };
-
-  // Honor external mode launch from Mission Control
-  useEffect(() => {
-    if (!requestedMode) return;
-    if (requestedMode === "current" || requestedMode === "historical") {
-      setMode(requestedMode);
-      const targetBbox = statesRef.current[requestedMode].bbox;
-      if (targetBbox && mapRef.current) {
-        mapRef.current.stop();
-        mapRef.current.fitBounds(bboxToLeaflet(targetBbox), { padding: [28, 28], animate: false });
-      }
-      setDrawing(false);
-    }
-    onModeConsumed?.();
-  }, [requestedMode, onModeConsumed]);
 
   // Active mode derived view
   const ms = modeStates[mode];
@@ -820,28 +802,6 @@ export default function PreventRegion({
             stage: "succeeded",
             busy: false,
           }));
-          onResultChange?.({
-            mode: targetMode,
-            isKelly: !!res.geometry?.is_default_kelly || sameBbox(res.geometry?.bbox_wgs84, KELLY_FALLBACK_BBOX),
-            isMudumalai: !!res.geometry?.is_default_mudumalai || sameBbox(res.geometry?.bbox_wgs84, MUDUMALAI_FALLBACK_BBOX),
-            region_label:
-              sameBbox(res.geometry?.bbox_wgs84, KELLY_FALLBACK_BBOX)
-                ? "Kelly Fire (CA, USA)"
-                : sameBbox(res.geometry?.bbox_wgs84, MUDUMALAI_FALLBACK_BBOX)
-                  ? "Mudumalai (proposed BBOX, India)"
-                  : "Custom BBOX",
-            analysis_id: res.analysis_id,
-            analysis_date: res.analysis_date_local,
-            valid_time_utc: res.weather_summary?.observation_timestamp_utc,
-            horizon_hours: res.forecast_horizon_hours ?? 0,
-            fwi: res.raw_fwi_indices?.fwi_mean ?? res.raw_fwi_indices?.fwi,
-            fwi_class_label:
-              (res.raw_fwi_indices?.distinct_severity_classes || 0) > 1
-                ? "Mixed classes"
-                : res.raw_fwi_indices?.fwi_class_label || "—",
-            data_origin: res.weather_summary?.day_data_origin || res.data_origin,
-            analysis_mode: res.analysis_mode,
-          });
           if (overrideHorizon === null && modeRef.current === targetMode && mapRef.current) {
             mapRef.current.fitBounds(lay.bounds_wgs84, { padding: [28, 28], animate: false });
           }

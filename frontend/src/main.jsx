@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/jetbrains-mono";
 import {
-  LayoutDashboard,
   ShieldCheck,
   ChartSpline,
   ShieldAlert,
@@ -15,7 +14,6 @@ import {
   Radio,
 } from "lucide-react";
 import { api } from "./data";
-import MissionControl from "./MissionControl";
 import Blackout from "./Blackout";
 import PreventRegion from "./PreventRegion";
 import ReactForecast from "./ReactForecast";
@@ -23,7 +21,6 @@ import ContainWorkspace from "./ContainWorkspace";
 import "./style.css";
 
 const pages = [
-  ["mission-control", "Mission Control", LayoutDashboard, "Mission Control"],
   ["risk", "Risk analysis", ShieldAlert, "Risk analysis (PREVENT)"],
   ["forecast", "Forecast", ChartSpline, "Spread forecast (REACT)"],
   ["contain", "Containment", ShieldCheck, "Containment planning (CONTAIN)"],
@@ -31,8 +28,9 @@ const pages = [
 ];
 
 const REDIRECTS = {
-  "": "mission-control",
-  overview: "mission-control",
+  "": "risk",
+  overview: "risk",
+  "mission-control": "risk",
   simulation: "contain",
 };
 
@@ -49,7 +47,7 @@ function App() {
   const [online, setOnline] = useState(null);
   const [settings, setSettings] = useState(false);
 
-  // Live system/capability status for Mission Control (no fabricated monitoring states)
+  // Live backend diagnostics displayed inside the bottom-left API connection dialog
   const [sysStatus, setSysStatus] = useState({
     preventReady: false,
     detectorReady: false,
@@ -61,22 +59,7 @@ function App() {
     kellySatCached: false,
   });
 
-  // Session-only genuine analysis results (empty until executed in this browser session)
-  const [sessionResults, setSessionResults] = useState({
-    prevent: null,
-    reactDetection: null,
-    reactForecast: null,
-    contain: null,
-  });
-  const [kellyProgress, setKellyProgress] = useState({
-    prevent: false,
-    detect: false,
-    forecast: false,
-    contain: false,
-  });
-
-  // PREVENT state & launch mode
-  const [preventRequestedMode, setPreventRequestedMode] = useState(null);
+  // PREVENT state
   const [riskRunSignal, setRiskRunSignal] = useState(0);
   const [riskMeta, setRiskMeta] = useState({
     mode: "current",
@@ -112,46 +95,6 @@ function App() {
     else setRoute(resolveRoute(clean));
   }, []);
 
-  const handleLaunchCurrent = useCallback(() => {
-    setPreventRequestedMode("current");
-    navigate("#risk");
-  }, [navigate]);
-
-  const handleLaunchHistorical = useCallback(() => {
-    setPreventRequestedMode("historical");
-    navigate("#risk");
-  }, [navigate]);
-
-  const consumePreventMode = useCallback(() => setPreventRequestedMode(null), []);
-
-  const handlePreventResult = useCallback((summary) => {
-    setSessionResults((prev) => ({ ...prev, prevent: summary }));
-    if (summary?.mode === "historical" && summary?.isKelly) {
-      setKellyProgress((prev) => ({ ...prev, prevent: true }));
-    }
-  }, []);
-
-  const handleDetectionResult = useCallback((summary) => {
-    setSessionResults((prev) => ({ ...prev, reactDetection: summary }));
-    if (summary?.isKelly) {
-      setKellyProgress((prev) => ({ ...prev, detect: true }));
-    }
-  }, []);
-
-  const handleForecastResult = useCallback((summary) => {
-    setSessionResults((prev) => ({ ...prev, reactForecast: summary }));
-    if (summary?.isKelly) {
-      setKellyProgress((prev) => ({ ...prev, forecast: true }));
-    }
-  }, []);
-
-  const handleContainResult = useCallback((summary) => {
-    setSessionResults((prev) => ({ ...prev, contain: summary }));
-    if (summary?.isKelly) {
-      setKellyProgress((prev) => ({ ...prev, contain: true }));
-    }
-  }, []);
-
   const handlePreventToReact = useCallback(
     (ho) => {
       setPreventToReactHandover(ho);
@@ -178,7 +121,7 @@ function App() {
     } catch {}
   }, []);
 
-  // Hash routing + compatibility redirects (#overview -> #mission-control, #simulation -> #contain)
+  // Hash routing + compatibility redirects ("", #overview, #mission-control -> #risk; #simulation -> #contain)
   useEffect(() => {
     const syncHash = () => {
       const raw = (location.hash || "").replace(/^#/, "").trim().toLowerCase();
@@ -196,7 +139,7 @@ function App() {
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
-  // Live backend health + real capability discovery (zero synthetic fallback execution)
+  // Live backend health + real capability discovery for the connection diagnostics popover
   useEffect(() => {
     let active = true;
     async function probe() {
@@ -224,14 +167,16 @@ function App() {
       } catch {
         if (!active) return;
         setOnline(false);
-        setSysStatus((prev) => ({
-          ...prev,
+        setSysStatus({
           preventReady: false,
           detectorReady: false,
           reactReady: false,
           containReady: false,
           blackoutReady: false,
-        }));
+          mudumalaiPreventCached: false,
+          kellyPreventCached: false,
+          kellySatCached: false,
+        });
       }
     }
     probe();
@@ -251,11 +196,22 @@ function App() {
     document.title = `FIRELINE — ${heading}${modeSuffix}`;
   }, [page, heading, riskMeta.mode]);
 
+  const diagRows = [
+    ["Backend API", online === true ? "Connected" : online === false ? "Offline" : "Checking…", online === true ? "ok" : online === false ? "err" : "neutral"],
+    ["PREVENT (CFFDRS v3)", sysStatus.preventReady ? "Available" : "Unavailable", sysStatus.preventReady ? "ok" : "neutral"],
+    ["SegFormerWildfire v1.1", sysStatus.detectorReady ? "Model loaded" : "Unavailable", sysStatus.detectorReady ? "ok" : "neutral"],
+    ["REACT Forecast", sysStatus.reactReady ? "Available" : "Unavailable", sysStatus.reactReady ? "ok" : "neutral"],
+    ["CONTAIN Planner", sysStatus.containReady ? "Available" : "Unavailable", sysStatus.containReady ? "ok" : "neutral"],
+    ["BLACKOUT (PS 01)", sysStatus.blackoutReady ? "Mission ready" : "Unavailable", sysStatus.blackoutReady ? "warn" : "neutral"],
+    ["Mudumalai weather cache", sysStatus.mudumalaiPreventCached ? "Cached" : "Live fetch required", sysStatus.mudumalaiPreventCached ? "ok" : "neutral"],
+    ["Kelly offline source cache", sysStatus.kellyPreventCached && sysStatus.kellySatCached ? "Ready (ERA5 + S2)" : "Incomplete", sysStatus.kellyPreventCached && sysStatus.kellySatCached ? "ok" : "warn"],
+  ];
+
   return (
     <>
       <header>
         <div className="bar">
-          <a href="#mission-control" className="brand">
+          <a href="#risk" className="brand">
             <svg width="30" height="36" viewBox="0 0 32 38">
               <path
                 fill="#ff5829"
@@ -280,7 +236,11 @@ function App() {
           </nav>
           <div className="ridge" aria-hidden="true" />
           <div className="connection">
-            <button className="status" onClick={() => setSettings(true)}>
+            <button
+              className="status"
+              data-testid="api-diagnostics-trigger"
+              onClick={() => setSettings(true)}
+            >
               <i className={online ? "connected" : ""} />
               {online === null
                 ? "Connecting"
@@ -290,7 +250,7 @@ function App() {
             </button>
             <button
               className="settings"
-              aria-label="Connection settings"
+              aria-label="Connection and system diagnostics"
               onClick={() => setSettings(true)}
             >
               <Settings2 size={19} />
@@ -303,12 +263,7 @@ function App() {
           <div>
             <h1>{heading}</h1>
             <div className="meta">
-              {page === "mission-control" ? (
-                <>
-                  <Clock3 size={15} />
-                  Wildfire intelligence workspace · real capabilities &amp; session results only
-                </>
-              ) : page === "blackout" ? (
+              {page === "blackout" ? (
                 <>
                   <Clock3 size={15} />
                   Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
@@ -393,24 +348,13 @@ function App() {
           ) : null}
         </div>
 
-        {page === "mission-control" ? (
-          <MissionControl
-            online={online}
-            sysStatus={sysStatus}
-            sessionResults={sessionResults}
-            kellyProgress={kellyProgress}
-            onLaunchCurrent={handleLaunchCurrent}
-            onLaunchHistorical={handleLaunchHistorical}
-            onNavigate={navigate}
-          />
-        ) : page === "blackout" ? (
+        {page === "blackout" ? (
           <Blackout online={online === true} />
         ) : page === "contain" ? (
           <ContainWorkspace
             online={online}
             handover={containHandover}
             onClearHandover={clearHandover}
-            onRunComplete={handleContainResult}
           />
         ) : page === "forecast" ? (
           <ReactForecast
@@ -421,18 +365,13 @@ function App() {
             onHandoverToContain={handleHandoverToContain}
             preventHandover={preventToReactHandover}
             onConsumePreventHandover={clearPreventToReact}
-            onDetectionComplete={handleDetectionResult}
-            onForecastComplete={handleForecastResult}
           />
         ) : (
           <PreventRegion
             online={online === true}
             runSignal={riskRunSignal}
-            requestedMode={preventRequestedMode}
-            onModeConsumed={consumePreventMode}
             onStatusChange={setRiskMeta}
             onContinueToSatellite={handlePreventToReact}
-            onResultChange={handlePreventResult}
           />
         )}
       </main>
@@ -441,10 +380,11 @@ function App() {
           <form
             role="dialog"
             aria-modal="true"
+            data-testid="api-diagnostics-dialog"
             onKeyDown={(event) => {
               if (event.key === "Escape") setSettings(false);
             }}
-            aria-label="Connection settings"
+            aria-label="Connection and system diagnostics"
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
               e.preventDefault();
@@ -453,7 +393,7 @@ function App() {
             }}
           >
             <h2>
-              Connection settings{" "}
+              System diagnostics{" "}
               <button
                 type="button"
                 aria-label="Close"
@@ -462,11 +402,17 @@ function App() {
                 <X size={18} />
               </button>
             </h2>
-            <p>
-              {online
-                ? "Connected to the FIRELINE API."
-                : "The local FastAPI backend is unavailable or requires authentication. Start uvicorn on port 8000 to execute genuine analyses (no synthetic placeholders are shown)."}
-            </p>
+            <div className="diag-list" aria-label="Service and cache status">
+              {diagRows.map(([label, val, tone]) => (
+                <div className="diag-row" key={label}>
+                  <span>{label}</span>
+                  <b>
+                    <i className={`diag-dot ${tone}`} aria-hidden="true" />
+                    {val}
+                  </b>
+                </div>
+              ))}
+            </div>
             <label>
               API token
               <input
@@ -478,8 +424,7 @@ function App() {
               />
             </label>
             <p>
-              Stored in this tab for this session. Reconnecting reloads the
-              dashboard.
+              Local availability check only — does not represent continuous real-world monitoring.
             </p>
             <button className="primary">Save and reconnect</button>
           </form>

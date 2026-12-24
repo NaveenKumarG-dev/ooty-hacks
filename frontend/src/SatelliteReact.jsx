@@ -172,8 +172,6 @@ export default function SatelliteReact({
   onHandoverToContain,
   preventHandover,
   onConsumePreventHandover,
-  onDetectionComplete,
-  onForecastComplete,
 }) {
   const mapDivRef = useRef(null);
   const mapShellRef = useRef(null);
@@ -815,20 +813,6 @@ export default function SatelliteReact({
         async (st) => {
           const res = await api(`react/satellite/detections/${st.detection_id}/result`);
           setDetData(res);
-          const rb = res.geometry?.bbox_wgs84 || [];
-          const isKellyDet =
-            rb.length === 4 &&
-            Math.abs(rb[0] - KELLY_BBOX[0]) < 1e-3 &&
-            Math.abs(rb[1] - KELLY_BBOX[1]) < 1e-3;
-          onDetectionComplete?.({
-            isKelly: isKellyDet,
-            detection_id: res.detection_id,
-            scene_id: res.detection?.scene_id || res.scene_id || selectedSceneId,
-            acquisition_date: (res.detection?.acquisition_timestamp_utc || res.requested_date || "").slice(0, 10),
-            fire_pixels: res.detection?.total_fire_pixels ?? 0,
-            fire_area_ha: res.detection?.total_estimated_area_ha ?? 0,
-            status: res.detection?.status,
-          });
           fitBbox(res.geometry.bbox_wgs84);
           if (res.detection.status === "fire_detected" && res.detection.detected_regions?.length) {
             const firstId = res.detection.detected_regions[0].region_id;
@@ -869,23 +853,6 @@ export default function SatelliteReact({
         async (st) => {
           const res = await api(`react/satellite/forecasts/${st.forecast_id}/result`);
           setFcData(res);
-          const fFrames = res.frames || [];
-          const last = fFrames[fFrames.length - 1];
-          const first = fFrames[0];
-          const fb = detData?.geometry?.bbox_wgs84 || bbox || [];
-          const isKellyFc =
-            fb.length === 4 &&
-            Math.abs(fb[0] - KELLY_BBOX[0]) < 1e-3 &&
-            Math.abs(fb[1] - KELLY_BBOX[1]) < 1e-3;
-          onForecastComplete?.({
-            isKelly: isKellyFc,
-            forecast_id: res.forecast_id,
-            model_id: res.model_id,
-            origin_date: (first?.target_time_utc || detData?.detection?.acquisition_timestamp_utc || requestedDate || "").slice(0, 10),
-            horizon_hours: last?.horizon_hours ?? Number(horizonHours),
-            initial_area_km2: first?.cumulative_burned_area_km2 ?? null,
-            final_area_km2: last?.cumulative_burned_area_km2 ?? null,
-          });
           setFrameIndex(Math.min(1, res.frames.length - 1));
         },
         (st) => setError(st.error?.message || "Spread forecast failed."),
