@@ -71,7 +71,7 @@ try {
   await p1.locator('[data-testid="ct-init-summary"]').waitFor({ timeout: 20000 });
   const init1 = await p1.locator('[data-testid="ct-init-summary"]').innerText();
   assert.match(init1, /0\.07 km² \(7 cells\)/, `Expected 0.07 km2 (7 cells), got ${init1}`);
-  const meta1 = await p1.locator(".ct-title-meta").innerText();
+  const meta1 = await p1.locator(".ct-src-detail").innerText();
   assert.match(meta1, /2023-08-15 19:13 UTC/);
 
   await p1.getByRole("button", { name: /Run simulation/i }).click();
@@ -108,9 +108,9 @@ try {
   await p1.locator('[data-testid="ct-init-summary"]').waitFor({ timeout: 20000 });
   const init3 = await p1.locator('[data-testid="ct-init-summary"]').innerText();
   assert.match(init3, /2\.24 km² \(224 cells\)/, `Expected 2.24 km2 (224 cells), got ${init3}`);
-  const meta3 = await p1.locator(".ct-title-meta").innerText();
-  assert.match(meta3, /start \(\+12h\): 2023-08-16 07:13 UTC/, `Missing effective +12h start time in: ${meta3}`);
-  assert.match(meta3, /obs: 2023-08-15 19:13 UTC/, `Missing observation timestamp in: ${meta3}`);
+  const meta3 = await p1.locator(".ct-src-detail").innerText();
+  assert.match(meta3, /Simulated \+12h/, `Missing +12h simulated badge in: ${meta3}`);
+  assert.match(meta3, /2023-08-16 07:13 UTC/, `Missing effective +12h start time in: ${meta3}`);
 
   await p1.getByRole("button", { name: /Run simulation/i }).click();
   await p1.locator(".ct-stage-badge.ok").waitFor({ timeout: 60000 });
@@ -129,9 +129,10 @@ try {
   await p1.locator('[data-testid="ct-init-summary"]').waitFor({ timeout: 20000 });
   assert.match(await p1.locator('[data-testid="ct-init-summary"]').innerText(), /2\.24 km² \(224 cells\)/);
   await p1.getByRole("button", { name: /Clear handover/i }).click();
-  await p1.locator(".ct-mini-select").selectOption("wind");
+  await p1.getByRole("tab", { name: "Synthetic scenario" }).click();
+  await p1.locator('select[aria-label="Synthetic scenario"]').selectOption("wind");
   await p1.waitForTimeout(500);
-  assert.doesNotMatch(await p1.locator(".ct-title-meta").innerText(), /Satellite handover/);
+  assert.doesNotMatch(await p1.locator(".ct-src-detail").innerText(), /Observed T0 proxy|Simulated \+12h/);
   report.cases.refresh_and_clear_handover = "passed";
   await ctx1.close();
 
