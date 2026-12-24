@@ -150,6 +150,7 @@ ooty-hacks/
 
 ## Provenance, Limitations & Documentation Pack
 
+- **Phase 11.0 Backend Modularization Report:** [`reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md`](reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md) · [`Backend README`](backend/README.md)
 - **Phase 10.8.4 CONTAIN Visualization Refinement Report:** [`reports/phase_10_8_4_contain_visualization/PHASE_10_8_4_CONSOLIDATED_REPORT.md`](reports/phase_10_8_4_contain_visualization/PHASE_10_8_4_CONSOLIDATED_REPORT.md)
 - **Phase 10.8.3 Final Navigation Simplification Report:** [`reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md`](reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md)
 - **Phase 10.8.2 Workspace Refinement Report:** [`reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md`](reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md)
