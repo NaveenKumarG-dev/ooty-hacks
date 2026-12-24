@@ -82,6 +82,7 @@ def _check_req(scenario_id: str, cutoff_step: int) -> None:
         raise HTTPException(status_code=422, detail=f"Invalid checkpoint {cutoff_step}; expected one of {CHECKPOINTS}")
 
 
+@lru_cache(maxsize=32)
 def _run_checkpoint(scenario_id: str, cutoff_step: int) -> tuple[Any, Any, dict[str, Any]]:
     rt = _load_runtime()
     cfg = rt["cfg"]
@@ -130,6 +131,36 @@ def list_scenarios() -> dict[str, Any]:
             {"scenario_id": "BLIND02", "split": "blind", "checkpoints": list(CHECKPOINTS)},
         ],
         "disclaimer": "Synthetic research benchmark only; not operational firefighting guidance.",
+    }
+
+
+@router.get("/terrain")
+def get_terrain() -> dict[str, Any]:
+    """Expose static 64x64 BLACKOUT terrain metadata with explicit row_0=SOUTH orientation."""
+    rt = _load_runtime()
+    ter = rt["terrain"]
+    return {
+        "mission": "THE BLACKOUT",
+        "grid": {"height": GRID_H, "width": GRID_W, "resolution_m": 100, "time_step_min": 10},
+        "orientation": "row_0_south_col_0_west",
+        "coordinate_note": "x_m = col * 100 (East, +u); y_m = row * 100 (North, +v). Flip vertically when drawing top-down.",
+        "elevation_m": np.round(ter.elevation_m, 2).tolist(),
+        "burnable": ter.burnable.astype(bool).tolist(),
+        "land_cover": ter.land_cover.tolist(),
+    }
+
+
+@router.get("/resources")
+def get_resources() -> dict[str, Any]:
+    """Expose official fixed 6-unit BLACKOUT fleet (U1-U6) with zero replenishment."""
+    rt = _load_runtime()
+    units = [u.to_dict() for u in load_official_resources(rt["resources_df"])]
+    return {
+        "mission": "THE BLACKOUT",
+        "resource_semantics": "fixed_official_U1_U6_no_replenishment",
+        "replenishment_allowed": False,
+        "extra_units_allowed": False,
+        "units": units,
     }
 
 

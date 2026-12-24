@@ -2,31 +2,33 @@
 
 ## 1. Release Blockers (Phase 10.1)
 
-1. **Missing React Frontend Source Code (CRITICAL BLOCKER):** `frontend/` contains only `.gitkeep` across `main`, `origin/main`, `origin/frontend`, `origin/feat/phase6-backend`, `origin/revert-2-main`, and entire git history. Full-stack UI integration, browser E2E testing, UI screenshots, and frontend offline asset checks cannot be completed until teammates provide the React source code.
+*None remaining.* The actual React frontend (`main` @ `5c742ea`, PR #4) is integrated with the FastAPI backend and verified live and offline in headless Chrome.
 
-## 2. Verified Technical & Integration Findings
+## 2. Verified Technical & Integration Notes
 
-2. **Cross-Profile Y-Axis Inversion Risk (HIGH):**
+1. **Cross-Profile Y-Axis Orientation (MITIGATED IN UI):**
    - Core FIRELINE (`integration/phase7_1/FRONTEND_HANDOVER.md`): `64×64`, **`row 0 = NORTH`**.
    - THE BLACKOUT (`fireline/blackout/config.py`, `terrain.py`): `64×64`, **`row 0 = SOUTH`** (`y_m = row * 100`).
-   - Frontend must flip the vertical axis when rendering BLACKOUT arrays to prevent North↔South inversion.
+   - [`frontend/src/Blackout.jsx`](../../frontend/src/Blackout.jsx) flips display Y (`displayRow = 63 - row`) inside a locked `aspect-ratio: 1 / 1` stage; visually verified with corner units `U1–U4`.
 
-3. **Uncached `_run_checkpoint` in `fireline/blackout/api.py` (MEDIUM — Demo Latency & Timeout Risk):**
-   - Every request to `/state`, `/forecast`, `/diagnostics`, or `/contain/plan` recomputes assimilation + `M=256` ensemble forecasting (`~0.94–2.38 s` per call).
-   - During our first live HTTP stress pass (`task-73`), hitting `GET /api/v1/blackout/state/BLIND01/18` immediately after 15 back-to-back `/diagnostics` requests hit a **60 s client ReadTimeout**. In isolated sequential execution (`task-92`), the exact same request succeeded in `1,855.3 ms`.
-   - **Recommended fix (post-freeze, additive):** memoize `_run_checkpoint(scenario_id, cutoff_step)` with bounded `lru_cache` (inputs are immutable on disk) so repeated/parallel UI calls for the same checkpoint return in `<10 ms`.
+2. **Memoized `_run_checkpoint` in `fireline/blackout/api.py` (MITIGATED IN PHASE 10.1):**
+   - Previously uncached (1× 60 s ReadTimeout occurred under 15 back-to-back calls in initial stress pass).
+   - Added `@lru_cache(maxsize=32)` (inputs are immutable frozen artifacts + static CSVs) and sequential warm-up fetching in `Blackout.jsx`. Zero timeouts occurred across all live Playwright workflows.
 
-4. **Contract Shape Differences Across Profiles (MEDIUM):**
+3. **Contract Shape Differences Across Profiles (HANDLED):**
    - `GET /api/v1/scenarios` returns a JSON array (`list`), not an object wrapper.
    - `constraint_violations` is `list` (`[]`) in Core CONTAIN vs `int` (`0`) in BLACKOUT CONTAIN.
    - `POST /api/v1/blackout/contain/plan` returns `assignments` as `dict[unit_id, cell_id]` (not a list).
    - `POST /api/v1/contain/optimize` uses strict Pydantic (`extra="forbid"`) and rejects `policy` or `max_steps` with `422`.
 
-5. **Windows Path Separator in Frozen Config (LOW — Portability):**
+4. **Windows Path Separator in Frozen Config (LOW — Portability):**
    - `artifacts/blackout/frozen_inference_config.json` and `outputs/blackout/inference_config.json` store `"transition_model_path": "artifacts\\blackout\\transition_model.pkl"` (backslash). Works on Windows; deploying on Linux/macOS requires normalizing path separators at load time (do NOT mutate frozen files as their SHA-256 is locked).
 
-6. **No HTTP Toggle for Complete Sensor Blackout (LOW — Demo UX):**
-   - `/api/v1/blackout/*` always loads packets from `datasets/blackout/raw/`. Demonstrating a 0-packet complete blackout via the UI requires an additive optional endpoint or precomputed fixture if judges want it interactive.
+5. **No HTTP Toggle for Complete Sensor Blackout (LOW — Demo UX):**
+   - `/api/v1/blackout/*` always loads packets from `datasets/blackout/raw/`. Complete 0-packet blackout was verified directly against the engine (`assimilate_state` / `generate_paired_forecast`).
+
+6. **BLACKOUT View Offline Mode:**
+   - When the FastAPI backend is stopped, the core 5 views fall back cleanly to bundled Phase 6 recordings (`Recorded data`). The `Blackout` view explicitly shows an honest fallback notice requiring the local offline backend rather than substituting fake blind predictions.
 
 ## 3. Inherited Scientific & Operational Limitations (from Phase 10)
 

@@ -1,0 +1,286 @@
+{
+  "console_errors": [],
+  "failed_requests": [],
+  "tile_errors": [],
+  "metrics": {
+    "desktop_1440": {
+      "label": "before_1440x900",
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "scroll": {
+        "w": 1440,
+        "h": 2122
+      },
+      "layout": {
+        "w": 1151,
+        "h": 1618,
+        "display": "grid",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "0px",
+        "maxH": "none",
+        "overflow": "visible"
+      },
+      "mapCard": {
+        "w": 749,
+        "h": 1618,
+        "display": "flex",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "auto",
+        "maxH": "none",
+        "overflow": "hidden"
+      },
+      "pgMap": {
+        "w": 747,
+        "h": 1370,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "1 1 0%",
+        "minH": "446.4px",
+        "maxH": "none",
+        "overflow": "hidden"
+      },
+      "pgLeaflet": {
+        "w": 747,
+        "h": 1370,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "460px",
+        "maxH": "none",
+        "overflow": "hidden"
+      },
+      "stack": {
+        "w": 384,
+        "h": 1618,
+        "display": "grid",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "auto",
+        "maxH": "none",
+        "overflow": "visible"
+      },
+      "tilePane": {
+        "w": 0,
+        "h": 0,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "0px",
+        "maxH": "none",
+        "overflow": "visible"
+      },
+      "overlayImg": {
+        "w": 341,
+        "h": 343,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "0px",
+        "maxH": "none",
+        "overflow": "clip"
+      }
+    },
+    "laptop_1280": {
+      "label": "before_1280x720",
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "scroll": {
+        "w": 1280,
+        "h": 2236
+      },
+      "layout": {
+        "w": 999,
+        "h": 1702,
+        "display": "grid",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "0px",
+        "maxH": "none",
+        "overflow": "visible"
+      },
+      "mapCard": {
+        "w": 643,
+        "h": 1702,
+        "display": "flex",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "auto",
+        "maxH": "none",
+        "overflow": "hidden"
+      },
+      "pgMap": {
+        "w": 641,
+        "h": 1405,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "1 1 0%",
+        "minH": "408px",
+        "maxH": "none",
+        "overflow": "hidden"
+      },
+      "pgLeaflet": {
+        "w": 641,
+        "h": 1405,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "460px",
+        "maxH": "none",
+        "overflow": "hidden"
+      },
+      "stack": {
+        "w": 338,
+        "h": 1702,
+        "display": "grid",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "auto",
+        "maxH": "none",
+        "overflow": "visible"
+      },
+      "tilePane": {
+        "w": 0,
+        "h": 0,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "0px",
+        "maxH": "none",
+        "overflow": "visible"
+      },
+      "overlayImg": {
+        "w": 341,
+        "h": 343,
+        "display": "block",
+        "alignItems": "normal",
+        "flex": "0 1 auto",
+        "minH": "0px",
+        "maxH": "none",
+        "overflow": "clip"
+      }
+    }
+  },
+  "api_sample": {
+    "status": 200,
+    "analysis_timestamp_utc": "2026-12-23T09:29:06.696631Z",
+    "forecast_issue_time_utc": "2026-12-23T08:55:32.415188Z",
+    "retrieved_utc": "2026-12-23T08:55:32.415188Z",
+    "valid_time_utc": "2026-12-23T07:00:00Z",
+    "day_data_origin": "gap_bridge_previous_runs",
+    "noon_utc_hour": 7,
+    "exact_lst_utc_offset_hours": 5.105,
+    "raw_fwi_indices": {
+      "fwi": 27.963,
+      "fwi_class": "high",
+      "fwi_class_label": "High",
+      "fwi_below_5_2_very_low": false,
+      "ffmc": 91.419,
+      "ffmc_class": "Very High",
+      "dmc": 85.069,
+      "dmc_class": "Extreme",
+      "dc": 269.765,
+      "dc_class": "Moderate",
+      "isi": 8.689,
+      "isi_class": "Very High",
+      "bui": 95.136,
+      "bui_class": "Very High",
+      "dfmc_pct": 9.34,
+      "dsr": 9.886,
+      "vpd_kpa": 1.815,
+      "diag_afternoon_peak_fwi": 45.777,
+      "diag_afternoon_peak_tmax_c": 30.3,
+      "diag_afternoon_peak_rhmin_pct": 14,
+      "diag_afternoon_peak_note": "Computed separately from daily T_max/RH_min for diagnostic comparison only; primary CFFDRS indices strictly use 12:00 LST standard observation time."
+    },
+    "severity_class_counts": {
+      "nodata": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 4096,
+      "very_high": 0,
+      "extreme": 0,
+      "very_extreme": 0
+    },
+    "severity_class_areas_km2": {
+      "nodata": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 41.1691,
+      "very_high": 0,
+      "extreme": 0,
+      "very_extreme": 0
+    },
+    "geometry": {
+      "bbox_wgs84": [
+        76.5407,
+        11.5512,
+        76.5993,
+        11.6088
+      ],
+      "center_wgs84": [
+        11.58,
+        76.57
+      ],
+      "is_default_mudumalai": true,
+      "is_india_region": true,
+      "projected_crs": "EPSG:32643",
+      "projected_bounds": [
+        667975.89,
+        1277379.41,
+        674402.01,
+        1283785.9
+      ],
+      "width_m": 6426.12,
+      "height_m": 6406.49,
+      "area_km2": 41.1689,
+      "grid_height": 64,
+      "grid_width": 64,
+      "cell_count": 4096,
+      "resolution_x_m": 100.41,
+      "resolution_y_m": 100.1,
+      "cell_area_ha": 1.0051,
+      "dem_tiles": [
+        "N11_00_E076_00"
+      ],
+      "worldcover_tiles": [
+        "N09E075"
+      ],
+      "orientation": "row_0_north_col_0_west",
+      "warnings": [
+        "Weather fields from Open-Meteo (~9–11 km native resolution) are interpolated over this grid and do NOT represent independent 100 m measurements.",
+        "India region detected: EFFIS/GWIS fire-weather thresholds are externally established and NOT locally calibrated for Indian vegetation and climate."
+      ],
+      "compatibility_status": "experimental_geographically_unvalidated",
+      "compatibility_notice": "SCIENTIFIC SCOPE & LIMITATIONS FOR INDIA: Primary fire-weather danger uses the independently implemented Canadian Forest Fire Weather Index System (CFFDRS/FWI, Van Wagner 1987) driven by Open-Meteo ERA5 reanalysis, previous-runs gap bridge, and forecast weather (~9–11 km native resolution) at 12:00 local solar time with trailing 24 h precipitation, classified with fixed EFFIS/GWIS 2021 thresholds. These externally established thresholds have NOT been locally calibrated for Indian vegetation and climate, and FWI is NOT an ignition probability. Local landscape (DEM/slope, ESA WorldCover 10 m, Sentinel-2 NDVI/NDMI) is presented separately without unvalidated multiplication. Legacy relative susceptibility (within_grid_rank_v1) remains optional and uses a provisional, unvalidated WorldCover -> USDA FBFM40 crosswalk."
+    },
+    "resolution_metadata": {
+      "weather_resolution": "ERA5 historical reanalysis (~25 km) + previous-runs / operational forecast (~9–11 km)",
+      "weather_spatial_mode": "nearest_native_weather_cell (2 distinct cells, ΔFWI=7.02)",
+      "distinct_native_weather_cells": 2,
+      "terrain_resolution_m": 30,
+      "landcover_resolution_m": 10,
+      "vegetation_resolution_m": {
+        "ndvi": 10,
+        "ndmi": 20
+      },
+      "output_visualization_resolution_m": [
+        100.41,
+        100.1
+      ],
+      "effective_analysis_resolution": "Fire-weather indices: ~9–25 km native | Local landscape: 10–30 m native (layers kept separate)"
+    },
+    "valid_cell_count": 4096,
+    "invalid_cell_count": 0,
+    "fwi_grid_min_max_mean": {
+      "min": 27.96,
+      "max": 34.98,
+      "mean": 29.207695312502658
+    }
+  }
+}

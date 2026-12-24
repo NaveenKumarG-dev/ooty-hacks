@@ -28,6 +28,7 @@ import {
   Activity,
   Mountain,
   Map as MapIcon,
+  Radio,
 } from "lucide-react";
 import {
   api,
@@ -40,6 +41,8 @@ import {
   replay,
 } from "./data";
 import Terrain from "./Terrain";
+import Blackout from "./Blackout";
+import PreventRegion from "./PreventRegion";
 import "./style.css";
 const pages = [
   ["overview", "Overview", LayoutDashboard, "Operations overview"],
@@ -47,6 +50,7 @@ const pages = [
   ["forecast", "Forecast", ChartSpline, "Spread forecast"],
   ["contain", "Containment", ShieldCheck, "Containment planning"],
   ["simulation", "Simulation", Play, "Fire simulation"],
+  ["blackout", "Blackout", Radio, "THE BLACKOUT mission"],
 ];
 const route = () =>
   pages.find((p) => p[0] === location.hash.slice(1)) || pages[0];
@@ -673,7 +677,13 @@ function App() {
     [id, setId] = useState(historical),
     [data, setData] = useState(),
     [error, setError] = useState(""),
-    [settings, setSettings] = useState(false);
+    [settings, setSettings] = useState(false),
+    [riskRunSignal, setRiskRunSignal] = useState(0),
+    [riskMeta, setRiskMeta] = useState({
+      busy: false,
+      hasBbox: true,
+      subtitle: "Real geographical PREVENT v3 · Mudumalai (proposed BBOX) · CFFDRS/FWI",
+    });
   useEffect(() => {
     const change = () => {
       setRoute(route());
@@ -763,43 +773,88 @@ function App() {
           <div>
             <h1>{heading}</h1>
             <div className="meta">
-              {env && (
+              {page === "blackout" ? (
                 <>
                   <Clock3 size={15} />
-                  {time(env.forecast_issue_time_utc)}
-                  <span>·</span>
-                  {env.data_origin === "historical_observation"
-                    ? "Historical incident"
-                    : "Synthetic scenario"}
+                  Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
                 </>
+              ) : page === "risk" ? (
+                <>
+                  <Clock3 size={15} />
+                  {riskMeta.subtitle || "Mudumalai (proposed BBOX) · CFFDRS/FWI v3"}
+                  {riskMeta.freshness && (
+                    <>
+                      <span>·</span>
+                      <span
+                        className={
+                          "pg-fresh-pill" + (riskMeta.isStale ? " stale" : "")
+                        }
+                      >
+                        {riskMeta.freshness}
+                      </span>
+                    </>
+                  )}
+                </>
+              ) : (
+                env && (
+                  <>
+                    <Clock3 size={15} />
+                    {time(env.forecast_issue_time_utc)}
+                    <span>·</span>
+                    {env.data_origin === "historical_observation"
+                      ? "Historical incident"
+                      : "Synthetic scenario"}
+                  </>
+                )
               )}
             </div>
           </div>
-          <div className="row">
-            <label className="picker">
-              <MapPin size={17} />
-              <select
-                aria-label="Scenario"
-                value={id}
-                onChange={(e) => setId(e.target.value)}
+          {page === "risk" ? (
+            <div className="row">
+              <button
+                className="primary"
+                disabled={riskMeta.busy || !riskMeta.hasBbox || online !== true}
+                onClick={() => setRiskRunSignal((n) => n + 1)}
               >
-                {catalog.map((k) => (
-                  <option key={k} value={k}>
-                    {title(k)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={16} />
-            </label>
-            {page !== "simulation" && data?.forecast && (
-              <a className="primary" href="#simulation">
                 <Play fill="currentColor" size={15} />
-                {online ? "Run simulation" : "Replay simulation"}
-              </a>
-            )}
-          </div>
+                {riskMeta.busy ? "Analyzing…" : "Run risk analysis"}
+              </button>
+            </div>
+          ) : page !== "blackout" && (
+            <div className="row">
+              <label className="picker">
+                <MapPin size={17} />
+                <select
+                  aria-label="Scenario"
+                  value={id}
+                  onChange={(e) => setId(e.target.value)}
+                >
+                  {catalog.map((k) => (
+                    <option key={k} value={k}>
+                      {title(k)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} />
+              </label>
+              {page !== "simulation" && data?.forecast && (
+                <a className="primary" href="#simulation">
+                  <Play fill="currentColor" size={15} />
+                  {online ? "Run simulation" : "Replay simulation"}
+                </a>
+              )}
+            </div>
+          )}
         </div>
-        {error ? (
+        {page === "blackout" ? (
+          <Blackout online={online === true} />
+        ) : page === "risk" ? (
+          <PreventRegion
+            online={online === true}
+            runSignal={riskRunSignal}
+            onStatusChange={setRiskMeta}
+          />
+        ) : error ? (
           <article role="alert" className="panel">
             {error} <button onClick={() => location.reload()}>Retry</button>
           </article>
@@ -811,7 +866,7 @@ function App() {
             Loading scenario…
           </div>
         )}
-        {env && (
+        {env && page !== "blackout" && page !== "risk" && (
           <footer>
             <span>
               {env.scenario_id} ·{" "}
