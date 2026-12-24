@@ -170,6 +170,8 @@ export default function SatelliteReact({
   online,
   onStatusChange,
   onHandoverToContain,
+  preventHandover,
+  onConsumePreventHandover,
 }) {
   const mapDivRef = useRef(null);
   const mapShellRef = useRef(null);
@@ -184,6 +186,7 @@ export default function SatelliteReact({
   const drawStartRef = useRef(null);
   const dragRectRef = useRef(null);
   const drawingRef = useRef(false);
+  const receivedPreventHandoverRef = useRef(false);
   const pollRef = useRef(null);
   const wsRef = useRef(null);
 
@@ -243,6 +246,8 @@ export default function SatelliteReact({
   const [error, setError] = useState("");
   const [hoBusy, setHoBusy] = useState(false);
   const [hoMsg, setHoMsg] = useState("");
+  const [hoFrameMode, setHoFrameMode] = useState("t0"); // t0 | selected
+  const [lifecycleContext, setLifecycleContext] = useState(null);
 
   drawingRef.current = drawing;
 
@@ -281,7 +286,7 @@ export default function SatelliteReact({
         if (!active) return;
         setCaps(d);
         const ds = d?.default_scenario;
-        if (ds?.bbox?.length === 4 && ds?.default_date) {
+        if (!receivedPreventHandoverRef.current && ds?.bbox?.length === 4 && ds?.default_date) {
           setBbox(ds.bbox);
           setRequestedDate(ds.default_date);
           if (ds.satellite_product_id) setSelectedSceneId(ds.satellite_product_id);
@@ -853,15 +858,56 @@ export default function SatelliteReact({
     }
   };
 
+  // Consume PREVENT -> REACT geographical (or curated Kelly replay) handover once on arrival
+  useEffect(() => {
+    if (!preventHandover?.bbox?.length) return;
+    receivedPreventHandoverRef.current = true;
+    const nextBbox = preventHandover.bbox.map((x) => Number(x.toFixed(5)));
+    setBbox(nextBbox);
+    setError("");
+    setDetJob(null);
+    setDetData(null);
+    setCompatData(null);
+    setFcJob(null);
+    setFcData(null);
+    setSearchResult(null);
+    setSelectedLocalId("");
+    setSideTab("scenes");
+    if (preventHandover.isHistoricalReplay && preventHandover.scenarioId === "kelly_fire_smith_river_2023") {
+      setPresetIdx("0");
+      setRequestedDate(preventHandover.satelliteObservationDate || KELLY_DATE);
+      setSelectedSceneId(preventHandover.satelliteProductId || KELLY_SCENE_ID);
+      setLifecycleContext({
+        type: "kelly_replay",
+        assessmentDate: preventHandover.assessmentDate || "2023-08-14",
+        prefireValidTimeUtc: preventHandover.prefireValidTimeUtc || "2023-08-14T20:00:00Z",
+        satelliteObservationDate: preventHandover.satelliteObservationDate || KELLY_DATE,
+        satelliteAcquisitionUtc: preventHandover.satelliteAcquisitionUtc || "2023-08-15T19:13:02.783000Z",
+        satelliteProductId: preventHandover.satelliteProductId || KELLY_SCENE_ID,
+      });
+    } else {
+      // Generic region handover: transfer BBOX ONLY, never infer future dates!
+      setPresetIdx(String(PRESETS.length - 1));
+      setSelectedSceneId("");
+      setLifecycleContext({
+        type: "generic_bbox",
+        bbox: nextBbox,
+      });
+    }
+    mapRef.current?.fitBounds(bboxToLatLng(nextBbox), { padding: [26, 26], maxZoom: 13 });
+    onConsumePreventHandover?.();
+  }, [preventHandover, onConsumePreventHandover]);
+
   const triggerHandover = async () => {
     if (!fcData?.forecast_id) return;
     setHoBusy(true);
     setHoMsg("");
+    const targetFrame = hoFrameMode === "selected" ? frameIndex : 0;
     try {
       const ho = await api(`react/satellite/forecasts/${fcData.forecast_id}/contain-handover`, {
-        frame_index: frameIndex,
+        frame_index: targetFrame,
       }, "POST");
-      setHoMsg(`Handover ${ho.handover_id} ready`);
+      setHoMsg(`Handover ${ho.handover_id} ready (frame #${targetFrame})`);
       onHandoverToContain?.(ho);
     } catch (e) {
       setError(e.message);
@@ -965,6 +1011,24 @@ export default function SatelliteReact({
       </div>
 
       {/* Live pipeline status / error */}
+      {lifecycleContext && (
+        <div className="pg-notice-bar" role="status" data-testid="sr-lifecycle-banner">
+          <ShieldCheck size={14} />
+          <span>
+            {lifecycleContext.type === "kelly_replay"
+              ? `Unified Kelly Fire Replay · PREVENT pre-fire assessment: ${lifecycleContext.assessmentDate} 12:00 LST (${lifecycleContext.prefireValidTimeUtc.slice(11, 16)} UTC, retrospective ERA5) → Curated recorded S2 observation: ${lifecycleContext.satelliteObservationDate} (${lifecycleContext.satelliteProductId}, ${lifecycleContext.satelliteAcquisitionUtc.slice(11, 16)} UTC). PREVENT did not predict exact ignition timing.`
+              : `Transferred BBOX from PREVENT (${lifecycleContext.bbox.map((v) => v.toFixed(3)).join(", ")}) — choose an acquisition date explicitly (no future date inferred).`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setLifecycleContext(null)}
+            aria-label="Dismiss lifecycle notice"
+            style={{ marginLeft: "auto", background: "none", border: 0, color: "inherit", cursor: "pointer" }}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
       {error && (
         <div className="pg-notice-bar rf-error-bar" role="alert">
           <AlertTriangle size={14} />
@@ -1417,7 +1481,31 @@ export default function SatelliteReact({
                     <div className="rf-handover-box">
                       <div className="rf-hb-text">
                         <b><ShieldCheck size={14} /> CONTAIN handover</b>
-                        <small>Exports validated satellite-initialized frame #{frameIndex} (no future ground truth).</small>
+                        <small>
+                          Default uses <strong>T0 observed active-fire proxy</strong> (early intervention, no future ground truth).
+                        </small>
+                        <div className="row" style={{ gap: 8, marginTop: 4, flexWrap: "wrap", fontSize: 11 }}>
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+                            <input
+                              type="radio"
+                              name="sr-ho-mode"
+                              checked={hoFrameMode === "t0"}
+                              onChange={() => setHoFrameMode("t0")}
+                            />
+                            T0 observed ({fmt(frames[0]?.cumulative_burned_area_km2)} km²)
+                          </label>
+                          {frameIndex > 0 && (
+                            <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+                              <input
+                                type="radio"
+                                name="sr-ho-mode"
+                                checked={hoFrameMode === "selected"}
+                                onChange={() => setHoFrameMode("selected")}
+                              />
+                              +{frames[frameIndex]?.horizon_hours}h simulated ({fmt(frames[frameIndex]?.cumulative_burned_area_km2)} km²)
+                            </label>
+                          )}
+                        </div>
                       </div>
                       <button className="primary rf-ho-btn" disabled={hoBusy} onClick={triggerHandover}>
                         {hoBusy ? "Preparing…" : "Open in CONTAIN"} <ArrowRight size={14} />

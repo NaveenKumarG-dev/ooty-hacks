@@ -23,11 +23,18 @@ import {
   ChevronDown,
   HelpCircle,
   WifiOff,
+  ArrowRight,
+  Satellite,
 } from "lucide-react";
 import { api } from "./data";
 
-const DEFAULT_BBOX = [76.5407, 11.5512, 76.5993, 11.6088];
-const DEFAULT_CENTER = [11.58, 76.57];
+// Initial fallback mirrors backend canonical config (fireline/react_satellite/default_scenario.json).
+const KELLY_FALLBACK_BBOX = [-123.884, 41.829, -123.807, 41.887];
+const KELLY_FALLBACK_CENTER = [41.858, -123.8455];
+const KELLY_FALLBACK_PREFIRE_DATE = "2023-08-14";
+const MUDUMALAI_FALLBACK_BBOX = [76.5407, 11.5512, 76.5993, 11.6088];
+const DEFAULT_BBOX = KELLY_FALLBACK_BBOX;
+const DEFAULT_CENTER = KELLY_FALLBACK_CENTER;
 
 const BASEMAPS = {
   satellite: {
@@ -150,18 +157,27 @@ function bboxToLeaflet(b) {
   ];
 }
 
-function formatRegionSubtitle(geomInfo, bbox) {
+function formatRegionSubtitle(geomInfo, bbox, analysisDate, isKellyMode) {
   if (!bbox) return "No region selected · Draw a WGS84 BBOX";
-  const isDefault =
+  const isKelly =
+    geomInfo?.is_default_kelly ??
+    (Math.abs(bbox[0] - KELLY_FALLBACK_BBOX[0]) < 1e-4 &&
+      Math.abs(bbox[1] - KELLY_FALLBACK_BBOX[1]) < 1e-4 &&
+      Math.abs(bbox[2] - KELLY_FALLBACK_BBOX[2]) < 1e-4 &&
+      Math.abs(bbox[3] - KELLY_FALLBACK_BBOX[3]) < 1e-4);
+  if (isKelly) {
+    return `Kelly Fire — Historical Replay${analysisDate ? ` · Pre-fire ${analysisDate} (12:00 LST)` : ""} · CFFDRS/FWI v3`;
+  }
+  const isMudumalai =
     geomInfo?.is_default_mudumalai ??
-    (Math.abs(bbox[0] - DEFAULT_BBOX[0]) < 1e-4 &&
-      Math.abs(bbox[1] - DEFAULT_BBOX[1]) < 1e-4 &&
-      Math.abs(bbox[2] - DEFAULT_BBOX[2]) < 1e-4 &&
-      Math.abs(bbox[3] - DEFAULT_BBOX[3]) < 1e-4);
-  if (isDefault) return "Mudumalai (proposed BBOX) · CFFDRS/FWI v3";
+    (Math.abs(bbox[0] - MUDUMALAI_FALLBACK_BBOX[0]) < 1e-4 &&
+      Math.abs(bbox[1] - MUDUMALAI_FALLBACK_BBOX[1]) < 1e-4 &&
+      Math.abs(bbox[2] - MUDUMALAI_FALLBACK_BBOX[2]) < 1e-4 &&
+      Math.abs(bbox[3] - MUDUMALAI_FALLBACK_BBOX[3]) < 1e-4);
+  if (isMudumalai) return "Mudumalai (proposed BBOX) · CFFDRS/FWI v3";
   const lat = (bbox[1] + bbox[3]) / 2;
   const lon = (bbox[0] + bbox[2]) / 2;
-  return `Custom BBOX (${Math.abs(lat).toFixed(3)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(3)}°${lon >= 0 ? "E" : "W"}) · CFFDRS/FWI v3`;
+  return `Custom BBOX (${Math.abs(lat).toFixed(3)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(3)}°${lon >= 0 ? "E" : "W"}) · CFFDRS/FWI v3${isKellyMode && analysisDate ? ` · ${analysisDate}` : ""}`;
 }
 
 function makeHandleIcon(cls, text = "") {
@@ -180,7 +196,7 @@ function validStatusLabel(status) {
   return "12:00 LST assessment";
 }
 
-export default function PreventRegion({ online, runSignal, onStatusChange }) {
+export default function PreventRegion({ online, runSignal, onStatusChange, onContinueToSatellite }) {
   const mapDivRef = useRef(null);
   const mapShellRef = useRef(null);
   const mapRef = useRef(null);
@@ -210,7 +226,9 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [layerKey, setLayerKey] = useState("fwi_danger");
   const [horizonHours, setHorizonHours] = useState(0);
-  const [analysisDate, setAnalysisDate] = useState("");
+  const [analysisDate, setAnalysisDate] = useState(KELLY_FALLBACK_PREFIRE_DATE);
+  const [unifiedScenario, setUnifiedScenario] = useState(null);
+  const [mudumalaiPreset, setMudumalaiPreset] = useState(null);
   const [overlayVisible, setOverlayVisible] = useState(true);
   const [showBboxBorder, setShowBboxBorder] = useState(true);
   const [showNativeBounds, setShowNativeBounds] = useState(true);
@@ -234,19 +252,36 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
   resultRef.current = result;
   drawingRef.current = drawing;
 
-  const regionSubtitle = useMemo(() => formatRegionSubtitle(geomInfo, bbox), [geomInfo, bbox]);
+  const isKellyRegion = useMemo(() => {
+    if (!bbox) return false;
+    const kb = unifiedScenario?.bbox_wgs84 || KELLY_FALLBACK_BBOX;
+    return (
+      geomInfo?.is_default_kelly ??
+      (Math.abs(bbox[0] - kb[0]) < 1e-4 &&
+        Math.abs(bbox[1] - kb[1]) < 1e-4 &&
+        Math.abs(bbox[2] - kb[2]) < 1e-4 &&
+        Math.abs(bbox[3] - kb[3]) < 1e-4)
+    );
+  }, [bbox, geomInfo, unifiedScenario]);
+
+  const regionSubtitle = useMemo(
+    () => formatRegionSubtitle(geomInfo, bbox, analysisDate, isKellyRegion),
+    [geomInfo, bbox, analysisDate, isKellyRegion]
+  );
 
   const freshnessLabel = result
     ? result.is_stale_forecast
       ? `Stale cache (${fmt(result.weather_cache_age_hours, 1)}h)`
       : result.analysis_mode === "historical_reanalysis"
-        ? "Historical ERA5"
+        ? "Retrospective ERA5"
         : result.data_origin === "cached_real_data"
           ? "Cached real data"
           : "Live data"
-    : cacheInfo?.cached
-      ? "Cache ready"
-      : "Ready";
+    : analysisDate
+      ? "Historical replay ready"
+      : cacheInfo?.cached
+        ? "Cache ready"
+        : "Ready";
 
   useEffect(() => {
     onStatusChange?.({
@@ -263,7 +298,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
     if (!next) {
       setBbox(null);
       setGeomInfo(null);
-      setValidationError("No region selected. Draw a bounding box or restore Mudumalai.");
+      setValidationError("No region selected. Draw a bounding box or restore Kelly Fire / Mudumalai.");
       if (clearOverlay) {
         setResult(null);
         setLayers(null);
@@ -293,6 +328,18 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
         setGeomInfo(d.geometry);
         setCacheInfo(d.cache);
         setCompatMatrix(d.feature_compatibility || []);
+        if (d.unified_scenario) setUnifiedScenario(d.unified_scenario);
+        if (d.mudumalai_preset) setMudumalaiPreset(d.mudumalai_preset);
+        if (d.bbox_wgs84?.length === 4) {
+          const rounded = d.bbox_wgs84.map((x) => Number(x.toFixed(6)));
+          setBbox(rounded);
+          setBboxDraft(rounded.map((x) => x.toFixed(4)));
+          mapRef.current?.fitBounds(bboxToLeaflet(rounded), { padding: [28, 28] });
+        }
+        if (d.analysis_date) {
+          setAnalysisDate(d.analysis_date);
+          setHorizonHours(0);
+        }
       })
       .catch((e) => {
         if (active) setValidationError(e.message);
@@ -734,6 +781,32 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
   const horizonAvail = result?.horizon_availability;
   const isDefaultRegion = !!geomInfo?.is_default_mudumalai;
 
+  const handleContinueToSatellite = () => {
+    if (!bbox) return;
+    if (isKellyRegion) {
+      onContinueToSatellite?.({
+        bbox: bbox.slice(),
+        isHistoricalReplay: true,
+        scenarioId: unifiedScenario?.scenario_id || "kelly_fire_smith_river_2023",
+        assessmentDate: analysisDate || unifiedScenario?.prevent_prefire_date || KELLY_FALLBACK_PREFIRE_DATE,
+        prefireValidTimeUtc:
+          result?.weather_summary?.observation_timestamp_utc ||
+          unifiedScenario?.prevent_prefire_valid_time_utc ||
+          "2023-08-14T20:00:00Z",
+        satelliteObservationDate: unifiedScenario?.satellite_observation_date || "2023-08-15",
+        satelliteProductId: unifiedScenario?.satellite_product_id || "S2B_10TDM_20230815_0_L2A",
+        satelliteAcquisitionUtc:
+          unifiedScenario?.satellite_acquisition_utc || "2023-08-15T19:13:02.783000Z",
+      });
+    } else {
+      // Generic user-selected BBOX: transfer geographic context ONLY — never infer future dates!
+      onContinueToSatellite?.({
+        bbox: bbox.slice(),
+        isHistoricalReplay: false,
+      });
+    }
+  };
+
   const hasMultipleClasses = (fwiInfo?.distinct_severity_classes || 0) > 1;
   const primaryFwiValue = fwiInfo?.fwi_mean ?? fwiInfo?.fwi;
   const primaryFwiClassLabel = !result
@@ -914,12 +987,28 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
               </button>
               <button
                 onClick={() => {
-                  applyBbox(DEFAULT_BBOX, { clearOverlay: true });
-                  mapRef.current?.fitBounds(bboxToLeaflet(DEFAULT_BBOX), { padding: [28, 28] });
+                  const kb = unifiedScenario?.bbox_wgs84 || KELLY_FALLBACK_BBOX;
+                  const kd = unifiedScenario?.prevent_prefire_date || KELLY_FALLBACK_PREFIRE_DATE;
+                  setAnalysisDate(kd);
+                  setHorizonHours(0);
+                  applyBbox(kb, { clearOverlay: true });
+                  mapRef.current?.fitBounds(bboxToLeaflet(kb), { padding: [28, 28] });
                 }}
-                title="Reset to Mudumalai proposed BBOX"
+                title="Reset to Kelly Fire pre-fire historical replay (2023-08-14)"
               >
                 <RotateCcw size={14} />
+                Kelly Fire
+              </button>
+              <button
+                onClick={() => {
+                  const mb = mudumalaiPreset?.bbox_wgs84 || MUDUMALAI_FALLBACK_BBOX;
+                  setAnalysisDate("");
+                  setHorizonHours(0);
+                  applyBbox(mb, { clearOverlay: true });
+                  mapRef.current?.fitBounds(bboxToLeaflet(mb), { padding: [28, 28] });
+                }}
+                title="Switch to Mudumalai secondary preset (India, proposed BBOX)"
+              >
                 Mudumalai
               </button>
               <button onClick={() => applyBbox(null, { clearOverlay: true })} title="Clear BBOX">
@@ -1051,8 +1140,10 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
                 {staleNotice
                   ? "BBOX changed — previous overlay cleared. Click Run risk analysis."
                   : bbox
-                    ? "Default BBOX ready — click Run risk analysis."
-                    : "Draw a BBOX or click Mudumalai."}
+                    ? isKellyRegion
+                      ? `Kelly Fire pre-fire (${analysisDate}) ready — click Run risk analysis.`
+                      : "Selected BBOX ready — click Run risk analysis."
+                    : "Draw a BBOX or click Kelly Fire / Mudumalai."}
               </div>
             )}
 
@@ -1235,7 +1326,29 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
                   <p className="bo-note">
                     Click <strong>Run risk analysis</strong> to compute CFFDRS/FWI
                     fire-weather severity and separate 10–30 m landscape descriptors.
+                    PREVENT assesses conditions favorable to fire occurrence and spread —
+                    not whether ignition is guaranteed.
                   </p>
+                )}
+
+                {bbox && onContinueToSatellite && (
+                  <div className="rf-handover-box" style={{ marginTop: 10 }}>
+                    <div className="rf-hb-text">
+                      <b><Satellite size={14} /> Next stage · REACT</b>
+                      <small>
+                        {isKellyRegion
+                          ? `Transfers shared Kelly BBOX & links curated recorded S2 observation (2023-08-15). PREVENT (${analysisDate || "2023-08-14"}) did not predict ignition timing.`
+                          : "Transfers geographic BBOX only (no future date inferred)."}
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      className="primary rf-ho-btn"
+                      onClick={handleContinueToSatellite}
+                    >
+                      Continue to satellite detection <ArrowRight size={14} />
+                    </button>
+                  </div>
                 )}
                 {(validationError || error) && (
                   <p role="alert" className="pg-alert">
@@ -1462,8 +1575,9 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
       <div className="pg-notice-bar">
         <Info size={14} />
         <span>
-          Research assessment · EFFIS/GWIS thresholds not locally calibrated for India · FWI is not ignition probability · Weather (~9–25 km) is coarser than display grid
-          {isDefaultRegion ? " · Proposed Mudumalai BBOX (not official boundary)" : ""}
+          {isKellyRegion
+            ? `Kelly Fire historical replay (${analysisDate || "2023-08-14"} 12:00 LST) · Retrospective ERA5 reanalysis (~25 km), not an archived operational forecast · FWI is not ignition probability (null) · Pre-fire conditions do not guarantee ignition`
+            : `Research assessment · ${geomInfo?.is_india_region ? "EFFIS/GWIS thresholds not locally calibrated for India · " : ""}FWI is not ignition probability (null) · Weather (~9–25 km) is coarser than display grid${isDefaultRegion ? " · Proposed Mudumalai BBOX (not official boundary)" : ""}`}
         </span>
       </div>
 

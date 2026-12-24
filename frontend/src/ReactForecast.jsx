@@ -2274,7 +2274,12 @@ function HistoricalReactWorkspace({
 }
 
 export default function ReactForecast(props) {
-  const [mode, setMode] = useState("historical"); // historical | satellite
+  const [mode, setMode] = useState(props.preventHandover ? "satellite" : "historical"); // historical | satellite
+  useEffect(() => {
+    if (props.preventHandover) {
+      setMode("satellite");
+    }
+  }, [props.preventHandover]);
   return (
     <div className="rf-mode-shell">
       <div className="rf-mode-bar" role="tablist" aria-label="Forecast mode">
@@ -2300,6 +2305,8 @@ export default function ReactForecast(props) {
           online={props.online}
           onStatusChange={props.onStatusChange}
           onHandoverToContain={props.onHandoverToContain}
+          preventHandover={props.preventHandover}
+          onConsumePreventHandover={props.onConsumePreventHandover}
         />
       ) : (
         <HistoricalReactWorkspace {...props} />

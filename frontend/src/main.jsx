@@ -754,8 +754,9 @@ function App() {
     [riskMeta, setRiskMeta] = useState({
       busy: false,
       hasBbox: true,
-      subtitle: "Real geographical PREVENT v3 · Mudumalai (proposed BBOX) · CFFDRS/FWI",
+      subtitle: "Kelly Fire — Historical Replay · Pre-fire 2023-08-14 · CFFDRS/FWI v3",
     }),
+    [preventToReactHandover, setPreventToReactHandover] = useState(null),
     [reactRunSignal, setReactRunSignal] = useState(0),
     [reactBrowseSignal, setReactBrowseSignal] = useState(0),
     [reactMeta, setReactMeta] = useState({
@@ -774,6 +775,11 @@ function App() {
         return null;
       }
     });
+  const handlePreventToReact = (ho) => {
+    setPreventToReactHandover(ho);
+    location.hash = "#forecast";
+  };
+  const clearPreventToReact = () => setPreventToReactHandover(null);
   const handleHandoverToContain = (ho) => {
     setContainHandover(ho);
     try {
@@ -908,7 +914,7 @@ function App() {
               ) : page === "risk" ? (
                 <>
                   <Clock3 size={15} />
-                  {riskMeta.subtitle || "Mudumalai (proposed BBOX) · CFFDRS/FWI v3"}
+                  {riskMeta.subtitle || "Kelly Fire — Historical Replay · CFFDRS/FWI v3"}
                   {riskMeta.freshness && (
                     <>
                       <span>·</span>
@@ -1009,12 +1015,15 @@ function App() {
             browseSignal={reactBrowseSignal}
             onStatusChange={setReactMeta}
             onHandoverToContain={handleHandoverToContain}
+            preventHandover={preventToReactHandover}
+            onConsumePreventHandover={clearPreventToReact}
           />
         ) : page === "risk" ? (
           <PreventRegion
             online={online === true}
             runSignal={riskRunSignal}
             onStatusChange={setRiskMeta}
+            onContinueToSatellite={handlePreventToReact}
           />
         ) : error ? (
           <article role="alert" className="panel">
