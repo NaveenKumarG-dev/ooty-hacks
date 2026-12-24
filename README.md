@@ -38,7 +38,7 @@ Live backend, engine, model, and offline-cache availability are accessible via t
 
 | PREVENT Historical Replay (Kelly 2023-08-14) | CONTAIN Matched Comparison (T0 Proxy) |
 |---|---|
-| ![PREVENT Kelly](reports/phase_10_8_3_navigation_simplification/screenshots/04_prevent_historical_kelly_1920x1080.png) | ![CONTAIN T0](reports/phase_10_8_3_navigation_simplification/screenshots/05_contain_kelly_T0_1920x1080.png) |
+| ![PREVENT Kelly](reports/phase_10_8_3_navigation_simplification/screenshots/04_prevent_historical_kelly_1920x1080.png) | ![CONTAIN T0](reports/phase_10_8_4_contain_visualization/screenshots/after/08_kelly_T0_split_1920x1080.png) |
 
 | REACT Satellite RGB & Active-Fire Comparison | BLACKOUT Partial Observability (`CAL01 ck42`) |
 |---|---|
@@ -150,6 +150,7 @@ ooty-hacks/
 
 ## Provenance, Limitations & Documentation Pack
 
+- **Phase 10.8.4 CONTAIN Visualization Refinement Report:** [`reports/phase_10_8_4_contain_visualization/PHASE_10_8_4_CONSOLIDATED_REPORT.md`](reports/phase_10_8_4_contain_visualization/PHASE_10_8_4_CONSOLIDATED_REPORT.md)
 - **Phase 10.8.3 Final Navigation Simplification Report:** [`reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md`](reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md)
 - **Phase 10.8.2 Workspace Refinement Report:** [`reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md`](reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md)
 - **Phase 10.8.1 CONTAIN Handover Audit:** [`reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md`](reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md)
