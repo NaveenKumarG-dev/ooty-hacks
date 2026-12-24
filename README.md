@@ -1,161 +1,149 @@
-# PYROSENTINEL — Autonomous Wildfire Intelligence & Containment System
+# PYROSENTINEL
+
+**Autonomous Wildfire Intelligence & Containment System** · Ooty Hacks 2026
 
 *Predict the risk. Detect the fire. Optimize the response.*
 
-**Ooty Hacks 2026** (including Bonus Mission PS 01: *THE BLACKOUT*)  
-Offline-capable, full-stack geospatial wildfire intelligence platform uniting **environmental risk assessment**, **real Sentinel-2 active-fire detection**, **hybrid spread forecasting**, **autonomous multi-agent containment simulation**, and **partial-observability reasoning**.
+How much fire spread could a limited fleet prevent? PYROSENTINEL uses weather and satellite imagery to assess fire danger, locate active fire and forecast spread. It then runs two simulations from the same starting conditions, with and without intervention, so users can measure what a deployment changes.
 
-> **Status:** **Release Candidate Frozen** — Phase 11.0 modular backend on `main` (rebranded to **PYROSENTINEL** on `feat/rebrand-pyrosentinel`; internal `fireline/` Python package retained for compatibility).  
-> **Verification:** Final 4-workspace navigation (`Risk analysis`, `Forecast`, `Containment`, `BLACKOUT`) · PREVENT (`#risk`) default landing page with dual-mode (`Current conditions` Mudumalai + `Historical replay` Kelly `2023-08-14`) · compact bottom-left API diagnostics popover · Phase 10.8.1 decoupled REACT→CONTAIN handover · `vite build` passed · `7/7` Playwright E2E passed · `8/8` protected SHA-256 exact matches · offline Kelly rehearsal passed (`57` blocked external requests, `0` errors) · Zero P0/P1 blockers.  
-> **Disclaimer:** *Research simulation and decision-support prototype — **not** validated operational firefighting, dispatch, or life-safety software.*
+[Kelly Fire replay](#kelly-fire-replay) · [Evaluation](#evaluation) · [BLACKOUT](#blackout) · [Local setup](#local-setup)
 
----
+![Kelly Fire simulation with an uncontrolled baseline on the left and coordinated firefighting units on the right](reports/phase_10_8_4_contain_visualization/screenshots/after/08_kelly_T0_split_1920x1080.png)
 
-## Core Modules
+*Kelly Fire, California · In this 12-hour simulation, the standard fleet reduced new growth by **56.5%**. The fire did not meet the simulator’s strict containment criterion.*
 
-| Module | Capability | Primary Implementation |
-|---|---|---|
-| **PREVENT** | CFFDRS / FWI v3 fire-weather indices (`FFMC`, `DMC`, `DC`, `ISI`, `BUI`, `FWI`), EFFIS/GWIS 2021 absolute thresholds, coarse native-cell visualization, and `within_grid_rank_v1` relative susceptibility (`ignition_probability = null`). | `fireline/prevent_geospatial/`, `fireline/prevent/` |
-| **REACT (Stage 1)** | Causal Element84 STAC Sentinel-2 L2A ingestion (`rad=zbo1`), SCL cloud masking, live CPU **SegFormerWildfire v1.1** (`3.72M` params, `weights_only=True`), and zero-dilation side-by-side natural-RGB comparison. | `fireline/detection/`, `fireline/react_satellite/` |
-| **REACT (Stage 2)** | Geographic compatibility gating (`validated_conus_fbfm40`), 3 deterministic physics engines (`isotropic_ca`, `anisotropic_ca`, `rothermel_travel_time`), and CONUS-validated **`logistic + guided_net`** hybrid spread forecasting (`+12/+24/+36/+48 h`). | `fireline/react/`, `fireline/predictive/`, `fireline/react_historical/` |
-| **CONTAIN** | Ground-truth-free `ho-*` / `sho-*` handovers, 5 canonical resource types (`hand_crew`, `dozer`, `engine`, `helicopter`, `air_tanker`), strict terrain validation, rolling-horizon & constrained planners, and matched uncontrolled vs. controlled simulations. | `fireline/contain/`, `fireline/contain_interactive/` |
-| **BLACKOUT (PS 01)** | Causal packet gating (`available_step <= cutoff_step`), empirical multi-source reliability (`DRONE_A`, `DRONE_B`, `SAT_A`, `GROUND_A`), `F_full_uncertainty` Bayesian assimilation, `M=256` paired forecasts (`+30/+60 min`), and fixed official **`U1–U6`** fleet planning (`0` replenishment). | `fireline/blackout/`, `fireline/observability/` |
+## Kelly Fire replay
 
----
+The replay follows one area in California from the weather assessment on August 14, 2023, through the Sentinel-2 observation on August 15. Kelly belongs to the 2023 development validation set. The [independent evaluation](#evaluation) uses different incidents.
 
-## Application Workspaces (Final 4-Item Navigation)
+| Stage | What happened in the replay |
+| --- | --- |
+| **PREVENT** · Risk | Retrospective ERA5 weather yielded a Fire Weather Index of **57.82 (Extreme)** on August 14. The index measures conditions favourable to fire spread. It does not estimate ignition probability. |
+| **REACT** · Detection | At 19:13 UTC on August 15, the detector identified **34 active-fire pixels (1.36 ha)** in Sentinel-2 scene `S2B_10TDM_20230815_0_L2A`. Cooled burn scars can be absent from this footprint. |
+| **REACT** · Forecast | The hybrid projected **2.24 km²** affected at 12 hours and **4.62 km²** at 48 hours with weather held at observation-time values. |
+| **CONTAIN** · Planning | Starting at the satellite observation, the planner assigned a hand crew, dozer, fire engine, helicopter and air tanker. The simulation recorded **18 interventions** and **0 constraint violations**. |
 
-1. **Risk analysis (PREVENT)** (`#risk`, default landing page) — Dual-mode workspace: **`Current conditions`** (default Mudumalai, live/cached `0–96 h` horizons) and **`Historical replay`** (Kelly Fire `2023-08-14`, retrospective ERA5 `FWI 57.82 Extreme`), strictly isolated state + async race guards.
-2. **Forecast (REACT)** (`#forecast`) — Historical PyroStack incidents and **Satellite wildfire detection** (`SegFormerWildfire v1.1`, `validated_conus_fbfm40`, `logistic+guided_net`), with decoupled `T0` / `+12h` / `+24h` / `+36h` / `+48h` CONTAIN checkpoint selector.
-3. **Containment (CONTAIN)** (`#contain`) — Matched uncontrolled vs. controlled multi-agent simulation (legacy `#simulation` redirects here; `""`, `#overview`, and `#mission-control` redirect to `#risk`).
-4. **BLACKOUT** (`#blackout`) — Independent synthetic partial-observability bonus mission (`U1–U6` fixed fleet).
+![Sentinel-2 natural-colour imagery beside the same image with detected active-fire pixels marked](reports/phase_10_7_final_submission/screenshots/15_react_sat_rgb_close_1920x1080.png)
 
-Live backend, engine, model, and offline-cache availability are accessible via the bottom-left **`API connected`** diagnostics popover.
+### How the comparison works
 
-## Application Screenshots (Verified Phase 10.8.3 / 10.8.2 / 10.6.2 Captures)
+The 20 m detections intersected seven 100 m grid cells. The simulator marks each intersected cell as affected, giving a **0.07 km² starting footprint**. Only part of each cell needs to contain a detection.
 
-| PREVENT Default Landing (Mudumalai Current Conditions) | System Diagnostics Popover (API Status) |
-|---|---|
-| ![PREVENT Default](reports/phase_10_8_3_navigation_simplification/screenshots/01_prevent_default_mudumalai_1920x1080.png) | ![Diagnostics Popover](reports/phase_10_8_3_navigation_simplification/screenshots/02_api_diagnostics_popover_1920x1080.png) |
+Both runs use the same anisotropic cellular automaton, terrain, weather and starting footprint. The planner can change the controlled run through interventions. The separate hybrid forecast above uses a different spread model.
 
-| PREVENT Historical Replay (Kelly 2023-08-14) | CONTAIN Matched Comparison (T0 Proxy) |
-|---|---|
-| ![PREVENT Kelly](reports/phase_10_8_3_navigation_simplification/screenshots/04_prevent_historical_kelly_1920x1080.png) | ![CONTAIN T0](reports/phase_10_8_4_contain_visualization/screenshots/after/08_kelly_T0_split_1920x1080.png) |
+| After 12 hours | Without intervention | With intervention |
+| --- | ---: | ---: |
+| Total affected area | 0.30 km² | 0.17 km² |
+| New growth beyond the initial 0.07 km² | 0.23 km² | 0.10 km² |
 
-| REACT Satellite RGB & Active-Fire Comparison | BLACKOUT Partial Observability (`CAL01 ck42`) |
-|---|---|
-| ![RGB Comparison](reports/phase_10_7_final_submission/screenshots/15_react_sat_rgb_close_1920x1080.png) | ![BLACKOUT CAL01](reports/phase_10_7_final_submission/screenshots/27_blackout_cal01_1920x1080.png) |
+The difference is **0.13 km² (13 ha)**. Dividing by the 0.23 km² of uncontrolled growth gives **56.5% less new growth**.
 
----
+[Replay inputs and results](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md) · [Starting conditions and simulation checks](reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md)
 
-## System Architecture
+## Evaluation
 
-Editable Mermaid source diagrams (`01`–`10`) are available in [`reports/phase_10_7_final_submission/diagrams/`](reports/phase_10_7_final_submission/diagrams/) and embedded in [`FINAL_SYSTEM_ARCHITECTURE.md`](reports/phase_10_7_final_submission/FINAL_SYSTEM_ARCHITECTURE.md).
+We evaluated the frozen forecasting pipeline on **53 wildfires from 2014**. Each incident was at least 20.49 km from the 2019 and 2023 incident footprints used for comparison. The hybrid ranked newly affected cells more accurately and reduced probability error. The physics baseline had higher average overlap with the observed footprint.
+
+| Spread metric | Wildfires scored | Physics baseline | Hybrid |
+| --- | ---: | ---: | ---: |
+| Pixel average precision (higher is better) | 48 | 0.328 | **0.494** |
+| Brier score (lower is better) | 53 | 0.172 | **0.123** |
+| Cumulative intersection over union (higher is better) | 53 | **0.557** | 0.530 |
+
+In **24 matched simulations** using historical starting conditions, the planner reduced total affected area by **4.79%** on average across incidents. No run met the strict containment criterion. This measure uses total area, while the Kelly replay above measures new growth.
+
+[Evaluation protocol](reports/phase_8_1/FROZEN_EVALUATION_PROTOCOL.md) · [Paired forecast results](reports/phase_8_1/react_pairs_2014.csv) · [Intervention comparisons](reports/phase_8_1/contain_paired_2014.csv)
+
+## BLACKOUT
+
+**Bonus mission PS 01** asks how to forecast a fire when sensors disagree or report late. On a synthetic 64 × 64 grid, PYROSENTINEL combines drone, satellite and ground reports using Bayesian updates. Each checkpoint uses only reports that had arrived by that time.
+
+The system estimates which cells are burning, predicts new spread over **30 and 60 minutes**, and evaluates assignments for six fixed units with no replenishment.
+
+![BLACKOUT map showing the estimated fire footprint under partial sensor coverage](reports/phase_10_7_final_submission/screenshots/27_blackout_cal01_1920x1080.png)
+
+On the single calibration scenario `CAL01`, cross-checkpoint evaluation yielded **0.9199 ROC-AUC** and a **0.0512 Brier score**. Labels for `BLIND01` and `BLIND02` are hidden. The submission contains 40,960 predictions across both scenarios and five checkpoints.
+
+[Prediction CSV](outputs/blackout/blackout_submission.csv) · [Submission checks](outputs/blackout/submission_validation.json) · [Benchmark details](reports/phase_10_7_final_submission/CONSOLIDATED_SCIENTIFIC_RESULTS.md)
+
+## Architecture
+
+The [React and Leaflet interface](frontend/src/) calls a [FastAPI backend](backend/README.md). The scientific code lives in the `fireline` Python package.
 
 ```mermaid
-flowchart LR
-  S2["Sentinel-2 L2A / PyroStack / Weather"] --> DET["REACT Stage 1<br/>SegFormerWildfire v1.1"]
-  ENV["DEM / WorldCover / FBFM40 / Open-Meteo"] --> PRE["PREVENT<br/>CFFDRS / FWI v3"]
-  DET -->|"20 m → 100 m seed"| SPR["REACT Stage 2<br/>Physics + logistic+guided_net"]
-  SPR -->|"ho-* / sho-* (no future GT)"| CON["CONTAIN<br/>5-type Matched Sim"]
-  PKT["BLACKOUT Packets<br/>(available ≤ cutoff)"] --> BLK["BLACKOUT<br/>F_full_uncertainty + U1-U6"]
-  PRE & DET & SPR & CON & BLK --> API["FastAPI (:8000)"] <--> UI["React 19 / Vite 6 / Leaflet (:5173)"]
+flowchart TD
+    W["Weather and landscape data"] --> P["PREVENT · Fire danger"]
+    P -->|Selected region| D["REACT · Active-fire detection"]
+    S["Sentinel-2 imagery"] --> D
+    D -->|Initial fire grid| F["REACT · Spread forecast"]
+    H["Historical incident grid"] --> F
+    T["Terrain, fuels and weather"] --> F
+    F -->|Observed or simulated checkpoint| C["CONTAIN · Matched simulations"]
+    C --> A["Affected area, resource use and violations"]
+    B["Sensor reports available by cutoff"] --> U["BLACKOUT · State estimation"]
+    U --> V["Spread probabilities and six-unit plan"]
 ```
 
----
+| Workspace | Implementation |
+| --- | --- |
+| PREVENT | [Weather and landscape inputs](fireline/prevent_geospatial/) · [Fire Weather Index calculations](fireline/prevent_geospatial/cffdrs.py) |
+| REACT | [Satellite acquisition](fireline/react_satellite/) · [Detection](fireline/detection/) · [Physics](fireline/react/) · [Hybrid forecasting](fireline/predictive/) |
+| CONTAIN | [Agent navigation and planning](fireline/contain/) · [Interactive simulations](fireline/contain_interactive/) |
+| BLACKOUT | [Sensor fusion, forecasting and planning](fireline/blackout/) |
 
-## Verified Scientific Highlights
+The satellite workflow screens Sentinel-2 scenes for clouds, then processes six spectral bands on the CPU. Where US fuel data cover the full simulation window, the hybrid pairs a logistic growth classifier with a neural network that estimates where the fire may spread. CONTAIN uses rolling-horizon mixed-integer linear programming to update assignments as the simulation advances.
 
-*(Unrelated metrics are intentionally kept separate; see [`CONSOLIDATED_SCIENTIFIC_RESULTS.md`](reports/phase_10_7_final_submission/CONSOLIDATED_SCIENTIFIC_RESULTS.md).)*
+## Local setup
 
-- **Independent 2014 `D20` Spread (`n=53` wildfires, `≥ 20.49 km` gap, zero retraining):** `gated` Pixel AP **`0.494`** (`+0.166` vs `aniso`), Brier **`0.123`** (`-0.049`), growth gate ROC-AUC **`0.839`**.
-- **Kelly Fire Curated Replay (`S2B_10TDM_20230815_0_L2A`, `val_2023_wildfire`):**
-  - Live detection: **`34` 20 m pixels (`1.36 ha`)**, `100%` observable, `0%` local SCL cloud (`2023-08-18` cloud scene rejected cleanly).
-  - Hybrid `+48h` spread forecast: **`0.07 → 2.24 → 2.86 → 3.60 → 4.62 km²`**.
-  - Matched `12 h` `aniso` containment from `t0` proxy: **`0.30 km²` (uncontrolled) vs `0.17 km²` (controlled)** = **`+0.13 km²` avoided (`56.5%` new-growth reduction, `18/18` actions, `0` violations)** — *strict 3-tick criterion: `NOT declared contained`*.
-- **BLACKOUT `CAL01` (`LOCO`, single-fire calibration):** `F_full_uncertainty` ROC-AUC **`0.9199`**, Brier **`0.0512`**, Log Loss **`0.2017`**, AP **`0.5227`** *(beats every ablation; zero blind accuracy claimed on `BLIND01`/`BLIND02`)*.
-- **Official BLACKOUT Submission:** `outputs/blackout/blackout_submission.csv` — `40,960` rows, `1,755,302` bytes, SHA-256 `a47446a485c13558f7ced2c4a7c0d4cca0f9611d6fe61ccf96295e86c2d1150a` (unchanged).
+Use Python 3.11 and Node.js with npm. The commands adapt the [backend setup guide](backend/README.md) for CPU inference and add Transformers for satellite detection. Run them from the repository root in PowerShell.
 
----
+The repository includes the [backend release archive](releases/phase52_v4.zip) and [sample scenarios](integration/phase6/inputs/). A fresh clone alone cannot run every workflow.
 
-## Technology Stack
+| Workflow | Additional local inputs |
+| --- | --- |
+| Current risk analysis | Internet access for fresh weather and uncached geographic inputs |
+| Satellite detection | `best_checkpoint.pt` and `norm_stats.json` under `artifacts/models/detection/pyro_guard_react_stage1_v1_1/` |
+| Historical incidents and Kelly hybrid forecast | Relevant [PyroStack](docs/dataset_card_pyrostack.md) data under `datasets/PyroStack/` and compatible terrain and fuel coverage |
+| Offline replay | Previously downloaded imagery, weather and geographic inputs in the corresponding `artifacts/` cache directories |
+| BLACKOUT interactive mission | Organizer-provided scenario files under `datasets/blackout/raw/` |
 
-- **Backend & Scientific Core:** Python `3.11`, FastAPI, Uvicorn, PyTorch (`2.5.1+cu121`, CPU inference supported), Transformers (`5.5.4`), `rasterio`, `geopandas`, `pyproj`, `shapely`, `scipy`, `numpy`, `pandas`, `scikit-learn`, `lightgbm`, `xgboost`, `pydantic`.
-- **Frontend:** React `19.3`, Vite `6.4`, Leaflet `1.9.4`, `d3-contour`, `lucide-react`, Playwright (`e2e`).
-
----
-
-## Prerequisites & External Runtime Artifacts
-
-> [!WARNING]
-> **A fresh Git clone is NOT independently runnable by itself.** The following large datasets, model checkpoints, and runtime caches are intentionally **gitignored** and must be present locally on the host machine:
-
-- `datasets/PyroStack/` (`11.44 GB`, Zenodo `20434804`, CC BY 4.0) & `datasets/BurnMD/` (`1.11 GB`, read-only audit)
-- `datasets/blackout/raw/` (supplied PS 01 organizer bundle)
-- `artifacts/models/detection/pyro_guard_react_stage1_v1_1/` (`best_checkpoint.pt`, `norm_stats.json`)
-- `artifacts/models/phase3_v1/` (and `releases/phase3_v1.zip`, `releases/phase52_v4.zip`, `releases/phase61_prevent_v1.zip`)
-- `artifacts/react_satellite_cache/` (`7.47 MB`, cached raw Kelly Fire Sentinel-2 COGs + weather for offline demo)
-- `artifacts/prevent_geospatial_cache/` & `artifacts/react_historical_cache/`
-- `outputs/blackout/blackout_submission.csv` (verified official submission CSV)
-
----
-
-## Quick Start (Verified Offline-Ready Demo)
+**Terminal 1 — install dependencies and start the API**
 
 ```powershell
-# Terminal 1 — FastAPI backend (port 8000)
-py -3.11 -m uvicorn backend.app:create_app --factory --host 127.0.0.1 --port 8000
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps -e .
+.\.venv\Scripts\python.exe -m pip install transformers==5.5.4
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
 
-# Terminal 2 — Vite frontend (port 5173)
+**Terminal 2 — start the frontend**
+
+```powershell
+npm --prefix frontend ci
 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
 ```
 
-1. Verify backend health: `http://127.0.0.1:8000/api/v1/health` → `{"status":"ok","models_loaded":true}`.
-2. Open `http://127.0.0.1:5173/` in Chrome (`F11` fullscreen) → confirm green **`API connected`** indicator.
-3. Default demo scenario: **Kelly Fire (`2023-08-15`, `S2B_10TDM_20230815_0_L2A`, BBOX `[-123.8840, 41.8290, -123.8070, 41.8870]`)**.
-4. Offline basemap tip: click **`Grid`** on PREVENT, REACT, or CONTAIN if external Esri/OSM tiles are unavailable.
+Open [PYROSENTINEL](http://127.0.0.1:5173/) and check [API health](http://127.0.0.1:8000/api/v1/health). The [API reference](http://127.0.0.1:8000/docs) lists available endpoints.
 
----
+1. **Current conditions** opens on Mudumalai, India. Draw a region or use the preset, then select **Run risk analysis**.
+2. For the California example, switch to **Historical replay**, select **Kelly Fire** on August 14 and continue to satellite detection. Run detection and the 48-hour hybrid forecast.
+3. Select **T0 observed** before opening CONTAIN. Choose **Anisotropic CA**, **Rolling-horizon MILP**, **Standard** resources and **12 h**. Run the simulation and move to the final frame.
+4. For the independent bonus mission, open **BLACKOUT** and compare **Observed**, **Affected** and **New +60m** at the same checkpoint.
 
-## Repository Structure
+If external map tiles are unavailable, switch to **Grid**. Offline replay still requires local inputs. The application computes predictions and simulations when you run them.
 
-```text
-ooty-hacks/
-├── backend/                   # FastAPI REST/WebSocket server (app.py)
-├── frontend/                  # React 19 / Vite 6 / Leaflet UI + Playwright E2E tests
-├── fireline/
-│   ├── core/                  # Constants, config loader, PROJ env fix, logging
-│   ├── data/                  # Discovery, audits, schema, adapters, splits
-│   ├── prevent/               # within_grid_rank_v1 susceptibility
-│   ├── prevent_geospatial/    # CFFDRS / FWI v3 & geospatial BBOX pipeline
-│   ├── detection/             # SegFormerWildfire v1.1 wrapper & key remapper
-│   ├── react/                 # Physics spread engines (Iso, Aniso, Rothermel)
-│   ├── predictive/            # phase3_v1 logistic + guided_net hybrid suite
-│   ├── react_historical/      # Historical PyroStack REACT API & handover
-│   ├── react_satellite/       # STAC acquisition, RGB comparison, compatibility gate
-│   ├── contain/               # 5-type agents, navigation, planning, WildfireSimEnv
-│   ├── contain_interactive/   # Interactive matched-simulation API & handover import
-│   ├── blackout/              # Causal packet store, F_full_uncertainty, U1-U6 planner
-│   ├── observability/         # Regime-adaptive Bayesian archive (Phase 9.2)
-│   └── release_profiles.py    # Strict isolation between submission profiles
-├── configs/                   # YAML configs & feature registry
-├── docs/                      # Schema, dataset cards, model cards
-├── outputs/                   # Protected BLACKOUT submission CSVs
-├── releases/                  # Frozen release archives (phase3_v1 .. phase61)
-├── reports/                   # Phase 1–10.7 audits, verification, & judge pack
-├── scripts/ & tests/          # Verification scripts & 330 pytest tests
-├── datasets/                  # Gitignored raw datasets (read-only)
-└── artifacts/                 # Gitignored models & runtime caches
-```
+## Technical Documentation
 
----
+- [Backend Architecture & API](backend/README.md)
+- [Scientific Evaluation and Results](reports/phase_10_7_final_submission/CONSOLIDATED_SCIENTIFIC_RESULTS.md)
 
-## Provenance, Limitations & Documentation Pack
+## Research Scope
 
-- **Backend Architecture:** [`reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md`](reports/backend_modularization/BACKEND_MODULARIZATION_CONSOLIDATED_REPORT.md) · [`Backend README`](backend/README.md)
-- **Phase 10.8.1 CONTAIN Handover Audit:** [`reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md`](reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md)
-- **Unified Lifecycle Verification:** [`reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md`](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md)
-- **Final Submission Pack:** [`reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md`](reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md)
-- **Model & Data Provenance:** [`DATA_AND_MODEL_PROVENANCE.md`](reports/phase_10_7_final_submission/DATA_AND_MODEL_PROVENANCE.md)
-- **Known Limitations:** [`KNOWN_LIMITATIONS.md`](reports/phase_10_7_final_submission/KNOWN_LIMITATIONS.md)
-- **Evaluation Limitations:** Active-fire detection ≠ cumulative burned area; `ignition_probability` intentionally `null`; `t0` weather persistence; synthetic counterfactual CONTAIN; single-fire `CAL01` calibration (no blind accuracy claimed); `2024` PyroStack holdout strictly locked and untouched.
+PYROSENTINEL is a research-oriented wildfire intelligence and
+decision-support prototype. Its forecasts and containment simulations
+support risk assessment, scenario analysis and resource optimization.
+
+Fire-weather danger does not directly represent ignition probability,
+and simulated containment outcomes require further real-world validation.
