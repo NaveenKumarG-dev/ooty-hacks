@@ -149,18 +149,25 @@ def make_weather_v3_key(
 def make_static_v3_key(
     bbox: list[float] | tuple[float, float, float, float],
     grid_size: int,
+    *,
+    analysis_date: str | None = None,
 ) -> str:
-    """Spatial-only key for static terrain + land cover + optional Sentinel-2 NDVI/NDMI arrays."""
+    """Deterministic key for static terrain + land cover + optional causal Sentinel-2 NDVI/NDMI arrays.
+
+    Operational calls (`analysis_date=None`) preserve the legacy spatial-only cache key.
+    Historical replay calls isolate optional Sentinel-2 vegetation imagery by `analysis_date`
+    so post-date scenes can never contaminate a pre-fire assessment.
+    """
     norm = normalize_bbox(bbox)
-    raw = json.dumps(
-        {
-            "bbox": norm,
-            "grid_size": int(grid_size),
-            "preprocessing_version": PREPROCESSING_VERSION,
-            "data_sources_version": DATA_SOURCES_VERSION,
-        },
-        sort_keys=True,
-    ).encode("utf-8")
+    payload: dict[str, Any] = {
+        "bbox": norm,
+        "grid_size": int(grid_size),
+        "preprocessing_version": PREPROCESSING_VERSION,
+        "data_sources_version": DATA_SOURCES_VERSION,
+    }
+    if analysis_date:
+        payload["analysis_date"] = str(analysis_date)
+    raw = json.dumps(payload, sort_keys=True).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()[:20]
 
 
@@ -169,15 +176,18 @@ def save_static_v3_bundle(
     grid_size: int,
     arrays: dict[str, np.ndarray],
     metadata: dict[str, Any],
+    *,
+    analysis_date: str | None = None,
 ) -> str:
     """Atomically save static DEM/WorldCover/Sentinel-2 arrays for PREVENT v3."""
     root = _ensure_dir()
-    key = make_static_v3_key(bbox, grid_size)
+    key = make_static_v3_key(bbox, grid_size, analysis_date=analysis_date)
     meta_out = {
         **metadata,
         "static_key": key,
         "bbox_wgs84": list(normalize_bbox(bbox)),
         "grid_size": int(grid_size),
+        "analysis_date": analysis_date,
         "cached_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
     npz_path = root / f"static_v3_{key}.npz"
@@ -194,9 +204,11 @@ def save_static_v3_bundle(
 def load_static_v3_bundle(
     bbox: list[float] | tuple[float, float, float, float],
     grid_size: int,
+    *,
+    analysis_date: str | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, Any]] | None:
     root = CACHE_ROOT
-    key = make_static_v3_key(bbox, grid_size)
+    key = make_static_v3_key(bbox, grid_size, analysis_date=analysis_date)
     npz_path = root / f"static_v3_{key}.npz"
     json_path = root / f"static_v3_{key}.json"
     if not (npz_path.is_file() and json_path.is_file()):
@@ -286,7 +298,7 @@ def describe_cached_region(
 ) -> dict[str, Any]:
     """Return cache presence & timestamp metadata without returning fabricated predictions."""
     root = CACHE_ROOT
-    skey_v3 = make_static_v3_key(bbox, grid_size)
+    skey_v3 = make_static_v3_key(bbox, grid_size, analysis_date=analysis_date)
     wkey_v3 = make_weather_v3_key(bbox, grid_size, analysis_date=analysis_date, spinup_days=spinup_days)
     v3_static_ok = (root / f"static_v3_{skey_v3}.json").is_file() and (root / f"static_v3_{skey_v3}.npz").is_file()
     v3_wx_path = root / f"wx_v3_{wkey_v3}.json"

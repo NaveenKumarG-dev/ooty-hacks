@@ -382,29 +382,49 @@ def fetch_open_meteo_weather(geom: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fetch_sentinel2_veg_indices_optional(geom: dict[str, Any]) -> dict[str, Any]:
-    """Optional Sentinel-2 L2A STAC lookup + SCL-masked B04/B08/B11 NDVI & NDMI context layers."""
+def fetch_sentinel2_veg_indices_optional(
+    geom: dict[str, Any],
+    *,
+    max_datetime_utc: str | None = None,
+) -> dict[str, Any]:
+    """Optional Sentinel-2 L2A STAC lookup + SCL-masked B04/B08/B11 NDVI & NDMI context layers.
+
+    When `max_datetime_utc` is supplied (historical causal replay), the STAC query strictly
+    restricts `properties.datetime <= max_datetime_utc` so post-date imagery can never leak in.
+    """
     stac_url = "https://earth-search.aws.element84.com/v1/search"
     _assert_allowed_url(stac_url)
+    stac_body: dict[str, Any] = {
+        "collections": ["sentinel-2-l2a"],
+        "bbox": geom["bbox_wgs84"],
+        "limit": 1,
+        "query": {"eo:cloud_cover": {"lt": 25}},
+        "sortby": [{"field": "properties.datetime", "direction": "desc"}],
+    }
+    ref_dt = datetime.now(timezone.utc)
+    if max_datetime_utc:
+        cap_iso = str(max_datetime_utc).strip()
+        if len(cap_iso) == 10:
+            cap_iso = f"{cap_iso}T23:59:59Z"
+        stac_body["datetime"] = f"../{cap_iso}"
+        try:
+            ref_dt = datetime.fromisoformat(cap_iso.replace("Z", "+00:00"))
+        except ValueError:
+            pass
     try:
         with httpx.Client(timeout=15.0) as client:
-            r = client.post(
-                stac_url,
-                json={
-                    "collections": ["sentinel-2-l2a"],
-                    "bbox": geom["bbox_wgs84"],
-                    "limit": 1,
-                    "query": {"eo:cloud_cover": {"lt": 25}},
-                    "sortby": [{"field": "properties.datetime", "direction": "desc"}],
-                },
-            )
+            r = client.post(stac_url, json=stac_body)
             r.raise_for_status()
             feats = r.json().get("features") or []
         if not feats:
             return {
                 "ndvi": None,
                 "ndmi": None,
-                "provenance": {"available": False, "reason": "No low-cloud (<25%) Sentinel-2 L2A scene found."},
+                "provenance": {
+                    "available": False,
+                    "max_datetime_utc": max_datetime_utc,
+                    "reason": "No low-cloud (<25%) Sentinel-2 L2A scene found within causal date window.",
+                },
             }
 
         feat = feats[0]
@@ -419,7 +439,17 @@ def fetch_sentinel2_veg_indices_optional(geom: dict[str, Any]) -> dict[str, Any]
         if scene_dt_str:
             try:
                 sdt = datetime.fromisoformat(str(scene_dt_str).replace("Z", "+00:00"))
-                scene_age_days = round((datetime.now(timezone.utc) - sdt).total_seconds() / 86400.0, 1)
+                if max_datetime_utc and sdt > ref_dt:
+                    return {
+                        "ndvi": None,
+                        "ndmi": None,
+                        "provenance": {
+                            "available": False,
+                            "max_datetime_utc": max_datetime_utc,
+                            "reason": f"Candidate scene {scene_dt_str} exceeds causal cutoff {max_datetime_utc}.",
+                        },
+                    }
+                scene_age_days = round((ref_dt - sdt).total_seconds() / 86400.0, 1)
             except Exception:
                 scene_age_days = None
         meta: dict[str, Any] = {
@@ -427,6 +457,7 @@ def fetch_sentinel2_veg_indices_optional(geom: dict[str, Any]) -> dict[str, Any]
             "source": "Sentinel-2 L2A (Element84 Earth Search STAC, canopy context only)",
             "scene_id": feat.get("id"),
             "datetime_utc": scene_dt_str,
+            "causal_cutoff_utc": max_datetime_utc,
             "scene_age_days": scene_age_days,
             "cloud_cover_pct": props.get("eo:cloud_cover"),
             "native_resolution_m": {"ndvi": 10, "ndmi": 20},
@@ -526,6 +557,6 @@ def fetch_sentinel2_veg_indices_optional(geom: dict[str, Any]) -> dict[str, Any]
         }
 
 
-def fetch_sentinel2_ndvi_optional(geom: dict[str, Any]) -> dict[str, Any]:
+def fetch_sentinel2_ndvi_optional(geom: dict[str, Any], *, max_datetime_utc: str | None = None) -> dict[str, Any]:
     """Backward-compatible wrapper returning Sentinel-2 NDVI (plus NDMI when available)."""
-    return fetch_sentinel2_veg_indices_optional(geom)
+    return fetch_sentinel2_veg_indices_optional(geom, max_datetime_utc=max_datetime_utc)
