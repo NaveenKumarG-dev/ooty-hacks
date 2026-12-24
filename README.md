@@ -3,8 +3,8 @@
 **Ooty Hacks 2026** (including Bonus Mission PS 01: *THE BLACKOUT*)  
 Offline-capable, full-stack geospatial wildfire intelligence platform uniting **environmental risk assessment**, **real Sentinel-2 active-fire detection**, **hybrid spread forecasting**, **autonomous multi-agent containment simulation**, and **partial-observability reasoning**.
 
-> **Status:** **Release Candidate Frozen** — Phase 10.8.2 workspace refinement & dual-mode PREVENT on branch `feat/phase-10.8.2-workspace-refinement` (rollback release: `release/phase-10.6.3-final-verification` at `b6a520e`).  
-> **Verification:** Final 5-workspace navigation (`Mission Control`, `Risk analysis`, `Forecast`, `Containment`, `BLACKOUT`) · dual-mode PREVENT (`Current conditions` Mudumalai + `Historical replay` Kelly `2023-08-14`) · Phase 10.8.1 decoupled REACT→CONTAIN handover · `vite build` passed · `8/8` protected SHA-256 exact matches · offline Kelly rehearsal passed (`42` blocked external requests, `0` errors) · Zero P0/P1 blockers.  
+> **Status:** **Release Candidate Frozen** — Phase 10.8.3 final 4-workspace navigation on branch `feat/phase-10.8.3-navigation-simplification` (rollback release: `release/phase-10.6.3-final-verification` at `b6a520e`).  
+> **Verification:** Final 4-workspace navigation (`Risk analysis`, `Forecast`, `Containment`, `BLACKOUT`) · PREVENT (`#risk`) default landing page with dual-mode (`Current conditions` Mudumalai + `Historical replay` Kelly `2023-08-14`) · compact bottom-left API diagnostics popover · Phase 10.8.1 decoupled REACT→CONTAIN handover · `vite build` passed · `7/7` Playwright E2E passed · `8/8` protected SHA-256 exact matches · offline Kelly rehearsal passed (`57` blocked external requests, `0` errors) · Zero P0/P1 blockers.  
 > **Disclaimer:** *Research simulation and decision-support prototype — **not** validated operational firefighting, dispatch, or life-safety software.*
 
 ---
@@ -21,23 +21,24 @@ Offline-capable, full-stack geospatial wildfire intelligence platform uniting **
 
 ---
 
-## Application Workspaces (Final 5-Item Navigation)
+## Application Workspaces (Final 4-Item Navigation)
 
-1. **Mission Control** (`#mission-control`, default) — Launch current Mudumalai assessment or historical Kelly Fire replay, live backend/model/cache availability tiles, Kelly 4-step session progress tracker, genuine session-only result cards (no synthetic placeholders), and independent BLACKOUT card.
-2. **Risk analysis (PREVENT)** (`#risk`) — Dual-mode segmented workspace: **`Current conditions`** (default Mudumalai, live/cached `0–96 h` horizons) and **`Historical replay`** (Kelly Fire `2023-08-14`, retrospective ERA5 `FWI 57.82 Extreme`), strictly isolated state + async race guards.
-3. **Forecast (REACT)** (`#forecast`) — Historical PyroStack incidents and **Satellite wildfire detection** (`SegFormerWildfire v1.1`, `validated_conus_fbfm40`, `logistic+guided_net`), with decoupled `T0` / `+12h` / `+24h` / `+36h` / `+48h` CONTAIN checkpoint selector.
-4. **Containment (CONTAIN)** (`#contain`) — Matched uncontrolled vs. controlled multi-agent simulation (legacy `#simulation` redirects here cleanly).
-5. **BLACKOUT** (`#blackout`) — Independent synthetic partial-observability bonus mission (`U1–U6` fixed fleet).
+1. **Risk analysis (PREVENT)** (`#risk`, default landing page) — Dual-mode workspace: **`Current conditions`** (default Mudumalai, live/cached `0–96 h` horizons) and **`Historical replay`** (Kelly Fire `2023-08-14`, retrospective ERA5 `FWI 57.82 Extreme`), strictly isolated state + async race guards.
+2. **Forecast (REACT)** (`#forecast`) — Historical PyroStack incidents and **Satellite wildfire detection** (`SegFormerWildfire v1.1`, `validated_conus_fbfm40`, `logistic+guided_net`), with decoupled `T0` / `+12h` / `+24h` / `+36h` / `+48h` CONTAIN checkpoint selector.
+3. **Containment (CONTAIN)** (`#contain`) — Matched uncontrolled vs. controlled multi-agent simulation (legacy `#simulation` redirects here; `""`, `#overview`, and `#mission-control` redirect to `#risk`).
+4. **BLACKOUT** (`#blackout`) — Independent synthetic partial-observability bonus mission (`U1–U6` fixed fleet).
 
-## Application Screenshots (Verified Phase 10.8.2 & 10.6.2 Captures)
+Live backend, engine, model, and offline-cache availability are accessible via the bottom-left **`API connected`** diagnostics popover.
 
-| Mission Control (Populated 4/4 Kelly Session) | PREVENT Current Conditions (Mudumalai +24h) |
+## Application Screenshots (Verified Phase 10.8.3 / 10.8.2 / 10.6.2 Captures)
+
+| PREVENT Default Landing (Mudumalai Current Conditions) | System Diagnostics Popover (API Status) |
 |---|---|
-| ![Mission Control](reports/phase_10_8_2_workspace_refinement/screenshots/after_05_mission_control_populated_1920x1080.png) | ![PREVENT Current](reports/phase_10_8_2_workspace_refinement/screenshots/after_02_prevent_current_mudumalai_1920x1080.png) |
+| ![PREVENT Default](reports/phase_10_8_3_navigation_simplification/screenshots/01_prevent_default_mudumalai_1920x1080.png) | ![Diagnostics Popover](reports/phase_10_8_3_navigation_simplification/screenshots/02_api_diagnostics_popover_1920x1080.png) |
 
 | PREVENT Historical Replay (Kelly 2023-08-14) | CONTAIN Matched Comparison (T0 Proxy) |
 |---|---|
-| ![PREVENT Kelly](reports/phase_10_8_2_workspace_refinement/screenshots/after_03_prevent_historical_kelly_1920x1080.png) | ![CONTAIN T0](reports/phase_10_8_2_workspace_refinement/screenshots/after_04_contain_kelly_T0_1920x1080.png) |
+| ![PREVENT Kelly](reports/phase_10_8_3_navigation_simplification/screenshots/04_prevent_historical_kelly_1920x1080.png) | ![CONTAIN T0](reports/phase_10_8_3_navigation_simplification/screenshots/05_contain_kelly_T0_1920x1080.png) |
 
 | REACT Satellite RGB & Active-Fire Comparison | BLACKOUT Partial Observability (`CAL01 ck42`) |
 |---|---|
@@ -149,7 +150,8 @@ ooty-hacks/
 
 ## Provenance, Limitations & Documentation Pack
 
-- **Phase 10.8.2 Final Workspace Refinement Report:** [`reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md`](reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md)
+- **Phase 10.8.3 Final Navigation Simplification Report:** [`reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md`](reports/phase_10_8_3_navigation_simplification/PHASE_10_8_3_REPORT.md)
+- **Phase 10.8.2 Workspace Refinement Report:** [`reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md`](reports/phase_10_8_2_workspace_refinement/PHASE_10_8_2_CONSOLIDATED_REPORT.md)
 - **Phase 10.8.1 CONTAIN Handover Audit:** [`reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md`](reports/phase_10_8_1_contain_verification/PHASE_10_8_1_CONSOLIDATED_REPORT.md)
 - **Phase 10.8 Unified Kelly Lifecycle Report & Script:** [`reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md`](reports/phase_10_8_unified_demo/PHASE_10_8_CONSOLIDATED_REPORT.md) · [`Updated Judge Demo Script`](reports/phase_10_8_unified_demo/UPDATED_JUDGE_DEMO_SCRIPT.md)
 - **Full Phase 10.7 Final Judge & Submission Pack:** [`reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md`](reports/phase_10_7_final_submission/PHASE_10_7_CONSOLIDATED_REPORT.md)
