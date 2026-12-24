@@ -70,6 +70,10 @@ artifacts/prevent_geospatial_cache/
 artifacts/react_historical_cache/
 artifacts/react_satellite_cache/
 
+# Frontend dependencies & build outputs
+node_modules/
+frontend/dist/
+
 # Local visual audit archives & generated PNG screenshot directories
 /FIRELINE_Visual_Audit_FULL.zip
 /FIRELINE_Visual_Audit_REVIEW.zip
