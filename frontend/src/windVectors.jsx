@@ -55,10 +55,15 @@ export function renderWindVectors(map, layerGroup, features, options = {}) {
   const weight = options.weight ?? 2.1;
   const opacity = options.opacity ?? 0.9;
   const pane = options.pane;
+  const maxLengthPx = Number.isFinite(options.maxLengthPx) ? options.maxLengthPx : null;
+  const minLengthPx = Number.isFinite(options.minLengthPx) ? options.minLengthPx : 0;
+  const stride = Math.max(1, Number(options.stride) || 1);
 
   const heads = [];
+  const items = [];
 
-  for (const feat of features) {
+  for (let i = 0; i < features.length; i += stride) {
+    const feat = features[i];
     const coords = feat?.geometry?.coordinates;
     if (!Array.isArray(coords) || coords.length < 2) continue;
     const [lon0, lat0] = coords[0];
@@ -70,27 +75,49 @@ export function renderWindVectors(map, layerGroup, features, options = {}) {
     const wdFrom = props.wind_dir_from_deg;
     const wdTo = props.wind_to_deg ?? ((Number(wdFrom) + 180) % 360);
     const tipText = `Wind ${ws} m/s · FROM ${wdFrom}° → TO ${typeof wdTo === "number" ? wdTo.toFixed(1).replace(/\.0$/, "") : wdTo}°`;
+    const angleDeg = computeWindScreenAngleDeg(map, lat0, lon0, lat1, lon1);
+    items.push({ lat0, lon0, lat1, lon1, tipText, angleDeg });
+  }
 
+  const clampEndpoint = (it) => {
+    if (!maxLengthPx && !minLengthPx) return [it.lat1, it.lon1];
+    const z = map.getZoom();
+    const p0 = map.project([it.lat0, it.lon0], z);
+    const p1 = map.project([it.lat1, it.lon1], z);
+    const dx = p1.x - p0.x;
+    const dy = p1.y - p0.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) return [it.lat1, it.lon1];
+    let targetLen = len;
+    if (maxLengthPx && targetLen > maxLengthPx) targetLen = maxLengthPx;
+    if (minLengthPx && targetLen < minLengthPx) targetLen = minLengthPx;
+    if (Math.abs(targetLen - len) < 0.5) return [it.lat1, it.lon1];
+    const k = targetLen / len;
+    const ll = map.unproject([p0.x + dx * k, p0.y + dy * k], z);
+    return [ll.lat, ll.lng];
+  };
+
+  for (const it of items) {
+    const [tipLat, tipLon] = clampEndpoint(it);
     const shaftOpts = { color, weight, opacity, lineCap: "round" };
     if (pane) shaftOpts.pane = pane;
 
-    L.polyline(
+    const line = L.polyline(
       [
-        [lat0, lon0],
-        [lat1, lon1],
+        [it.lat0, it.lon0],
+        [tipLat, tipLon],
       ],
       shaftOpts,
     )
-      .bindTooltip(tipText)
+      .bindTooltip(it.tipText)
       .addTo(layerGroup);
 
-    const angleDeg = computeWindScreenAngleDeg(map, lat0, lon0, lat1, lon1);
-    const scale = arrowheadScaleForZoom(map, lat0, lon0, lat1, lon1);
+    const scale = arrowheadScaleForZoom(map, it.lat0, it.lon0, tipLat, tipLon);
 
     const markerOpts = {
       icon: L.divIcon({
         className: "fl-wind-arrowhead",
-        html: buildArrowheadSvg(angleDeg, scale, color, strokeColor),
+        html: buildArrowheadSvg(it.angleDeg, scale, color, strokeColor),
         iconSize: [16, 16],
         iconAnchor: [12, 8],
       }),
@@ -100,19 +127,24 @@ export function renderWindVectors(map, layerGroup, features, options = {}) {
     };
     if (pane) markerOpts.pane = pane;
 
-    const marker = L.marker([lat1, lon1], markerOpts)
-      .bindTooltip(tipText)
+    const marker = L.marker([tipLat, tipLon], markerOpts)
+      .bindTooltip(it.tipText)
       .addTo(layerGroup);
 
-    heads.push({ marker, lat0, lon0, lat1, lon1, angleDeg });
+    heads.push({ marker, line, ...it });
   }
 
   const updateScales = () => {
     for (const h of heads) {
+      const [tipLat, tipLon] = clampEndpoint(h);
+      if (maxLengthPx || minLengthPx) {
+        h.line.setLatLngs([[h.lat0, h.lon0], [tipLat, tipLon]]);
+        h.marker.setLatLng([tipLat, tipLon]);
+      }
       const el = h.marker.getElement();
       const path = el?.querySelector("path");
       if (!path) continue;
-      const scale = arrowheadScaleForZoom(map, h.lat0, h.lon0, h.lat1, h.lon1);
+      const scale = arrowheadScaleForZoom(map, h.lat0, h.lon0, tipLat, tipLon);
       path.setAttribute(
         "transform",
         `rotate(${h.angleDeg.toFixed(2)}) scale(${scale.toFixed(3)})`,

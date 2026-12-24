@@ -23,7 +23,7 @@ import "./style.css";
 const pages = [
   ["risk", "Risk analysis", ShieldAlert, "Risk analysis (PREVENT)"],
   ["forecast", "Forecast", ChartSpline, "Spread forecast (REACT)"],
-  ["contain", "Containment", ShieldCheck, "Containment planning (CONTAIN)"],
+  ["contain", "Containment", ShieldCheck, "Containment planning"],
   ["blackout", "BLACKOUT", Radio, "THE BLACKOUT mission"],
 ];
 
@@ -270,8 +270,7 @@ function App() {
                 </>
               ) : page === "contain" ? (
                 <>
-                  <Clock3 size={15} />
-                  Autonomous multi-agent optimization · matched uncontrolled vs controlled simulation
+                  Compare autonomous firefighting strategies against an uncontrolled baseline.
                 </>
               ) : page === "forecast" ? (
                 <>

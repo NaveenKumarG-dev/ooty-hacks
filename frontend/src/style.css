@@ -4456,3 +4456,413 @@ code {
 .diag-dot.err {
   background: #ff5a52;
 }
+
+/* Phase 10.8.4 — CONTAIN Geospatial Visualization & Interface Refinement */
+.ct-header-v2 {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 9px;
+}
+.ct-hdr-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.ct-hdr-row.config {
+  padding-top: 8px;
+  border-top: 1px solid #1d2d40;
+  align-items: flex-end;
+}
+.ct-source-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ct-field-lbl {
+  font-size: 10.5px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.ct-source-seg button {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+.ct-src-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ct-ctrl-select {
+  height: 31px;
+  background: #0b1420;
+  color: var(--ink);
+  border: 1px solid #283c52;
+  border-radius: 7px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+.ct-ctrl-select.wide {
+  min-width: 240px;
+  max-width: 390px;
+}
+.ct-meta-chip {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #101b28;
+  border: 1px solid #26394e;
+  color: #cbd8e8;
+  font-family: "JetBrains Mono Variable", monospace;
+}
+.ct-meta-chip.teal {
+  background: #28d9a016;
+  border-color: #28d9a055;
+  color: #79f2c9;
+}
+.ct-meta-chip.warn {
+  background: #ffca4516;
+  border-color: #ffca4555;
+  color: #ffe294;
+}
+.ct-meta-chip.slate {
+  background: #162230;
+  border-color: #2f435a;
+  color: #c2d1e2;
+}
+.ct-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid #293d54;
+  background: #0d1724;
+  color: var(--muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+.ct-icon-btn:hover {
+  color: var(--ink);
+  border-color: #486482;
+}
+
+.ct-cfg-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  flex: 1 1 auto;
+}
+.ct-cfg-field {
+  display: grid;
+  gap: 3px;
+}
+.ct-cfg-field span {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #889cb4;
+}
+.ct-cfg-field select {
+  height: 33px;
+  min-width: 136px;
+  background: #0b1420;
+  color: var(--ink);
+  border: 1px solid #283c52;
+  border-radius: 7px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ct-adv-btn {
+  height: 33px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border-radius: 7px;
+  background: #0d1724;
+  border: 1px solid #293d54;
+  color: #c5d4e6;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ct-adv-btn.active {
+  background: #ff652720;
+  border-color: #ff794270;
+  color: #ffb086;
+}
+.ct-run-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ct-adv-drawer {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: #0b1420;
+  border: 1px solid #22354a;
+}
+.ct-adv-drawer label {
+  display: grid;
+  gap: 3px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.ct-adv-drawer input {
+  height: 28px;
+  background: #09111c;
+  color: var(--ink);
+  border: 1px solid #293d54;
+  border-radius: 6px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+
+/* Compact map-mounted wind pill */
+.ct-wind-pill {
+  position: absolute;
+  top: 40px;
+  left: 10px;
+  z-index: 690;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #08111de6;
+  border: 1px solid #2b445e;
+  color: #dcebf8;
+  font-size: 11px;
+  font-weight: 650;
+  font-family: "JetBrains Mono Variable", monospace;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.ct-wind-pill svg {
+  color: #7fd4ff;
+  flex-shrink: 0;
+}
+.ct-wind-pill.active {
+  border-color: #7fd4ff;
+  background: #0f2438f0;
+  color: #ffffff;
+}
+
+/* Avoided-area overlay summary strip & boundary toggles */
+.ct-avoided-strip {
+  position: absolute;
+  bottom: 12px;
+  left: 10px;
+  z-index: 690;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: #08111ded;
+  border: 1px solid #294158;
+  backdrop-filter: blur(5px);
+}
+.ct-avoided-strip > div {
+  display: grid;
+  gap: 1px;
+}
+.ct-avoided-strip small {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8ca1b8;
+}
+.ct-avoided-strip b {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--ink);
+  font-family: "JetBrains Mono Variable", monospace;
+}
+.ct-avoided-strip em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: #93a7be;
+  font-weight: 500;
+}
+.ct-bnd-toggles {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ct-mini-chip {
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #0c1622;
+  border: 1px solid #263a50;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ct-mini-chip i {
+  width: 9px;
+  height: 2px;
+  border-radius: 1px;
+  display: inline-block;
+}
+.ct-mini-chip.active {
+  border-color: #4f6f90;
+  color: var(--ink);
+  background: #142234;
+}
+
+/* Vector resource badges & selected ID pill */
+.ct-agent-wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.ct-agent-id-tag {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #08111de8;
+  border: 1px solid #486482;
+  color: #f8fafc;
+  font-size: 9.5px;
+  font-weight: 750;
+  font-family: "JetBrains Mono Variable", monospace;
+  pointer-events: none;
+}
+
+/* Side-panel high-hierarchy Overview KPIs */
+.ct-hero-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ct-hero-card {
+  border-radius: 10px;
+  padding: 10px 11px;
+  background: #0c1623;
+  border: 1px solid #23374d;
+  display: grid;
+  gap: 2px;
+}
+.ct-hero-card.good {
+  background: linear-gradient(160deg, #0d2224 0%, #0b1622 100%);
+  border-color: #28d9a055;
+}
+.ct-hero-card.bad {
+  background: linear-gradient(160deg, #271222 0%, #0b1622 100%);
+  border-color: #db277766;
+}
+.ct-hero-card small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #93a8bf;
+}
+.ct-hero-card strong {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-family: "JetBrains Mono Variable", monospace;
+  line-height: 1.15;
+}
+.ct-hero-card.good strong {
+  color: #28d9a0;
+}
+.ct-hero-card.bad strong {
+  color: #f472b6;
+}
+.ct-hero-card em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9eb3c9;
+}
+.ct-hero-card span {
+  font-size: 10.5px;
+  color: #8fa3ba;
+}
+
+.ct-sec-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ct-sec-kpis > div {
+  background: #0b1420;
+  border: 1px solid #1f3144;
+  border-radius: 8px;
+  padding: 7px 10px;
+  display: grid;
+  gap: 1px;
+}
+.ct-sec-kpis small {
+  font-size: 10px;
+  color: #8ba0b7;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.ct-sec-kpis b {
+  font-size: 15px;
+  font-weight: 750;
+  font-family: "JetBrains Mono Variable", monospace;
+}
+
+.ct-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: #0d1724;
+  border: 1px solid #1f3144;
+  font-size: 11.5px;
+  color: #9cb0c6;
+}
+.ct-status-strip b {
+  color: var(--ink);
+  font-family: "JetBrains Mono Variable", monospace;
+  margin-left: 4px;
+}
+.ct-status-strip b.red {
+  color: #ff6b6b;
+}
+
+@media (max-width: 1400px) {
+  .ct-adv-drawer {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ct-cfg-field select {
+    min-width: 122px;
+  }
+}
