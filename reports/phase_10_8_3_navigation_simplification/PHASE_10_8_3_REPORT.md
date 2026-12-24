@@ -82,4 +82,4 @@ Includes the honest disclaimer: *"Local availability check only — does not rep
 
 ## 6. Scientific Freeze & Limitations
 
-Zero changes were made to trained models, weights, thresholds, physics engines, planners, `WildfireSimEnv`, `Simulation`, `Terrain.jsx`, `data.js`, `outputs/blackout/blackout_submission.csv`, or locked 2024 holdout. Existing scientific caveats (coarse `~9–25 km` weather grids, `ignition_probability = null`, retrospective ERA5 ≠ archived operational forecast, `NOT declared contained` strict 3-tick criterion, single-fire `CAL01` calibration, and disclosed pre-event `SegFormerWildfire v1.1` provenance) remain documented in Phase 10.7/10.8 reports.
+Zero changes were made to trained models, weights, thresholds, physics engines, planners, `WildfireSimEnv`, `Simulation`, `Terrain.jsx`, `data.js`, `outputs/blackout/blackout_submission.csv`, or locked 2024 holdout. Existing scientific caveats (coarse `~9–25 km` weather grids, `ignition_probability = null`, retrospective ERA5 ≠ archived operational forecast, `NOT declared contained` strict 3-tick criterion, and single-fire `CAL01` calibration) remain documented in Phase 10.7/10.8 reports.

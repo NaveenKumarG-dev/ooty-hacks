@@ -1,9 +1,7 @@
 """SegFormer model wrapper adapted for 6-band Sentinel-2 active wildfire segmentation.
 
-Extracted from `D:\\Pyro Gaurd\\src\\fireline_react_stage1\\models.py` (author:
-NaveenKumarG-dev, 2026-12-18). Parameter names and forward math are preserved
-verbatim so the frozen `v1_1_exp02_skipv2_smallobj_hn` checkpoint loads with
-`strict=True` and matches the original model numerically.
+Parameter names and forward math preserve compatibility with the frozen
+`v1_1_exp02_skipv2_smallobj_hn` checkpoint for strict loading.
 """
 
 from __future__ import annotations

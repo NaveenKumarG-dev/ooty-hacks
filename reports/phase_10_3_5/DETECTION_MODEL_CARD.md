@@ -4,7 +4,7 @@
 - **Model Name:** `SegFormerWildfire` (`nvidia/mit-b0` + 6-band stem + `highres_skip_v2`)
 - **Experiment:** `v1_1_exp02_skipv2_smallobj_hn` (epoch 16, loss `small_obj_bce_dice`, `pos_weight=20.0`)
 - **Parameters:** `3,721,782` (measured from checkpoint tensors)
-- **Original Author / Date:** `NaveenKumarG-dev` / `2026-12-18` (extracted unmodified from `D:\Pyro Gaurd`)
+- **Artifact Status:** Frozen and extracted unmodified for local inference
 - **Artifact Storage (Gitignored):** `artifacts/models/detection/pyro_guard_react_stage1_v1_1/best_checkpoint.pt` (`14,983,495` bytes)
 - **SHA-256:** `4c295bae16a3e97dcb6794572ee6faf5ca6daf52f804ed7de9cfdc73d8ee7483`
 - **Loading Security:** SHA-256 verified before `torch.load(..., weights_only=True)`; offline `SegformerConfig` embedded in manifest.

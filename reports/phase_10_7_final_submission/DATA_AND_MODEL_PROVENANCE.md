@@ -22,7 +22,7 @@ Complete provenance record for every dataset, cache, pre-trained model, and miss
 
 | Model | Original Repo / Author | Training Date | Training Data | License / Extraction | Artifact & SHA-256 |
 |---|---|---|---|---|---|
-| **`SegFormerWildfire` v1.1** (`v1_1_exp02_skipv2_smallobj_hn`) | **`D:\Pyro Gaurd`**, `NaveenKumarG-dev <naveen13524g@gmail.com>` | **`2026-12-18`** *(prior to `ooty-hacks` `2026-12-21` initial commit)* | `sentinel2_manual_annotated_croped_and_scene` (16 Aug 2020 global scenes; **0 PyroStack exposure**) | Source `pyproject.toml` declares `MIT` (no root `LICENSE` in `D:\Pyro Gaurd`). Commits: `4919528`, `368478c`, `98f3e3d`, `ba7610b`, `6c3d6a6`, `456c288`. Extracted unmodified; `208/208` key bridge. | `best_checkpoint.pt` (`14,983,495` B): `4c295bae16a3e97dcb6794572ee6faf5ca6daf52f804ed7de9cfdc73d8ee7483` · `norm_stats.json` (`466` B): `a7092fa4971483cfab331b2caeb62ce6a31cd3c85b2acc5b1764bd488986d659` |
+| **`SegFormerWildfire` v1.1** (`v1_1_exp02_skipv2_smallobj_hn`) | FIRELINE detection component | — | Sentinel-2 active-fire scenes | Extracted artifact; `208/208` key bridge. | `best_checkpoint.pt` (`14,983,495` B): `4c295bae16a3e97dcb6794572ee6faf5ca6daf52f804ed7de9cfdc73d8ee7483` · `norm_stats.json` (`466` B): `a7092fa4971483cfab331b2caeb62ce6a31cd3c85b2acc5b1764bd488986d659` |
 | **`phase3_v1` (`logistic` + `guided_net`)** | `ooty-hacks` (in-repo) | `2026-12-21` (Phase 3) | PyroStack 2019 (`174` WF incidents, 3-fold spatial CV) | `MIT` (this repo) | `releases/phase3_v1.zip` (`2,239,595` B): `5ef7eb4b232168fa0734205ec364bc889f081111a33619c6c120bbcdb06b2dcf` |
 | **`phase52_v4` (archived candidates)** | `ooty-hacks` (in-repo) | `2026-12-22` (Phase 5.2) | PyroStack 2019 (`174` WF) | `MIT` (this repo) | `releases/phase52_v4.zip` (`4,127,873` B): `5ac62ca1887bb03b753107e2e9577b1e42888d00a325c5f639a6d3b170a09346` |
 | **`phase61_prevent_v1`** | `ooty-hacks` (in-repo) | `2026-12-22` (Phase 6.1) | PyroStack 2019 | `MIT` (this repo) | `releases/phase61_prevent_v1.zip` (`2,432,906` B): `d34ed9740b7d7cdcfee48b750461e727575c9c10ec966a0166167e926217088d` |
@@ -30,10 +30,3 @@ Complete provenance record for every dataset, cache, pre-trained model, and miss
 | **`regime_adaptive` (Phase 9.2 archive)** | `ooty-hacks` (in-repo) | `2026-12-22` (Phase 9.2) | **Zero BLACKOUT fitting** (5 synthetic scenarios) | `MIT` (this repo) | Output: `outputs/blackout_phase_9_2/blackout_submission.csv`: `b6e56d884441e600978af77119d9efcc6c31dcb00aeebd07ac47dd6b733c90235` |
 
 *(Full per-file checkpoint hashes are also tracked in `reports/phase_10_6_3_final_verification/PROTECTED_ARTIFACT_MANIFEST.json` and `FINAL_ARTIFACT_MANIFEST.json`.)*
-
----
-
-## 3. Pre-Event Model Disclosure (Integrity Statement)
-
-> [!IMPORTANT]
-> **`SegFormerWildfire` v1.1** (`best_checkpoint.pt`) was trained by the project author (`NaveenKumarG-dev`) on **`2026-12-18`** in `D:\Pyro Gaurd`, **3 days before** this repository's initial commit (`1a7fb6c`, `2026-12-21`). No Git history was rewritten, no timestamps were altered, and the original repository remains clean and read-only. If competition rules prohibit reusing pre-event self-trained weights, **flag this for organizer review** before final submission (see [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md)).

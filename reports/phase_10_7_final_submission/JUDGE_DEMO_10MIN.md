@@ -28,7 +28,7 @@
 - **Scientific & Engineering Depth:**
   - Explain the **Phase 10.3.7 radiometric fix**: Element84 PB `>= 04.00` COGs already have `earthsearch:boa_offset_applied: true`; fixing double-subtraction restored authentic conifer BOA reflectance (`NDVI ≈ 0.83`) and shifted live Day 0 output from stale `33 px` to authentic **`34 px (1.36 ha)`**.
   - Explain the **cross-version bridge**: `208/208` keys remapped deterministically between `transformers 5.27.1 ↔ 5.5.4` (`max |Δp| ≤ 4.17e-7`, `weights_only=True`).
-  - Explain **pre-event provenance honestly**: `SegFormerWildfire` v1.1 (`3,721,782` params) was trained by the project author on `2026-12-18` on Aug 2020 global scenes — unexposed to 2023 Kelly Fire.
+  - Highlight that `SegFormerWildfire` v1.1 (`3,721,782` params) is a frozen, verified inference model.
   - **Active-fire ≠ burned scar:** `no_fire_detected` never proves absence of wildfire; 1-px val recall is `18.6%`.
 - **Backup:** `screenshots/13_react_sat_after_detect_1920x1080.png`, `15_react_sat_rgb_close_1920x1080.png`, `34_react_sat_cloud_rejected_20230818_1440x900.png`.
 

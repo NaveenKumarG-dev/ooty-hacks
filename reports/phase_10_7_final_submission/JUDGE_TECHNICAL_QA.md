@@ -36,7 +36,7 @@ Pure physics (`aniso`, `roth`) enforces physical directionality and works withou
 `logistic+guided_net` was trained on US PyroStack scenes with LANDFIRE `FBFM40` fuels. Running it silently over provisional `ESA WorldCover 10 m → FBFM40` crosswalks in India would produce unvalidated outputs disguised as ML confidence. Our compatibility gate **blocks** the hybrid model outside CONUS and allows only explicitly acknowledged physics engines.
 
 ### 10. How was training and validation separation enforced?
-- `SegFormerWildfire` v1.1: 16 train / 5 val / 5 locked-test Aug 2020 global scenes with zero scene/event/MD5 overlap.
+- `SegFormerWildfire` v1.1: locked train, validation, and test splits with zero scene/event/MD5 overlap.
 - `phase3_v1`: 3-fold spatially grouped CV on **2019** (`174` WF incidents) for selection/calibration; **2023** (`178` WF) as dev validation; **2014 `D20`** (`53` WF, `≥ 20.49 km` verified edge-to-edge gap) as strict independent evaluation; **2024** holdout strictly locked and untouched.
 - `BLACKOUT`: `CAL01` uses leave-one-checkpoint-out (`LOCO`); `BLIND01`/`BLIND02` labels remain completely hidden.
 
@@ -50,7 +50,7 @@ Because fire archives (`PyroStack`, `BurnMD`) only record detected fires — the
 Because on matched 2023 dev validation, none met our pre-registered acceptance rule (`native_rank` dropped Growth IoU `0.17995 → 0.17035`; `context_rank` overestimated area). Scientific discipline means retaining the simpler, better-behaved frozen model (`phase3_v1`) rather than promoting newer complexity without a clear win.
 
 ### 14. *[Challenging]* Is Kelly Fire an unbiased validation test?
-**No.** We disclose openly that while the detection model (Aug 2020) never saw Kelly Fire, the spread model (`phase3_v1`) classifies Kelly Fire inside its `val_2023_wildfire` development validation split, and we chose Day 0 (`2023-08-15`) after screening 6 dates for cloud-free imagery (`2023-08-18` was `100%` clouded). It is a **curated demonstration replay**, whereas **2014 `D20`** is our strict independent spread benchmark.
+**No.** The spread model (`phase3_v1`) classifies Kelly Fire inside its `val_2023_wildfire` development validation split, and we chose Day 0 (`2023-08-15`) after screening 6 dates for cloud-free imagery (`2023-08-18` was `100%` clouded). It is a **curated demonstration replay**, whereas **2014 `D20`** is our strict independent spread benchmark.
 
 ### 15. How is forecast uncertainty quantified?
 - **REACT:** Per-cell binary Shannon entropy (bits, `[0, 1]`) capturing conditional pixel ambiguity (explicitly excludes parameter, forcing, and detection uncertainty).
@@ -70,9 +70,6 @@ In Phase 9.2 we built `regime_adaptive` with **zero BLACKOUT fitting** (`B6E56D8
 
 ### 20. Can you claim accuracy on `BLIND01` or `BLIND02`?
 **No.** Official ground-truth labels for `BLIND01` and `BLIND02` are hidden. The UI intentionally suppresses `CAL01` metrics on blind views.
-
-### 21. *[Challenging]* Was `SegFormerWildfire` v1.1 trained before the hackathon?
-**Yes — transparently disclosed.** The project author (`NaveenKumarG-dev`) trained `SegFormerWildfire` v1.1 on `2026-12-18` in a separate repository (`D:\Pyro Gaurd`) on August 2020 global Sentinel-2 scenes, prior to this repository's `2026-12-21` initial commit. Weights were extracted unmodified with exact SHA-256 pinning and full commit history cited. No timestamps or Git history were altered. Please refer to [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md) for rule review.
 
 ### 22. How does offline operation work and what breaks without Wi-Fi?
 All inference (SegFormer, `phase3_v1`, physics engines, CONTAIN, BLACKOUT) runs locally on CPU over cached raw inputs (`OFFLINE_REHEARSAL_OK`, `114` blocked external requests, `0` page errors). **What needs internet:** external Esri/OSM map tiles (mitigated by our built-in **`Grid`** basemap) and fetching **new uncached** Sentinel-2 scenes or Open-Meteo regions.

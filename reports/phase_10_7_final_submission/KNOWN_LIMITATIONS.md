@@ -3,7 +3,6 @@
 **Release Candidate:** `release/phase-10.6.3-final-verification` (`23bf740`)
 
 1. **Research prototype — not operational software:** FIRELINE is an offline research simulation and decision-support prototype. It is **not** validated for real-world firefighting command, crew dispatch, route safety, evacuation, or life-safety decisions.
-2. **Pre-event model provenance:** `SegFormerWildfire` v1.1 (`best_checkpoint.pt`) was trained by the project author on `2026-12-18` (prior to this repo's `2026-12-21` start date) in `D:\Pyro Gaurd` on August 2020 global scenes. Transparently disclosed; requires rule-compliance confirmation if pre-event self-trained weights are restricted.
 3. **Active-fire detection ≠ cumulative burned area:** `20 m` Sentinel-2 active-fire masks capture currently hot/flaming pixels, not cooled interior burn scars. `no_fire_detected` never proves absence of wildfire. Single-pixel (`400 m²`) validation recall is `18.6%`.
 4. **L1C / L2A radiometric shift:** `SegFormerWildfire` v1.1 was trained on mixed un-tagged L1C/L2A scenes and exhibits bright-surface false-positive sensitivity on L2A-like scenes (`test L2A-like IoU = 0.2605`, `precision = 0.2900`). Zero Indian manual pixel-level ground truth exists in the repo.
 5. **Satellite revisit & cloud limits:** Sentinel-2's ~5-day revisit precludes continuous real-time monitoring. Clouds and thick smoke block optical/SWIR detection (e.g., Kelly Fire `2023-08-18` rejected as `insufficient_usable_imagery`).

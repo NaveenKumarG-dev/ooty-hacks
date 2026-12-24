@@ -1,7 +1,7 @@
 flowchart TB
   subgraph Train["Historical Training & Selection (Frozen)"]
     T1["PyroStack 2019 (174 WF incidents)<br/>3-fold spatial CV"] --> M1["phase3_v1<br/>logistic + guided_net"]
-    T2["Aug 2020 Global S2 Dataset<br/>(Pyro Gaurd, 2026-12-18)"] --> M2["SegFormerWildfire v1.1<br/>(SHA-256 pinned)"]
+    T2["Aug 2020 Global S2 Dataset"] --> M2["SegFormerWildfire v1.1<br/>(SHA-256 pinned)"]
     T3["BLACKOUT CAL01<br/>(LOCO cross-checkpoint)"] --> M3["F_full_uncertainty<br/>(mission_calibrated_blackout)"]
   end
 

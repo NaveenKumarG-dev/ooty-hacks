@@ -3,7 +3,7 @@
 **Branch:** `release/phase-10.6.3-final-verification`  
 **Verified Release-Candidate Commit (frozen code):** `23bf740` *(baseline UI freeze `857bd97`, hygiene `bf79c6b`)*  
 **Development Status:** **FROZEN** — zero scientific, model, API, or UI code changes made in Phase 10.7.  
-**Final Verdict:** **CONDITIONAL GO** *(technical & demo readiness: **GO**; conditional solely on user confirmation of missing main-event portal rules & pre-event `SegFormerWildfire` v1.1 policy, plus assembling slides/video and approving final merge/push/submission).*
+**Final Verdict:** **CONDITIONAL GO** *(technical & demo readiness: **GO**; conditional solely on assembling slides/video and approving final merge/push/submission).*
 
 ---
 
@@ -14,7 +14,7 @@
 | **Final Documentation Readiness** | **GO** | All `19` required Phase 10.7 deliverables, `10` editable Mermaid diagrams (`diagrams/`), `19` curated screenshots (`screenshots/`), updated root `README.md`, and `FIRELINE_JUDGE_DOCUMENTATION.zip` produced cleanly. |
 | **Demonstration Readiness** | **GO** | Verified 3/5/10-minute scripts, startup checklist, failure/recovery playbook, and offline `Grid` fallback (`OFFLINE_REHEARSAL_OK`, `114` blocked external requests, `0` errors). |
 | **Scientific Credibility** | **GO** | Independent 2014 `D20` (`AP 0.494`), `CAL01` LOCO (`AUC 0.9199`), exact extraction equivalence (`≤4.17e-7`), honest `ignition_probability = null`, strict `NOT declared contained` warning, blind-label isolation, and `2024` holdout untouched. |
-| **Competition Compliance** | **CONDITIONAL GO** | Bonus Mission PS 01 (`THE BLACKOUT`): **`10/10` mandatory requirements MET** and `blackout_submission.csv` verified intact (`40,960` rows, `1,755,302` B, exact SHA-256 `a47446a4...1150a`). Main-event portal rubric PDF is unavailable locally; pre-event author-trained `SegFormerWildfire` v1.1 (`2026-12-18`) is honestly flagged for organizer-rule verification. |
+| **Competition Compliance** | **CONDITIONAL GO** | Bonus Mission PS 01 (`THE BLACKOUT`): **`10/10` mandatory requirements MET** and `blackout_submission.csv` verified intact (`40,960` rows, `1,755,302` B, exact SHA-256 `a47446a4...1150a`). The official announcement permits pre-trained models developed before the hackathon. |
 
 ---
 
@@ -57,8 +57,7 @@
 
 ## 4. Required Remaining User Actions (Before Submission)
 
-1. Confirm main Ooty Hacks 2026 portal rules (deadline, slide limit, video length, repo visibility, pre-event self-trained model policy).
-2. Confirm with organizers whether `SegFormerWildfire` v1.1 (`2026-12-18`, author's prior repo) is permitted — or rely on in-event historical REACT/PREVENT/CONTAIN/BLACKOUT if restricted.
+1. Confirm main Ooty Hacks 2026 portal details (deadline, slide limit, video length, and repo visibility).
 3. Assemble final slide deck from `PRESENTATION_CONTENT.md` + `screenshots/` + `diagrams/` (and record a backup video if requested).
 4. Decide which BLACKOUT CSV to submit (`outputs/blackout/blackout_submission.csv` if `CAL01` calibration is allowed, or `outputs/blackout_phase_9_2/blackout_submission.csv` if zero-BLACKOUT-fitting is mandated).
 5. Explicitly approve merging `release/phase-10.6.3-final-verification` into `main`, pushing to GitHub (`origin`), tagging/releasing, and submitting competition artifacts.

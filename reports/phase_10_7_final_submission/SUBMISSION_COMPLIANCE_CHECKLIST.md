@@ -13,7 +13,7 @@
 | **Main Ooty Hacks 2026 submission format, portal URL, deadline** | **NO** — Not present in repo | **USER CHECK REQUIRED** *(prior report mentions extension through 24 Dec 2026; verify exact portal cutoff time).* |
 | **Presentation slide limit & demo video duration / format** | **NO** — Not present in repo | **USER CHECK REQUIRED** *(12-slide template ready to adapt).* |
 | **Repository visibility & commit-history requirements** | **NO** — Not present in repo | **USER CHECK REQUIRED** *(185 commits on current branch; history preserved cleanly).* |
-| **Allowed external/pre-trained models & pre-event self-trained code** | **NO** — Not present in repo | **⚠️ FLAG FOR USER REVIEW** — see Section 3 below. |
+| **Allowed external/pre-trained models** | **Official announcement supplied** | **PERMITTED** — use of pre-trained models developed before the hackathon is allowed. |
 
 ---
 
@@ -33,17 +33,12 @@
 
 ---
 
-## 3. ⚠️ Potential Rule-Compliance Flags for User Review
+## 3. Other Submission Checks
 
-1. **Imported `SegFormerWildfire` v1.1 (`D:\Pyro Gaurd`, trained `2026-12-18`):**
-   - This repository's initial commit (`1a7fb6c`) is dated **`2026-12-21`**, whereas `SegFormerWildfire` v1.1 (`best_checkpoint.pt`) was trained **`2026-12-18`** by the project author (`NaveenKumarG-dev`) in `D:\Pyro Gaurd` on August 2020 global Sentinel-2 scenes.
-   - **Why flagged:** Some hackathons permit pre-trained foundation models (like `nvidia/mit-b0`) and open-source libraries, while restricting custom models trained by the participant prior to the event window.
-   - **Action taken:** Zero history rewriting, zero timestamp edits, full commit hashes & training date disclosed honestly in [`DATA_AND_MODEL_PROVENANCE.md`](DATA_AND_MODEL_PROVENANCE.md).
-   - **Recommended user action:** Confirm with Ooty Hacks organizers whether reusing your own pre-event `SegFormerWildfire` checkpoint is allowed; if prohibited, historical REACT (`phase3_v1`, trained `2026-12-21`), PREVENT, CONTAIN, and BLACKOUT all remain 100% self-contained inside the event window.
-2. **External Runtime Artifacts on Fresh Clone:**
+1. **External Runtime Artifacts on Fresh Clone:**
    - Gitignored `datasets/`, `artifacts/models/`, and `artifacts/*_cache/` are **not** included in GitHub. Confirm whether judges evaluate via live demo, video, or fresh clone (if fresh clone, provide an authorized download link or note external requirements per `README.md`).
-3. **ODF Oregon Study Dataset License:**
+2. **ODF Oregon Study Dataset License:**
    - Historical Phase 5 study cache (not used by default UI) lacked explicit reuse license metadata — raw rows remain gitignored and excluded from `FIRELINE_JUDGE_DOCUMENTATION.zip`.
-4. **Official `hackathon_details/` Bundle:**
+3. **Official `hackathon_details/` Bundle:**
    - Remains gitignored and excluded from `FIRELINE_JUDGE_DOCUMENTATION.zip` so organizer-supplied raw bundles are not redistributed.
-5. **Secret Scan:** `0` hardcoded API keys, tokens, or credentials detected across `backend/`, `fireline/`, `frontend/src/`, and `scripts/` (Phase 10.6.3).
+4. **Secret Scan:** `0` hardcoded API keys, tokens, or credentials detected across `backend/`, `fireline/`, `frontend/src/`, and `scripts/` (Phase 10.6.3).

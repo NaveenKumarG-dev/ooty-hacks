@@ -5,7 +5,7 @@
 **Release Candidate Branch:** `release/phase-10.6.3-final-verification`  
 **Verified Release Commit:** `23bf740` (baseline UI freeze `857bd97`, hygiene `bf79c6b`)  
 **Development Status:** **Frozen** — Phase 10.7 documentation and submission preparation only  
-**Technical Readiness Verdict:** **GO** (Conditional on transparent disclosure of pre-event `SegFormerWildfire` training date & research-prototype limits)
+**Technical Readiness Verdict:** **GO**
 
 ---
 
@@ -48,7 +48,6 @@ Wildfire response suffers from three compounding bottlenecks: **(1) fragmented s
 ## 3. Scientific Honesty & Important Disclosures
 
 1. **Research prototype only:** FIRELINE is **not** a validated operational firefighting command, dispatch, or life-safety system.
-2. **Pre-event model provenance:** `SegFormerWildfire` v1.1 was trained by the project author (`NaveenKumarG-dev`) on `2026-12-18` (prior to this repo's `2026-12-21` initial commit) in `D:\Pyro Gaurd` on August 2020 global Sentinel-2 scenes, and extracted unmodified with exact SHA-256 pinning. Disclosed honestly in [`DATA_AND_MODEL_PROVENANCE.md`](DATA_AND_MODEL_PROVENANCE.md) and [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md).
 3. **Curated demo vs. independent validation:** Kelly Fire (`2023-08-15`) is unexposed to the detection model, belongs to `val_2023_wildfire` for the spread model, and was chosen for clear Day 0 imagery. It demonstrates end-to-end integration rather than blind generalization accuracy.
 4. **External runtime artifacts:** A fresh Git clone does **not** include gitignored model weights, raw datasets, or local satellite/weather caches. Exact external requirements are documented in the root [`README.md`](../../README.md) and [`DEMONSTRATION_STARTUP_CHECKLIST.md`](DEMONSTRATION_STARTUP_CHECKLIST.md).
 

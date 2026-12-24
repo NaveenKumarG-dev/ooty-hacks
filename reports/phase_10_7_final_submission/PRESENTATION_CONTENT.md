@@ -55,7 +55,7 @@
   - `S2B_10TDM_20230815_0_L2A` · **`34 px (1.36 ha)`** · `0%` local SCL cloud · `100%` observable
   - **SegFormerWildfire v1.1** (`3.72M` params, CPU `~108 ms`, zero-dilation inner contour)
   - `2023-08-18` cloud scene cleanly rejected (`insufficient_usable_imagery`)
-  - *Footnote:* Pre-event author model (`2026-12-18`, Aug 2020 scenes); cached raw source, live inference.
+  - *Footnote:* Cached raw source, live inference.
 
 ---
 
@@ -105,12 +105,12 @@
 - **Compact 3-Panel Evidence Matrix (Unrelated metrics kept strictly separate!):**
   - **Independent 2014 `D20` Spread (`n=53` WF, `≥20.49 km` gap):** `gated` AP **`0.494`** (`+0.166` vs `aniso`), Brier **`0.123`** (`-0.049`), gate AUC **`0.839`**
   - **BLACKOUT `CAL01` (`LOCO`, single-fire cal):** ROC-AUC **`0.9199`**, Brier **`0.0512`**, LL **`0.2017`** *(beats every ablation; zero blind accuracy claimed)*
-  - **SegFormer v1.1 Source Test (`5` Aug 2020 scenes):** IoU **`0.7361`**, F1 **`0.8480`** *(porting equivalence `≤ 4.17e-7`)*
+  - **SegFormer v1.1 Source Test:** IoU **`0.7361`**, F1 **`0.8480`** *(porting equivalence `≤ 4.17e-7`)*
   - **Engineering Verification:** `330/330` pytest · `5/5` E2E · `OFFLINE_REHEARSAL_OK` (`114` blocked external requests)
 
 ---
 
 ### Slide 12 — Innovation, Limitations & Future Scope
 - **Strengths:** End-to-end satellite→response integration · Physics-guided hybrid gating · Strict causality · Geographic compatibility gate · Matched counterfactual evaluation · Honest uncertainty & null controls · Offline CPU demo.
-- **Known Limitations:** Research prototype (not operational) · `t0` weather persistence · `active_fire` ≠ burned scar · `L2A` bright-surface FP sensitivity & 1-px recall (`18.6%`) · Prescribed/Eastern spread weakness · No road layer · Pre-event `SegFormerWildfire` disclosure · In-memory handover stores.
+- **Known Limitations:** Research prototype (not operational) · `t0` weather persistence · `active_fire` ≠ burned scar · `L2A` bright-surface FP sensitivity & 1-px recall (`18.6%`) · Prescribed/Eastern spread weakness · No road layer · In-memory handover stores.
 - **Future Work:** Multi-sensor geostationary/VIIRS fusion · Dynamic NWP wind forcing · Real road routing & field calibration · Indian ground-truth collection · Persistent PostGIS backend.

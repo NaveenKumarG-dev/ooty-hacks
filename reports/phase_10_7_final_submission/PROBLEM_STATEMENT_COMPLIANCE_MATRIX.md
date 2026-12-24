@@ -16,7 +16,7 @@ We audited the repository for all official competition briefs, dataset instructi
 | **Main Ooty Hacks 2026 Problem Statement / Rubric PDF** | **NOT PRESENT IN REPOSITORY** | **FLAGGED AS UNAVAILABLE** — Only referenced indirectly by prior phase reports (`https://ootyhacks.hackhere.in/`, advertising original 19–20 Dec dates; user-supplied extension through 24 Dec). **No private rubric, submission portal format, video duration limit, slide cap, or team-rules PDF is present locally.** |
 
 > [!WARNING]
-> Requirements in Section 2 come strictly from the **official `PS1_THE_BLACKOUT_Participant_Release.pdf`**. Requirements in Section 3 trace the **core FIRELINE platform capabilities** specified across project briefs/phases (PREVENT, REACT, CONTAIN). Missing official main-event submission rules (e.g., exact GitHub visibility rule, pre-event code policy, slide cap, video length) are explicitly **flagged for user verification** in [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md).
+> Requirements in Section 2 come strictly from the **official `PS1_THE_BLACKOUT_Participant_Release.pdf`**. Requirements in Section 3 trace the **core FIRELINE platform capabilities** specified across project briefs/phases (PREVENT, REACT, CONTAIN). Missing official main-event submission details (e.g., exact GitHub visibility rule, slide cap, video length) are explicitly **flagged for user verification** in [`SUBMISSION_COMPLIANCE_CHECKLIST.md`](SUBMISSION_COMPLIANCE_CHECKLIST.md).
 
 ---
 

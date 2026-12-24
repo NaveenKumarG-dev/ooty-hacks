@@ -57,7 +57,7 @@ Every metric below lists its exact value, definition, dataset/scenario, evaluati
 ## 4. SegFormer Extraction & Numerical-Equivalence Verification
 
 - **Source Reports:** [`reports/phase_10_3_5/MODEL_EXTRACTION_VERIFICATION.md`](../phase_10_3_5/MODEL_EXTRACTION_VERIFICATION.md), [`DETECTION_MODEL_CARD.md`](../phase_10_3_5/DETECTION_MODEL_CARD.md)
-- **Source-reported evaluation (unchanged from `D:\Pyro Gaurd`, Aug 2020 global scenes):**
+- **Source-reported evaluation:**
   - Validation (`5` scenes, `2,305` patches): Fire IoU **`0.6774`**, F1 **`0.8077`**, Precision `0.8647`, Recall `0.7577`, PR-AUC `0.8518`.
   - Locked test (`5` scenes, `2,330` patches): Fire IoU **`0.7361`**, F1 **`0.8480`**, Precision `0.8129`, Recall `0.8862`, PR-AUC `0.9009`.
 - **Extraction equivalence (`transformers 5.27.1 ↔ 5.5.4`, `208/208` keys, CPU, `weights_only=True`):**

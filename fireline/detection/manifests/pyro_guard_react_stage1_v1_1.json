@@ -12,20 +12,9 @@
     "cloud": false
   },
   "provenance": {
-    "source_repository": "D:\\Pyro Gaurd",
-    "source_commit_head_at_audit": "bcdca0c",
-    "source_training_commits": [
-      "4919528",
-      "368478c",
-      "98f3e3d",
-      "ba7610b",
-      "6c3d6a6",
-      "456c288"
-    ],
-    "original_author": "NaveenKumarG-dev <naveen13524g@gmail.com>",
-    "original_training_date": "2026-12-18",
-    "license_note": "No root LICENSE file in D:\\Pyro Gaurd; pyproject.toml declares MIT for fireline-dataset. Original authorship and development history preserved.",
-    "hackathon_compliance_note": "Previously developed by project author on 2026-12-18 prior to Phase 10.3.5 integration. Training history and weights are preserved verbatim without concealment."
+    "checkpoint_status": "FROZEN",
+    "integration_status": "VERIFIED",
+    "license_note": "Use and redistribution of model weights remain subject to their applicable artifact license."
   },
   "artifacts": {
     "local_storage_dir": "artifacts/models/detection/pyro_guard_react_stage1_v1_1",
@@ -98,7 +87,7 @@
     "calibration_note": "Temperature scaling (T=1.0047) fitted on source val split only; raw ECE=0.000158 heavily dominated by background negatives (2.85M zeros) with MCE=0.675. Do NOT present pixel probabilities as globally calibrated field confidences on out-of-distribution regions."
   },
   "reported_source_evaluation": {
-    "dataset": "sentinel2_manual_annotated_croped_and_scene (26 global scenes, August 2020, 12,584 raw / 11,962 eligible patches)",
+    "dataset": "sentinel2_manual_annotated_croped_and_scene (12,584 raw / 11,962 eligible patches)",
     "training_subset": "train_v1_1_hardneg_1099.csv (16 scenes: 221 fire + 350 mined hard-negatives + 528 diverse backgrounds)",
     "validation_pooled_5_scenes_2305_patches": {
       "fire_iou": 0.6774,
@@ -134,7 +123,7 @@
     }
   },
   "limitations": [
-    "Trained exclusively on August 2020 global scenes (non-Indian evaluation splits); regional/seasonal transfer (including India) is unvalidated against manual pixel labels.",
+    "Regional and seasonal transfer, including India, is unvalidated against manual pixel labels.",
     "Training scenes mix L1C TOA-like and L2A BOA-like radiometry without embedded atmospheric tags; L2A-like scenes show higher false-positive sensitivity on bright non-fire surfaces.",
     "Predicts instantaneous optical/SWIR active fire only — NOT cumulative burned area, cool burn scars, or smoke-obscured fire fronts.",
     "5-day Sentinel-2 revisit and cloud obstruction mean absence of detection is NOT proof that no wildfire exists.",

@@ -32,7 +32,7 @@
   - Detection: `34` 20 m pixels (`1.36 ha`), `3` regions, `Cached raw source · Live inference`.
   - Spread (`logistic+guided_net`, `phase3_v1`): **`0.07 → 2.24 → 2.86 → 3.60 → 4.62 km²`**.
   - True-north directional cyan wind arrows rendered on the map.
-- **Narration:** *"Cached raw Sentinel-2 L2A bands feed genuine CPU inference from SegFormerWildfire v1.1 (3.72M parameters, SHA-256 pinned, trained Aug 2020 — unexposed to 2023 Kelly Fire). Our RGB comparison uses the identical B04/B03/B02 image with a zero-dilation 1-px inner contour. Next, the environment gate validates US FBFM40 fuels and unlocks our physics-guided hybrid model, projecting 0.07 to 4.62 km² over 48 hours. All future frames are simulated predictions under issue-time weather persistence — Kelly Fire is a curated val_2023 demonstration replay, not blind validation."*
+- **Narration:** *"Cached raw Sentinel-2 L2A bands feed genuine CPU inference from SegFormerWildfire v1.1 (3.72M parameters, SHA-256 pinned). Our RGB comparison uses the identical B04/B03/B02 image with a zero-dilation 1-px inner contour. Next, the environment gate validates US FBFM40 fuels and unlocks our physics-guided hybrid model, projecting 0.07 to 4.62 km² over 48 hours. All future frames are simulated predictions under issue-time weather persistence — Kelly Fire is a curated val_2023 demonstration replay, not blind validation."*
 - **Backup:** `screenshots/13_react_sat_after_detect_1920x1080.png`, `15_react_sat_rgb_close_1920x1080.png`, `16_react_sat_env_compat_1920x1080.png`, `17_react_sat_forecast_48h_1920x1080.png`.
 
 ### `2:30 – 3:55` | Stage E — CONTAIN Autonomous Multi-Agent Optimization (`#contain`)

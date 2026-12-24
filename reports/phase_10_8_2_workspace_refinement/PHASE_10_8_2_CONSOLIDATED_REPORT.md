@@ -39,7 +39,6 @@
 ## 4. Honest Remaining Limitations
 
 - **Current-day Mudumalai** requires internet when local weather cache is absent or stale; Sentinel-2 has ~5-day revisit (not real-time monitoring).
-- **Pre-event model provenance:** `SegFormerWildfire v1.1` was trained `2026-12-18` (disclosed honestly in `DATA_AND_MODEL_PROVENANCE.md`); main-event portal PDF guidelines remain unavailable outside the repo.
 - **Scientific caveats unchanged:** `ignition_probability = null`, coarse `~9–25 km` weather grids, retrospective ERA5 ≠ archived operational forecast, `NOT declared contained` strict 3-tick criterion, single-fire `CAL01` calibration (no blind accuracy claimed), locked 2024 holdout untouched.
 - **Not merged/pushed/submitted:** awaiting explicit user approval.
 

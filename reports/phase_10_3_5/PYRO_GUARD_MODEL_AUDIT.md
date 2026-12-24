@@ -19,7 +19,7 @@ The authoritative verified production checkpoint is:
 - **SHA-256:** `4c295bae16a3e97dcb6794572ee6faf5ca6daf52f804ed7de9cfdc73d8ee7483`
 - **Normalization Sidecar:** `norm_stats.json` (`466` bytes, SHA-256 `a7092fa4971483cfab331b2caeb62ce6a31cd3c85b2acc5b1764bd488986d659`)
 - **Format:** PyTorch checkpoint dict with keys `['config', 'epoch', 'model_state', 'val_metrics']` — verified loadable safely with `torch.load(..., weights_only=True)`!
-- **Authorship & Original History:** `NaveenKumarG-dev <naveen13524g@gmail.com>`, trained on `2026-12-18` (commits `4919528`, `368478c`, `98f3e3d`, `ba7610b`, `6c3d6a6`, `456c288`). Source `pyproject.toml` declares `MIT` license for `fireline-dataset`; no root `LICENSE` file exists in `D:\Pyro Gaurd`.
+- **Artifact Status:** Frozen checkpoint extracted for integration and verified against the pinned SHA-256 digest.
 
 ---
 
@@ -67,4 +67,3 @@ The authoritative verified production checkpoint is:
   - Test: `L1C-like IoU = 0.8129` vs `L2A-like IoU = 0.2605` (`precision = 0.2900`, `recall = 0.7190`)
 - **Non-Indian training/eval splits:** All 26 parent scenes are August 2020 global tiles (Americas/Europe/Africa/Asia/Siberia/Australia); zero manual Indian pixel-level ground truth exists in the repo.
 - **No PyroStack 2024 holdout exposure:** Model was developed completely independently of PyroStack; zero 2024 holdout data touched.
-- **Hackathon provenance compliance:** Reusing a model previously trained by the project author (`2026-12-18`) is transparently disclosed with full commit hashes, training date, and unchanged weights.
