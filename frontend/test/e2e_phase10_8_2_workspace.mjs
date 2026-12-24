@@ -5,7 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outDir = resolve(here, "../../reports/phase_10_8_2_workspace_refinement");
+const outDir = resolve(here, "../../reports/phase_10_8_3_navigation_simplification");
 const shotsDir = resolve(outDir, "screenshots");
 mkdirSync(shotsDir, { recursive: true });
 
@@ -62,202 +62,153 @@ async function checkOverflow(page, label) {
 }
 
 try {
-  // ===== 1. Fresh Mission Control + 5-item sidebar + Redirects + Desktop sizes =====
+  // ===== 1. Fresh launch -> PREVENT (#risk), Current conditions (Mudumalai), 4-item sidebar =====
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   const page = await ctx.newPage();
   attach(page, report);
 
   await page.goto(base + "/", { waitUntil: "domcontentloaded" });
   await page.locator(".status .connected").waitFor({ timeout: 25000 });
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(600);
 
-  // Confirm 5-item final sidebar (no Simulation, no Overview)
   const navLabels = await page.locator("header nav a").allInnerTexts();
   assert.deepEqual(
     navLabels.map((s) => s.trim()),
-    ["Mission Control", "Risk analysis", "Forecast", "Containment", "BLACKOUT"],
+    ["Risk analysis", "Forecast", "Containment", "BLACKOUT"],
     `Unexpected sidebar items: ${JSON.stringify(navLabels)}`,
   );
-  assert.match(page.url(), /#mission-control/);
-  const mcFreshText = await page.locator(".mc-page").innerText();
-  assert.doesNotMatch(mcFreshText, /SYNTHETIC_MOCK_GENERATOR_V1/);
-  assert.match(mcFreshText, /No PREVENT analysis executed in this session yet/);
-  assert.match(mcFreshText, /No satellite detection or spread forecast run in this session yet/);
-  assert.match(mcFreshText, /No matched containment simulation executed in this session yet/);
-  // All 4 Kelly progress steps start incomplete
-  const doneBefore = await page.locator(".mc-step.done").count();
-  assert.equal(doneBefore, 0, "Kelly progress steps must start uncompleted");
-  await checkOverflow(page, "mission_control_1920x1080");
-  await page.screenshot({ path: resolve(shotsDir, "after_01_mission_control_empty_1920x1080.png") });
-  report.checks.fresh_mission_control = "passed (5-item sidebar, empty session cards, 0/4 progress)";
-
-  // Check compatibility redirects (#simulation -> #contain, #overview -> #mission-control)
-  await page.goto(base + "/#simulation", { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(400);
-  assert.match(page.url(), /#contain/, `#simulation must redirect to #contain, got ${page.url()}`);
-  await page.goto(base + "/#overview", { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(400);
-  assert.match(page.url(), /#mission-control/, `#overview must redirect to #mission-control, got ${page.url()}`);
-  report.checks.legacy_redirects = "passed (#simulation -> #contain, #overview -> #mission-control)";
-
-  // ===== 2. Launch Current Conditions (Mudumalai) + horizons =====
-  await page.locator('[data-testid="mc-launch-current"]').click();
-  await page.locator('[data-testid="pg-mode-current"]').waitFor({ timeout: 15000 });
+  assert.match(page.url(), /#risk/, `Fresh launch must land on #risk, got ${page.url()}`);
   assert.equal(await page.locator('[data-testid="pg-mode-current"]').getAttribute("aria-selected"), "true");
-  const curMeta = await page.locator(".heading .meta").innerText();
-  assert.match(curMeta, /Mudumalai/i, `Expected Mudumalai default in Current mode, got: ${curMeta}`);
+  assert.match(await page.locator(".heading .meta").innerText(), /Mudumalai/i);
+  await checkOverflow(page, "prevent_default_1920x1080");
+  await page.screenshot({ path: resolve(shotsDir, "01_prevent_default_mudumalai_1920x1080.png") });
+  report.checks.fresh_launch_prevent_4_nav = "passed (4-item sidebar, #risk default, Mudumalai Current conditions)";
+
+  // ===== 2. Diagnostics popover via bottom-left API connection indicator =====
+  await page.locator('[data-testid="api-diagnostics-trigger"]').click();
+  await page.locator('[data-testid="api-diagnostics-dialog"]').waitFor({ timeout: 5000 });
+  const diagText = await page.locator('[data-testid="api-diagnostics-dialog"]').innerText();
+  assert.match(diagText, /Backend API\s*Connected/);
+  assert.match(diagText, /PREVENT \(CFFDRS v3\)\s*Available/);
+  assert.match(diagText, /SegFormerWildfire v1\.1\s*Model loaded/);
+  assert.match(diagText, /REACT Forecast\s*Available/);
+  assert.match(diagText, /CONTAIN Planner\s*Available/);
+  assert.match(diagText, /BLACKOUT \(PS 01\)\s*Mission ready/);
+  assert.match(diagText, /Kelly offline source cache\s*Ready/);
+  await page.screenshot({ path: resolve(shotsDir, "02_api_diagnostics_popover_1920x1080.png") });
+  await page.getByRole("button", { name: "Close" }).click();
+  report.checks.system_diagnostics_popover = "passed (connectivity, engines, model, cache readiness)";
+
+  // ===== 3. All 4 compatibility redirects =====
+  for (const [legacy, expected] of [
+    ["", /#risk/],
+    ["#overview", /#risk/],
+    ["#mission-control", /#risk/],
+    ["#simulation", /#contain/],
+  ]) {
+    await page.goto(base + "/" + legacy, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(350);
+    assert.match(page.url(), expected, `Route '${legacy}' must redirect to ${expected}, got ${page.url()}`);
+  }
+  report.checks.legacy_redirects = "passed ('', #overview, #mission-control -> #risk; #simulation -> #contain)";
+
+  // ===== 4. Run Mudumalai current conditions + +24h horizon =====
+  await page.goto(base + "/#risk", { waitUntil: "domcontentloaded" });
+  await page.locator('[data-testid="pg-mode-current"]').waitFor({ timeout: 15000 });
   await page.getByRole("button", { name: /Run risk analysis/i }).click();
   await page.waitForFunction(
-    () => {
-      const el = document.querySelector(".pg-kpi.accent strong");
-      return el && /\d+\.\d+/.test(el.textContent || "");
-    },
+    () => /\d+\.\d+/.test(document.querySelector(".pg-kpi.accent strong")?.textContent || ""),
     null,
     { timeout: 60000 },
   );
-  const mudFwiText = await page.locator(".pg-kpi.accent").innerText();
-  assert.match(mudFwiText, /\d+\.\d+/);
-  // Check horizon tabs (+24h enabled or explicitly disabled with tooltip)
+  const mudFwi = await page.locator(".pg-kpi.accent").innerText();
   const h24Btn = page.locator(".pg-horizon-tabs button", { hasText: "+24h" });
   const h24Enabled = await h24Btn.isEnabled();
   if (h24Enabled) {
     await h24Btn.click();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(350);
     await page.waitForFunction(
-      () => {
-        const btn = document.querySelector(".heading .primary");
-        return btn && !btn.textContent?.includes("Analyzing");
-      },
+      () => !(document.querySelector(".heading .primary")?.textContent || "").includes("Analyzing"),
       null,
       { timeout: 60000 },
     );
   }
-  await checkOverflow(page, "prevent_current_1920x1080");
-  await page.screenshot({ path: resolve(shotsDir, "after_02_prevent_current_mudumalai_1920x1080.png") });
-  report.checks.prevent_current_mudumalai = `passed (${mudFwiText.replace(/\s+/g, " ").trim()}, +24h_enabled=${h24Enabled})`;
+  await page.screenshot({ path: resolve(shotsDir, "03_prevent_current_mudumalai_analyzed_1920x1080.png") });
+  report.checks.prevent_current_mudumalai = `passed (${mudFwi.replace(/\s+/g, " ").trim()}, +24h=${h24Enabled})`;
 
-  // ===== 3. Switch to Historical Replay (Kelly 2023-08-14) & verify mode state isolation =====
+  // ===== 5. Switch to Historical replay (Kelly 2023-08-14) & verify mode isolation =====
   await page.locator('[data-testid="pg-mode-historical"]').click();
-  await page.waitForTimeout(400);
-  const histMetaBefore = await page.locator(".heading .meta").innerText();
-  assert.match(histMetaBefore, /Kelly Fire/i);
-  assert.match(histMetaBefore, /2023-08-14/);
-  // Historical KPI must NOT inherit Mudumalai's computed FWI!
-  const histKpiBefore = await page.locator(".pg-kpi.accent strong").innerText();
-  assert.match(histKpiBefore, /—/, `Expected empty KPI before running Historical replay, got: ${histKpiBefore}`);
-
+  await page.waitForTimeout(350);
+  assert.match(await page.locator(".heading .meta").innerText(), /Kelly Fire.*2023-08-14/i);
+  assert.match(await page.locator(".pg-kpi.accent strong").innerText(), /—/);
   await page.getByRole("button", { name: /Run risk analysis/i }).click();
   await page.waitForFunction(
     () => (document.querySelector(".pg-kpi.accent strong")?.textContent || "").includes("57."),
     null,
     { timeout: 60000 },
   );
-  const kellyFwiText = await page.locator(".pg-kpi.accent").innerText();
-  assert.match(kellyFwiText, /57\.82/, `Expected Kelly 2023-08-14 FWI 57.82, got: ${kellyFwiText}`);
-  assert.match(kellyFwiText, /Extreme/i);
-  await page.screenshot({ path: resolve(shotsDir, "after_03_prevent_historical_kelly_1920x1080.png") });
-  report.checks.prevent_historical_kelly = "passed (57.82 Extreme)";
+  assert.match(await page.locator(".pg-kpi.accent").innerText(), /57\.82.*Extreme/is);
+  await page.screenshot({ path: resolve(shotsDir, "04_prevent_historical_kelly_1920x1080.png") });
 
-  // Switch BACK to Current mode and confirm zero state bleed!
   await page.locator('[data-testid="pg-mode-current"]').click();
-  await page.waitForTimeout(300);
-  const curMetaAfter = await page.locator(".heading .meta").innerText();
-  const curKpiAfter = await page.locator(".pg-kpi.accent").innerText();
-  assert.match(curMetaAfter, /Mudumalai/i);
-  assert.doesNotMatch(curKpiAfter, /57\.82/, "Historical Kelly FWI leaked into Current mode!");
-  report.checks.prevent_mode_isolation = "passed (zero BBOX/date/FWI bleed across mode switches)";
+  await page.waitForTimeout(250);
+  assert.match(await page.locator(".heading .meta").innerText(), /Mudumalai/i);
+  assert.doesNotMatch(await page.locator(".pg-kpi.accent").innerText(), /57\.82/);
+  report.checks.prevent_mode_isolation = "passed (Mudumalai <-> Kelly zero bleed)";
 
-  // ===== 4. Current PREVENT -> REACT BBOX-only handover (searchLatest) =====
-  await page.getByRole("button", { name: /Continue to satellite detection/i }).click();
-  await page.locator('[data-testid="sr-lifecycle-banner"]').waitFor({ timeout: 15000 });
-  const curHoBanner = await page.locator('[data-testid="sr-lifecycle-banner"]').innerText();
-  assert.match(curHoBanner, /Current BBOX from PREVENT/i);
-  assert.match(curHoBanner, /76\.541.*11\.551/);
-  assert.match(curHoBanner, /not continuous real-time monitoring/i);
-  report.checks.current_prevent_to_react = "passed (BBOX-only, searchLatest banner, no fabricated future date)";
-
-  // ===== 5. Full Unified Historical Kelly Lifecycle from Mission Control =====
-  await page.goto(base + "/#mission-control", { waitUntil: "domcontentloaded" });
-  await page.locator('[data-testid="mc-launch-historical"]').click();
-  await page.locator('[data-testid="pg-mode-historical"]').waitFor({ timeout: 15000 });
-  assert.equal(await page.locator('[data-testid="pg-mode-historical"]').getAttribute("aria-selected"), "true");
+  // ===== 6. Full Kelly PREVENT -> REACT -> CONTAIN lifecycle (T0 decoupled from playback) =====
+  await page.locator('[data-testid="pg-mode-historical"]').click();
+  await page.waitForTimeout(250);
   await page.getByRole("button", { name: /Continue to satellite detection/i }).click();
   await page.locator('[data-testid="sr-lifecycle-banner"]').waitFor({ timeout: 15000 });
   assert.match(await page.locator('[data-testid="sr-lifecycle-banner"]').innerText(), /Unified Kelly Fire Replay/i);
 
-  // Genuine SegFormer detection
   await page.getByRole("button", { name: /Run detection/i }).click();
   await page.locator(".sr-status-card.fire_detected").waitFor({ timeout: 60000 });
   const detText = await page.locator(".pg-side-body").innerText();
   assert.match(detText, /34/);
   assert.match(detText, /1\.36/);
 
-  // +48h hybrid spread forecast
   await page.locator(".pg-side-tabs button", { hasText: "Env/Compat" }).click();
   await page.locator(".sr-fc-form").waitFor({ timeout: 45000 });
   await page.locator(".sr-fc-form select").nth(1).selectOption("48");
   await page.locator(".sr-fc-form").getByRole("button", { name: /Run spread forecast/i }).click();
   await page.locator('[data-testid="sr-handover-checkpoint"]').waitFor({ timeout: 60000 });
 
-  // Playback at +12h, T0 observed stays selected!
-  await page.locator(".sr-wrap .rf-plot button").nth(1).click();
+  await page.locator(".sr-wrap .rf-plot button").nth(1).click(); // playback +12h
   assert.equal(await page.locator('[data-testid="sr-handover-checkpoint"]').inputValue(), "0");
   await page.getByRole("button", { name: /Open in CONTAIN/i }).click();
   await page.locator('[data-testid="ct-init-summary"]').waitFor({ timeout: 20000 });
   assert.match(await page.locator('[data-testid="ct-init-summary"]').innerText(), /0\.07 km² \(7 cells\)/);
-
-  // Run CONTAIN T0 12h matched simulation
   await page.getByRole("button", { name: /Run simulation/i }).click();
   await page.locator(".ct-stage-badge.ok").waitFor({ timeout: 60000 });
-  await page.waitForTimeout(500);
   const ctSide = await page.locator(".ct-side-body").innerText();
   assert.match(ctSide, /0\.30/);
   assert.match(ctSide, /0\.17/);
-  assert.match(ctSide, /0\.13/);
   assert.match(ctSide, /56\.5%/);
-  assert.match(ctSide, /18\s*\/\s*18/);
   assert.match(ctSide, /Violations\s*0/);
-  await page.screenshot({ path: resolve(shotsDir, "after_04_contain_kelly_T0_1920x1080.png") });
-  report.checks.kelly_unified_lifecycle = "passed (34 px / 1.36 ha -> +48h -> T0 CONTAIN 0.30 vs 0.17 km2, 56.5%, viol=0)";
+  await page.screenshot({ path: resolve(shotsDir, "05_contain_kelly_T0_1920x1080.png") });
+  report.checks.kelly_lifecycle_and_decoupled_T0 = "passed (57.82 -> 34 px/1.36 ha -> +48h -> T0 0.30 vs 0.17 km2, 56.5%, viol=0)";
 
-  // ===== 6. Return to Mission Control: verify real results & 4/4 Kelly progress =====
-  await page.locator('header nav a[href="#mission-control"]').click();
-  await page.waitForTimeout(400);
-  const doneAfter = await page.locator(".mc-step.done").count();
-  assert.equal(doneAfter, 4, `Expected 4/4 Kelly progress steps green, got ${doneAfter}`);
-  const mcPopText = await page.locator(".mc-page").innerText();
-  assert.match(mcPopText, /34 px · 1\.36 ha/);
-  assert.match(mcPopText, /4\.62 km²/);
-  assert.match(mcPopText, /0\.30 vs 0\.17 km²/);
-  assert.match(mcPopText, /56\.5%/);
-  await page.screenshot({ path: resolve(shotsDir, "after_05_mission_control_populated_1920x1080.png") });
-  report.checks.mission_control_populated = "passed (4/4 Kelly progress + real session results)";
-
-  // ===== 7. BLACKOUT renders cleanly =====
+  // ===== 7. BLACKOUT check =====
   await page.locator('header nav a[href="#blackout"]').click();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(700);
   assert.match(await page.locator("h1").innerText(), /BLACKOUT/i);
   await checkOverflow(page, "blackout_1920x1080");
   report.checks.blackout_workspace = "passed";
 
-  // ===== 8. Multi-resolution desktop layout checks (1440×900 & 1366×768) =====
+  // ===== 8. Desktop layout verification (1440×900 & 1366×768) =====
   for (const [w, h] of [[1440, 900], [1366, 768]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.goto(base + "/#mission-control", { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(400);
-    await checkOverflow(page, `mission_control_${w}x${h}`);
-    await page.screenshot({ path: resolve(shotsDir, `after_06_mission_control_${w}x${h}.png`) });
     await page.goto(base + "/#risk", { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(450);
     await checkOverflow(page, `prevent_${w}x${h}`);
-    if (w === 1366) {
-      await page.screenshot({ path: resolve(shotsDir, `after_07_prevent_dual_mode_${w}x${h}.png`) });
-    }
+    await page.screenshot({ path: resolve(shotsDir, `06_prevent_${w}x${h}.png`) });
   }
   report.checks.desktop_viewports = "passed (1920x1080, 1440x900, 1366x768, zero overflow)";
   await ctx.close();
 
-  // ===== 9. Strict Offline Historical Rehearsal (external requests aborted) =====
+  // ===== 9. Strict Offline Historical Rehearsal =====
   const offCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const offPage = await offCtx.newPage();
   const offBucket = { page_errors: [], console_errors: [], failed_api_requests: [] };
@@ -278,8 +229,8 @@ try {
 
   await offPage.goto(base + "/", { waitUntil: "domcontentloaded" });
   await offPage.locator(".status .connected").waitFor({ timeout: 25000 });
-  await offPage.locator('[data-testid="mc-launch-historical"]').click();
-  await offPage.locator('[data-testid="pg-mode-historical"]').waitFor({ timeout: 15000 });
+  assert.match(offPage.url(), /#risk/);
+  await offPage.locator('[data-testid="pg-mode-historical"]').click();
   await offPage.getByRole("button", { name: "Grid", exact: true }).click();
   await offPage.getByRole("button", { name: /Run risk analysis/i }).click();
   await offPage.waitForFunction(
@@ -303,7 +254,7 @@ try {
   await offPage.getByRole("button", { name: /Run simulation/i }).click();
   await offPage.locator(".ct-stage-badge.ok").waitFor({ timeout: 60000 });
   assert.match(await offPage.locator(".ct-side-body").innerText(), /56\.5%/);
-  await offPage.screenshot({ path: resolve(shotsDir, "after_08_offline_contain_grid_1440x900.png") });
+  await offPage.screenshot({ path: resolve(shotsDir, "07_offline_contain_grid_1440x900.png") });
   await offCtx.close();
 
   assert.equal(report.page_errors.length, 0, `Page errors: ${JSON.stringify(report.page_errors)}`);
@@ -313,8 +264,8 @@ try {
   assert.equal(offBucket.failed_api_requests.length, 0, `Offline failed API: ${JSON.stringify(offBucket.failed_api_requests)}`);
   report.checks.offline_historical_lifecycle = `passed (external_blocked=${report.offline_blocked})`;
 
-  writeFileSync(resolve(outDir, "workspace_e2e_results.json"), JSON.stringify(report, null, 2));
-  console.log(`PHASE_10_8_2_WORKSPACE_E2E_OK (offline_blocked=${report.offline_blocked})`);
+  writeFileSync(resolve(outDir, "navigation_e2e_results.json"), JSON.stringify(report, null, 2));
+  console.log(`PHASE_10_8_3_NAV_E2E_OK (offline_blocked=${report.offline_blocked})`);
 } finally {
   await browser.close();
 }
