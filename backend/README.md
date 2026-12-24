@@ -1,6 +1,8 @@
-# FIRELINE Backend
+# PYROSENTINEL Backend
 
-Modular FastAPI transport over `fireline.integration.Pipeline` and the canonical `fireline/*` domain routers. Loads `releases/phase52_v4.zip` and registers `integration/phase6/inputs` during application lifespan — no model or simulation work runs on module import.
+*Autonomous Wildfire Intelligence & Containment System*
+
+Modular FastAPI transport over `fireline.integration.Pipeline` and the canonical `fireline/*` domain routers. Loads `releases/phase52_v4.zip` and registers `integration/phase6/inputs` during application lifespan — no model or simulation work runs on module import. *(Internal package name `fireline` and `FIRELINE_*` environment variables are retained for compatibility.)*
 
 ## Architecture
 

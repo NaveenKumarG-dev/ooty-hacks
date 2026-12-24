@@ -1,9 +1,11 @@
-# FIRELINE — Autonomous Wildfire Simulation & Containment Intelligence
+# PYROSENTINEL — Autonomous Wildfire Intelligence & Containment System
+
+*Predict the risk. Detect the fire. Optimize the response.*
 
 **Ooty Hacks 2026** (including Bonus Mission PS 01: *THE BLACKOUT*)  
 Offline-capable, full-stack geospatial wildfire intelligence platform uniting **environmental risk assessment**, **real Sentinel-2 active-fire detection**, **hybrid spread forecasting**, **autonomous multi-agent containment simulation**, and **partial-observability reasoning**.
 
-> **Status:** **Release Candidate Frozen** — Phase 10.8.3 final 4-workspace navigation on branch `feat/phase-10.8.3-navigation-simplification` (rollback release: `release/phase-10.6.3-final-verification` at `b6a520e`).  
+> **Status:** **Release Candidate Frozen** — Phase 11.0 modular backend on `main` (rebranded to **PYROSENTINEL** on `feat/rebrand-pyrosentinel`; internal `fireline/` Python package retained for compatibility).  
 > **Verification:** Final 4-workspace navigation (`Risk analysis`, `Forecast`, `Containment`, `BLACKOUT`) · PREVENT (`#risk`) default landing page with dual-mode (`Current conditions` Mudumalai + `Historical replay` Kelly `2023-08-14`) · compact bottom-left API diagnostics popover · Phase 10.8.1 decoupled REACT→CONTAIN handover · `vite build` passed · `7/7` Playwright E2E passed · `8/8` protected SHA-256 exact matches · offline Kelly rehearsal passed (`57` blocked external requests, `0` errors) · Zero P0/P1 blockers.  
 > **Disclaimer:** *Research simulation and decision-support prototype — **not** validated operational firefighting, dispatch, or life-safety software.*
 

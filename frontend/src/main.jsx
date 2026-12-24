@@ -20,6 +20,10 @@ import ReactForecast from "./ReactForecast";
 import ContainWorkspace from "./ContainWorkspace";
 import "./style.css";
 
+const PRODUCT_NAME = "PYROSENTINEL";
+const PRODUCT_SUBTITLE = "Autonomous Wildfire Intelligence & Containment System";
+const PRODUCT_TAGLINE = "Predict the risk. Detect the fire. Optimize the response.";
+
 const pages = [
   ["risk", "Risk analysis", ShieldAlert, "Risk analysis (PREVENT)"],
   ["forecast", "Forecast", ChartSpline, "Spread forecast (REACT)"],
@@ -193,7 +197,7 @@ function App() {
           ? " · Historical replay"
           : " · Current conditions"
         : "";
-    document.title = `FIRELINE — ${heading}${modeSuffix}`;
+    document.title = `${PRODUCT_NAME} — ${heading}${modeSuffix}`;
   }, [page, heading, riskMeta.mode]);
 
   const diagRows = [
@@ -211,15 +215,15 @@ function App() {
     <>
       <header>
         <div className="bar">
-          <a href="#risk" className="brand">
-            <svg width="30" height="36" viewBox="0 0 32 38">
+          <a href="#risk" className="brand" title={`${PRODUCT_NAME} — ${PRODUCT_SUBTITLE}`}>
+            <svg width="26" height="31" viewBox="0 0 32 38" aria-hidden="true">
               <path
                 fill="#ff5829"
                 d="M15 0C17 11 0 15 3 27Q5 35 14 37C6 29 19 23 18 15Q30 25 20 37C39 31 29 11 15 0Z"
               />
               <path fill="#ffab35" d="M17 25Q9 34 17 37Q23 34 17 25" />
             </svg>
-            FIRELINE
+            <span className="brand-word">{PRODUCT_NAME}</span>
           </a>
           <div className="navTitle">Workspace</div>
           <nav aria-label="Workspace">
@@ -261,6 +265,15 @@ function App() {
       <main className={page === "forecast" ? "rf-main-compact" : ""}>
         <div className={"heading" + (page === "forecast" ? " rf-heading-compact" : "")}>
           <div>
+            {page === "risk" && (
+              <div className="brand-eyebrow" data-testid="brand-eyebrow">
+                <b>{PRODUCT_NAME}</b>
+                <span className="brand-eyebrow-sep">·</span>
+                <span>{PRODUCT_SUBTITLE}</span>
+                <span className="brand-eyebrow-sep">—</span>
+                <em>{PRODUCT_TAGLINE}</em>
+              </div>
+            )}
             <h1>{heading}</h1>
             <div className="meta">
               {page === "blackout" ? (
@@ -401,6 +414,10 @@ function App() {
                 <X size={18} />
               </button>
             </h2>
+            <div className="diag-brand">
+              <b>{PRODUCT_NAME}</b> · {PRODUCT_SUBTITLE}
+              <span>{PRODUCT_TAGLINE}</span>
+            </div>
             <div className="diag-list" aria-label="Service and cache status">
               {diagRows.map(([label, val, tone]) => (
                 <div className="diag-row" key={label}>

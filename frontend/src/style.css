@@ -122,11 +122,16 @@ header {
   overflow: auto;
 }
 .brand {
-  padding: 22px 20px;
-  font-size: 20px;
+  padding: 22px 14px 20px;
+  font-size: 14.5px;
   font-weight: 900;
-  letter-spacing: 1.5px;
-  gap: 8px;
+  letter-spacing: 0.75px;
+  gap: 7px;
+  white-space: nowrap;
+}
+.brand-word {
+  display: inline-block;
+  line-height: 1;
 }
 .navTitle {
   font-size: 10px;
@@ -846,8 +851,9 @@ form input {
     --gap: 14px;
   }
   .brand {
-    font-size: 18px;
-    padding-left: 17px;
+    font-size: 13.5px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
   nav {
     padding: 0 10px;
@@ -938,7 +944,7 @@ form input {
     justify-content: space-between;
   }
   .brand {
-    font-size: 18px;
+    font-size: 14.5px;
     padding: 13px 0;
     gap: 5px;
   }
@@ -4460,6 +4466,45 @@ code {
 }
 .diag-dot.err {
   background: #ff5a52;
+}
+
+/* PYROSENTINEL branding eyebrow (landing workspace only) & diagnostics header */
+.brand-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  margin-bottom: 4px;
+  font-size: 11.5px;
+  color: #9bb0c7;
+  line-height: 1.35;
+}
+.brand-eyebrow b {
+  color: #ff804a;
+  font-weight: 850;
+  letter-spacing: 0.6px;
+}
+.brand-eyebrow-sep {
+  color: #50667e;
+}
+.brand-eyebrow em {
+  font-style: normal;
+  color: #cbd8e8;
+}
+.diag-brand {
+  display: grid;
+  gap: 2px;
+  margin: -4px 0 8px;
+  font-size: 11px;
+  color: #9bb0c7;
+}
+.diag-brand b {
+  color: #ff804a;
+  letter-spacing: 0.5px;
+}
+.diag-brand span {
+  color: #cbd8e8;
+  font-size: 10.5px;
 }
 
 /* Phase 10.8.4 — CONTAIN Geospatial Visualization & Interface Refinement */
