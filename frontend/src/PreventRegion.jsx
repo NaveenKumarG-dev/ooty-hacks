@@ -192,7 +192,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
   const handlesRef = useRef([]);
   const drawStartRef = useRef(null);
   const dragRectRef = useRef(null);
-  const abortRef = useRef(false);
+  const requestVersion = useRef(0);
   const bboxRef = useRef(DEFAULT_BBOX);
   const resultRef = useRef(null);
   const drawingRef = useRef(false);
@@ -259,7 +259,14 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
     });
   }, [busy, stage, bbox, regionSubtitle, freshnessLabel, result, onStatusChange]);
 
+  function cancelAnalysis() {
+    requestVersion.current++;
+    setBusy(false);
+    setStage("");
+  }
+
   const applyBbox = (next, { clearOverlay = true } = {}) => {
+    cancelAnalysis();
     if (!next) {
       setBbox(null);
       setGeomInfo(null);
@@ -332,7 +339,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
       attributionControl: true,
     });
     L.control.scale({ metric: true, imperial: false, position: "bottomright" }).addTo(map);
-    map.fitBounds(bboxToLeaflet(DEFAULT_BBOX), { padding: [28, 28] });
+    map.fitBounds(bboxToLeaflet(DEFAULT_BBOX), { padding: [28, 28], animate: false });
     mapRef.current = map;
     boundaryGroupRef.current = L.layerGroup().addTo(map);
 
@@ -427,6 +434,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
     window.addEventListener("keydown", onEsc);
     return () => {
       ro.disconnect();
+      requestVersion.current++;
       window.removeEventListener("keydown", onEsc);
       map.remove();
       mapRef.current = null;
@@ -437,10 +445,12 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
+      if (mapRef.current !== map) return;
       map.invalidateSize({ animate: false });
-      if (bboxRef.current) map.fitBounds(bboxToLeaflet(bboxRef.current), { padding: [28, 28] });
+      if (bboxRef.current) map.fitBounds(bboxToLeaflet(bboxRef.current), { padding: [28, 28], animate: false });
     });
+    return () => cancelAnimationFrame(frame);
   }, [expanded]);
 
   // Swap basemap tiles + track provider failures honestly.
@@ -623,7 +633,8 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
     const reqHorizon = reqDate ? 0 : overrideHorizon !== null ? overrideHorizon : horizonHours;
     if (reqDate && horizonHours !== 0) setHorizonHours(0);
 
-    abortRef.current = false;
+    const version = ++requestVersion.current;
+    const current = () => version === requestVersion.current;
     setBusy(true);
     setError("");
     setStaleNotice(false);
@@ -643,17 +654,18 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
         offline_only: offlineOnly,
       });
       const jobId = job.job_id;
-      while (!abortRef.current) {
+      while (current()) {
         await new Promise((r) => setTimeout(r, 380));
-        if (abortRef.current) return;
+        if (!current()) return;
         const st = await api(`prevent/region/jobs/${jobId}`);
+        if (!current()) return;
         setStage(st.stage || st.status);
         if (st.status === "succeeded") {
           const [res, lay] = await Promise.all([
             api(`prevent/region/results/${st.analysis_id}`),
             api(`prevent/region/results/${st.analysis_id}/layers`),
           ]);
-          if (abortRef.current) return;
+          if (!current()) return;
           setResult(res);
           setLayers(lay);
           setHorizonHours(res.forecast_horizon_hours ?? 0);
@@ -670,10 +682,11 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
         }
       }
     } catch (e) {
-      if (!abortRef.current) setError(e.message);
+      if (!current()) return;
+      setError(e.message);
       setStage("failed");
     } finally {
-      if (!abortRef.current) setBusy(false);
+      if (current()) setBusy(false);
     }
   }
 
@@ -1061,11 +1074,7 @@ export default function PreventRegion({ online, runSignal, onStatusChange }) {
                 <Activity size={14} />
                 <span>{STAGE_LABELS[stage] || "Processing…"}</span>
                 <button
-                  onClick={() => {
-                    abortRef.current = true;
-                    setBusy(false);
-                    setStage("");
-                  }}
+                  onClick={cancelAnalysis}
                 >
                   Cancel
                 </button>

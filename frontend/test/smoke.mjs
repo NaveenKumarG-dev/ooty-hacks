@@ -15,9 +15,9 @@ async function verify(live) {
     await page.locator(".status").innerText(),
     live ? "API connected" : "Recorded data",
   );
-  const visit = async (n) => {
-    await page.locator("nav a").nth(n).click();
-    await page.locator(".land").waitFor();
+  const visit = async (route, target = ".land") => {
+    await page.locator(`nav a[href="#${route}"]`).click();
+    await page.locator(target).first().waitFor();
   };
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 850 });
@@ -32,17 +32,35 @@ async function verify(live) {
   assert.match(await page.locator(".metric").nth(1).innerText(), /24h/);
   await page.getByLabel("Zoom in").click();
   await page.getByLabel("Center map").click();
-  await visit(1);
+  await visit("risk", live ? ".pg-leaflet-v3" : ".band");
+  if (live) {
+    await page.getByRole("button", { name: "Scenario risk" }).click();
+    await page.locator(".band").first().waitFor();
+  }
   assert.equal(await page.locator(".band").count(), 5);
-  await visit(2);
+  await visit("forecast");
   assert.equal(await page.locator("tbody tr").count(), 4);
-  await visit(3);
+  await visit("contain");
   if (live) await page.getByText("Optimize plan").click();
   await page.locator(".unit").first().waitFor();
-  await visit(4);
+  await visit("simulation");
   await page.getByLabel("Next step").click();
   await page.getByText("Step 1 / 72").waitFor();
-  await visit(0);
+  await visit("blackout", ".bo-land");
+  if (await page.locator(".mission-recording").count()) {
+    for (const scenario of ["BLIND01", "BLIND02"]) {
+      await page.getByLabel("Mission scenario").selectOption(scenario);
+      for (const step of [18, 30, 42, 54, 66]) {
+        await page.getByLabel("Mission checkpoint").selectOption(String(step));
+        await page.locator(".bo-land").waitFor();
+        assert.equal(await page.locator(".mission-recording .item").count(), 4);
+      }
+    }
+    await page.getByRole("button", { name: "Forecast +60 min" }).click();
+    await page.locator(".bo-land").click();
+    await page.locator(".bo-map .cell").waitFor();
+  }
+  await visit("overview");
   await page
     .locator(".picker select")
     .selectOption("firefighting_intervention");

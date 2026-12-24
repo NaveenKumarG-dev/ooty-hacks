@@ -41,8 +41,8 @@ import {
   replay,
 } from "./data";
 import Terrain from "./Terrain";
-import Blackout from "./Blackout";
-import PreventRegion from "./PreventRegion";
+const Blackout = React.lazy(() => import("./Blackout"));
+const PreventRegion = React.lazy(() => import("./PreventRegion"));
 import "./style.css";
 const pages = [
   ["overview", "Overview", LayoutDashboard, "Operations overview"],
@@ -678,6 +678,7 @@ function App() {
     [data, setData] = useState(),
     [error, setError] = useState(""),
     [settings, setSettings] = useState(false),
+    [scenarioRisk, setScenarioRisk] = useState(false),
     [riskRunSignal, setRiskRunSignal] = useState(0),
     [riskMeta, setRiskMeta] = useState({
       busy: false,
@@ -704,11 +705,13 @@ function App() {
       });
     return () => window.removeEventListener("hashchange", change);
   }, []);
+  const regional = page === "risk" && online && !scenarioRisk;
+  const needsScenario = page !== "blackout" && !regional;
   useEffect(() => {
-    if (online === null) return;
-    let active = true;
-    setData(null);
+    if (online === null || !needsScenario) return;
     setError("");
+    if (data?.env.scenario_id === id) return;
+    let active = true;
     load(id, online)
       .then((d) => {
         if (active) setData(d);
@@ -719,8 +722,8 @@ function App() {
     return () => {
       active = false;
     };
-  }, [id, online]);
-  const env = data?.env;
+  }, [id, online, needsScenario, data?.env.scenario_id]);
+  const env = data?.env.scenario_id === id ? data.env : null;
   return (
     <>
       <header>
@@ -778,7 +781,7 @@ function App() {
                   <Clock3 size={15} />
                   Synthetic mission · 64×64 @ 100 m · 10-min step · row 0 = SOUTH
                 </>
-              ) : page === "risk" ? (
+              ) : regional ? (
                 <>
                   <Clock3 size={15} />
                   {riskMeta.subtitle || "Mudumalai (proposed BBOX) · CFFDRS/FWI v3"}
@@ -809,8 +812,9 @@ function App() {
               )}
             </div>
           </div>
-          {page === "risk" ? (
+          {regional ? (
             <div className="row">
+              <button className="risk-switch" onClick={()=>setScenarioRisk(true)}>Scenario risk</button>
               <button
                 className="primary"
                 disabled={riskMeta.busy || !riskMeta.hasBbox || online !== true}
@@ -822,6 +826,7 @@ function App() {
             </div>
           ) : page !== "blackout" && (
             <div className="row">
+              {page==="risk" && online && <button className="risk-switch" onClick={()=>setScenarioRisk(false)}>Regional map</button>}
               <label className="picker">
                 <MapPin size={17} />
                 <select
@@ -837,7 +842,7 @@ function App() {
                 </select>
                 <ChevronDown size={16} />
               </label>
-              {page !== "simulation" && data?.forecast && (
+            {page !== "simulation" && page !== "risk" && env && data?.forecast && (
                 <a className="primary" href="#simulation">
                   <Play fill="currentColor" size={15} />
                   {online ? "Run simulation" : "Replay simulation"}
@@ -846,9 +851,10 @@ function App() {
             </div>
           )}
         </div>
-        {page === "blackout" ? (
+        <React.Suspense fallback={<div className="loading">Loading workspace…</div>}>
+        {online===null ? <div className="loading">Connecting…</div> : page === "blackout" ? (
           <Blackout online={online === true} />
-        ) : page === "risk" ? (
+        ) : regional ? (
           <PreventRegion
             online={online === true}
             runSignal={riskRunSignal}
@@ -858,15 +864,19 @@ function App() {
           <article role="alert" className="panel">
             {error} <button onClick={() => location.reload()}>Retry</button>
           </article>
-        ) : data ? (
+        ) : env ? (
+          <>
+          {page==="risk" && !online && <p>Showing recorded scenario risk. Connect to the API for regional weather analysis.</p>}
           <Dashboard key={id + page} page={page} data={data} online={online} />
+          </>
         ) : (
           <div className="loading">
             <Activity />
             Loading scenario…
           </div>
         )}
-        {env && page !== "blackout" && page !== "risk" && (
+        </React.Suspense>
+        {env && needsScenario && (
           <footer>
             <span>
               {env.scenario_id} ·{" "}

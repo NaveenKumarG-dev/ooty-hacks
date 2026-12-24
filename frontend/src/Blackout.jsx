@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { api } from "./data";
+import submissionUrl from "../../outputs/blackout/blackout_submission.csv?url";
 
 const PLANNER_MODES = [
   {
@@ -120,7 +121,7 @@ function BlackoutMap({
     }
   }, [state, forecast, layer]);
 
-  if (!grid || !terrain) return null;
+  if (!grid) return null;
 
   // BLACKOUT uses row 0 = SOUTH (y_m = row * 100), so flip Y (displayRow = 63 - row)
   // to render North-up matching the compass rose and terrain coordinates.
@@ -131,7 +132,7 @@ function BlackoutMap({
   for (let row = 0; row < 64; row++) {
     const dy = 63 - row;
     for (let col = 0; col < 64; col++) {
-      const isRock = !terrain.burnable[row][col];
+      const isRock = terrain && !terrain.burnable[row][col];
       const val = grid[row][col];
       const fill = cellColor(layer, val, isRock);
       if (fill === "transparent") continue;
@@ -271,11 +272,11 @@ function BlackoutMap({
         <button className="cell" onClick={() => onSelectCell(null)}>
           C{String(selectedCell[0] * 64 + selectedCell[1]).padStart(4, "0")} (R
           {selectedCell[0]} C{selectedCell[1]}) ·{" "}
-          {Math.round(terrain.elevation_m[selectedCell[0]][selectedCell[1]])}m{" "}
+          {terrain ? <>{Math.round(terrain.elevation_m[selectedCell[0]][selectedCell[1]])}m{" "}
           {terrain.land_cover[selectedCell[0]][selectedCell[1]]} · P(aff){" "}
           {pct(state.affected_now[selectedCell[0]][selectedCell[1]])} · obs{" "}
           {state.observation_coverage_count[selectedCell[0]][selectedCell[1]]} ·
-          conf {state.conflict_count[selectedCell[0]][selectedCell[1]]} ×
+          conf {state.conflict_count[selectedCell[0]][selectedCell[1]]}</> : pct(grid[selectedCell[0]][selectedCell[1]])} ×
         </button>
       )}
 
@@ -284,14 +285,14 @@ function BlackoutMap({
           <i style={{ background: layerLegend[1] }} />
           {layerLegend[0]}
         </span>
-        <span>
+        {terrain && <><span>
           <i style={{ background: "#36404d" }} />
           Non-burnable rock
         </span>
         <span>
           <i style={{ background: "#153f79" }} />
           Units U1–U6
-        </span>
+        </span></>}
         {targetCoords.length > 0 && (
           <span>
             <i style={{ background: "#6ae7d6" }} />
@@ -308,7 +309,70 @@ function BlackoutMap({
   );
 }
 
-export default function Blackout({ online }) {
+// The released CSV contains predictions only. No terrain, sensor data or
+// resource assignments can be inferred from it.
+function RecordedMission({ reason }) {
+  const [csv,setCsv]=useState("");
+  const [failed,setFailed]=useState(false);
+  const [scenario,setScenario]=useState("BLIND01");
+  const [step,setStep]=useState(42);
+  const [layer,setLayer]=useState("affected");
+  const [cell,setCell]=useState(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetch(submissionUrl,{signal:controller.signal}).then(r=>{
+      if(!r.ok) throw Error();
+      return r.text();
+    }).then(setCsv).catch(()=>{if(!controller.signal.aborted)setFailed(true)});
+    return ()=>controller.abort();
+  },[]);
+  const grids=useMemo(()=>{
+    if(!csv)return null;
+    const names=["burning_now","affected_now","new_affected_3","new_affected_6"];
+    const result=Object.fromEntries(names.map(name=>[name,Array.from({length:64},()=>Array(64))]));
+    const cells=new Set();
+    for(const line of csv.split(/\r?\n/)){
+      if(!line.startsWith(scenario+","+step+","))continue;
+      const [,,id,...fields]=line.split(",");
+      const idx=Number(id.slice(1));
+      if(!/^C\d{4}$/.test(id)||idx>=4096||cells.has(idx)||fields.length!==4||
+        fields.some(v=>!v||!Number.isFinite(+v)||+v<0||+v>1))return null;
+      cells.add(idx);
+      names.forEach((name,i)=>{result[name][Math.floor(idx/64)][idx%64]=Number(fields[i])});
+    }
+    return cells.size===4096?result:null;
+  },[csv,scenario,step]);
+  return <section className="mission-recording">
+    <article className="panel"><h2>Recorded BLACKOUT predictions</h2>
+      <p>{reason} These are the published model estimates. Live planning and sensor diagnostics require the mission inputs.</p>
+      <div className="bo-toolbar">
+        <select aria-label="Mission scenario" value={scenario} onChange={e=>setScenario(e.target.value)}>
+          <option>BLIND01</option><option>BLIND02</option>
+        </select>
+        <select aria-label="Mission checkpoint" value={step} onChange={e=>setStep(Number(e.target.value))}>
+          {[18,30,42,54,66].map(n=><option key={n} value={n}>Checkpoint {n} · {n*10} min</option>)}
+        </select>
+      </div>
+    </article>
+    {grids?<div className="layout">
+      <article className="mapCard"><h2 className="bo-card-head">Cell probabilities
+        <div className="tabs bo-layer-tabs">{LAYERS.slice(0,4).map(([key,name])=><button key={key} className={layer===key?"active":""} onClick={()=>setLayer(key)}>{name}</button>)}</div>
+      </h2><BlackoutMap state={grids} forecast={grids} units={[]} layer={layer} selectedCell={cell} onSelectCell={setCell}/></article>
+      <article className="panel"><h2>Expected cell counts</h2>
+        {["affected_now","burning_now","new_affected_3","new_affected_6"].map((name,i)=><div className="item" key={name}>{LAYERS[i][1]}<b>{num(sumGrid(grids[name]))}</b></div>)}
+        <p>Choose a layer and select a cell to inspect its probability. The map faces north. Row zero is the southern edge.</p>
+      </article>
+    </div>:failed||csv?<p role="alert">Unable to load a complete prediction grid for this checkpoint.</p>:<div className="loading">Opening predictions…</div>}
+  </section>;
+}
+
+export default function Blackout({online}){
+  if(!online || __LOCAL_MISSION_MISSING__) return <RecordedMission reason={online?"The local BLACKOUT dataset is missing.":"The API is disconnected."}/>;
+  return <LiveMission/>;
+}
+
+function LiveMission() {
+  const [setupError,setSetupError]=useState("");
   const [profiles, setProfiles] = useState(null);
   const [scenarios, setScenarios] = useState([]);
   const [terrain, setTerrain] = useState(null);
@@ -327,7 +391,6 @@ export default function Blackout({ online }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!online) return;
     let active = true;
     Promise.all([
       api("blackout/release-profiles"),
@@ -343,15 +406,15 @@ export default function Blackout({ online }) {
         setBaseUnits(res.units || []);
       })
       .catch((e) => {
-        if (active) setError(e.message);
+        if (active) setSetupError(e.message);
       });
     return () => {
       active = false;
     };
-  }, [online]);
+  }, []);
 
   useEffect(() => {
-    if (!online) return;
+    if (!terrain) return;
     let active = true;
     setLoading(true);
     setError("");
@@ -381,7 +444,7 @@ export default function Blackout({ online }) {
     return () => {
       active = false;
     };
-  }, [online, scenarioId, cutoff]);
+  }, [terrain, scenarioId, cutoff]);
 
   async function runPlan() {
     const mode = PLANNER_MODES.find((m) => m.id === plannerId) || PLANNER_MODES[0];
@@ -403,20 +466,8 @@ export default function Blackout({ online }) {
     }
   }
 
-  if (!online) {
-    return (
-      <article className="panel" role="alert">
-        <h2>BLACKOUT live backend required</h2>
-        <p>
-          Start the local offline FastAPI server (
-          <code>py -3.11 -m uvicorn backend.app:app --host 127.0.0.1 --port 8000</code>
-          ) to inspect live Phase 1 Bayesian assimilation, uncertainty forecasts,
-          wind-shift diagnostics, and Phase 2 fixed-6 containment plans. No mock
-          blind predictions are substituted.
-        </p>
-      </article>
-    );
-  }
+  if(setupError) return <RecordedMission reason={"Mission API unavailable. "+setupError}/>;
+  if(!terrain)return <div className="loading">Loading mission inputs…</div>;
 
   const activeUnits = plan?.unit_states_after || baseUnits;
   const currentScen = scenarios.find((s) => s.scenario_id === scenarioId);
@@ -454,6 +505,7 @@ export default function Blackout({ online }) {
           {["CAL01", "BLIND01", "BLIND02"].map((sc) => (
             <button
               key={sc}
+              disabled={planning}
               className={scenarioId === sc ? "active" : ""}
               onClick={() => setScenarioId(sc)}
             >
@@ -465,6 +517,7 @@ export default function Blackout({ online }) {
           {checkpoints.map((ck) => (
             <button
               key={ck}
+              disabled={planning}
               className={cutoff === ck ? "active" : ""}
               onClick={() => setCutoff(ck)}
             >
@@ -596,7 +649,7 @@ export default function Blackout({ online }) {
             </select>
             <button
               className="primary"
-              disabled={planning || loading}
+              disabled={planning || loading || !stateData}
               onClick={runPlan}
               style={{ width: "100%" }}
             >

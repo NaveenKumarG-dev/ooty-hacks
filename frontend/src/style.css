@@ -1074,6 +1074,27 @@ form input {
     font-size: 10px;
   }
 }
+.risk-switch {
+  background:var(--surface);
+  border:1px solid var(--border);
+  min-height:42px;
+  padding:0 12px;
+  border-radius:9px;
+  white-space:nowrap;
+  font-size:12px;
+}
+.mission-recording { display:grid; gap:var(--gap); }
+.mission-recording .bo-toolbar { margin:0; justify-content:flex-start }
+.mission-recording .layout { align-items:start }
+.mission-recording .bo-land { touch-action:pan-y; }
+.mission-recording .bo-map { flex:none; }
+.mission-recording .bo-stage { flex:none; }
+.heading .meta {flex-wrap:wrap;}
+@media(max-width:420px){
+  nav a {font-size:9px; min-width:0}
+  nav a span {overflow-wrap:anywhere;text-align:center}
+  .heading .row:has(.risk-switch){flex-wrap:wrap}
+}
 /* Phase 10.1 BLACKOUT view — matches existing design tokens */
 .bo-badges {
   display: flex;
