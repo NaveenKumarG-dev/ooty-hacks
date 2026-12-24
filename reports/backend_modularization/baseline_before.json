@@ -1,0 +1,594 @@
+{
+  "perf": {
+    "import_ms": 7145.3,
+    "http_route_count": 103,
+    "ws_route_count": 4,
+    "startup_ms": 776.4,
+    "rss_mb": 725.6,
+    "health_latency_ms_avg": 0.99,
+    "models_loaded": true,
+    "prevent_kelly_ms": 78.1,
+    "satellite_detection_ms": 421.8,
+    "react_forecast_48h_ms": 575.6,
+    "contain_kelly_t0_12h_ms": 214.0,
+    "blackout_cal01_ms": 1.5,
+    "blackout_cal01_state_ms": 3255.8
+  },
+  "science": {
+    "prevent_kelly": {
+      "fwi_mean": 57.82,
+      "fwi_class_label": "Extreme",
+      "ignition_probability": null,
+      "analysis_date_local": "2023-08-14",
+      "fwi_sha256": "8291c9b3af00ffe9497eabf132a989fdf412a94dadf8b98ea818685c7b52ee40"
+    },
+    "satellite_detection": {
+      "status": "fire_detected",
+      "total_fire_pixels": 34,
+      "total_estimated_area_ha": 1.36,
+      "satellite_product_id": null
+    },
+    "react_forecast_48h": {
+      "model_id": "logistic+guided_net",
+      "areas_km2": [
+        0.07,
+        2.24,
+        2.86,
+        3.6,
+        4.62
+      ]
+    },
+    "contain_kelly_t0": {
+      "initial_affected_area_km2": 0.07,
+      "uncontrolled_area_km2": 0.3,
+      "controlled_area_km2": 0.17,
+      "net_avoided_area_km2": 0.13,
+      "new_growth_reduction_pct": 56.52,
+      "intervention_count": 18,
+      "constraint_violations": 0,
+      "controlled_contained": false,
+      "total_travel_km": 21.2
+    },
+    "blackout_cal01_ck42": {
+      "status": 200,
+      "bytes": 113695,
+      "sha256": "d5a9779cb5efdec34f3d4f509f869f35315f7b7f8ec23944e8af58bca18b1fe1",
+      "url_used": "/api/v1/blackout/state/CAL01/42"
+    }
+  },
+  "http_routes": [
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/checkpoints/{scenario_id}",
+      "name": "get_checkpoints"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/blackout/contain/plan",
+      "name": "post_contain_plan"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/diagnostics/{scenario_id}/{cutoff_step}",
+      "name": "get_diagnostics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/forecast/{scenario_id}/{cutoff_step}",
+      "name": "get_forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/release-profiles",
+      "name": "get_release_profiles"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/resources",
+      "name": "get_resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/scenarios",
+      "name": "list_scenarios"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/state/{scenario_id}/{cutoff_step}",
+      "name": "get_state"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blackout/terrain",
+      "name": "get_terrain"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/capabilities",
+      "name": "capabilities"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/diagnostics/{scenario_id}",
+      "name": "containment_diagnostics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/capabilities",
+      "name": "contain_capabilities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/runs",
+      "name": "start_contain_run"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/agents",
+      "name": "get_contain_run_agents"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/assignments",
+      "name": "get_contain_run_assignments"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/cancel",
+      "name": "cancel_contain_run"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/comparison",
+      "name": "get_contain_run_comparison"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/frames",
+      "name": "get_contain_run_frames"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/frames/{step_index}",
+      "name": "get_contain_run_frame"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/frames/{step_index}/overlay/{kind}.png",
+      "name": "get_contain_frame_overlay"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/interventions",
+      "name": "get_contain_run_interventions"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/resources",
+      "name": "get_contain_run_resources"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/result",
+      "name": "get_contain_run_result"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/runs/{run_id}/status",
+      "name": "get_contain_run_status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/scenarios/historical",
+      "name": "load_historical_scenario"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/scenarios/import-handover",
+      "name": "import_handover_scenario"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/scenarios/synthetic",
+      "name": "list_synthetic_scenarios"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/scenarios/synthetic",
+      "name": "load_synthetic_scenario"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/scenarios/{scenario_ref}",
+      "name": "get_scenario_details"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/scenarios/{scenario_ref}/inspect-cell",
+      "name": "inspect_scenario_cell"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/interactive/scenarios/{scenario_ref}/overlay/{layer}.png",
+      "name": "get_scenario_overlay_png"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/scenarios/{scenario_ref}/resources/auto-place",
+      "name": "auto_place_resources"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/interactive/scenarios/{scenario_ref}/resources/validate",
+      "name": "validate_resource_config"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/contain/optimize",
+      "name": "optimize_containment"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/contain/plans/{scenario_id}",
+      "name": "containment_plan"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "name": "health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/jobs/{job_id}",
+      "name": "get_job"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prevent/analyze",
+      "name": "prevent_analyze"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prevent/ignition-probability",
+      "name": "ignition_probability"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prevent/proxy/fire-day",
+      "name": "fire_day_proxy"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prevent/recorded-start",
+      "name": "recorded_start"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prevent/region/analyze",
+      "name": "post_analyze_region"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prevent/region/default",
+      "name": "get_default_region"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prevent/region/jobs/{job_id}",
+      "name": "get_region_job"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prevent/region/results/{analysis_id}",
+      "name": "get_region_result"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prevent/region/results/{analysis_id}/layers",
+      "name": "get_region_layers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prevent/region/validate",
+      "name": "post_validate_region"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prevent/scenarios/{scenario_id}",
+      "name": "prevent_scenario"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/forecast",
+      "name": "forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/forecasts/{scenario_id}",
+      "name": "cached_forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/capabilities",
+      "name": "react_historical_capabilities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/historical/forecasts",
+      "name": "start_historical_forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/forecasts/{forecast_id}",
+      "name": "get_historical_forecast_status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/historical/forecasts/{forecast_id}/cancel",
+      "name": "cancel_historical_forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/forecasts/{forecast_id}/contain-handover",
+      "name": "get_historical_contain_handover_default"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/historical/forecasts/{forecast_id}/contain-handover",
+      "name": "create_historical_contain_handover"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/forecasts/{forecast_id}/evaluation",
+      "name": "get_historical_forecast_evaluation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/forecasts/{forecast_id}/frames",
+      "name": "get_historical_forecast_frames"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/handovers/{handover_id}",
+      "name": "get_historical_handover_by_id"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/incidents",
+      "name": "list_historical_incidents"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/incidents/{incident_id}",
+      "name": "get_historical_incident"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/incidents/{incident_id}/checkpoints",
+      "name": "get_historical_checkpoints"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/historical/incidents/{incident_id}/environment",
+      "name": "get_historical_environment"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/capabilities",
+      "name": "satellite_capabilities"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/satellite/detections",
+      "name": "satellite_start_detection"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}",
+      "name": "satellite_detection_status"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}/comparison",
+      "name": "satellite_detection_comparison"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}/compatibility",
+      "name": "satellite_detection_compatibility"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}/images/annotated-rgb.png",
+      "name": "satellite_detection_annotated_rgb"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}/images/fire-overlay.png",
+      "name": "satellite_detection_fire_overlay"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}/images/original-rgb.png",
+      "name": "satellite_detection_original_rgb"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/detections/{detection_id}/result",
+      "name": "satellite_detection_result"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/satellite/forecasts",
+      "name": "satellite_start_forecast"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/forecasts/{forecast_id}",
+      "name": "satellite_forecast_status"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/satellite/forecasts/{forecast_id}/contain-handover",
+      "name": "satellite_create_handover"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/forecasts/{forecast_id}/result",
+      "name": "satellite_forecast_result"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/react/satellite/handovers/{handover_id}",
+      "name": "satellite_get_handover"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/react/satellite/scenes/search",
+      "name": "satellite_search_scenes"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenarios",
+      "name": "scenarios"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenarios/{scenario_id}",
+      "name": "scenario_summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/scenarios/{scenario_id}/environment",
+      "name": "scenario_environment"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations",
+      "name": "list_simulations"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations",
+      "name": "create_simulation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/compare",
+      "name": "compare_simulations"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/simulations/{session_id}",
+      "name": "delete_simulation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/{session_id}",
+      "name": "simulation_snapshot"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/{session_id}/agents",
+      "name": "simulation_agents"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations/{session_id}/checkpoints",
+      "name": "create_checkpoint"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/simulations/{session_id}/checkpoints/{checkpoint_id}",
+      "name": "discard_checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/{session_id}/history",
+      "name": "simulation_history"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations/{session_id}/interventions",
+      "name": "simulation_intervention"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/{session_id}/layers",
+      "name": "simulation_layers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations/{session_id}/outages",
+      "name": "simulation_outage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/{session_id}/resources",
+      "name": "simulation_resources"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/simulations/{session_id}/resources",
+      "name": "update_simulation_resources"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations/{session_id}/restore",
+      "name": "restore_checkpoint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/simulations/{session_id}/state",
+      "name": "simulation_state"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations/{session_id}/step",
+      "name": "simulation_step"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/simulations/{session_id}/{action}",
+      "name": "simulation_transition"
+    },
+    {
+      "method": "GET",
+      "path": "/docs",
+      "name": "swagger_ui_html"
+    },
+    {
+      "method": "GET",
+      "path": "/docs/oauth2-redirect",
+      "name": "swagger_ui_redirect"
+    },
+    {
+      "method": "GET",
+      "path": "/openapi.json",
+      "name": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/redoc",
+      "name": "redoc_html"
+    }
+  ],
+  "ws_routes": [
+    {
+      "path": "/api/v1/ws/contain/runs/{run_id}",
+      "name": "contain_run_socket"
+    },
+    {
+      "path": "/api/v1/ws/react/historical/forecasts/{forecast_id}",
+      "name": "historical_forecast_socket"
+    },
+    {
+      "path": "/api/v1/ws/react/satellite/jobs/{job_id}",
+      "name": "satellite_job_socket"
+    },
+    {
+      "path": "/api/v1/ws/simulations/{session_id}",
+      "name": "simulation_socket"
+    }
+  ]
+}
